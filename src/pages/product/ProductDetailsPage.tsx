@@ -5,8 +5,10 @@ import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { usePageSEO } from '@hooks/seo';
-import { PageHelmet, StructuredData, createProductSchema, createBreadcrumbSchema } from '@components/seo';
+import { PageHelmet, StructuredData, createProductSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
+import { useBreadcrumbs } from '@hooks/use-breadcrumbs';
+import { Breadcrumb } from '@components/ui/Breadcrumb';
 import { formatCurrency } from '@utils/formatters';
 import { buildStoreUrl } from '@utils/url';
 import { ROUTES } from '@constants/routes';
@@ -199,15 +201,14 @@ export const ProductDetailsPage: React.FC = () => {
     productAdditionalProperties.length > 0 ? productAdditionalProperties : undefined
   ) : null;
 
-  // JSON-LD BreadcrumbList (mesma trilha do nav visual; melhora rich results)
-  const breadcrumbItems = product ? [
-    { name: 'Início', url: BASE_URL + '/' },
-    ...(product.categories ? [{ name: product.categories.name, url: `${BASE_URL}/explore/products?category=${product.categories.id}` }] : []),
-    ...(product.subcategories ? [{ name: product.subcategories.name, url: `${BASE_URL}/explore/products?${[product.categories?.id && `category=${product.categories.id}`, product.subcategories?.id && `subcategory=${product.subcategories.id}`].filter(Boolean).join('&')}` }] : []),
-    { name: product.name },
-  ] : [];
-  const breadcrumbSchema = breadcrumbItems.length > 0 ? createBreadcrumbSchema(breadcrumbItems) : null;
-  
+  // Breadcrumb centralizado via hook
+  const categoryName = product?.categories?.name;
+  const { items: breadcrumbItems, isPublic: breadcrumbIsPublic } = useBreadcrumbs({
+    categoryName,
+    subcategoryName: product?.subcategories?.name,
+    productName: product?.name,
+  });
+
   // Função para formatar o texto de avaliações
   const formatReviewsText = (count: number): string => {
     if (count === 0) return '0 avaliações';
@@ -660,8 +661,8 @@ export const ProductDetailsPage: React.FC = () => {
   return (
     <>
       <PageHelmet seoData={seoData} />
-      {(productSchema || breadcrumbSchema) && (
-        <StructuredData data={[productSchema, breadcrumbSchema].filter(Boolean)} />
+      {productSchema && (
+        <StructuredData data={[productSchema]} />
       )}
       {productImage && (
         <Helmet>
@@ -671,54 +672,7 @@ export const ProductDetailsPage: React.FC = () => {
       <div className="product-details-page">
         <div className="container">
           {/* Breadcrumbs */}
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <a 
-            href="/" 
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/');
-            }}
-          >
-            Início
-          </a>
-          {product.categories && (
-            <>
-              <span className="separator">›</span>
-              <a 
-                href={`/explore/products?category=${product.categories.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate(`/explore/products?category=${product.categories!.id}`);
-                }}
-              >
-                {product.categories.name}
-              </a>
-              <span className="separator">›</span>
-            </>
-          )}
-          {product.subcategories && (
-            <>
-              <a 
-                href={`/explore/products${product.categories?.id ? `?category=${product.categories.id}&subcategory=${product.subcategories.id}` : `?subcategory=${product.subcategories.id}`}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  const params = new URLSearchParams();
-                  if (product.categories?.id) {
-                    params.set('category', product.categories.id);
-                  }
-                  if (product.subcategories?.id) {
-                    params.set('subcategory', product.subcategories.id);
-                  }
-                  navigate(`/explore/products?${params.toString()}`);
-                }}
-              >
-                {product.subcategories.name}
-              </a>
-              <span className="separator">›</span>
-            </>
-          )}
-          <span className="current" aria-current="page">{product.name}</span>
-        </nav>
+          <Breadcrumb items={breadcrumbItems} jsonLd={breadcrumbIsPublic} />
 
         <div className="product-main">
           {/* Image Gallery */}
