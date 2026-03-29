@@ -50,7 +50,21 @@
       "Bash(diffstat)",
       "WebSearch",
       "WebFetch(domain:dev.nuvemshop.com.br)",
-      "WebFetch(domain:tiendanube.github.io)"
+      "WebFetch(domain:tiendanube.github.io)",
+      "Bash(npx supabase:*)",
+      "Bash(supabase functions:*)",
+      "Bash(export SUPABASE_ACCESS_TOKEN=sbp_3b3e7ee15f67a3b3bb3cd83bf2cfd3fbadaf41f8)",
+      "Bash(SUPABASE_ACCESS_TOKEN=sbp_3b3e7ee15f67a3b3bb3cd83bf2cfd3fbadaf41f8 npx supabase functions deploy nuvemshop-oauth-start --project-ref ubbihsxoyvkprmtaqile --debug)",
+      "Bash(SUPABASE_ACCESS_TOKEN=sbp_435ea42c0642a56012072755e8252aff02a073dc npx supabase functions deploy nuvemshop-oauth-start --project-ref ubbihsxoyvkprmtaqile 2>&1)",
+      "WebFetch(domain:github.com)",
+      "Bash(find /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web -type f \\\\\\(-name *.env* -o -name .env* \\\\\\))",
+      "Bash(grep -r \"NUVEMSHOP\\\\|nuvemshop\" /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/.env*)",
+      "Bash(grep:*)",
+      "Bash(npx eslint:*)",
+      "mcp__supabase__list_edge_functions",
+      "mcp__supabase__get_edge_function",
+      "mcp__supabase__list_migrations",
+      "mcp__supabase__get_logs"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

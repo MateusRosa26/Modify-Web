@@ -48,61 +48,75 @@ export function useNuvemshopIntegration() {
 
   // Start OAuth flow (popup)
   const startOAuth = async (): Promise<{ connected: boolean; error?: string }> => {
-    const { data, error } = await supabase.functions.invoke('nuvemshop-oauth-start', {
-      body: {},
-    });
-
-    if (error || !data?.auth_url) {
-      throw new Error(data?.error || 'Erro ao iniciar conexão com Nuvemshop');
-    }
-
-    // Open OAuth in a centered popup
+    // Open popup IMMEDIATELY on user click (before any async call)
+    // to prevent browser popup blockers
     const width = 600;
     const height = 700;
     const left = window.screenX + (window.outerWidth - width) / 2;
     const top = window.screenY + (window.outerHeight - height) / 2;
     const popup = window.open(
-      data.auth_url,
+      'about:blank',
       'nuvemshop-oauth',
       `popup,width=${width},height=${height},left=${left},top=${top}`,
     );
 
-    if (!popup) {
-      // Fallback to redirect if popup is blocked
+    const { data, error } = await supabase.functions.invoke('nuvemshop-oauth-start', {
+      body: {},
+    });
+
+    if (error || !data?.auth_url) {
+      if (popup) popup.close();
+      throw new Error(data?.error || 'Erro ao iniciar conexão com Nuvemshop');
+    }
+
+    if (!popup || popup.closed) {
+      // Fallback to redirect if popup was blocked or closed
       window.location.href = data.auth_url;
       return { connected: false };
     }
 
-    // Poll the popup URL for the callback redirect
+    // Navigate the already-open popup to the OAuth URL
+    popup.location.href = data.auth_url;
+
+    // Listen for postMessage from the OAuth callback page in the popup
     return new Promise<{ connected: boolean; error?: string }>((resolve) => {
-      const interval = setInterval(() => {
-        try {
-          if (popup.closed) {
-            clearInterval(interval);
-            // Popup was closed — refetch integration status to check if it worked
-            queryClient.invalidateQueries({ queryKey: ['nuvemshop-integration'] });
-            resolve({ connected: false, error: 'Janela fechada antes de completar a conexão' });
-            return;
-          }
-          // Check if popup navigated back to our domain
-          const popupUrl = popup.location.href;
-          if (popupUrl.includes('/seller/integrations')) {
-            clearInterval(interval);
-            const url = new URL(popupUrl);
-            const connected = url.searchParams.get('connected') === 'true';
-            const oauthError = url.searchParams.get('error');
-            popup.close();
-            queryClient.invalidateQueries({ queryKey: ['nuvemshop-integration'] });
-            resolve({ connected, error: oauthError || undefined });
-          }
-        } catch {
-          // Cross-origin — popup is still on Nuvemshop domain, keep polling
-        }
+      let resolved = false;
+
+      const cleanup = () => {
+        resolved = true;
+        window.removeEventListener('message', handleMessage);
+        clearInterval(closedCheck);
+        clearTimeout(timeout);
+      };
+
+      const handleMessage = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return;
+        if (event.data?.type !== 'nuvemshop-oauth-result') return;
+        cleanup();
+        popup.close();
+        queryClient.invalidateQueries({ queryKey: ['nuvemshop-integration'] });
+        resolve({ connected: event.data.connected, error: event.data.error || undefined });
+      };
+
+      window.addEventListener('message', handleMessage);
+
+      // Fallback: check if popup was closed manually
+      const closedCheck = setInterval(async () => {
+        if (!popup.closed || resolved) return;
+        cleanup();
+        // Refetch to check if connection succeeded before popup closed
+        await queryClient.refetchQueries({ queryKey: ['nuvemshop-integration'] });
+        const fresh = queryClient.getQueryData<NuvemshopIntegration | null>(['nuvemshop-integration', user?.id]);
+        resolve(fresh?.is_active
+          ? { connected: true }
+          : { connected: false, error: 'Janela fechada antes de completar a conexão' }
+        );
       }, 500);
 
       // Timeout after 5 minutes
-      setTimeout(() => {
-        clearInterval(interval);
+      const timeout = setTimeout(() => {
+        if (resolved) return;
+        cleanup();
         if (!popup.closed) popup.close();
         resolve({ connected: false, error: 'Tempo limite excedido' });
       }, 5 * 60 * 1000);

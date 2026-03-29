@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNuvemshopIntegration } from '@hooks/seller/use-nuvemshop-integration';
+import { NuvemshopImportFlow } from '@components/nuvemshop/NuvemshopImportFlow';
 import './IntegrationsPage.css';
 
 export const IntegrationsPage: React.FC = () => {
@@ -11,6 +12,7 @@ export const IntegrationsPage: React.FC = () => {
   const [connectLoading, setConnectLoading] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [showImport, setShowImport] = useState(false);
 
   // Handle OAuth callback params on mount
   useEffect(() => {
@@ -158,18 +160,13 @@ export const IntegrationsPage: React.FC = () => {
               )}
 
               <div className="integration-card__actions">
-                {/* Import Products — disabled until Plan 2 */}
-                <div className="integration-card__tooltip-wrap">
-                  <button
-                    type="button"
-                    className="integration-card__btn integration-card__btn--primary"
-                    disabled
-                    aria-label="Importar Produtos (em breve)"
-                  >
-                    Importar Produtos
-                  </button>
-                  <span className="integration-card__tooltip-tip">Em breve</span>
-                </div>
+                <button
+                  type="button"
+                  className="integration-card__btn integration-card__btn--primary"
+                  onClick={() => setShowImport(true)}
+                >
+                  Importar Produtos
+                </button>
 
                 {/* Disconnect */}
                 <button
@@ -202,6 +199,8 @@ export const IntegrationsPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {showImport && <NuvemshopImportFlow onClose={() => setShowImport(false)} />}
     </div>
   );
 };

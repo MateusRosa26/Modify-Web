@@ -24,11 +24,26 @@ Deno.serve(async (req) => {
   const state = url.searchParams.get("state");
   const errorParam = url.searchParams.get("error");
 
-  const redirectError = (msg: string) =>
-    Response.redirect(`${APP_URL}/seller/integrations?error=${encodeURIComponent(msg)}`, 302);
+  const htmlResponse = (connected: boolean, errorMsg?: string) => {
+    const data = JSON.stringify({ type: 'nuvemshop-oauth-result', connected, error: errorMsg });
+    return new Response(
+      `<!DOCTYPE html><html><head><title>Conectando...</title></head><body>
+      <p style="font-family:sans-serif;text-align:center;margin-top:40vh">
+        ${connected ? 'Conectado! Fechando...' : (errorMsg || 'Erro. Fechando...')}
+      </p>
+      <script>
+        if (window.opener) {
+          window.opener.postMessage(${data}, '*');
+        }
+        setTimeout(function() { window.close(); }, 500);
+      </script>
+      </body></html>`,
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+    );
+  };
 
-  const redirectSuccess = () =>
-    Response.redirect(`${APP_URL}/seller/integrations?connected=true`, 302);
+  const redirectError = (msg: string) => htmlResponse(false, msg);
+  const redirectSuccess = () => htmlResponse(true);
 
   // Handle error from NS
   if (errorParam) {
