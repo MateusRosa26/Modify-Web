@@ -84,7 +84,9 @@
       "Bash(find /c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/src/assets -type f \\\\\\(-name *visa* -o -name *mastercard* -o -name *elo* -o -name *pix* -o -name *payment* -o -name *card* -o -name *badge* -o -name *security* \\\\\\))",
       "Bash(cd:*)",
       "Read(//</div>$/ && /checkout-content/ { \n  print; \n  getline; \n  if \\(/^      </div>$/\\) {\n    print;\n    print \"\"\"\"      <MobileStickyTotal /**)",
-      "Bash(mv /tmp/temp.tsx src/pages/checkout/CheckoutPageV2.tsx)"
+      "Bash(mv /tmp/temp.tsx src/pages/checkout/CheckoutPageV2.tsx)",
+      "Bash(grep -E \"\\\\.\\(tsx\\)$\")",
+      "Bash(grep -rn '\"\"/login\"\"\\\\|\"\"/explore/stores\"\"' --include=\"*.ts\" --include=\"*.tsx\")"
     ],
     "deny": [
       "Bash(rm -rf:*)",
