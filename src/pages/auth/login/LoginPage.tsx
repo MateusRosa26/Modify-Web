@@ -56,7 +56,7 @@ export const LoginPage: React.FC = () => {
       }
       const hasValidCredentials = await hasValidPaymentCredentials(user.id);
       if (!hasValidCredentials) {
-        navigate('/seller/signup?step=3', { replace: true });
+        navigate('/vender?step=3', { replace: true });
         return;
       }
       navigate(ROUTES.SELLER_DASHBOARD, { replace: true });

@@ -80,7 +80,7 @@ export default function SellerSignupCallback() {
               setStatus('error');
               setMessage(`Erro ao processar autorização: ${callbackError.message || 'Erro desconhecido'}. Por favor, tente novamente.`);
               setTimeout(() => {
-                navigate('/seller/signup?step=3');
+                navigate('/vender?step=3');
               }, 3000);
               return;
             }
@@ -95,7 +95,7 @@ export default function SellerSignupCallback() {
                 setStatus('error');
                 setMessage('Usuário não autenticado. Por favor, faça login primeiro.');
                 setTimeout(() => {
-                  navigate('/seller/signup?step=3');
+                  navigate('/vender?step=3');
                 }, 3000);
                 return;
               }
@@ -114,7 +114,7 @@ export default function SellerSignupCallback() {
                 setStatus('error');
                 setMessage('Erro ao atualizar status de conexão com Mercado Pago. Por favor, tente novamente.');
                 setTimeout(() => {
-                  navigate('/seller/signup?step=3');
+                  navigate('/vender?step=3');
                 }, 3000);
                 return;
               }
@@ -137,7 +137,7 @@ export default function SellerSignupCallback() {
             setStatus('error');
             setMessage(err.message || 'Erro ao processar autorização. Por favor, tente novamente.');
             setTimeout(() => {
-              navigate('/seller/signup?step=3');
+              navigate('/vender?step=3');
             }, 3000);
             return;
           }
@@ -164,7 +164,7 @@ export default function SellerSignupCallback() {
           
           setMessage(errorMessage);
           setTimeout(() => {
-            navigate('/seller/signup?step=3');
+            navigate('/vender?step=3');
           }, 3000);
           return;
         }
@@ -180,7 +180,7 @@ export default function SellerSignupCallback() {
             setStatus('error');
             setMessage('Usuário não autenticado. Por favor, faça login primeiro.');
             setTimeout(() => {
-              navigate('/seller/signup?step=3');
+              navigate('/vender?step=3');
             }, 3000);
             return;
           }
@@ -199,7 +199,7 @@ export default function SellerSignupCallback() {
             setStatus('error');
             setMessage('Erro ao atualizar status de conexão com Mercado Pago. Por favor, tente novamente.');
             setTimeout(() => {
-              navigate('/seller/signup?step=3');
+              navigate('/vender?step=3');
             }, 3000);
             return;
           }
@@ -219,7 +219,7 @@ export default function SellerSignupCallback() {
           setStatus('error');
           setMessage('Parâmetros inválidos. Por favor, tente novamente.');
           setTimeout(() => {
-            navigate('/seller/signup?step=3');
+            navigate('/vender?step=3');
           }, 3000);
         }
 
@@ -228,7 +228,7 @@ export default function SellerSignupCallback() {
         setStatus('error');
         setMessage('Erro inesperado. Por favor, tente novamente.');
         setTimeout(() => {
-          navigate('/seller/signup?step=3');
+          navigate('/vender?step=3');
         }, 3000);
       }
     };
@@ -263,7 +263,7 @@ export default function SellerSignupCallback() {
               <p style={{ color: '#742a2a' }}>{message}</p>
               <button
                 className="btn-primary"
-                onClick={() => navigate('/seller/signup?step=3')}
+                onClick={() => navigate('/vender?step=3')}
                 style={{ marginTop: '24px' }}
               >
                 Tentar Novamente

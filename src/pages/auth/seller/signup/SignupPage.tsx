@@ -553,7 +553,7 @@ export default function SellerSignUp() {
             clearAnyStoredData();
             setFormData(getInitialFormData());
             setTimeout(() => {
-              navigate('/seller/verify-email');
+              navigate('/vender/verificar-email');
             }, 2000);
             setIsRegisterLoading(false);
             return;
@@ -632,7 +632,7 @@ export default function SellerSignUp() {
               clearAnyStoredData();
               setFormData(getInitialFormData());
               setTimeout(() => {
-                navigate('/seller/verify-email');
+                navigate('/vender/verificar-email');
               }, 2000);
               setIsRegisterLoading(false);
               return;
@@ -694,7 +694,7 @@ export default function SellerSignUp() {
 
       // Redirecionar para página de verificação de email
       setTimeout(() => {
-        navigate('/seller/verify-email');
+        navigate('/vender/verificar-email');
       }, 2000);
 
     } catch (err) {
@@ -755,7 +755,7 @@ export default function SellerSignUp() {
       clearAnyStoredData();
       setFormData(getInitialFormData());
       setTimeout(() => {
-        navigate('/seller/verify-email');
+        navigate('/vender/verificar-email');
       }, 2000);
       return;
     }

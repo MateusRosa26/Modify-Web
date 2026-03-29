@@ -18,7 +18,7 @@ export const UserSignupPage: React.FC = () => {
   });
 
   const handleSignupSuccess = () => {
-    navigate('/user/verify-email', { replace: true });
+    navigate('/cadastro/verificar-email', { replace: true });
   };
 
   const handleError = (error: string) => {
@@ -59,7 +59,7 @@ export const UserSignupPage: React.FC = () => {
             </div>
             <div className={s['footer-row']}>
               <span className={s['footer-text']}>É vendedor?</span>
-              <a href="/seller/signup" className={s['footer-link']}>Cadastre-se como vendedor</a>
+              <a href="/vender" className={s['footer-link']}>Cadastre-se como vendedor</a>
             </div>
           </div>
         </div>
