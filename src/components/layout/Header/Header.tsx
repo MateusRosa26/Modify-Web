@@ -127,45 +127,45 @@ export const Header: React.FC = () => {
 
   // Handlers de navegação
   const handleNavigateToOrders = () => {
-    navigate(ROUTES.USER_ORDERS);
+    navigate(ROUTES.ACCOUNT_ORDERS);
     setIsProfileDropdownOpen(false);
   };
 
   const handleNavigateToAddresses = () => {
-    navigate(ROUTES.USER_ADDRESSES);
+    navigate(ROUTES.ACCOUNT_ADDRESSES);
     setIsProfileDropdownOpen(false);
   };
 
   const handleNavigateToSupport = () => {
-    navigate(ROUTES.USER_SUPPORT);
+    navigate(ROUTES.ACCOUNT_SUPPORT);
     setIsProfileDropdownOpen(false);
   };
 
   const handleNavigateToPersonalData = () => {
-    navigate(ROUTES.USER_PERSONAL_DATA);
+    navigate(ROUTES.ACCOUNT_PERSONAL);
     setIsProfileDropdownOpen(false);
   };
 
   // Handler para Guia
   const handleNavigateToGuide = () => {
-    navigate(ROUTES.USER_GUIDE);
+    navigate(ROUTES.ACCOUNT_GUIDE);
     setIsProfileDropdownOpen(false);
   };
 
   // Handler de navegação para admin
   const handleNavigateToAdminDashboard = () => {
-    navigate(ROUTES.ADMIN_DASHBOARD);
+    navigate(ROUTES.ADMIN);
     setIsProfileDropdownOpen(false);
   };
 
   // Handlers de navegação para vendedor
   const handleNavigateToSellerDashboard = () => {
-    navigate(ROUTES.SELLER_DASHBOARD);
+    navigate(ROUTES.SELLER);
     setIsProfileDropdownOpen(false);
   };
 
   const handleNavigateToSellerAnalytics = () => {
-    navigate(ROUTES.SELLER_ANALYTICS_PRO);
+    navigate(ROUTES.SELLER_ANALYTICS);
     setIsProfileDropdownOpen(false);
   };
 
@@ -175,7 +175,7 @@ export const Header: React.FC = () => {
   };
 
   const handleNavigateToSellerReviews = () => {
-    navigate('/seller/reviews');
+    navigate(ROUTES.SELLER_REVIEWS);
     setIsProfileDropdownOpen(false);
   };
 
@@ -193,6 +193,7 @@ export const Header: React.FC = () => {
     navigate(ROUTES.SELLER_SUPPORT);
     setIsProfileDropdownOpen(false);
   };
+
 
   const handleLogoClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -332,7 +333,7 @@ export const Header: React.FC = () => {
                 <button
                   type="button"
                   className={s['header-btn-sell']}
-                  onClick={() => navigate(ROUTES.SELLER_SIGNUP)}
+                  onClick={() => navigate(ROUTES.SELL)}
                 >
                   Vender
                 </button>
@@ -344,7 +345,7 @@ export const Header: React.FC = () => {
                 <button
                   type="button"
                   className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
-                  onClick={() => openLoginModal('/wishlist')}
+                  onClick={() => openLoginModal('/minha-conta/favoritos')}
                   aria-label="Favoritos"
                 >
                   <FiHeart size={20} />
@@ -393,7 +394,7 @@ export const Header: React.FC = () => {
 
                 {/* Favoritos — ícone preenchido quando há itens */}
                 <Link
-                  to="/wishlist"
+                  to="/minha-conta/favoritos"
                   className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}${wishlistCount > 0 ? ` ${s['header-cta-btn--heart-active']}` : ''}`}
                   aria-label="Favoritos"
                 >
@@ -543,9 +544,9 @@ export const Header: React.FC = () => {
             {/* Ícones mobile — visíveis apenas em ≤1024px (ao lado do hamburguer) */}
             <div className={s['header-mobile-icons']}>
               <Link
-                to={user ? '/wishlist' : '#'}
+                to={user ? '/minha-conta/favoritos' : '#'}
                 className={s['header-mobile-icon-btn']}
-                onClick={e => { if (!user) { e.preventDefault(); openLoginModal('/wishlist'); } }}
+                onClick={e => { if (!user) { e.preventDefault(); openLoginModal('/minha-conta/favoritos'); } }}
                 aria-label="Favoritos"
               >
                 {wishlistCount > 0 ? (
@@ -626,7 +627,7 @@ export const Header: React.FC = () => {
                     </button>
                     <button
                       className={`${s['header-drawer-cta']} ${s['header-drawer-cta--sell']}`}
-                      onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELLER_SIGNUP); }}
+                      onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.SELL); }}
                     >
                       Vender
                     </button>
@@ -634,19 +635,19 @@ export const Header: React.FC = () => {
 
                   {/* Navegação */}
                   <p className={s['header-drawer-section-label']}>Explorar</p>
-                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=MASCULINO`); }}>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate('/moda-masculina'); }}>
                     <BsGenderMale size={15} /><span>Masculino</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?gender=FEMININO`); }}>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate('/moda-feminina'); }}>
                     <BsGenderFemale size={15} /><span>Feminino</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`); }}>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.NEWS}`); }}>
                     <FiStar size={15} /><span>Recomendados</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`); }}>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(`${ROUTES.PROMOTIONS}`); }}>
                     <FiZap size={15} /><span>Promoções</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
-                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.EXPLORE_STORES); }}>
+                  <button className={s['header-drawer-nav-item']} onClick={() => { setIsMobileMenuOpen(false); navigate(ROUTES.STORES); }}>
                     <FiUser size={15} /><span>Lojas</span><FiChevronDown size={14} className={s['header-drawer-nav-chevron']} />
                   </button>
                 </>
