@@ -207,7 +207,7 @@ export function PixPaymentPage() {
               <div className="pix-page__success__icon">✅</div>
               <h2>Pagamento confirmado!</h2>
               <p>Seu pagamento de {formatCurrency(orderData.total_amount)} foi recebido com sucesso.</p>
-              <Link to="/user/orders">Ver meus pedidos</Link>
+              <Link to="/minha-conta/pedidos">Ver meus pedidos</Link>
             </div>
           </div>
         </div>
