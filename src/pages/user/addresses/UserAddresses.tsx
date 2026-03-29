@@ -74,7 +74,7 @@ export const UserAddresses: React.FC = () => {
         <div className={s['page-actions']}>
           <button
             className={s['btn-add-address']}
-            onClick={() => navigate('/user/addresses/new')}
+            onClick={() => navigate('/minha-conta/enderecos/novo')}
           >
             <FiPlus size={18} />
             Adicionar Endereço
@@ -112,7 +112,7 @@ export const UserAddresses: React.FC = () => {
                   <div className={s['address-actions']}>
                     <button
                       className={s['btn-icon']}
-                      onClick={() => navigate(`/user/addresses/edit/${address.id}`)}
+                      onClick={() => navigate(`/minha-conta/enderecos/editar/${address.id}`)}
                       title="Editar"
                     >
                       <FiEdit2 size={18} />
@@ -144,7 +144,7 @@ export const UserAddresses: React.FC = () => {
           <p>Adicione um endereço para facilitar suas compras</p>
           <button
             className="btn-primary"
-            onClick={() => navigate('/user/addresses/new')}
+            onClick={() => navigate('/minha-conta/enderecos/novo')}
           >
             <FiPlus size={20} />
             Adicionar Endereço
@@ -156,7 +156,7 @@ export const UserAddresses: React.FC = () => {
       {addresses.length > 0 && (
         <button
           className={s.fab}
-          onClick={() => navigate('/user/addresses/new')}
+          onClick={() => navigate('/minha-conta/enderecos/novo')}
           title="Adicionar novo endereço"
         >
           <FiPlus size={24} />

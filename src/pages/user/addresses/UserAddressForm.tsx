@@ -280,7 +280,7 @@ export const UserAddressForm: React.FC = () => {
   };
 
   const handleCancel = () => {
-    navigate('/user/addresses');
+    navigate('/minha-conta/enderecos');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -320,7 +320,7 @@ export const UserAddressForm: React.FC = () => {
         });
       }
 
-      navigate('/user/addresses');
+      navigate('/minha-conta/enderecos');
     } catch (error) {
       console.error('Erro ao salvar endereço:', error);
       alert('Erro ao salvar endereço. Tente novamente.');
