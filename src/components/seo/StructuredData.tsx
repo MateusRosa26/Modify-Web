@@ -247,6 +247,80 @@ export const createLocalBusinessSchema = (
 });
 
 /**
+ * Helper para criar schema de CollectionPage (páginas de categoria)
+ */
+export function createCollectionPageSchema(name: string, description: string, url: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name,
+    description,
+    url,
+  };
+}
+
+/**
+ * Helper para criar schema de FAQPage
+ */
+export function createFAQPageSchema(faqs: Array<{ question: string; answer: string }>) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(faq => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+/**
+ * Helper para criar schema de Promotion (Offer)
+ */
+export function createPromotionSchema(name: string, description: string, discount: string, validUntil?: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Offer',
+    name,
+    description,
+    discount,
+    ...(validUntil ? { validThrough: validUntil } : {}),
+  };
+}
+
+/**
+ * Helper para criar schema de BlogPosting
+ */
+export function createBlogPostSchema(
+  headline: string,
+  description: string,
+  url: string,
+  datePublished: string,
+  dateModified?: string,
+  image?: string,
+  authorName?: string,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline,
+    description,
+    url,
+    datePublished,
+    ...(dateModified ? { dateModified } : {}),
+    ...(image ? { image } : {}),
+    author: {
+      '@type': 'Person',
+      name: authorName || 'Equipe Modify',
+      url: 'https://www.modifybr.com.br/blog',
+    },
+  };
+}
+
+/**
  * Helper para criar schema de BreadcrumbList
  */
 export const createBreadcrumbSchema = (

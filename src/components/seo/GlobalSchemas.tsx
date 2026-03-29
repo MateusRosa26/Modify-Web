@@ -38,7 +38,7 @@ export const GlobalSchemas: React.FC = () => {
     'Modify',
     BASE_URL,
     'Marketplace de moda independente brasileira. Compre e venda roupas de marcas autorais com transparência total.',
-    `${BASE_URL}/?search={search_term_string}`
+    `${BASE_URL}/busca?q={search_term_string}`
   );
 
   return <StructuredData data={[organizationSchema, websiteSchema]} />;
