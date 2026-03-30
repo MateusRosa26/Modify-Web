@@ -14,13 +14,16 @@ export const RESERVED_SLUGS = [
   'busca', 'blog', 'sobre', 'faq', 'contato', 'entrar',
   'cadastro', 'vender', 'finalizar-compra', 'pedido',
   'novidades', 'tendencias', 'promocoes', 'politica-de-trocas',
-  'moda-feminina', 'moda-masculina', 'moda-unisex',
+  'moda', 'moda-feminina', 'moda-masculina', 'moda-unisex',
   'api', 'static', 'assets', 'sitemap', 'robots',
 ] as const
 
 export type ReservedSlug = typeof RESERVED_SLUGS[number]
 
-export const GENDER_SLUGS: string[] = ['moda-feminina', 'moda-masculina', 'moda-unisex']
+export const GENDER_SLUGS: string[] = ['moda', 'moda-feminina', 'moda-masculina']
+
+/** Slug neutro para "todos os gêneros" */
+export const ALL_GENDERS_SLUG = 'moda'
 
 // ---------------------------------------------------------------------------
 // Mapeamentos internos
@@ -31,13 +34,13 @@ type Gender = 'FEMININO' | 'MASCULINO' | 'UNISEX'
 const GENDER_TO_SLUG: Record<Gender, string> = {
   FEMININO: 'moda-feminina',
   MASCULINO: 'moda-masculina',
-  UNISEX: 'moda-unisex',
+  UNISEX: 'moda',  // UNISEX usa o slug neutro
 }
 
 const SLUG_TO_GENDER: Record<string, Gender> = {
   'moda-feminina': 'FEMININO',
   'moda-masculina': 'MASCULINO',
-  'moda-unisex': 'UNISEX',
+  'moda-unisex': 'UNISEX',  // mantém para backward-compat (redirects)
 }
 
 // ---------------------------------------------------------------------------
@@ -142,9 +145,14 @@ export function genderToSlug(gender: Gender): string {
 // 7. slugToGender
 // ---------------------------------------------------------------------------
 
-/** Mapeia o slug de URL para o enum de gênero. Retorna `null` se inválido. */
+/** Mapeia o slug de URL para o enum de gênero. Retorna `null` se inválido ou neutro ("moda"). */
 export function slugToGender(slug: string): Gender | null {
   return SLUG_TO_GENDER[slug] ?? null
+}
+
+/** Verifica se o slug é um prefixo de gênero válido (incluindo "moda" neutro). */
+export function isGenderSlug(slug: string): boolean {
+  return GENDER_SLUGS.includes(slug)
 }
 
 // ---------------------------------------------------------------------------

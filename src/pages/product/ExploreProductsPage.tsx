@@ -7,7 +7,7 @@ import {
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import { buildProductUrl, slugToGender, genderToSlug } from '@utils/url';
+import { slugToGender, isGenderSlug, ALL_GENDERS_SLUG } from '@utils/url';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
@@ -129,11 +129,12 @@ export const ExploreProductsPage: React.FC = () => {
   }>();
   const { banners: productPageBanners } = useStoreBanners();
 
-  // Resolver gender slug → enum (ex: "moda-feminina" → "FEMININO")
+  // Resolver gender slug → enum (ex: "moda-feminina" → "FEMININO", "moda" → null = todos)
+  const isNeutralGender = genderSlug === ALL_GENDERS_SLUG;
   const genderFromPath = genderSlug ? slugToGender(genderSlug) : null;
 
-  // Validar gender: se tem slug mas nao e valido → 404
-  const isInvalidGender = !!genderSlug && !genderFromPath;
+  // Validar gender: se tem slug mas nao e valido (e nao e "moda") → 404
+  const isInvalidGender = !!genderSlug && !genderFromPath && !isNeutralGender;
 
   // Resolver category slug → UUID
   const { data: categoryFromPath, isFetched: categoryFetched } = useQuery({
@@ -143,7 +144,8 @@ export const ExploreProductsPage: React.FC = () => {
         .from('product_categories')
         .select('id, name')
         .eq('slug', categorySlug!);
-      if (genderFromPath) query = query.eq('gender', genderFromPath);
+      // Categorias UNISEX se aplicam a todos os gêneros
+      if (genderFromPath) query = query.or(`gender.eq.${genderFromPath},gender.eq.UNISEX`);
       const { data } = await query.limit(1).maybeSingle();
       return data;
     },
@@ -172,19 +174,20 @@ export const ExploreProductsPage: React.FC = () => {
   const genderLabel = genderSlug === 'moda-feminina' ? 'Feminina'
     : genderSlug === 'moda-masculina' ? 'Masculina'
     : genderSlug === 'moda-unisex' ? 'Unisex' : '';
+  const modaPrefix = genderLabel ? `Moda ${genderLabel}` : 'Moda';
   const seoTitle = subcategoryFromPath?.name
-    ? `${subcategoryFromPath.name} - ${categoryFromPath?.name || ''} | Moda ${genderLabel} | Modify`
+    ? `${subcategoryFromPath.name} - ${categoryFromPath?.name || ''} | ${modaPrefix} | Modify`
     : categoryFromPath?.name
-      ? `${categoryFromPath.name} | Moda ${genderLabel} | Modify`
-      : genderLabel
-        ? `Moda ${genderLabel} | Modify`
+      ? `${categoryFromPath.name} | ${modaPrefix} | Modify`
+      : genderSlug
+        ? `${modaPrefix} | Modify`
         : 'Explorar Roupas e Moda Independente | Marketplace Modify';
   const seoDescription = subcategoryFromPath?.name && categoryFromPath?.name
-    ? `${subcategoryFromPath.name} de ${categoryFromPath.name} - Moda ${genderLabel}. Encontre as melhores pecas na Modify. Marcas independentes brasileiras com transparencia total.`
+    ? `${subcategoryFromPath.name} de ${categoryFromPath.name} - ${modaPrefix}. Encontre as melhores pecas na Modify. Marcas independentes brasileiras com transparencia total.`
     : categoryFromPath?.name
-      ? `${categoryFromPath.name} de Moda ${genderLabel}. Explore pecas de marcas independentes na Modify. Filtros por estilo, preco e qualidade.`
-      : genderLabel
-        ? `Moda ${genderLabel} na Modify. Roupas de marcas independentes brasileiras com transparencia em materiais e qualidade.`
+      ? `${categoryFromPath.name} de ${modaPrefix}. Explore pecas de marcas independentes na Modify. Filtros por estilo, preco e qualidade.`
+      : genderSlug
+        ? `${modaPrefix} na Modify. Roupas de marcas independentes brasileiras com transparencia em materiais e qualidade.`
         : 'Explore roupas de marcas independentes brasileiras. Filtros por categoria, estilo, preco e qualidade. Compre moda autoral com transparencia total.';
   const seoData = usePageSEO({
     title: seoTitle,
@@ -197,13 +200,19 @@ export const ExploreProductsPage: React.FC = () => {
 
   const isManualChange = useRef(false);
   const pathFiltersApplied = useRef(false);
+  const prevPathnameRef = useRef(location.pathname);
+
+  // Mapear rotas especiais para sortOrder
+  const sortFromPath = location.pathname === '/promocoes' ? 'discount_desc'
+    : location.pathname === '/novidades' ? 'newest'
+    : location.pathname === '/tendencias' ? 'trending'
+    : null;
 
   // Inicializar filtros com a URL e query params
   const [filters, setFilters] = useState<ProductFiltersData>(() => {
     const urlFilters = getFiltersFromURL(location.search);
-    if (!urlFilters.sortOrder) {
-      urlFilters.sortOrder = 'trending';
-    }
+    // Rotas especiais definem o sort; senão usa query param ou default 'trending'
+    urlFilters.sortOrder = sortFromPath || urlFilters.sortOrder || 'trending';
     // Aplicar gender do path imediatamente (não precisa de query)
     if (genderFromPath && !urlFilters.gender) {
       urlFilters.gender = genderFromPath;
@@ -289,34 +298,37 @@ export const ExploreProductsPage: React.FC = () => {
     handleFiltersChange({ sortOrder: filters.sortOrder });
   };
 
-  // Atualizar filtros quando a URL mudar (pathname ou search), preservando outros filtros
-  // Mas apenas se a mudança não veio do usuário (via filtros)
+  // Atualizar filtros quando a URL mudar
   useEffect(() => {
-    if (!isManualChange.current) {
-      const urlFilters = getFiltersFromURL(location.search);
-      setFilters(prevFilters => {
-        // Mesclar filtros da URL com filtros existentes
-        // Priorizar filtros da URL para categoryIds e subcategoryIds
-        return {
-          ...prevFilters,
-          ...urlFilters,
-        };
-      });
-    }
-    // Resetar a flag após processar
-    isManualChange.current = false;
-  }, [location.pathname, location.search]);
+    const pathnameChanged = prevPathnameRef.current !== location.pathname;
+    prevPathnameRef.current = location.pathname;
 
-  const handleProductClick = (productId: string, slug?: string, product?: any) => {
-    const url = buildProductUrl(
-      (product as any)?.gender ? genderToSlug((product as any).gender) : 'moda-feminina',
-      (product as any)?.categories?.slug || 'categoria',
-      (product as any)?.subcategories?.slug || 'subcategoria',
-      slug ?? productId,
-      (product as any)?.short_id ?? ''
-    );
-    navigate(url);
-  };
+    if (isManualChange.current) {
+      // Mudança veio do usuário (filtros na sidebar) — não sobrescrever
+      isManualChange.current = false;
+      return;
+    }
+
+    if (pathnameChanged) {
+      // Pathname mudou (navegação da navbar) — resetar filtros completamente
+      pathFiltersApplied.current = false;
+      const urlFilters = getFiltersFromURL(location.search);
+      urlFilters.sortOrder = sortFromPath || urlFilters.sortOrder || 'trending';
+      if (genderFromPath) {
+        urlFilters.gender = genderFromPath;
+      }
+      setFilters(urlFilters);
+    } else {
+      // Só search params mudaram — merge com filtros existentes
+      const urlFilters = getFiltersFromURL(location.search);
+      if (sortFromPath) {
+        urlFilters.sortOrder = sortFromPath as any;
+      }
+      setFilters(prev => ({ ...prev, ...urlFilters }));
+    }
+  }, [location.pathname, location.search, sortFromPath, genderFromPath]);
+
+  // Sem handleProductClick — o ProductCard gera a URL canônica via <a href>
 
   const handleFiltersChange = (newFilters: ProductFiltersData) => {
     isManualChange.current = true;
@@ -517,7 +529,6 @@ export const ExploreProductsPage: React.FC = () => {
                     <ProductCard
                       key={product.id}
                       product={product}
-                      onClick={() => handleProductClick(product.id, product.slug, product)}
                     />
                   ))}
                 </div>

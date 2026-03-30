@@ -32,6 +32,7 @@ export const ROUTES = {
   PROMOTIONS: '/promocoes',
 
   // Catálogo
+  ALL_PRODUCTS: '/moda',
   GENDER: '/:gender',
   CATEGORY: '/:gender/:category',
   SUBCATEGORY: '/:gender/:category/:subcategory',

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FiSearch } from 'react-icons/fi';
 import { formatCurrency } from '@utils/formatters';
 import { buildProductUrl, buildStoreUrl, genderToSlug, slugify } from '@utils/url';
-import { useSearchAutocomplete } from '@hooks/search/use-search-autocomplete';
+import { useSearchAutocomplete, type AutocompleteProduct } from '@hooks/search/use-search-autocomplete';
 import { ROUTES } from '@constants/routes';
 import s from './SearchAutocomplete.module.css';
 
@@ -103,14 +103,13 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
     onNavigate?.();
   };
 
-  const handleProductClick = (product: { slug?: string | null; id?: string; name: string }) => {
-    const p = product as any;
+  const handleProductClick = (product: AutocompleteProduct) => {
     const path = buildProductUrl(
-      genderToSlug(p.categories?.gender || 'FEMININO'),
-      p.categories?.slug || '',
-      p.subcategories?.slug || '',
+      genderToSlug((product.gender || product.categories?.gender || 'FEMININO') as any),
+      product.categories?.slug || 'categoria',
+      product.subcategories?.slug || 'subcategoria',
       product.slug || slugify(product.name),
-      p.short_id || ''
+      product.short_id || ''
     );
     navigate(path);
     close(true);

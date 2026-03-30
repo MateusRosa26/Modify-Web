@@ -148,6 +148,7 @@ export function useUserOrders() {
           updated_at,
           seller:seller_profiles(
             id,
+            slug,
             brand_name,
             profile_image
           ),

@@ -10,7 +10,7 @@ import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { useBreadcrumbs } from '@hooks/use-breadcrumbs';
 import { Breadcrumb } from '@components/ui/Breadcrumb';
 import { formatCurrency } from '@utils/formatters';
-import { buildStoreUrl, buildProductUrl, extractShortId, genderToSlug, slugToGender } from '@utils/url';
+import { buildStoreUrl, buildProductUrl, extractShortId, genderToSlug, slugToGender, isGenderSlug } from '@utils/url';
 import { ROUTES } from '@constants/routes';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -157,8 +157,9 @@ export const ProductDetailsPage: React.FC = () => {
   const categoryMismatch = product && categorySlug && product.categories?.slug
     ? product.categories.slug !== categorySlug
     : false;
+  // UNISEX é compatível com qualquer gênero na URL; "moda" (neutro) aceita tudo
   const genderMismatch = product && urlGender && product.gender
-    ? product.gender !== urlGender
+    ? product.gender !== urlGender && product.gender !== 'UNISEX'
     : false;
   const showNotFound = !isLoadingProduct && (!!error || !product || categoryMismatch || genderMismatch);
   // Canonical URL usando a nova estrutura /{gender}/{category}/{subcategory}/{slug}-{shortid}
@@ -170,7 +171,13 @@ export const ProductDetailsPage: React.FC = () => {
         product.slug || product.id,
         product.short_id || product.id.slice(0, 8)
       )
-    : `/produto/${id}`;
+    : buildProductUrl(
+        genderSlug || 'moda-feminina',
+        categorySlug || 'categoria',
+        subcategorySlug || 'subcategoria',
+        rawProductSlug || id,
+        ''
+      );
   const seoData = usePageSEO({
     title: `${productName} - ${brandName} | Comprar na Modify`,
     description: productDescription,

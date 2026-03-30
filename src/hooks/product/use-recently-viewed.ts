@@ -41,10 +41,10 @@ export function useRecentlyViewed(options: { limit?: number } = {}) {
         .from('products')
         .select(`
           id, name, price, sale_price, slug, short_id, gender, discount_value, color_data, total_stock,
-          categories:category_id(slug),
+          categories:category_id(slug, gender),
           subcategories:product_subcategories!subcategory_id(slug),
           images:product_images(id, image, alt_text, is_primary, order),
-          seller:seller_profiles(id, brand_name, profile_image)
+          seller:seller_profiles(id, slug, brand_name, profile_image)
         `)
         .in('id', ids)
         .eq('status', 'ACTIVE')

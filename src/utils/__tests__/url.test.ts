@@ -214,8 +214,8 @@ describe('genderToSlug', () => {
     expect(genderToSlug('MASCULINO')).toBe('moda-masculina')
   })
 
-  it('converte UNISEX', () => {
-    expect(genderToSlug('UNISEX')).toBe('moda-unisex')
+  it('converte UNISEX para slug neutro', () => {
+    expect(genderToSlug('UNISEX')).toBe('moda')
   })
 })
 
@@ -352,10 +352,13 @@ describe('GENDER_SLUGS', () => {
   it('contém os 3 slugs de gênero', () => {
     expect(GENDER_SLUGS).toContain('moda-feminina')
     expect(GENDER_SLUGS).toContain('moda-masculina')
-    expect(GENDER_SLUGS).toContain('moda-unisex')
+    expect(GENDER_SLUGS).not.toContain('moda-unisex')
   })
 
-  it('tem exatamente 3 entradas', () => {
+  it('tem exatamente 3 entradas (moda neutro, feminina, masculina)', () => {
     expect(GENDER_SLUGS).toHaveLength(3)
+    expect(GENDER_SLUGS).toContain('moda')
+    expect(GENDER_SLUGS).toContain('moda-feminina')
+    expect(GENDER_SLUGS).toContain('moda-masculina')
   })
 })

@@ -151,7 +151,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
               short_id,
               gender,
               views_count,
-              categories:category_id(slug),
+              categories:category_id(slug, gender),
               subcategories:product_subcategories!subcategory_id(slug),
               product_images(
                 id,

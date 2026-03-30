@@ -33,6 +33,7 @@ export type HomepageProduct = {
   }>;
   seller?: {
     id: string;
+    slug?: string | null;
     brand_name: string | null;
     profile_image: string | null;
   };
@@ -40,6 +41,7 @@ export type HomepageProduct = {
     id: string;
     name: string;
     slug: string;
+    gender?: string;
   } | null;
   subcategories?: {
     id: string;

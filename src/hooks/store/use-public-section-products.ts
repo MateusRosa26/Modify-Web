@@ -63,7 +63,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             category_id,
             subcategory_id,
             gender,
-            categories:category_id(slug),
+            categories:category_id(slug, gender),
             subcategories:product_subcategories!subcategory_id(slug),
             size_data,
             color_data,
@@ -149,7 +149,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
               .select(`
                 id, name, price, sale_price, slug, short_id, discount_type, discount_value,
                 category_id, subcategory_id, gender, size_data, color_data, status, created_at,
-                categories:category_id(slug),
+                categories:category_id(slug, gender),
                 subcategories:product_subcategories!subcategory_id(slug),
                 quality:product_quality(id, fabric_id, quality_level_id),
                 product_images(id, image, alt_text, is_primary, order)
@@ -254,7 +254,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             color_data,
             status,
             created_at,
-            categories:category_id(slug),
+            categories:category_id(slug, gender),
             subcategories:product_subcategories!subcategory_id(slug),
             quality:product_quality(id, fabric_id, quality_level_id),
             product_images(

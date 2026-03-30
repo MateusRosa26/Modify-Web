@@ -6,7 +6,7 @@ import { useProductCategories } from '@hooks/product/use-product-categories';
 import { useStoreTagsFilter } from '@hooks/store/use-store-tags-filter';
 import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 import { getStyleTagDisplayLabel } from '@/data/style-tooltips';
-import { buildStoreUrl } from '@utils/url';
+import { buildStoreUrl, buildCategoryUrl, ALL_GENDERS_SLUG } from '@utils/url';
 import { ROUTES } from '@constants/routes';
 import s from './MarketplaceNavigation.module.css';
 
@@ -43,16 +43,17 @@ export const MarketplaceNavigation: React.FC = () => {
   const searchParams = new URLSearchParams(location.search);
 
   // Active states derivados da URL — sem estado manual
-  const isRecomendadosActive = searchParams.get('sort') === 'trending';
+  const isRecomendadosActive = location.pathname === ROUTES.TRENDS;
   const isPromocoesActive    = location.pathname === ROUTES.PROMOTIONS;
+  const isNovidadesActive    = location.pathname === ROUTES.NEWS;
   const isMasculinoActive    = location.pathname.startsWith('/moda-masculina');
   const isFemininoActive     = location.pathname.startsWith('/moda-feminina');
-  const isCategoriasActive   = searchParams.has('category');
+  const isCategoriasActive   = location.pathname.startsWith('/moda/') || location.pathname === '/moda';
   const isMarcasActive       = location.pathname.startsWith('/loja/');
-  const isEstilosActive      = searchParams.has('tags');
+  const isEstilosActive      = location.pathname.startsWith('/lojas');
 
-  // Gênero para filtrar categorias no dropdown — derivado da URL (path-based)
-  const selectedGender = isMasculinoActive ? 'MASCULINO' : 'FEMININO';
+  // Categorias mostram todos os gêneros (UNISEX = compartilhado)
+  const selectedGender = 'FEMININO';
 
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [dropdownPosition, setDropdownPosition] = useState<{ top: number; left: number } | null>(null);
@@ -148,7 +149,7 @@ export const MarketplaceNavigation: React.FC = () => {
   };
 
   const handleRecomendadosClick = () => {
-    navigate(`${ROUTES.HOME}?sort=trending`);
+    navigate(ROUTES.TRENDS);
   };
 
   const handleMarcaClick = (brand: { id: string; slug?: string | null }) => {
@@ -162,8 +163,8 @@ export const MarketplaceNavigation: React.FC = () => {
     setActiveDropdown(null);
   };
 
-  const handleCategoryClick = (categoryId: string) => {
-    navigate(`${ROUTES.HOME}?category=${encodeURIComponent(categoryId)}`);
+  const handleCategoryClick = (categorySlug: string) => {
+    navigate(buildCategoryUrl(ALL_GENDERS_SLUG, categorySlug));
     setActiveDropdown(null);
   };
 
@@ -253,7 +254,7 @@ export const MarketplaceNavigation: React.FC = () => {
                       <button
                         key={category.id}
                         className={s['marketplace-dropdown-item']}
-                        onClick={() => handleCategoryClick(category.id)}
+                        onClick={() => handleCategoryClick(category.slug)}
                       >
                         {category.name}
                       </button>

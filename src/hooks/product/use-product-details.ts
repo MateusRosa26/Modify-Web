@@ -24,6 +24,7 @@ export function useProductDetails(idOrSlug: string) {
         ),
         seller:seller_id(
           id,
+          slug,
           brand_name,
           is_verified,
           profile_image,

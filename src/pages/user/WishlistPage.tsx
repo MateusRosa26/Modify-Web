@@ -44,7 +44,7 @@ const WishlistPage: React.FC = () => {
           discount_type,
           discount_value,
           discount_valid_until,
-          categories:category_id(slug),
+          categories:category_id(slug, gender),
           subcategories:product_subcategories!subcategory_id(slug),
           images:product_images(
             id,

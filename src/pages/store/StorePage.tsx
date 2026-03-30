@@ -13,7 +13,6 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
-import { buildProductUrl, genderToSlug } from '@utils/url';
 import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2, FiHeart } from 'react-icons/fi';
 import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
@@ -319,17 +318,7 @@ export const StorePage: React.FC = () => {
     setSectionFilteredCounts(prev => ({ ...prev, [sectionId]: count }));
   }, []);
 
-  // Handler de clique no produto (memoizado)
-  const handleProductClick = useCallback((product: { id: string; slug: string | null; [key: string]: any }) => {
-    const url = buildProductUrl(
-      (product as any)?.gender ? genderToSlug((product as any).gender) : 'moda-feminina',
-      (product as any)?.categories?.slug || 'categoria',
-      (product as any)?.subcategories?.slug || 'subcategoria',
-      product.slug ?? product.id,
-      (product as any)?.short_id ?? ''
-    );
-    navigate(url);
-  }, [navigate]);
+  // Sem handleProductClick — o ProductCard gera a URL canônica via <a href>
 
   // Reset contagem por seção quando a lista de seções mudar
   const sectionIdsKey = sections.map(s => s.id).join(',');
@@ -742,7 +731,6 @@ export const StorePage: React.FC = () => {
                       filters={filters}
                       isExpanded={expandedSections.has(section.id)}
                       onToggleExpand={() => toggleSectionExpand(section.id)}
-                      onProductClick={handleProductClick}
                       onFilteredCount={handleSectionFilteredCount}
                       initialLimit={INITIAL_PRODUCT_LIMIT}
                     />
@@ -841,7 +829,7 @@ interface StoreSectionProps {
   filters: ProductFiltersData;
   isExpanded: boolean;
   onToggleExpand: () => void;
-  onProductClick: (product: { id: string; slug: string | null }) => void;
+  onProductClick?: (product: { id: string; slug: string | null; [key: string]: any }) => void;
   onFilteredCount: (sectionId: string, count: number) => void;
   initialLimit: number;
   headerControls?: React.ReactNode;
@@ -1081,7 +1069,6 @@ const StoreSection = memo<StoreSectionProps>(({
                 brand_name: brandName ?? null,
               },
             }}
-            onClick={() => onProductClick({ id: product.id, slug: product.slug })}
             hideSellerLink
           />
         ))}
