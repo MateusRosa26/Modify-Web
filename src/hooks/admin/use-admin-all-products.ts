@@ -80,7 +80,7 @@ export function useAdminAllProducts(
       const { data: products, error } = await q;
       if (error) throw error;
 
-      const list = (products ?? []) as Omit<AdminProduct, 'seller_store'>[];
+      const list = (products ?? []) as unknown as Omit<AdminProduct, 'seller_store'>[];
 
       const sellerIds = [...new Set(list.map(p => p.seller_id).filter(Boolean))] as string[];
       const storeMap: Record<string, string | null> = {};
