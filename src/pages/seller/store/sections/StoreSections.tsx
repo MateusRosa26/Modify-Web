@@ -673,12 +673,6 @@ const SectionWithProducts: React.FC<SectionWithProductsProps> = ({
               >
                 {section.name}
               </h3>
-              <span
-                className={`${s['section-type-badge']} ${section.section_type === 'AUTO' ? s['badge-auto'] : s['badge-custom']}`}
-                title={section.section_type === 'AUTO' ? 'Seção gerada automaticamente por categoria' : 'Seção criada manualmente'}
-              >
-                {section.section_type === 'AUTO' ? 'Padrão' : 'Custom'}
-              </span>
             </div>
           )}
         </div>

@@ -79,7 +79,7 @@ export function useProductCreation(): UseProductCreationReturn {
           
           // Campos de cores
           color_data: productData.selectedColors,
-          color_images: productData.colorImages,
+          color_images: productData.colorImageOrder || productData.colorImages,
           color_variants: productData.colorVariants,
           
           // Campos de envio
@@ -199,7 +199,7 @@ export function useProductCreation(): UseProductCreationReturn {
         size_chart_id: sizeChartId,
         subcategory_size_chart_id: subcategorySizeChartId,
         color_data: productData.selectedColors,
-        color_images: productData.colorImages,
+        color_images: productData.colorImageOrder || productData.colorImages,
         color_variants: productData.colorVariants,
         weight: productData.weight,
         package_length: productData.packageLength,

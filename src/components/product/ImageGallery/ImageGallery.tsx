@@ -14,12 +14,16 @@ export interface ImageGalleryProps {
   images: ProductImage[];
   productName: string;
   initialImageIndex?: number;
+  selectedColor?: string;
+  colorImageOrder?: Record<string, number[]> | null;
 }
 
 export const ImageGallery: React.FC<ImageGalleryProps> = ({
   images,
   productName,
-  initialImageIndex = 0
+  initialImageIndex = 0,
+  selectedColor,
+  colorImageOrder
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(initialImageIndex);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
@@ -29,17 +33,78 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
-  // Ordenar imagens por order
-  const sortedImages = React.useMemo(() => {
-    return [...images].sort((a, b) => (a.order || 0) - (b.order || 0));
+  // Ordenar imagens: principal primeiro, depois por order (ordem base)
+  const baseImages = React.useMemo(() => {
+    return [...images].sort((a, b) => {
+      if (a.is_primary && !b.is_primary) return -1;
+      if (!a.is_primary && b.is_primary) return 1;
+      return (a.order || 0) - (b.order || 0);
+    });
   }, [images]);
 
-  // Atualizar índice selecionado quando initialImageIndex mudar
+  // Aplicar reordenacao por cor se disponivel
+  const sortedImages = React.useMemo(() => {
+    if (!selectedColor || !colorImageOrder || typeof colorImageOrder !== 'object') {
+      return baseImages;
+    }
+
+    // Procurar a ordem para a cor selecionada
+    // colorImageOrder pode ter IDs de cor como chaves
+    // Precisamos encontrar a chave que corresponde a cor selecionada
+    let orderArray: number[] | undefined;
+
+    // Tentar match direto pelo nome da cor ou ID
+    for (const [key, order] of Object.entries(colorImageOrder)) {
+      if (key === selectedColor || key === 'default') {
+        if (key === selectedColor) {
+          orderArray = order as number[];
+          break;
+        }
+      }
+    }
+
+    // Se nao encontrou ordem especifica para a cor, tentar default
+    if (!orderArray) {
+      const defaultOrder = colorImageOrder['default'] as number[] | undefined;
+      if (defaultOrder) {
+        orderArray = defaultOrder;
+      }
+    }
+
+    if (!orderArray || !Array.isArray(orderArray)) {
+      return baseImages;
+    }
+
+    // Reordenar baseImages conforme o array de indices
+    // O array contem indices referentes a posicao original das imagens
+    const reordered: ProductImage[] = [];
+    for (const idx of orderArray) {
+      if (idx >= 0 && idx < baseImages.length) {
+        reordered.push(baseImages[idx]);
+      }
+    }
+
+    // Adicionar imagens que nao estao no array (retrocompatibilidade)
+    for (const img of baseImages) {
+      if (!reordered.includes(img)) {
+        reordered.push(img);
+      }
+    }
+
+    return reordered;
+  }, [baseImages, selectedColor, colorImageOrder]);
+
+  // Resetar para primeira imagem quando a cor muda
   useEffect(() => {
-    if (initialImageIndex >= 0 && initialImageIndex < sortedImages.length) {
+    setSelectedIndex(0);
+  }, [selectedColor]);
+
+  // Atualizar indice selecionado quando initialImageIndex mudar
+  useEffect(() => {
+    if (!selectedColor && initialImageIndex >= 0 && initialImageIndex < sortedImages.length) {
       setSelectedIndex(initialImageIndex);
     }
-  }, [initialImageIndex, sortedImages.length]);
+  }, [initialImageIndex, sortedImages.length, selectedColor]);
 
   const selectedImage = sortedImages[selectedIndex] || sortedImages[0];
 
@@ -50,7 +115,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
     setImagePosition({ x: 0, y: 0 });
   }, [selectedIndex]);
 
-  // Navegação por setas (fullscreen)
+  // Navegacao por setas (fullscreen)
   const handlePrevious = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
     setSelectedIndex((prev) => (prev > 0 ? prev - 1 : sortedImages.length - 1));
@@ -77,22 +142,22 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   // Zoom com scroll
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (!isFullscreenOpen) return;
-    
+
     e.preventDefault();
     e.stopPropagation();
-    
-    const delta = e.deltaY * -0.0005; // Sensibilidade muito reduzida
+
+    const delta = e.deltaY * -0.0005;
     const newZoom = Math.min(Math.max(1, zoomLevel + delta), 4);
-    
+
     setZoomLevel(newZoom);
     setIsZoomed(newZoom > 1);
-    
+
     if (newZoom === 1) {
       setImagePosition({ x: 0, y: 0 });
     }
   }, [zoomLevel, isFullscreenOpen]);
 
-  // Drag da imagem quando está com zoom
+  // Drag da imagem quando esta com zoom
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
     if (isZoomed) {
       e.preventDefault();
@@ -114,7 +179,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
     setIsDragging(false);
   }, []);
 
-  // Navegação por teclado (fullscreen)
+  // Navegacao por teclado (fullscreen)
   useEffect(() => {
     if (!isFullscreenOpen) return;
 
@@ -159,7 +224,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
   if (sortedImages.length === 0) {
     return (
       <div className={s['image-gallery']}>
-        <div className={s['no-image-placeholder']}>Sem imagem disponível</div>
+        <div className={s['no-image-placeholder']}>Sem imagem disponivel</div>
       </div>
     );
   }
@@ -202,14 +267,14 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       {/* Fullscreen Modal - Portal no body para ficar acima de TUDO (header, nav, etc.) */}
       {isFullscreenOpen &&
         createPortal(
-          <div className={s['fullscreen-modal']} onClick={handleOverlayClick} role="dialog" aria-modal="true" aria-label="Visualização em tela cheia da imagem">
+          <div className={s['fullscreen-modal']} onClick={handleOverlayClick} role="dialog" aria-modal="true" aria-label="Visualizacao em tela cheia da imagem">
             <button
               className={s['fullscreen-close']}
               onClick={() => setIsFullscreenOpen(false)}
-              aria-label="Fechar visualização em tela cheia"
+              aria-label="Fechar visualizacao em tela cheia"
               type="button"
             >
-              ✕
+              &#x2715;
             </button>
 
             <button
@@ -219,17 +284,17 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               type="button"
               disabled={sortedImages.length <= 1}
             >
-              ‹
+              &#x2039;
             </button>
 
             <button
               className={`${s['fullscreen-nav']} ${s['fullscreen-next']}`}
               onClick={handleNext}
-              aria-label="Próxima imagem"
+              aria-label="Proxima imagem"
               type="button"
               disabled={sortedImages.length <= 1}
             >
-              ›
+              &#x203A;
             </button>
 
             <div className={s['fullscreen-indicator']}>

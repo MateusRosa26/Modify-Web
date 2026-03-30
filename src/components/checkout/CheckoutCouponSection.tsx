@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { PENDING_COUPON_KEY } from '@components/coupons/CouponCard';
 import s from './CheckoutCouponSection.module.css';
 
 interface CheckoutCouponSectionProps {
@@ -17,6 +18,26 @@ export const CheckoutCouponSection: React.FC<CheckoutCouponSectionProps> = ({
   const [couponCode, setCouponCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hasAutoApplied = useRef(false);
+
+  // Auto-apply pending coupon from localStorage (set by CouponCard "Aplicar")
+  useEffect(() => {
+    if (appliedCoupon || hasAutoApplied.current) return;
+    try {
+      const pending = localStorage.getItem(PENDING_COUPON_KEY);
+      if (pending) {
+        localStorage.removeItem(PENDING_COUPON_KEY);
+        hasAutoApplied.current = true;
+        setCouponCode(pending);
+        setIsLoading(true);
+        onCouponApply(pending)
+          .catch((err) => setError(err instanceof Error ? err.message : 'Erro ao aplicar cupom'))
+          .finally(() => { setIsLoading(false); setCouponCode(''); });
+      }
+    } catch {
+      // localStorage blocked
+    }
+  }, [appliedCoupon, onCouponApply]);
 
   const handleApply = async () => {
     if (!couponCode.trim()) {

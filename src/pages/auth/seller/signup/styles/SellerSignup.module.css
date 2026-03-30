@@ -1,7 +1,6 @@
 /* =====================================================
    ESTILOS DO WIZARD DE CADASTRO DE VENDEDOR - WEB
-   Merged from: Container, Header, Progress, Steps, Form,
-   Inputs, Radio, InfoBox, Buttons, Footer, Checkbox, Animations
+   Redesign v2: Layout limpo, section cards, grid forms
    ===================================================== */
 
 /* =====================================================
@@ -18,22 +17,12 @@
 }
 
 .seller-signup-content {
-  max-width: 600px;
+  max-width: 720px;
   width: 100%;
   background: white;
   border-radius: 16px;
-  padding: 32px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-@media (max-width: 768px) {
-  .seller-signup-container {
-    padding: 20px 16px;
-  }
-
-  .seller-signup-content {
-    padding: 24px 20px;
-  }
+  padding: 36px 40px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 /* =====================================================
@@ -41,116 +30,160 @@
    ===================================================== */
 
 .signup-header {
-  position: relative;
   text-align: center;
-  margin-bottom: 32px;
-  padding-top: 80px;
-  min-height: 120px;
+  margin-bottom: 28px;
+  position: relative;
+  padding-top: 12px;
 }
 
-/* Botão Voltar - discreto e alinhado ao header */
-.signup-header-back {
+.signup-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.back-arrow {
   position: absolute;
-  top: 24px;
   left: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: #718096;
-  background: transparent;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #a0aec0;
+  background: none;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition: all 0.2s;
 }
 
-.signup-header-back:hover:not(:disabled) {
-  color: #2d3748;
-  background-color: #f7fafc;
+.back-arrow:hover:not(:disabled) {
+  color: #718096;
+  background: #f7fafc;
 }
 
-.signup-header-back:disabled {
+.back-arrow:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.signup-header-back svg {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-}
-
 .signup-title {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
   color: #2d3748;
-  margin: 0 0 8px 0;
+  margin: 0;
 }
 
 .signup-subtitle {
   font-size: 14px;
   color: #718096;
-  margin: 0;
-}
-
-@media (max-width: 768px) {
-  .signup-title {
-    font-size: 24px;
-  }
+  margin-top: 4px;
 }
 
 /* =====================================================
-   INDICADOR DE PROGRESSO
+   TAB BAR STEPPER
    ===================================================== */
 
-.progress-indicator {
+.tab-stepper {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e2e8f0;
   margin-bottom: 32px;
-  position: relative;
-  gap: 8px;
 }
 
-.progress-step-wrapper {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-}
-
-.progress-step {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #e2e8f0;
-  color: #718096;
+.tab-step {
+  flex: 1;
+  padding: 14px 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 16px;
+  gap: 8px;
+  border-bottom: 3px solid transparent;
   transition: all 0.3s ease;
+  cursor: default;
+  position: relative;
 }
 
-.progress-step.active {
+/* Separadores verticais */
+.tab-step-separator::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 24px;
+  background: #e2e8f0;
+}
+
+/* Estados */
+.tab-step-completed {
+  border-bottom-color: #d4b8a0;
+  background: #fdfaf7;
+}
+
+.tab-step-active {
+  border-bottom-color: #e6a57e;
+  background: #fffcf9;
+}
+
+.tab-step-inactive {
+  background: #fafbfc;
+}
+
+/* Círculos */
+.tab-step-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.tab-step-completed .tab-step-circle {
+  background: #d4b8a0;
+  color: white;
+}
+
+.tab-step-active .tab-step-circle {
   background: #e6a57e;
   color: white;
 }
 
-.progress-line {
-  width: 60px;
-  height: 2px;
+.tab-step-inactive .tab-step-circle {
   background: #e2e8f0;
-  margin: 0 8px;
-  transition: all 0.3s ease;
-  flex-shrink: 0;
+  color: #a0aec0;
 }
 
-.progress-line.active {
-  background: #e6a57e;
+/* Labels */
+.tab-step-label {
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.tab-step-completed .tab-step-label {
+  color: #b8956f;
+}
+
+.tab-step-active .tab-step-label {
+  color: #c2784a;
+}
+
+.tab-step-inactive .tab-step-label {
+  color: #a0aec0;
+  font-weight: 500;
 }
 
 /* =====================================================
@@ -176,7 +209,7 @@
   box-sizing: border-box;
 }
 
-.seller-signup-step .verify-email-step-actions :global(.btn-primary) {
+.seller-signup-step .verify-email-step-actions .btn-primary {
   width: 100%;
   max-width: 100%;
 }
@@ -188,53 +221,107 @@
   margin: 0 0 8px 0;
 }
 
-
-
-@media (max-width: 768px) {
-  .step-title {
-    font-size: 20px;
-  }
+.step-description {
+  font-size: 14px;
+  color: #718096;
+  margin: -16px 0 0 0;
 }
 
 /* =====================================================
-   FORMULÁRIO
+   SECTION CARDS
    ===================================================== */
 
-
-
-/* Override para checkbox de termos - deve ficar em linha */
-:global(.form-group):global(.terms-checkbox-group) {
-  flex-direction: row;
+.section-card {
+  background: #f8fafb;
+  border: 1px solid #e8ecf1;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
 }
 
-
-
-
-
-.optional {
-  color: #718096;
-  font-weight: normal;
-  font-size: 12px;
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e6a57e;
 }
 
+/* =====================================================
+   FORM GRID
+   ===================================================== */
 
+.form-row {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
 
+.form-row:last-child {
+  margin-bottom: 0;
+}
 
+.cols-2 {
+  grid-template-columns: 1fr 1fr;
+}
 
-:global(.form-input).error {
+.cols-2-1 {
+  grid-template-columns: 2fr 1fr;
+}
+
+.cols-1 {
+  grid-template-columns: 1fr;
+}
+
+/* =====================================================
+   FORMULÁRIO - INPUTS
+   ===================================================== */
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a5568;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.form-input {
+  padding: 10px 14px;
+  border: 1px solid #d2d6dc;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #2d3748;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+}
+
+.form-input-error {
   border-color: #e53e3e;
 }
 
-
-
 .form-hint {
-  font-size: 12px;
-  color: #718096;
+  font-size: 11px;
+  color: #a0aec0;
   margin-top: 4px;
 }
 
+.optional {
+  color: #a0aec0;
+  font-weight: 400;
+  font-size: 12px;
+}
+
 /* =====================================================
-   INPUT COM ÍCONE
+   INPUT COM ÍCONE (PASSWORD TOGGLE)
    ===================================================== */
 
 .input-with-icon {
@@ -243,7 +330,7 @@
   align-items: center;
 }
 
-.input-with-icon :global(.form-input) {
+.input-with-icon .form-input {
   padding-right: 48px;
 }
 
@@ -266,7 +353,7 @@
 }
 
 /* =====================================================
-   INPUT COM BOTÃO
+   INPUT COM BOTÃO (CEP + BUSCAR)
    ===================================================== */
 
 .input-with-button {
@@ -275,62 +362,32 @@
   align-items: stretch;
 }
 
-.input-with-button :global(.form-input) {
+.input-with-button .form-input {
   flex: 1;
 }
 
-/* Botão na mesma altura do input (ex.: CEP + Buscar) */
-.input-with-button :global(.btn-secondary) {
-  height: 48px;
-  min-height: 48px;
-  padding-top: 0;
-  padding-bottom: 0;
-  box-sizing: border-box;
-}
-
-/* =====================================================
-   RADIO GROUP
-   ===================================================== */
-
-.radio-group {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.radio-option {
-  padding: 16px;
-  border: 2px solid #e2e8f0;
+.btn-search {
+  padding: 10px 16px;
+  background: #e6a57e;
+  color: white;
+  border: none;
   border-radius: 8px;
-  background: white;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.radio-option:hover {
-  border-color: #e6a57e;
-  background: #fef9f5;
-}
-
-.radio-option.active {
-  border-color: #e6a57e;
-  background: #fef9f5;
-}
-
-.radio-title {
-  font-weight: 600;
-  font-size: 16px;
-  color: #2d3748;
-}
-
-.radio-subtitle {
   font-size: 14px;
-  color: #718096;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
 }
+
+.btn-search:hover:not(:disabled) {
+  background: #d4946e;
+}
+
+.btn-search:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 
 /* =====================================================
    INFO BOXES
@@ -481,45 +538,58 @@
    BOTÕES
    ===================================================== */
 
-/* Container dos botões - centraliza o conteúdo */
-.step-actions,
-.seller-signup-content .step-actions {
+.step-actions {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin: 28px 0 24px;
   width: 100%;
-  max-width: 100%;
   box-sizing: border-box;
 }
 
-
-
-
-
-/* Garantir que o botão primário seja centralizado dentro de step-actions */
-.seller-signup-content .step-actions :global(.btn-primary) {
-  flex: 0 0 auto;
-  margin: 0;
+.btn-primary {
+  padding: 12px 32px;
+  background: #e6a57e;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
 }
 
+.btn-primary:hover:not(:disabled) {
+  background: #d4946e;
+  transform: translateY(-1px);
+}
 
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
 
+.btn-secondary {
+  padding: 12px 24px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
 
+.btn-secondary:hover:not(:disabled) {
+  background: #e5e7eb;
+}
 
-
-
-
-
-
-
-@media (max-width: 768px) {
-  .step-actions {
-    flex-direction: column;
-  }
-
-
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* =====================================================
@@ -575,7 +645,7 @@
   cursor: pointer;
 }
 
-.terms-checkbox-group .terms-text {
+.terms-text {
   font-size: 14px;
   line-height: 1.5;
   white-space: nowrap;
@@ -585,11 +655,11 @@
   cursor: pointer;
 }
 
-.terms-checkbox-group .terms-link {
+.terms-link {
   background: none;
   border: none;
   color: #e6a57e;
-  text-decoration: 'underline';
+  text-decoration: underline;
   cursor: pointer;
   padding: 0;
   font-size: 14px;
@@ -597,30 +667,8 @@
   margin: 0;
 }
 
-.terms-checkbox-group .terms-link:hover {
+.terms-link:hover {
   color: #d4946e;
-}
-
-/* Responsividade */
-@media (max-width: 768px) {
-  :global(.terms-checkbox-group) .terms-text {
-    font-size: 13px;
-  }
-
-  :global(.terms-checkbox-group) .terms-link {
-    font-size: 13px;
-  }
-}
-
-@media (max-width: 480px) {
-  :global(.terms-checkbox-group) .terms-text {
-    font-size: 12px;
-    padding-left: 2px;
-  }
-
-  :global(.terms-checkbox-group) .terms-link {
-    font-size: 12px;
-  }
 }
 
 /* =====================================================
@@ -635,5 +683,137 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* =====================================================
+   RESPONSIVIDADE - TABLET (≤ 768px)
+   ===================================================== */
+
+@media (max-width: 768px) {
+  .seller-signup-container {
+    padding: 20px 16px;
+  }
+
+  .seller-signup-content {
+    padding: 28px 24px;
+  }
+
+  .signup-title {
+    font-size: 22px;
+  }
+
+  .step-title {
+    font-size: 20px;
+  }
+
+  /* Tab stepper tablet */
+  .tab-step {
+    padding: 12px 10px;
+  }
+
+  .tab-step-circle {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+
+  .tab-step-label {
+    font-size: 12px;
+  }
+
+  /* Form grids to single column */
+  .cols-2,
+  .cols-2-1 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Section cards */
+  .section-card {
+    padding: 20px;
+  }
+
+  /* Buttons stack */
+  .step-actions {
+    flex-direction: column;
+  }
+
+  .step-actions .btn-primary,
+  .step-actions .btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Terms */
+  .terms-text {
+    font-size: 13px;
+  }
+
+  .terms-link {
+    font-size: 13px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVIDADE - MOBILE (≤ 480px)
+   ===================================================== */
+
+@media (max-width: 480px) {
+  .seller-signup-container {
+    padding: 12px 8px;
+    align-items: flex-start;
+  }
+
+  .seller-signup-content {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .signup-title {
+    font-size: 20px;
+  }
+
+  /* Section cards mobile */
+  .section-card {
+    padding: 16px;
+  }
+
+  .section-title {
+    font-size: 14px;
+  }
+
+  /* Inputs - prevent iOS zoom */
+  .form-input {
+    font-size: 16px;
+  }
+
+  /* Tab stepper mobile - stack vertically */
+  .tab-stepper {
+    flex-direction: column;
+  }
+
+  .tab-step {
+    flex-direction: column;
+    padding: 10px 8px;
+    gap: 4px;
+  }
+
+  .tab-step-label {
+    font-size: 11px;
+  }
+
+  /* Remove vertical separators in column layout */
+  .tab-step-separator::before {
+    display: none;
+  }
+
+  /* Terms mobile */
+  .terms-text {
+    font-size: 12px;
+    padding-left: 2px;
+  }
+
+  .terms-link {
+    font-size: 12px;
   }
 }

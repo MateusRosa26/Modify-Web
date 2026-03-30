@@ -447,35 +447,26 @@
 }
 
 .swatch {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 1px solid #e5e5e5;
+  border: none;
   cursor: pointer;
   position: relative;
-  transition: transform 0.2s, border-color 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.2), 0 0 0 0 transparent;
+}
+
+.swatch:hover {
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.25), 0 0 0 1.5px #9ca3af;
 }
 
 .swatch.active {
-  border-color: #000;
-  border-width: 2px;
-  transform: scale(1.1);
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.2), 0 0 0 2px #1f2937;
 }
 
 .swatch::after {
-  content: '';
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  right: -4px;
-  bottom: -4px;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  transition: border-color 0.2s;
-}
-
-.swatch.active::after {
-  border-color: #000;
+  content: none;
 }
 
 .size-buttons {

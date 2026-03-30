@@ -100,6 +100,8 @@ export function useProductDetails(idOrSlug: string) {
           id,
           size_name,
           color_name,
+          standard_color_id,
+          seller_custom_color_id,
           quantity,
           available_quantity,
           is_active,

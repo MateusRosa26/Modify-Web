@@ -36,7 +36,7 @@ export function useProductUpdate() {
 
       const colorData = Array.isArray(productData.selectedColors) ? productData.selectedColors : [];
       const colorVariants = Array.isArray(productData.colorVariants) ? productData.colorVariants : [];
-      const colorImages = productData.colorImages ?? [];
+      const colorImages = productData.colorImageOrder || productData.colorImages || [];
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       let validSizeChartId = productData.sizeTableId && uuidRegex.test(productData.sizeTableId) ? productData.sizeTableId : null;
       let validSubcategorySizeChartId = productData.subcategorySizeTableId && uuidRegex.test(productData.subcategorySizeTableId) ? productData.subcategorySizeTableId : null;

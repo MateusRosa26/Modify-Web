@@ -189,8 +189,7 @@ export function useProductWizard() {
       case 3: // Subcategoria
         return state.data.subcategoryId !== null;
       case 4: // Informações Básicas
-        return state.data.name.trim() !== '' && 
-               state.data.description.trim() !== '' && 
+        return state.data.name.trim() !== '' &&
                state.data.price > 0;
       case 5: // Tamanhos
         // Se não há tabela de tamanhos, passo é opcional

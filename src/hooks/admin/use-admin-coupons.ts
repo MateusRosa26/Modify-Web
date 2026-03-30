@@ -24,7 +24,7 @@ export interface PlatformCoupon {
 
 export type CreatePlatformCouponData = Omit<
   PlatformCoupon,
-  'id' | 'current_uses' | 'created_at' | 'subsidy_type' | 'seller_id' | 'is_public'
+  'id' | 'current_uses' | 'created_at' | 'subsidy_type' | 'seller_id'
 >;
 
 interface SellerOption {
@@ -75,7 +75,6 @@ export const useAdminCoupons = () => {
           ...input,
           seller_id: null,
           subsidy_type: 'platform',
-          is_public: false,
           platform_share_percent: 100,
           current_uses: 0,
         })

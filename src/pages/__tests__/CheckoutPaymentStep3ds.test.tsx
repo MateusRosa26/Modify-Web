@@ -2,6 +2,7 @@ import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CheckoutPaymentStepV2 } from '@components/checkout/CheckoutPaymentStepV2';
 
 // Mock contexts and hooks so we can control payment results
@@ -37,24 +38,37 @@ vi.mock('@hooks/checkout/useTransparentPayment', () => ({
     processCardPayment: mockProcessCardPayment,
     processPixPayment: vi.fn(),
     processBoletoPayment: vi.fn(),
+    getCardBrand: vi.fn().mockResolvedValue(null),
+    getInstallmentOptions: vi.fn().mockResolvedValue([]),
     isProcessing: false,
     error: null,
   }),
 }));
 
-// Mock supabase for polling
+// Mock supabase for polling + user data
 const mockSingle = vi.fn();
+const mockUserSingle = vi.fn().mockResolvedValue({ data: { cpf: '12345678909', first_name: 'João', last_name: 'Silva' }, error: null });
 vi.mock('@lib/supabase', () => ({
   supabase: {
-    from: () => ({ select: () => ({ eq: () => ({ single: mockSingle, maybeSingle: mockSingle }) }) }),
+    from: (table: string) => ({
+      select: () => ({
+        eq: () => ({
+          single: table === 'users' ? mockUserSingle : mockSingle,
+          maybeSingle: table === 'users' ? mockUserSingle : mockSingle,
+        }),
+      }),
+    }),
   },
 }));
 
 function renderComponent() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter>
-      <CheckoutPaymentStepV2 />
-    </MemoryRouter>
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <CheckoutPaymentStepV2 />
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 }
 
@@ -64,7 +78,7 @@ async function fillCardFormAndSubmit() {
   await userEvent.type(screen.getByLabelText(/cvv/i), '123');
   await userEvent.type(screen.getByLabelText(/nome no cartão/i), 'JOAO SILVA');
   await userEvent.type(screen.getByLabelText(/cpf do titular/i), '12345678909');
-  await userEvent.click(screen.getByRole('button', { name: /pagar com cartão/i }));
+  await userEvent.click(screen.getByRole('button', { name: /finalizar compra/i }));
 }
 
 describe('CheckoutPaymentStepV2 — 3DS flow', () => {

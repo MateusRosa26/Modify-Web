@@ -13,6 +13,7 @@ import { KEYWORDS_BY_PAGE } from "@config/seo";
 import {
   FiEye,
   FiEyeOff,
+  FiCheck,
   FiCheckCircle,
   FiAlertCircle,
   FiShield,
@@ -809,35 +810,39 @@ export default function SellerSignUp() {
   const renderStep1 = () => (
     <div className={s['seller-signup-step']}>
       <h2 className={s['step-title']}>Passo 1: Email e Senha</h2>
-      <p className="step-description">Vamos começar criando sua conta de vendedor</p>
+      <p className={s['step-description']}>Vamos começar criando sua conta de vendedor</p>
 
       {/* E-mail */}
       <div className="form-group">
-        <label className="form-label">
+        <label className={s['form-label']} htmlFor="seller-email">
           E-mail de Cadastro <span className="required">*</span>
         </label>
         <input
+          id="seller-email"
           type="email"
-          className={`form-input ${errors.email ? s['error'] : ''}`}
+          className={`${s['form-input']} ${errors.email ? s['form-input-error'] : ''}`}
           placeholder="exemplo@email.com"
           value={formData.email}
           onChange={(e) => handleInputChange('email', e.target.value)}
+          required
         />
         {errors.email && <span className="error-message">{errors.email}</span>}
       </div>
 
       {/* Senha */}
       <div className="form-group">
-        <label className="form-label">
+        <label className={s['form-label']} htmlFor="seller-password">
           Senha <span className="required">*</span>
         </label>
         <div className={s['input-with-icon']}>
           <input
+            id="seller-password"
             type={showPassword ? "text" : "password"}
-            className={`form-input ${errors.password ? s['error'] : ''}`}
+            className={`${s['form-input']} ${errors.password ? s['form-input-error'] : ''}`}
             placeholder="Mínimo 8 caracteres"
             value={formData.password}
             onChange={(e) => handleInputChange('password', e.target.value)}
+            required
           />
           <button
             type="button"
@@ -853,16 +858,18 @@ export default function SellerSignUp() {
 
       {/* Confirmar Senha */}
       <div className="form-group">
-        <label className="form-label">
+        <label className={s['form-label']} htmlFor="seller-confirmPassword">
           Confirmar Senha <span className="required">*</span>
         </label>
         <div className={s['input-with-icon']}>
           <input
+            id="seller-confirmPassword"
             type={showConfirmPassword ? "text" : "password"}
-            className={`form-input ${errors.confirmPassword ? s['error'] : ''}`}
+            className={`${s['form-input']} ${errors.confirmPassword ? s['form-input-error'] : ''}`}
             placeholder="Digite a senha novamente"
             value={formData.confirmPassword}
             onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+            required
           />
           <button
             type="button"
@@ -882,219 +889,257 @@ export default function SellerSignUp() {
   const renderStep2 = () => (
     <div className={s['seller-signup-step']}>
       <h2 className={s['step-title']}>Passo 2: Dados Completos</h2>
-      <p className="step-description">Agora vamos completar suas informações</p>
+      <p className={s['step-description']}>Agora vamos completar suas informações</p>
 
-      {/* Razão Social */}
-      <div className="form-group">
-        <label className="form-label">
-          Razão Social <span className="required">*</span>
-        </label>
-        <input
-          type="text"
-          className={`form-input ${errors.fullName ? s['error'] : ''}`}
-          placeholder="Razão social da empresa"
-          value={formData.fullName}
-          onChange={(e) => handleInputChange('fullName', e.target.value)}
-        />
-        {errors.fullName && <span className="error-message">{errors.fullName}</span>}
-      </div>
+      {/* Card 1: Dados da Empresa */}
+      <div className={s['section-card']}>
+        <h3 className={s['section-title']}>Dados da Empresa</h3>
 
-      {/* CNPJ */}
-      <div className="form-group">
-        <label className="form-label">
-          CNPJ <span className="required">*</span>
-        </label>
-        <input
-          type="text"
-          className={`form-input ${errors.cnpj ? s['error'] : ''}`}
-          placeholder="00.000.000/0000-00"
-          value={formData.cnpj}
-          onChange={(e) => handleInputChange('cnpj', e.target.value)}
-          maxLength={18}
-        />
-        {errors.cnpj && <span className="error-message">{errors.cnpj}</span>}
-      </div>
-
-      {/* CPF do Responsável */}
-      <div className="form-group">
-        <label className="form-label">
-          CPF do Responsável <span className="required">*</span>
-        </label>
-        <input
-          type="text"
-          className={`form-input ${errors.cpfResponsavel ? s['error'] : ''}`}
-          placeholder="000.000.000-00"
-          value={formData.cpfResponsavel}
-          onChange={(e) => handleInputChange('cpfResponsavel', e.target.value)}
-          maxLength={14}
-        />
-        {errors.cpfResponsavel && <span className="error-message">{errors.cpfResponsavel}</span>}
-      </div>
-
-      {/* Nome Fantasia */}
-      <div className="form-group">
-        <label className="form-label">
-          Nome Fantasia <span className={s['optional']}>(Opcional)</span>
-        </label>
-        <input
-          type="text"
-          className="form-input"
-          placeholder="Nome fantasia da empresa"
-          value={formData.nomeFantasia}
-          onChange={(e) => handleInputChange('nomeFantasia', e.target.value)}
-        />
-      </div>
-
-      {/* Inscrição Estadual */}
-      <div className="form-group">
-        <label className="form-label">
-          Inscrição Estadual <span className={s['optional']}>(Opcional)</span>
-        </label>
-        <input
-          type="text"
-          className={`form-input ${errors.inscricao_estadual_municipal ? s['error'] : ''}`}
-          placeholder="Inscrição estadual (opcional)"
-          value={formData.inscricao_estadual_municipal}
-          onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
-        />
-        {errors.inscricao_estadual_municipal && <span className="error-message">{errors.inscricao_estadual_municipal}</span>}
-      </div>
-
-      {/* Telefone */}
-      <div className="form-group">
-        <label className="form-label">
-          Telefone Celular <span className="required">*</span>
-        </label>
-        <input
-          type="tel"
-          className={`form-input ${errors.phone ? s['error'] : ''}`}
-          placeholder="(11) 99999-9999"
-          value={formData.phone}
-          onChange={(e) => handleInputChange('phone', e.target.value)}
-          maxLength={15}
-        />
-        {errors.phone && <span className="error-message">{errors.phone}</span>}
-      </div>
-
-      {/* Data de Nascimento */}
-      <div className="form-group">
-        <label className="form-label">
-          Data de Nascimento <span className="required">*</span>
-        </label>
-        <input
-          type="text"
-          className={`form-input ${errors.birthDate ? s['error'] : ''}`}
-          placeholder="DD/MM/AAAA"
-          value={formData.birthDate}
-          onChange={(e) => handleInputChange('birthDate', e.target.value)}
-          maxLength={10}
-        />
-        {errors.birthDate && <span className="error-message">{errors.birthDate}</span>}
-        <p className={s['form-hint']}>Você deve ter pelo menos 18 anos para se cadastrar</p>
-      </div>
-
-      {/* CEP */}
-      <div className="form-group">
-        <label className="form-label">
-          CEP <span className="required">*</span>
-          {isLoadingCEP && <span className="loading-indicator" style={{ marginLeft: '8px', fontSize: '12px', color: '#666' }}>Buscando...</span>}
-        </label>
-        <div className={s['input-with-button']}>
-          <input
-            type="text"
-            className={`form-input ${errors.cep ? s['error'] : ''} ${isLoadingCEP ? 'loading' : ''}`}
-            placeholder="00000-000"
-            value={formData.cep}
-            onChange={(e) => handleInputChange('cep', e.target.value)}
-            onPaste={(e) => {
-              const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').substring(0, 8);
-              const formatted = pasted.length <= 5 ? pasted : `${pasted.slice(0, 5)}-${pasted.slice(5, 8)}`;
-              e.preventDefault();
-              handleInputChange('cep', formatted);
-            }}
-            maxLength={9}
-            disabled={isLoadingCEP}
-          />
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => fetchCEP(formData.cep)}
-            disabled={isLoadingCEP || formData.cep.replace(/\D/g, '').length !== 8}
-            title="Buscar CEP manualmente (busca automática ao digitar 8 dígitos)"
-          >
-            {isLoadingCEP ? 'Buscando...' : 'Buscar'}
-          </button>
+        {/* Row 1: Razão Social + Nome Fantasia */}
+        <div className={`${s['form-row']} ${s['cols-2']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-fullName">
+              Razão Social <span className="required">*</span>
+            </label>
+            <input
+              id="seller-fullName"
+              type="text"
+              className={`${s['form-input']} ${errors.fullName ? s['form-input-error'] : ''}`}
+              placeholder="Razão social da empresa"
+              value={formData.fullName}
+              onChange={(e) => handleInputChange('fullName', e.target.value)}
+            />
+            {errors.fullName && <span className="error-message">{errors.fullName}</span>}
+          </div>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-nomeFantasia">
+              Nome Fantasia <span className={s['optional']}>(Opcional)</span>
+            </label>
+            <input
+              id="seller-nomeFantasia"
+              type="text"
+              className={s['form-input']}
+              placeholder="Nome fantasia da empresa"
+              value={formData.nomeFantasia}
+              onChange={(e) => handleInputChange('nomeFantasia', e.target.value)}
+            />
+          </div>
         </div>
-        {errors.cep && <span className="error-message">{errors.cep}</span>}
-        {!errors.cep && formData.endereco && (
-          <span className="success-message" style={{ fontSize: '12px', color: '#059669', marginTop: '4px', display: 'block' }}>
-            ✓ Endereço preenchido automaticamente
-          </span>
-        )}
+
+        {/* Row 2: CNPJ + Inscrição Estadual */}
+        <div className={`${s['form-row']} ${s['cols-2']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-cnpj">
+              CNPJ <span className="required">*</span>
+            </label>
+            <input
+              id="seller-cnpj"
+              type="text"
+              className={`${s['form-input']} ${errors.cnpj ? s['form-input-error'] : ''}`}
+              placeholder="00.000.000/0000-00"
+              value={formData.cnpj}
+              onChange={(e) => handleInputChange('cnpj', e.target.value)}
+              maxLength={18}
+            />
+            {errors.cnpj && <span className="error-message">{errors.cnpj}</span>}
+          </div>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-inscricao">
+              Inscrição Estadual <span className={s['optional']}>(Opcional)</span>
+            </label>
+            <input
+              id="seller-inscricao"
+              type="text"
+              className={`${s['form-input']} ${errors.inscricao_estadual_municipal ? s['form-input-error'] : ''}`}
+              placeholder="Inscrição estadual (opcional)"
+              value={formData.inscricao_estadual_municipal}
+              onChange={(e) => handleInputChange('inscricao_estadual_municipal', e.target.value)}
+            />
+            {errors.inscricao_estadual_municipal && <span className="error-message">{errors.inscricao_estadual_municipal}</span>}
+          </div>
+        </div>
+
+        {/* Row 3: Instagram */}
+        <div className={`${s['form-row']} ${s['cols-1']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-instagram">
+              Instagram da Loja <span className={s['optional']}>(Opcional)</span>
+            </label>
+            <input
+              id="seller-instagram"
+              type="text"
+              className={s['form-input']}
+              placeholder="@nomedalojaaqui"
+              value={formData.instagram}
+              onChange={(e) => handleInputChange('instagram', e.target.value)}
+            />
+            <p className={s['form-hint']}>O perfil da sua marca no Instagram</p>
+          </div>
+        </div>
       </div>
 
-      {/* Endereço */}
-      <div className="form-group">
-        <label className="form-label">
-          Endereço <span className="required">*</span>
-        </label>
-        <input
-          type="text"
-          className={`form-input ${errors.endereco ? s['error'] : ''}`}
-          placeholder="Rua, Avenida, etc."
-          value={formData.endereco}
-          onChange={(e) => handleInputChange('endereco', e.target.value)}
-        />
-        {errors.endereco && <span className="error-message">{errors.endereco}</span>}
+      {/* Card 2: Responsável pela Loja */}
+      <div className={s['section-card']}>
+        <h3 className={s['section-title']}>Responsável pela Loja</h3>
+
+        {/* Row 1: CPF + Telefone */}
+        <div className={`${s['form-row']} ${s['cols-2']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-cpfResponsavel">
+              CPF do Responsável <span className="required">*</span>
+            </label>
+            <input
+              id="seller-cpfResponsavel"
+              type="text"
+              className={`${s['form-input']} ${errors.cpfResponsavel ? s['form-input-error'] : ''}`}
+              placeholder="000.000.000-00"
+              value={formData.cpfResponsavel}
+              onChange={(e) => handleInputChange('cpfResponsavel', e.target.value)}
+              maxLength={14}
+            />
+            {errors.cpfResponsavel && <span className="error-message">{errors.cpfResponsavel}</span>}
+          </div>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-phone">
+              Telefone Celular <span className="required">*</span>
+            </label>
+            <input
+              id="seller-phone"
+              type="tel"
+              className={`${s['form-input']} ${errors.phone ? s['form-input-error'] : ''}`}
+              placeholder="(11) 99999-9999"
+              value={formData.phone}
+              onChange={(e) => handleInputChange('phone', e.target.value)}
+              maxLength={15}
+            />
+            {errors.phone && <span className="error-message">{errors.phone}</span>}
+          </div>
+        </div>
+
+        {/* Row 2: Data de Nascimento + spacer */}
+        <div className={`${s['form-row']} ${s['cols-2']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-birthDate">
+              Data de Nascimento <span className="required">*</span>
+            </label>
+            <input
+              id="seller-birthDate"
+              type="text"
+              className={`${s['form-input']} ${errors.birthDate ? s['form-input-error'] : ''}`}
+              placeholder="DD/MM/AAAA"
+              value={formData.birthDate}
+              onChange={(e) => handleInputChange('birthDate', e.target.value)}
+              maxLength={10}
+            />
+            {errors.birthDate && <span className="error-message">{errors.birthDate}</span>}
+            <p className={s['form-hint']}>Você deve ter pelo menos 18 anos para se cadastrar</p>
+          </div>
+          <div>{/* Grid spacer */}</div>
+        </div>
       </div>
 
-      {/* Número */}
-      <div className="form-group">
-        <label className="form-label">
-          Número <span className="required">*</span>
-        </label>
-        <input
-          type="text"
-          className={`form-input ${errors.numero ? s['error'] : ''}`}
-          placeholder="123"
-          value={formData.numero}
-          onChange={(e) => handleInputChange('numero', e.target.value)}
-        />
-        {errors.numero && <span className="error-message">{errors.numero}</span>}
+      {/* Card 3: Endereço */}
+      <div className={s['section-card']}>
+        <h3 className={s['section-title']}>Endereço</h3>
+
+        {/* Row 1: CEP com botão Buscar */}
+        <div className={`${s['form-row']} ${s['cols-1']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-cep">
+              CEP <span className="required">*</span>
+              {isLoadingCEP && <span style={{ marginLeft: '8px', fontSize: '12px', color: '#666' }}>Buscando...</span>}
+            </label>
+            <div className={s['input-with-button']}>
+              <input
+                id="seller-cep"
+                type="text"
+                className={`${s['form-input']} ${errors.cep ? s['form-input-error'] : ''}`}
+                placeholder="00000-000"
+                value={formData.cep}
+                onChange={(e) => handleInputChange('cep', e.target.value)}
+                onPaste={(e) => {
+                  const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').substring(0, 8);
+                  const formatted = pasted.length <= 5 ? pasted : `${pasted.slice(0, 5)}-${pasted.slice(5, 8)}`;
+                  e.preventDefault();
+                  handleInputChange('cep', formatted);
+                }}
+                maxLength={9}
+                disabled={isLoadingCEP}
+              />
+              <button
+                type="button"
+                className={s['btn-search']}
+                onClick={() => fetchCEP(formData.cep)}
+                disabled={isLoadingCEP || formData.cep.replace(/\D/g, '').length !== 8}
+                title="Buscar CEP manualmente (busca automática ao digitar 8 dígitos)"
+              >
+                {isLoadingCEP ? 'Buscando...' : 'Buscar'}
+              </button>
+            </div>
+            {errors.cep && <span className="error-message">{errors.cep}</span>}
+            {!errors.cep && formData.endereco && (
+              <span className="success-message" style={{ fontSize: '12px', color: '#059669', marginTop: '4px', display: 'block' }}>
+                Endereço preenchido automaticamente
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Row 2: Endereço (2fr) + Número (1fr) */}
+        <div className={`${s['form-row']} ${s['cols-2-1']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-endereco">
+              Endereço <span className="required">*</span>
+            </label>
+            <input
+              id="seller-endereco"
+              type="text"
+              className={`${s['form-input']} ${errors.endereco ? s['form-input-error'] : ''}`}
+              placeholder="Rua, Avenida, etc."
+              value={formData.endereco}
+              onChange={(e) => handleInputChange('endereco', e.target.value)}
+            />
+            {errors.endereco && <span className="error-message">{errors.endereco}</span>}
+          </div>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-numero">
+              Número <span className="required">*</span>
+            </label>
+            <input
+              id="seller-numero"
+              type="text"
+              className={`${s['form-input']} ${errors.numero ? s['form-input-error'] : ''}`}
+              placeholder="123"
+              value={formData.numero}
+              onChange={(e) => handleInputChange('numero', e.target.value)}
+            />
+            {errors.numero && <span className="error-message">{errors.numero}</span>}
+          </div>
+        </div>
+
+        {/* Row 3: Complemento */}
+        <div className={`${s['form-row']} ${s['cols-1']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-complemento">
+              Complemento <span className={s['optional']}>(Opcional)</span>
+            </label>
+            <input
+              id="seller-complemento"
+              type="text"
+              className={`${s['form-input']} ${errors.complemento ? s['form-input-error'] : ''}`}
+              placeholder="Apto, Bloco, etc. (opcional)"
+              value={formData.complemento}
+              onChange={(e) => handleInputChange('complemento', e.target.value)}
+            />
+            {errors.complemento && <span className="error-message">{errors.complemento}</span>}
+          </div>
+        </div>
       </div>
 
-      {/* Complemento */}
-      <div className="form-group">
-        <label className="form-label">
-          Complemento <span className={s['optional']}>(Opcional)</span>
-        </label>
-        <input
-          type="text"
-          className={`form-input ${errors.complemento ? s['error'] : ''}`}
-          placeholder="Apto, Bloco, etc. (opcional)"
-          value={formData.complemento}
-          onChange={(e) => handleInputChange('complemento', e.target.value)}
-        />
-        {errors.complemento && <span className="error-message">{errors.complemento}</span>}
-      </div>
-
-      {/* Instagram (opcional) */}
-      <div className="form-group">
-        <label className="form-label">
-          Instagram <span className={s['optional']}>(Opcional - uso interno)</span>
-        </label>
-        <input
-          type="text"
-          className="form-input"
-          placeholder="@seuusuario"
-          value={formData.instagram}
-          onChange={(e) => handleInputChange('instagram', e.target.value)}
-        />
-      </div>
-
-      {/* Checkbox de Termos de Uso - OBRIGATÓRIO */}
+      {/* Checkbox de Termos de Uso - OBRIGATÓRIO (fora dos cards) */}
       <div className={s['terms-checkbox-group']}>
         <input
+          id="seller-acceptedTerms"
           type="checkbox"
           checked={formData.acceptedTerms}
           onChange={(e) => {
@@ -1128,9 +1173,10 @@ export default function SellerSignUp() {
         )}
       </div>
 
-      {/* Checkbox de Política de Privacidade - OBRIGATÓRIO */}
+      {/* Checkbox de Política de Privacidade - OBRIGATÓRIO (fora dos cards) */}
       <div className={s['terms-checkbox-group']}>
         <input
+          id="seller-acceptedPrivacy"
           type="checkbox"
           checked={formData.acceptedPrivacy}
           onChange={(e) => {
@@ -1231,28 +1277,33 @@ export default function SellerSignUp() {
       <div className={s['seller-signup-content']}>
         {/* Header */}
         <div className={s['signup-header']}>
-          <button
-            type="button"
-            className={s['signup-header-back']}
-            onClick={() => navigate('/')}
-            disabled={isRegisterLoading}
-          >
-            <FiChevronLeft /> Voltar
-          </button>
-          <h1 className={s['signup-title']}>Criar Conta de Vendedor</h1>
+          <div className={s['signup-title-row']}>
+            {currentStep === 1 && (
+              <button type="button" className={s['back-arrow']} onClick={() => navigate('/')} disabled={isRegisterLoading} aria-label="Voltar">
+                <FiChevronLeft />
+              </button>
+            )}
+            <h1 className={s['signup-title']}>Criar Conta de Vendedor</h1>
+          </div>
           <p className={s['signup-subtitle']}>Etapa {currentStep} de 3</p>
         </div>
 
-        {/* Indicador de Progresso */}
-        <div className={s['progress-indicator']}>
-          {[1, 2, 3].map((step) => (
-            <div key={step} className={s['progress-step-wrapper']}>
-              <div className={`${s['progress-step']} ${step <= currentStep ? s['active'] : ''}`}>
-                {step}
-              </div>
-              {step < 3 && (
-                <div className={`${s['progress-line']} ${step < currentStep ? s['active'] : ''}`} />
-              )}
+        {/* Tab Bar Stepper */}
+        <div className={s['tab-stepper']}>
+          {[
+            { step: 1, label: 'Conta' },
+            { step: 2, label: 'Dados' },
+            { step: 3, label: 'Pagamento' },
+          ].map(({ step, label }) => (
+            <div key={step} className={`${s['tab-step']} ${
+              step < currentStep ? s['tab-step-completed'] :
+              step === currentStep ? s['tab-step-active'] :
+              s['tab-step-inactive']
+            }${step > 1 ? ` ${s['tab-step-separator']}` : ''}`}>
+              <span className={s['tab-step-circle']}>
+                {step < currentStep ? <FiCheck size={14} /> : step}
+              </span>
+              <span className={s['tab-step-label']}>{label}</span>
             </div>
           ))}
         </div>
@@ -1267,7 +1318,7 @@ export default function SellerSignUp() {
           {currentStep > 1 && (
             <button
               type="button"
-              className="btn-secondary"
+              className={s['btn-secondary']}
               onClick={prevStep}
               disabled={isRegisterLoading}
             >
@@ -1277,12 +1328,12 @@ export default function SellerSignUp() {
 
           <button
             type="button"
-            className="btn-primary"
+            className={s['btn-primary']}
             onClick={handleStepAction}
             disabled={isRegisterLoading}
           >
             {isRegisterLoading ? (
-              <>⏳ {currentStep === 1 ? 'Criando Conta' : currentStep === 2 ? 'Atualizando Dados' : 'Conectando Mercado Pago'}...</>
+              <>Processando...</>
             ) : (
               <>
                 {currentStep === 1 ? 'Criar Conta' :

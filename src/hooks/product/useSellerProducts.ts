@@ -851,9 +851,10 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         
         // Cores: serão definidas pelo inventory ativo abaixo (fonte única de verdade)
         selectedColors: [],
-        colorImages: originalProduct.color_images || [],
+        colorImages: Array.isArray(originalProduct.color_images) ? originalProduct.color_images : [],
+        colorImageOrder: originalProduct.color_images && !Array.isArray(originalProduct.color_images) && typeof originalProduct.color_images === 'object' ? originalProduct.color_images : undefined,
         colorVariants: originalProduct.color_variants || [],
-        
+
         // Envio - Agrupar em shippingData para o ShippingStep
         shippingData: {
           weight: convertedWeight,
@@ -1288,9 +1289,10 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         // color_data pode vir como JSON string ou array
         // Cores: serão definidas pelo inventory ativo abaixo (mesma lógica da edição)
         selectedColors: [],
-        colorImages: originalProduct.color_images || [],
+        colorImages: Array.isArray(originalProduct.color_images) ? originalProduct.color_images : [],
+        colorImageOrder: originalProduct.color_images && !Array.isArray(originalProduct.color_images) && typeof originalProduct.color_images === 'object' ? originalProduct.color_images : undefined,
         colorVariants: originalProduct.color_variants || [],
-        
+
         // Envio - Agrupar em shippingData para o ShippingStep (mesma lógica da edição)
         shippingData: {
           weight: convertedWeight,

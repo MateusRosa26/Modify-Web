@@ -6,12 +6,14 @@ import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } 
 import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
 import { usePublicStore } from '@hooks/store/use-public-store';
 import { usePublicStoreSections } from '@hooks/store/use-public-store-sections';
+import { usePublicCoupons } from '@hooks/coupons/use-public-coupons';
+import { StoreCouponsModal } from '@components/coupons/StoreCouponsModal';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
-import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2 } from 'react-icons/fi';
+import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2, FiHeart } from 'react-icons/fi';
 import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
@@ -155,6 +157,7 @@ export const StorePage: React.FC = () => {
   const [isFollowing, setIsFollowing] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [isCouponsModalOpen, setIsCouponsModalOpen] = useState(false);
   const shareMenuRef = useRef<HTMLDivElement>(null);
   const [sectionFilteredCounts, setSectionFilteredCounts] = useState<Record<string, number>>({});
   const { trackStoreView } = useAnalyticsUnified();
@@ -162,7 +165,7 @@ export const StorePage: React.FC = () => {
 
   const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
-
+  const { sellerCoupons: storeSellerCoupons, platformCoupons: storePlatformCoupons, count: couponsCount } = usePublicCoupons(store?.id ?? null);
 
   // Fecha o menu ao clicar fora ou pressionar ESC
   useEffect(() => {
@@ -188,7 +191,7 @@ export const StorePage: React.FC = () => {
     if (isTouchDevice && navigator.share) {
       const url = window.location.href;
       const title = store?.brand_name || 'Loja';
-      const text = `Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`;
+      const text = `Confira a loja ${store?.brand_name || ''} na Modify!`;
       try {
         await navigator.share({ title, text, url });
       } catch (err) {
@@ -218,7 +221,9 @@ export const StorePage: React.FC = () => {
   const storeDescription = store?.bio
     ? `${store.bio.substring(0, 150)}...`
     : `Conheça ${brandName} no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.`;
-  const storeImage = store?.cover_image || store?.profile_image;
+  // Só usar cover_image como og:image — profile_image (logo) pode ser PNG transparente
+  // e fica invisível no dark mode do WhatsApp/redes sociais
+  const storeImage = store?.cover_image || undefined;
 
   const showStoreNotFound = !isLoadingStore && (!store || !store.is_active || !store.is_accepting_orders);
   const seoData = usePageSEO({
@@ -226,7 +231,7 @@ export const StorePage: React.FC = () => {
     description: storeDescription,
     keywords: KEYWORDS_BY_PAGE.store,
     canonical: `/store/${id}`,
-    image: storeImage != null ? storeImage : undefined,
+    image: storeImage,
     noIndex: showStoreNotFound,
   });
 
@@ -234,7 +239,7 @@ export const StorePage: React.FC = () => {
   const storeSchema = store ? createLocalBusinessSchema(
     store.brand_name ?? 'Loja',
     `${BASE_URL}/store/${id}`,
-    storeImage != null ? storeImage : undefined,
+    storeImage,
     store.bio || storeDescription,
     (store.average_rating && store.total_reviews) ? { value: store.average_rating, count: store.total_reviews } : undefined
   ) : null;
@@ -473,12 +478,23 @@ export const StorePage: React.FC = () => {
             {/* CTAs + Busca — coluna à direita, dentro do card de info */}
             <div className={s['store-info-actions']}>
               <div className={s['store-info-actions-btns']}>
+              {couponsCount > 0 && (
+                <button
+                  className={`${s['store-action-btn']} ${s['store-action-btn--coupons']}`}
+                  onClick={() => setIsCouponsModalOpen(true)}
+                  aria-label={`Ver ${couponsCount} cupons disponíveis`}
+                >
+                  Cupons
+                </button>
+              )}
               <button
                 className={`${s['store-action-btn']} ${s['store-action-btn--follow']}${isFollowing ? ` ${s['is-following']}` : ''}`}
                 onClick={() => setIsFollowing(prev => !prev)}
+                aria-label={isFollowing ? 'Deixar de seguir' : 'Seguir loja'}
                 aria-pressed={isFollowing}
               >
-                {isFollowing ? 'Seguindo' : 'Seguir'}
+                <FiHeart size={14} className={s['btn-icon-mobile']} fill={isFollowing ? 'currentColor' : 'none'} />
+                <span className={s['btn-text-desktop']}>{isFollowing ? 'Seguindo' : 'Seguir'}</span>
               </button>
               <div className={s['store-share-container']} ref={shareMenuRef}>
                 <button
@@ -494,7 +510,7 @@ export const StorePage: React.FC = () => {
                   <div className={s['store-share-menu']} role="menu">
                     {(() => {
                       const url = encodeURIComponent(window.location.href);
-                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify! Moda independente brasileira`);
+                      const text = encodeURIComponent(`Confira a loja ${store?.brand_name || ''} na Modify!`);
                       return (
                         <>
                           <a
@@ -795,6 +811,13 @@ export const StorePage: React.FC = () => {
         isOpen={isReviewsModalOpen}
         onClose={() => setIsReviewsModalOpen(false)}
         sellerId={store?.id || null}
+      />
+      <StoreCouponsModal
+        isOpen={isCouponsModalOpen}
+        onClose={() => setIsCouponsModalOpen(false)}
+        sellerCoupons={storeSellerCoupons}
+        platformCoupons={storePlatformCoupons}
+        storeName={displayName}
       />
     </div>
     </>

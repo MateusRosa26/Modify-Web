@@ -1,0 +1,339 @@
+/* ============================================================
+   CheckoutSummaryPanel — sidebar & collapsible modes
+   ============================================================ */
+
+/* ----- Sidebar card ----- */
+.sidebar-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px 24px;
+  position: sticky;
+  top: 24px;
+}
+
+.sidebar-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #171717;
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* ----- Items list ----- */
+.items-list {
+  list-style: none;
+  margin: 0 0 8px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.item-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: #f3f4f6;
+}
+
+.item-details {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #171717;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-meta {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.item-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: #171717;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ----- Edit cart link ----- */
+.edit-cart-link {
+  display: inline-block;
+  margin: 8px 0 0 0;
+  font-size: 12px;
+  color: #E6A57E;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.edit-cart-link:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+/* ----- Divider ----- */
+.divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 14px 0;
+}
+
+/* ----- Totals ----- */
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.totals-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.free-shipping {
+  color: #10B981;
+  font-weight: 500;
+}
+
+.discount-row {
+  color: #10B981;
+  font-weight: 500;
+}
+
+/* ----- Coupon area ----- */
+.coupon-area {
+  margin-top: 2px;
+}
+
+.coupon-trigger {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 13px;
+  color: #E6A57E;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: opacity 0.15s;
+}
+
+.coupon-trigger:hover {
+  opacity: 0.75;
+}
+
+.coupon-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.coupon-input {
+  flex: 1;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: #171717;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.coupon-input:focus {
+  border-color: #E6A57E;
+}
+
+.coupon-apply-btn {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #2B2B2B;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.coupon-apply-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.coupon-apply-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.coupon-error {
+  margin: 6px 0 0 0;
+  font-size: 12px;
+  color: #ef4444;
+}
+
+/* Applied coupon state */
+.coupon-applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.coupon-applied-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coupon-applied-code {
+  font-size: 13px;
+  font-weight: 700;
+  color: #15803d;
+  letter-spacing: 0.03em;
+}
+
+.coupon-applied-discount {
+  font-size: 12px;
+  color: #16a34a;
+}
+
+.coupon-remove-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12px;
+  color: #6b7280;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.coupon-remove-btn:hover {
+  color: #171717;
+}
+
+/* ----- Total final ----- */
+.total-final {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.total-final-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.total-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
+}
+
+.total-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #171717;
+}
+
+.installment-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7280;
+  text-align: right;
+}
+
+/* ============================================================
+   Collapsible (mobile) mode
+   ============================================================ */
+.collapsible-wrapper {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.collapsible-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  gap: 8px;
+}
+
+.collapsible-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #E6A57E;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.collapsible-total {
+  font-size: 16px;
+  font-weight: 700;
+  color: #171717;
+}
+
+.collapsible-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 14px;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 768px) {
+  .sidebar-card {
+    padding: 14px 16px;
+  }
+
+  .total-value {
+    font-size: 18px;
+  }
+}

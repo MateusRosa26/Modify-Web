@@ -132,7 +132,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
         },
         {
           id: 'store-sections',
-          label: 'SEÇÕES',
+          label: 'Seções',
           icon: <FiGrid size={20} />,
           path: '/seller/store-sections'
         },

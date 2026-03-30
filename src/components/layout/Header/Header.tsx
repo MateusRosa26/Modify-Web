@@ -540,6 +540,40 @@ export const Header: React.FC = () => {
             )}
             </div>
 
+            {/* Ícones mobile — visíveis apenas em ≤1024px (ao lado do hamburguer) */}
+            <div className={s['header-mobile-icons']}>
+              <Link
+                to={user ? '/wishlist' : '#'}
+                className={s['header-mobile-icon-btn']}
+                onClick={e => { if (!user) { e.preventDefault(); openLoginModal('/wishlist'); } }}
+                aria-label="Favoritos"
+              >
+                {wishlistCount > 0 ? (
+                  <FiHeart size={22} fill="#e6a57e" stroke="#e6a57e" />
+                ) : (
+                  <FiHeart size={22} />
+                )}
+                {wishlistCount > 0 && (
+                  <span className={`${s['header-cta-badge']} ${s['header-cta-badge--peach']}`}>
+                    {wishlistCount > 99 ? '99+' : wishlistCount}
+                  </span>
+                )}
+              </Link>
+              <button
+                type="button"
+                className={s['header-mobile-icon-btn']}
+                onClick={() => setIsCartOpen(true)}
+                aria-label="Carrinho"
+              >
+                <FiShoppingBag size={22} />
+                {totalItems > 0 && (
+                  <span className={`${s['header-cta-badge']} ${s['header-cta-badge--peach']}`}>
+                    {totalItems > 99 ? '99+' : totalItems}
+                  </span>
+                )}
+              </button>
+            </div>
+
             {/* Hamburguer — visível apenas em ≤1024px */}
             <button
               type="button"

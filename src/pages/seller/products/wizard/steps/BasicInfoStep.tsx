@@ -85,7 +85,7 @@ export const BasicInfoStep: React.FC<StepProps> = ({
         {/* Descrição */}
         <div className="form-group full-width">
           <label htmlFor="description" className="form-label">
-            Descrição * <span style={{ color: '#718096', fontSize: '14px', fontWeight: 'normal' }}>(máximo 500 caracteres)</span>
+            Descrição <span style={{ color: '#718096', fontSize: '14px', fontWeight: 'normal' }}>(máximo 500 caracteres)</span>
           </label>
           <textarea
             id="description"
@@ -95,10 +95,9 @@ export const BasicInfoStep: React.FC<StepProps> = ({
             placeholder="Descreva detalhadamente seu produto, conte sobre tecido, caimento e inspiração da peça!"
             rows={4}
             maxLength={500}
-            required
           />
           <div style={{ textAlign: 'right', fontSize: '12px', color: '#718096', marginTop: '4px' }}>
-            {(data.description || '').length}/500 caracteres {(data.description || '').trim().length > 0 && (data.description || '').trim().length < 10 && <span style={{ color: '#e53e3e' }}>(mín. 10)</span>}
+            {(data.description || '').length}/500 caracteres
           </div>
           {errors.description && (
             <div className="form-error">{errors.description.join(', ')}</div>
