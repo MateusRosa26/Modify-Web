@@ -8,7 +8,6 @@ import { LoginModal } from '@components/auth/LoginModal';
 import { Footer } from '@components/layout/Footer';
 import { supabase } from '@lib/supabase';
 import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
-import bannerImage from '@assets/Logos/Banner primeira compra VF (1).png';
 import clothingInMovementImage from '@assets/clothing-in-movement.webp';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 
@@ -306,7 +305,7 @@ export const HomePage = () => {
             <div className="hero-visual">
               <div className="hero-image">
                 <img 
-                  src={bannerImage} 
+                  src={clothingInMovementImage}
                   alt="Araras de roupas de marcas brasileiras independentes disponíveis na Modify - marketplace de moda autoral" 
                   className="hero-image-real"
                   loading="eager"

@@ -11,7 +11,6 @@ import { buildProductUrl, buildStoreUrl, genderToSlug } from '@utils/url';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
-import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import type { StoreBannerItem } from '@hooks/store/use-store-banners';
 import { Tooltip } from '@components/common/Tooltip';
@@ -96,21 +95,11 @@ export const ExploreStoresPage: React.FC = () => {
     <>
       <PageHelmet seoData={seoData} />
       <div className={s['explore-stores-page']}>
-        <div className={s['explore-stores-banner']}>
-        {storeBanners.length > 0 ? (
-          <SellerBannerCarousel banners={storeBanners} />
-        ) : (
-          <img
-            src={bannerVitrine}
-            alt=""
-            aria-hidden="true"
-            className={s['explore-stores-banner-img']}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
+        {storeBanners.length > 0 && (
+          <div className={s['explore-stores-banner']}>
+            <SellerBannerCarousel banners={storeBanners} />
+          </div>
         )}
-      </div>
 
       <main className={s['explore-stores-main']}>
         {/* H1 visualmente oculto para SEO */}

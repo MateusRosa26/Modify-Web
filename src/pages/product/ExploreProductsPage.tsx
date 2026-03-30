@@ -15,7 +15,6 @@ import { useProductsExplore } from '@hooks/product/use-products-explore';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createCollectionPageSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
-import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
 import { useStoreBanners } from '@hooks/store/use-store-banners';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import s from './ExploreProductsPage.module.css';
@@ -392,18 +391,11 @@ export const ExploreProductsPage: React.FC = () => {
             Explorar Roupas e Moda Independente Brasileira
           </h1>
 
-          <div className={s['explore-products-banner']}>
-            {productPageBanners.length > 0 ? (
+          {productPageBanners.length > 0 && (
+            <div className={s['explore-products-banner']}>
               <SellerBannerCarousel banners={productPageBanners} />
-            ) : (
-              <img
-                src={bannerVitrine}
-                alt=""
-                aria-hidden="true"
-                className={s['explore-products-banner-img']}
-              />
-            )}
-          </div>
+            </div>
+          )}
 
         <div className={`${s['explore-products-container']} ${s['explore-products-container--below-banner']}`}>
           <div className={s['explore-products-layout']}>
