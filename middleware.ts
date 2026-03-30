@@ -10,8 +10,10 @@ const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`;
 const GENDER_TO_SLUG: Record<string, string> = {
   FEMININO: 'moda-feminina',
   MASCULINO: 'moda-masculina',
-  UNISEX: 'moda-unisex',
+  UNISEX: 'moda',
 };
+
+const GENDER_SLUGS = ['moda', 'moda-feminina', 'moda-masculina', 'moda-unisex'];
 
 function escapeHtml(str: string): string {
   return str
@@ -252,19 +254,37 @@ function handleStoreCrawler(store: any, canonicalUrl: string): Response {
   );
 }
 
+// ─── Matchers para URLs novas ──────────────────────────────────────
+// Produto novo: /:gender/:category/:subcategory/:productSlug (slug termina com -shortid hex 8 chars)
+function matchNewProductUrl(pathname: string): string | null {
+  const parts = pathname.split('/').filter(Boolean);
+  if (parts.length !== 4) return null;
+  if (!GENDER_SLUGS.includes(parts[0])) return null;
+  const productSlug = parts[3];
+  const shortIdMatch = productSlug.match(/-([a-f0-9]{8})$/);
+  return shortIdMatch ? shortIdMatch[1] : null;
+}
+
+// Loja nova: /loja/:slug
+function matchNewStoreUrl(pathname: string): string | null {
+  const match = pathname.match(/^\/loja\/([^/]+)$/);
+  return match ? match[1] : null;
+}
+
 // ─── Main middleware ────────────────────────────────────────────────
 export default async function middleware(request: Request): Promise<Response> {
   const url = new URL(request.url);
 
-  const storeMatch = url.pathname.match(/^\/store\/([^/]+)$/);
-  const productMatch = url.pathname.match(/^\/product\/([^/]+)$/);
+  // URLs antigas (redirect 301)
+  const oldStoreMatch = url.pathname.match(/^\/store\/([^/]+)$/);
+  const oldProductMatch = url.pathname.match(/^\/product\/([^/]+)$/);
 
-  if (!storeMatch && !productMatch) return next();
+  // URLs novas (OG tags para crawlers)
+  const newProductShortId = !oldStoreMatch && !oldProductMatch ? matchNewProductUrl(url.pathname) : null;
+  const newStoreSlug = !oldStoreMatch && !oldProductMatch ? matchNewStoreUrl(url.pathname) : null;
 
-  const id = (storeMatch?.[1] || productMatch?.[1])!;
-
-  // Rejeita IDs malformados
-  if (id.length > 100 || !/^[a-zA-Z0-9_-]+$/.test(id)) return next();
+  const hasMatch = oldStoreMatch || oldProductMatch || newProductShortId || newStoreSlug;
+  if (!hasMatch) return next();
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
@@ -274,40 +294,49 @@ export default async function middleware(request: Request): Promise<Response> {
   const ua = request.headers.get('user-agent') ?? '';
   const isCrawler = CRAWLER_UA.test(ua);
 
+  // URLs novas: só interceptar crawlers (usuarios normais usam a SPA)
+  if ((newProductShortId || newStoreSlug) && !isCrawler) return next();
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
 
   try {
-    if (productMatch) {
+    // ── URLs antigas: redirect 301 ──
+    if (oldProductMatch) {
+      const id = oldProductMatch[1];
+      if (id.length > 100 || !/^[a-zA-Z0-9_-]+$/.test(id)) return next();
       const resolved = await resolveProductNewUrl(id, supabaseUrl, supabaseKey, controller.signal);
       if (!resolved) return next();
 
-      // Crawlers: servir OG HTML com URL canonica nova
       if (isCrawler && resolved.product) {
-        return await handleProductCrawler(
-          resolved.product,
-          resolved.newUrl,
-          supabaseUrl,
-          supabaseKey,
-          controller.signal
-        );
+        return await handleProductCrawler(resolved.product, resolved.newUrl, supabaseUrl, supabaseKey, controller.signal);
       }
-
-      // Usuarios normais: redirect 301 para URL nova
       return Response.redirect(resolved.newUrl, 301);
     }
 
-    if (storeMatch) {
+    if (oldStoreMatch) {
+      const id = oldStoreMatch[1];
+      if (id.length > 100 || !/^[a-zA-Z0-9_-]+$/.test(id)) return next();
       const resolved = await resolveStoreNewUrl(id, supabaseUrl, supabaseKey, controller.signal);
       if (!resolved) return next();
 
-      // Crawlers: servir OG HTML (se temos dados da loja)
       if (isCrawler && resolved.store) {
         return handleStoreCrawler(resolved.store, resolved.newUrl);
       }
-
-      // Usuarios normais (ou crawlers sem dados): redirect 301
       return Response.redirect(resolved.newUrl, 301);
+    }
+
+    // ── URLs novas: OG tags para crawlers ──
+    if (newProductShortId) {
+      const resolved = await resolveProductNewUrl(newProductShortId, supabaseUrl, supabaseKey, controller.signal);
+      if (!resolved?.product) return next();
+      return await handleProductCrawler(resolved.product, `${BASE_URL}${url.pathname}`, supabaseUrl, supabaseKey, controller.signal);
+    }
+
+    if (newStoreSlug) {
+      const resolved = await resolveStoreNewUrl(newStoreSlug, supabaseUrl, supabaseKey, controller.signal);
+      if (!resolved?.store) return next();
+      return handleStoreCrawler(resolved.store, `${BASE_URL}${url.pathname}`);
     }
   } catch (err) {
     console.error(`[middleware] Error handling ${url.pathname}:`, err);
@@ -319,5 +348,13 @@ export default async function middleware(request: Request): Promise<Response> {
 }
 
 export const config = {
-  matcher: ['/store/:path*', '/product/:path*'],
+  matcher: [
+    '/store/:path*',
+    '/product/:path*',
+    '/loja/:path*',
+    '/moda/:path*',
+    '/moda-feminina/:path*',
+    '/moda-masculina/:path*',
+    '/moda-unisex/:path*',
+  ],
 };
