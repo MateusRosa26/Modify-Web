@@ -40,12 +40,9 @@ interface Brand {
 export const MarketplaceNavigation: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
-
   // Active states derivados da URL — sem estado manual
   const isRecomendadosActive = location.pathname === ROUTES.TRENDS;
   const isPromocoesActive    = location.pathname === ROUTES.PROMOTIONS;
-  const isNovidadesActive    = location.pathname === ROUTES.NEWS;
   const isMasculinoActive    = location.pathname.startsWith('/moda-masculina');
   const isFemininoActive     = location.pathname.startsWith('/moda-feminina');
   const isCategoriasActive   = location.pathname.startsWith('/moda/') || location.pathname === '/moda';
