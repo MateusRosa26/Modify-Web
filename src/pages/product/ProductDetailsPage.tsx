@@ -10,7 +10,7 @@ import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { useBreadcrumbs } from '@hooks/use-breadcrumbs';
 import { Breadcrumb } from '@components/ui/Breadcrumb';
 import { formatCurrency } from '@utils/formatters';
-import { buildStoreUrl, buildProductUrl, extractShortId, genderToSlug, slugToGender, isGenderSlug } from '@utils/url';
+import { buildStoreUrl, buildProductUrl, extractShortId, genderToSlug, slugToGender } from '@utils/url';
 import { ROUTES } from '@constants/routes';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -165,11 +165,11 @@ export const ProductDetailsPage: React.FC = () => {
   // Canonical URL usando a nova estrutura /{gender}/{category}/{subcategory}/{slug}-{shortid}
   const productCanonicalPath = product
     ? buildProductUrl(
-        product.gender ? genderToSlug(product.gender) : 'moda-feminina',
+        product.gender ? genderToSlug(product.gender as any) : 'moda-feminina',
         product.categories?.slug || 'categoria',
         product.subcategories?.slug || 'subcategoria',
         product.slug || product.id,
-        product.short_id || product.id.slice(0, 8)
+        (product as any).short_id || product.id.slice(0, 8)
       )
     : buildProductUrl(
         genderSlug || 'moda-feminina',

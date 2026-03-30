@@ -898,7 +898,6 @@ const StoreSection = memo<StoreSectionProps>(({
   filters,
   isExpanded,
   onToggleExpand,
-  onProductClick,
   onFilteredCount,
   initialLimit,
   headerControls
@@ -1052,10 +1051,6 @@ const StoreSection = memo<StoreSectionProps>(({
               price: product.price,
               sale_price: product.sale_price,
               slug: product.slug || undefined,
-              short_id: (product as any).short_id ?? undefined,
-              gender: (product as any).gender ?? undefined,
-              categories: (product as any).categories ?? undefined,
-              subcategories: (product as any).subcategories ?? undefined,
               discount_value: product.discount_value,
               color_data: product.color_data ?? undefined,
               color_swatches: product.color_swatches,
@@ -1068,6 +1063,12 @@ const StoreSection = memo<StoreSectionProps>(({
                 id: sellerId,
                 brand_name: brandName ?? null,
               },
+              ...({
+                short_id: (product as any).short_id,
+                gender: (product as any).gender,
+                categories: (product as any).categories,
+                subcategories: (product as any).subcategories,
+              } as any),
             }}
             hideSellerLink
           />

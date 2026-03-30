@@ -60,6 +60,7 @@ export const ExploreStoresPage: React.FC = () => {
       .map((s) => ({
         imageUrl: s.cover_image!,
         storeId: s.id,
+        storeSlug: s.slug ?? null,
         brandName: s.brand_name ?? 'Loja',
         profileImage: s.profile_image ?? null,
       }));

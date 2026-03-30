@@ -13,7 +13,7 @@ export interface AdminProduct {
   created_at: string;
   seller_id: string | null;
   seller_store?: { brand_name: string | null } | null;
-  categories?: { slug: string | null } | null;
+  categories?: { slug: string | null; gender?: string | null } | null;
   subcategories?: { slug: string | null } | null;
 }
 

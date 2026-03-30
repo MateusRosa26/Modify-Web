@@ -7,7 +7,7 @@ import {
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import { slugToGender, isGenderSlug, ALL_GENDERS_SLUG } from '@utils/url';
+import { slugToGender, ALL_GENDERS_SLUG } from '@utils/url';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
