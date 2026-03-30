@@ -241,7 +241,8 @@ function handleStoreCrawler(store: any, canonicalUrl: string): Response {
     ? store.bio.substring(0, 160)
     : 'Conheça esta loja no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.';
 
-  const image = store?.profile_image || store?.cover_image || DEFAULT_IMAGE;
+  // Priorizar cover_image (banner com fundo) sobre profile_image (logo que pode ser PNG transparente)
+  const image = store?.cover_image || store?.profile_image || DEFAULT_IMAGE;
 
   return new Response(
     buildOGHtml({ title, description, image, url: canonicalUrl }),
