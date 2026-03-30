@@ -15,6 +15,7 @@ export type HomepageProduct = {
   favorites_count?: number;
   total_favorites_count?: number;
   slug?: string;
+  short_id?: string | null;
   seller_id: string;
   category_id?: string;
   color_data?: string[] | { colors?: string[] } | null;
@@ -35,11 +36,16 @@ export type HomepageProduct = {
     brand_name: string | null;
     profile_image: string | null;
   };
-  category?: {
+  categories?: {
     id: string;
     name: string;
     slug: string;
-  };
+  } | null;
+  subcategories?: {
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
   /** Cores com hex (preenchido após resolver color_data). */
   color_swatches?: Array<{ name: string; hexCode: string }>;
 };
@@ -75,6 +81,7 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
           favorites_count,
           total_favorites_count,
           slug,
+          short_id,
           seller_id,
           category_id,
           subcategory_id,
@@ -96,7 +103,12 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
             brand_name,
             profile_image
           ),
-          product_categories!category_id(
+          categories:category_id(
+            id,
+            name,
+            slug
+          ),
+          subcategories:product_subcategories!subcategory_id(
             id,
             name,
             slug

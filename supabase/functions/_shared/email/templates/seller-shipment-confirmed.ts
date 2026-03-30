@@ -18,7 +18,7 @@ export interface SellerShipmentConfirmedData {
 export function sellerShipmentConfirmedTemplate(data: SellerShipmentConfirmedData): EmailTemplate {
   const { nome_seller, numero_pedido, codigo_rastreio, previsao_entrega, orderUrl } = data;
 
-  const rawUrl = orderUrl || `${APP_URL}/seller/orders`;
+  const rawUrl = orderUrl || `${APP_URL}/vendedor/pedidos`;
   const url = sanitizeUrl(rawUrl);
 
   const infoGrid = buildInfoGrid([

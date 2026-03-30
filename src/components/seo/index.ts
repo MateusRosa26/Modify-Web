@@ -6,7 +6,9 @@ export {
   createWebSiteSchema, 
   createProductSchema, 
   createLocalBusinessSchema,
-  createBreadcrumbSchema 
+  createBreadcrumbSchema,
+  createCollectionPageSchema,
+  createFAQPageSchema
 } from './StructuredData';
 export type { 
   OrganizationSchema, 

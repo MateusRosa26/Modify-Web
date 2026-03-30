@@ -47,9 +47,9 @@ export const BlogPostPage: React.FC = () => {
       '@id': `${BASE_URL}/blog/${post.slug}`,
     },
     author: {
-      '@type': 'Organization',
-      name: 'Modify',
-      url: BASE_URL,
+      '@type': 'Person',
+      name: post.author || 'Equipe Modify',
+      url: `${BASE_URL}/blog`,
     },
     datePublished: post.date,
     dateModified: post.updated || post.date,

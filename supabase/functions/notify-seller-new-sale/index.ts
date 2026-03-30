@@ -154,7 +154,7 @@ Deno.serve(async (req: Request) => {
 
     console.log('[notify-seller-new-sale] Itens encontrados:', items.length);
 
-    const orderUrl = `${APP_URL.replace(/\/$/, '')}/seller/orders?orderId=${order.id}`;
+    const orderUrl = `${APP_URL.replace(/\/$/, '')}/vendedor/pedidos?orderId=${order.id}`;
 
     // S6: Email para o vendedor
     const s6 = sellerNewSaleTemplate({

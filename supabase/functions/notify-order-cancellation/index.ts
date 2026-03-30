@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
       const { data: { user: sellerUser } } = await supabase.auth.admin.getUserById(seller.user_id);
       if (sellerUser?.email) {
         const nome_seller = sellerUser.user_metadata?.name || sellerUser.email?.split('@')[0] || 'Vendedor';
-        const orderUrl = `${APP_URL.replace(/\/$/, '')}/seller/orders?orderId=${order.id}`;
+        const orderUrl = `${APP_URL.replace(/\/$/, '')}/vendedor/pedidos?orderId=${order.id}`;
         const s13 = sellerOrderCancellationTemplate({
           nome_seller,
           numero_pedido: order.order_number,

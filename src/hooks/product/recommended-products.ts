@@ -41,6 +41,7 @@ const PRODUCT_SELECT = `
   price,
   sale_price,
   slug,
+  short_id,
   discount_value,
   gender,
   category_id,
@@ -49,6 +50,8 @@ const PRODUCT_SELECT = `
   views_count,
   sales_count,
   total_stock,
+  categories:category_id(slug),
+  subcategories:product_subcategories!subcategory_id(slug),
   images:product_images(id, image, alt_text, is_primary, order),
   seller:seller_profiles(id, brand_name, profile_image)
 `;

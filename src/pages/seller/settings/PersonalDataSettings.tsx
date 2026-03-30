@@ -452,7 +452,7 @@ export const PersonalDataSettings: React.FC = () => {
         <div className={s['personal-data-header']}>
           <button 
             className="btn-back"
-            onClick={() => navigate('/area-do-vendedor')}
+            onClick={() => navigate('/vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>

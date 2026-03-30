@@ -10,7 +10,7 @@ import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { useStoreBanners } from '@hooks/store/use-store-banners';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import { ROUTES } from '@constants/routes';
-import { buildProductUrl, buildStoreUrl } from '@utils/url';
+import { buildProductUrl, buildStoreUrl, genderToSlug } from '@utils/url';
 // Ícones SVG das categorias
 import iconVestidos from '@assets/Icons/Categorias/Vestidos.svg?url';
 import iconSaias from '@assets/Icons/Categorias/Saias.svg?url';
@@ -89,9 +89,9 @@ export const MarketplacePage = () => {
 
   const handleProductClick = (productId: string, slug?: string, product?: any) => {
     const url = buildProductUrl(
-      (product as any)?.gender ? (product as any).gender : '',
-      (product as any)?.categories?.slug ?? '',
-      (product as any)?.subcategories?.slug ?? '',
+      (product as any)?.gender ? genderToSlug((product as any).gender) : 'moda-feminina',
+      (product as any)?.categories?.slug || 'categoria',
+      (product as any)?.subcategories?.slug || 'subcategoria',
       slug ?? productId,
       (product as any)?.short_id ?? ''
     );

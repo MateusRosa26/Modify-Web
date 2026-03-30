@@ -21,7 +21,7 @@ function getCorsHeaders() {
   };
 }
 
-const EXPLORE_NEWEST = '/explore/products?sort=newest';
+const EXPLORE_NEWEST = '/novidades';
 
 const MS_45_DAYS = 45 * 24 * 60 * 60 * 1000;
 const MS_46_DAYS = 46 * 24 * 60 * 60 * 1000;

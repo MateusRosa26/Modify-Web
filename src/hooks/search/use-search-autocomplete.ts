@@ -57,6 +57,10 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
         price,
         sale_price,
         slug,
+        short_id,
+        gender,
+        categories:category_id(slug),
+        subcategories:product_subcategories!subcategory_id(slug),
         seller:seller_profiles!seller_id(brand_name),
         images:product_images(image, is_primary)
       `)

@@ -289,7 +289,7 @@ export const InventoryManagement: React.FC = () => {
       <div className={s['inventory-header']}>
           <button 
             className="btn-back"
-            onClick={() => navigate('/area-do-vendedor')}
+            onClick={() => navigate('/vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>

@@ -153,7 +153,7 @@ export const TestAuth: React.FC = () => {
           
           <button 
             type="button"
-            onClick={() => navigate('/seller/signup')}
+            onClick={() => navigate('/vender')}
             className="auth-btn auth-btn-outline"
           >
             Cadastrar como Vendedor

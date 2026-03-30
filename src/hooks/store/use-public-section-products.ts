@@ -57,11 +57,14 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             price,
             sale_price,
             slug,
+            short_id,
             discount_type,
             discount_value,
             category_id,
             subcategory_id,
             gender,
+            categories:category_id(slug),
+            subcategories:product_subcategories!subcategory_id(slug),
             size_data,
             color_data,
             status,
@@ -90,11 +93,14 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             price: item.product.price,
             sale_price: item.product.sale_price,
             slug: item.product.slug,
+            short_id: item.product.short_id ?? null,
             discount_type: item.product.discount_type,
             discount_value: item.product.discount_value,
             category_id: item.product.category_id ?? null,
             subcategory_id: item.product.subcategory_id ?? null,
             gender: item.product.gender ?? null,
+            categories: item.product.categories ?? null,
+            subcategories: item.product.subcategories ?? null,
             size_data: Array.isArray(item.product.size_data) ? item.product.size_data : null,
             quality: (() => {
               const pq = item.product.quality;
@@ -141,8 +147,10 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             let fallbackQuery = supabase
               .from('products')
               .select(`
-                id, name, price, sale_price, slug, discount_type, discount_value,
+                id, name, price, sale_price, slug, short_id, discount_type, discount_value,
                 category_id, subcategory_id, gender, size_data, color_data, status, created_at,
+                categories:category_id(slug),
+                subcategories:product_subcategories!subcategory_id(slug),
                 quality:product_quality(id, fabric_id, quality_level_id),
                 product_images(id, image, alt_text, is_primary, order)
               `)
@@ -162,11 +170,14 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
               price: product.price,
               sale_price: product.sale_price,
               slug: product.slug,
+              short_id: product.short_id ?? null,
               discount_type: product.discount_type,
               discount_value: product.discount_value,
               category_id: product.category_id ?? null,
               subcategory_id: product.subcategory_id ?? null,
               gender: product.gender ?? null,
+              categories: product.categories ?? null,
+              subcategories: product.subcategories ?? null,
               size_data: Array.isArray(product.size_data) ? product.size_data : null,
               quality: Array.isArray(product.quality) ? product.quality : (product.quality ? [product.quality] : []),
               color_data: product.color_data ?? null,
@@ -233,6 +244,7 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             price,
             sale_price,
             slug,
+            short_id,
             discount_type,
             discount_value,
             category_id,
@@ -242,6 +254,8 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
             color_data,
             status,
             created_at,
+            categories:category_id(slug),
+            subcategories:product_subcategories!subcategory_id(slug),
             quality:product_quality(id, fabric_id, quality_level_id),
             product_images(
               id,
@@ -285,11 +299,14 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           price: product.price,
           sale_price: product.sale_price,
           slug: product.slug,
+          short_id: (product as any).short_id ?? null,
           discount_type: product.discount_type,
           discount_value: product.discount_value,
           category_id: product.category_id ?? null,
           subcategory_id: product.subcategory_id ?? null,
           gender: product.gender ?? null,
+          categories: (product as any).categories ?? null,
+          subcategories: (product as any).subcategories ?? null,
           size_data: Array.isArray(product.size_data) ? product.size_data : null,
           quality: (() => {
             const pq = product.quality;

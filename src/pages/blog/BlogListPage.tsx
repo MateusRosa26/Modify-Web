@@ -14,7 +14,6 @@ import s from './BlogListPage.module.css';
 export const BlogListPage: React.FC = () => {
   const { data: blogIndex, isLoading, error } = useBlogPosts();
   useBlogListMeta();
-
   // Structured Data JSON-LD para Blog/CollectionPage
   const structuredData = {
     '@context': 'https://schema.org',

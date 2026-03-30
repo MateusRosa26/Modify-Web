@@ -7,7 +7,7 @@ import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { formatCurrency } from '@utils/formatters';
-import { buildProductUrl, buildStoreUrl } from '@utils/url';
+import { buildProductUrl, buildStoreUrl, genderToSlug } from '@utils/url';
 import { AiOutlineStar } from 'react-icons/ai';
 import { FiHeart } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
@@ -36,7 +36,7 @@ export const ExploreStoresPage: React.FC = () => {
     title: 'Lojas e Marcas de Roupa Independentes | Modify',
     description: 'Descubra marcas de moda autoral brasileira. Lojas verificadas com transparência em materiais e processos. Encontre seu próximo estilo favorito.',
     keywords: KEYWORDS_BY_PAGE.explore,
-    canonical: '/explore/stores',
+    canonical: '/lojas',
   });
 
   // Sincronizar filtros com a URL quando ?tags= mudar (ex.: clique em Fitness/Praia/Streetwear na nav)
@@ -78,9 +78,9 @@ export const ExploreStoresPage: React.FC = () => {
 
   const handleProductClick = (productId: string, slug?: string | null, product?: any) => {
     const url = buildProductUrl(
-      (product as any)?.gender ?? '',
-      (product as any)?.categories?.slug ?? '',
-      (product as any)?.subcategories?.slug ?? '',
+      (product as any)?.gender ? genderToSlug((product as any).gender) : 'moda-feminina',
+      (product as any)?.categories?.slug || 'categoria',
+      (product as any)?.subcategories?.slug || 'subcategoria',
       slug ?? productId,
       (product as any)?.short_id ?? ''
     );

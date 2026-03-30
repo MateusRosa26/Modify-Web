@@ -59,7 +59,7 @@ const CheckoutPageContent: React.FC = () => {
   useEffect(() => {
     if (!authLoading && !user) {
       navigate(ROUTES.LOGIN, {
-        state: { from: '/checkout' },
+        state: { from: '/finalizar-compra' },
         replace: true
       });
     }

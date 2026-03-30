@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
     }
 
     let s8Sent = 0, s9Sent = 0, s10Sent = 0;
-    const orderUrlBase = `${APP_URL.replace(/\/$/, '')}/seller/orders`;
+    const orderUrlBase = `${APP_URL.replace(/\/$/, '')}/vendedor/pedidos`;
 
     for (const order of orders) {
       if (posted.has(order.id)) continue;

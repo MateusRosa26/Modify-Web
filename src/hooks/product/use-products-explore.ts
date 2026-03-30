@@ -28,8 +28,8 @@ export interface ExploreProduct {
     brand_name: string | null;
     profile_image: string | null;
   };
-  categories?: Array<{ slug: string | null; gender: string | null }>;
-  subcategories?: Array<{ slug: string | null }>;
+  categories?: { slug: string | null; gender: string | null } | null;
+  subcategories?: { slug: string | null } | null;
 }
 
 interface UseProductsExploreOptions {
@@ -83,11 +83,11 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
             brand_name,
             profile_image
           ),
-          categories:product_categories(
+          categories:category_id(
             slug,
             gender
           ),
-          subcategories:product_subcategories(
+          subcategories:product_subcategories!subcategory_id(
             slug
           ),
           quality:product_quality(

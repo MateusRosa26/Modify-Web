@@ -1,7 +1,7 @@
 /**
- * Script para gerar sitemap.xml dinâmico
- * Busca produtos e lojas do Supabase e gera URLs
- * 
+ * Script para gerar sitemaps dinâmicos (split por tipo)
+ * Gera sitemap-index.xml + sitemaps separados para cada seção
+ *
  * Executar: node scripts/generate-sitemap.js
  */
 
@@ -20,10 +20,21 @@ const BASE_URL = 'https://www.modifybr.com.br';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Data de build para lastmod das páginas estáticas
 const BUILD_DATE = new Date().toISOString().split('T')[0];
+const PRODUCTS_PER_SITEMAP = 5000;
 
-// URLs estáticas do site (sem páginas de auth que não geram ranking)
+// Mapeamento de gender enum → slug de URL
+const GENDER_TO_SLUG = {
+  FEMININO: 'moda-feminina',
+  MASCULINO: 'moda-masculina',
+  UNISEX: 'moda-unisex',
+};
+
+const GENDER_SLUGS = ['moda-feminina', 'moda-masculina', 'moda-unisex'];
+
+// ---------------------------------------------------------------------------
+// URLs estáticas
+// ---------------------------------------------------------------------------
 const STATIC_URLS = [
   { url: '/', changefreq: 'daily', priority: '1.0', lastmod: BUILD_DATE },
   { url: '/moda-feminina', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
@@ -40,21 +51,17 @@ const STATIC_URLS = [
   { url: '/politica-de-trocas', changefreq: 'monthly', priority: '0.6', lastmod: BUILD_DATE },
 ];
 
-/**
- * Formatar data para sitemap (YYYY-MM-DD)
- */
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
 function formatDate(date) {
-  if (!date) return new Date().toISOString().split('T')[0];
+  if (!date) return BUILD_DATE;
   return new Date(date).toISOString().split('T')[0];
 }
 
-/**
- * Gerar XML do sitemap
- */
 function generateSitemapXML(urls) {
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
   xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
-  
   urls.forEach(({ url, lastmod, changefreq, priority }) => {
     xml += '  <url>\n';
     xml += `    <loc>${BASE_URL}${url}</loc>\n`;
@@ -63,36 +70,112 @@ function generateSitemapXML(urls) {
     if (priority) xml += `    <priority>${priority}</priority>\n`;
     xml += '  </url>\n';
   });
-  
   xml += '</urlset>';
   return xml;
 }
 
-/**
- * Buscar produtos publicados do Supabase (apenas ACTIVE para evitar soft 404 no GSC)
- */
-async function fetchProducts() {
-  console.log('📦 Buscando produtos publicados...');
+function generateSitemapIndex(sitemapFiles) {
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+  sitemapFiles.forEach(({ filename, lastmod }) => {
+    xml += '  <sitemap>\n';
+    xml += `    <loc>${BASE_URL}/${filename}</loc>\n`;
+    xml += `    <lastmod>${formatDate(lastmod)}</lastmod>\n`;
+    xml += '  </sitemap>\n';
+  });
+  xml += '</sitemapindex>';
+  return xml;
+}
 
-  const { data: products, error } = await supabase
-    .from('products')
-    .select('id, slug, short_id, updated_at, published_at, status')
-    .eq('status', 'ACTIVE')
-    .order('updated_at', { ascending: false })
-    .limit(1000); // Limitar a 1000 para não sobrecarregar
+function writeFile(filename, content) {
+  const outputPath = path.join(__dirname, '..', 'public', filename);
+  fs.writeFileSync(outputPath, content, 'utf8');
+  console.log(`  -> ${filename}`);
+}
+
+// ---------------------------------------------------------------------------
+// Data fetchers
+// ---------------------------------------------------------------------------
+async function fetchCategories() {
+  console.log('Buscando categorias e subcategorias...');
+  const { data: categories, error } = await supabase
+    .from('product_categories')
+    .select('id, slug, gender, updated_at')
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
 
   if (error) {
-    console.error('❌ Erro ao buscar produtos:', error);
+    console.error('Erro ao buscar categorias:', error);
     return [];
   }
 
-  console.log(`✅ ${products?.length || 0} produtos encontrados`);
+  const { data: subcategories, error: subError } = await supabase
+    .from('product_subcategories')
+    .select('id, slug, category_id, updated_at')
+    .eq('is_active', true)
+    .order('sort_order', { ascending: true });
+
+  if (subError) {
+    console.error('Erro ao buscar subcategorias:', subError);
+  }
+
+  const urls = [];
+
+  // URLs de categoria: /{gender}/{category}
+  for (const cat of categories || []) {
+    const genderSlug = GENDER_TO_SLUG[cat.gender];
+    if (!genderSlug) continue;
+    urls.push({
+      url: `/${genderSlug}/${cat.slug}`,
+      lastmod: cat.updated_at,
+      changefreq: 'weekly',
+      priority: '0.8',
+    });
+
+    // URLs de subcategoria: /{gender}/{category}/{subcategory}
+    const catSubs = (subcategories || []).filter(s => s.category_id === cat.id);
+    for (const sub of catSubs) {
+      urls.push({
+        url: `/${genderSlug}/${cat.slug}/${sub.slug}`,
+        lastmod: sub.updated_at,
+        changefreq: 'weekly',
+        priority: '0.7',
+      });
+    }
+  }
+
+  console.log(`  ${urls.length} URLs de categoria/subcategoria`);
+  return urls;
+}
+
+async function fetchProducts() {
+  console.log('Buscando produtos publicados...');
+  const { data: products, error } = await supabase
+    .from('products')
+    .select(`
+      id, slug, short_id, gender, updated_at, published_at, status,
+      categories:category_id(slug),
+      subcategories:product_subcategories!subcategory_id(slug)
+    `)
+    .eq('status', 'ACTIVE')
+    .order('updated_at', { ascending: false })
+    .limit(50000);
+
+  if (error) {
+    console.error('Erro ao buscar produtos:', error);
+    return [];
+  }
+
+  console.log(`  ${products?.length || 0} produtos encontrados`);
 
   return (products || []).map(product => {
     const shortId = product.short_id || product.id.slice(0, 8);
     const slug = product.slug || product.id;
+    const genderSlug = GENDER_TO_SLUG[product.gender] || 'moda-feminina';
+    const categorySlug = product.categories?.slug || 'categoria';
+    const subcategorySlug = product.subcategories?.slug || 'subcategoria';
     return {
-      url: `/produto/${slug}-${shortId}`,
+      url: `/${genderSlug}/${categorySlug}/${subcategorySlug}/${slug}-${shortId}`,
       lastmod: product.updated_at || product.published_at,
       changefreq: 'weekly',
       priority: '0.8',
@@ -100,22 +183,18 @@ async function fetchProducts() {
   });
 }
 
-/**
- * Buscar posts do blog do blog-index.json estático
- */
 function fetchBlogPosts() {
-  console.log('📝 Buscando posts do blog...');
+  console.log('Buscando posts do blog...');
   const indexPath = path.join(__dirname, '..', 'public', 'blog', 'blog-index.json');
 
   if (!fs.existsSync(indexPath)) {
-    console.warn('⚠️  blog-index.json não encontrado, pulando posts do blog');
+    console.warn('  blog-index.json nao encontrado, pulando posts do blog');
     return [];
   }
 
   const raw = fs.readFileSync(indexPath, 'utf8');
   const { posts } = JSON.parse(raw);
-
-  console.log(`✅ ${posts.length} posts do blog encontrados`);
+  console.log(`  ${posts.length} posts do blog`);
 
   return posts.map(post => ({
     url: `/blog/${post.slug}`,
@@ -125,23 +204,19 @@ function fetchBlogPosts() {
   }));
 }
 
-/**
- * Buscar lojas ativas do Supabase
- */
 async function fetchStores() {
-  console.log('🏪 Buscando lojas ativas...');
-
+  console.log('Buscando lojas ativas...');
   const { data: stores, error } = await supabase
     .from('seller_profiles')
     .select('id, slug, updated_at, created_at')
     .order('updated_at', { ascending: false });
 
   if (error) {
-    console.error('❌ Erro ao buscar lojas:', error);
+    console.error('Erro ao buscar lojas:', error);
     return [];
   }
 
-  console.log(`✅ ${stores?.length || 0} lojas encontradas`);
+  console.log(`  ${stores?.length || 0} lojas encontradas`);
 
   return (stores || []).map(store => ({
     url: `/loja/${store.slug || store.id}`,
@@ -151,56 +226,76 @@ async function fetchStores() {
   }));
 }
 
-/**
- * Gerar sitemap completo
- */
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
 async function generateSitemap() {
-  console.log('🚀 Iniciando geração do sitemap...\n');
-  
+  console.log('Iniciando geracao do sitemap...\n');
+
   try {
-    // Buscar URLs dinâmicas e estáticas do blog
-    const blogUrls = fetchBlogPosts();
-    const [productUrls, storeUrls] = await Promise.all([
+    // Buscar tudo em paralelo
+    const [categoryUrls, productUrls, blogUrls, storeUrls] = await Promise.all([
+      fetchCategories(),
       fetchProducts(),
+      Promise.resolve(fetchBlogPosts()),
       fetchStores(),
     ]);
 
-    // Combinar todas as URLs
-    const allUrls = [
-      ...STATIC_URLS,
-      ...blogUrls,
-      ...productUrls,
-      ...storeUrls,
-    ];
+    // Gerar sitemaps individuais
+    const sitemapFiles = [];
 
-    console.log(`\n📊 Total de URLs: ${allUrls.length}`);
-    console.log(`   - Estáticas: ${STATIC_URLS.length}`);
-    console.log(`   - Blog: ${blogUrls.length}`);
-    console.log(`   - Produtos: ${productUrls.length}`);
-    console.log(`   - Lojas: ${storeUrls.length}`);
-    
-    // Gerar XML
-    const sitemapXML = generateSitemapXML(allUrls);
-    
-    // Salvar arquivo
-    const outputPath = path.join(__dirname, '..', 'public', 'sitemap.xml');
-    fs.writeFileSync(outputPath, sitemapXML, 'utf8');
-    
-    console.log(`\n✅ Sitemap gerado com sucesso!`);
-    console.log(`📁 Arquivo: ${outputPath}`);
-    console.log(`🔗 URL: ${BASE_URL}/sitemap.xml\n`);
-    
-    // Avisar se passar do limite do Google (50.000 URLs)
-    if (allUrls.length > 50000) {
-      console.warn('⚠️  AVISO: Sitemap tem mais de 50.000 URLs!');
-      console.warn('   Considere dividir em múltiplos sitemaps com sitemap-index.xml\n');
+    // 1. Static
+    writeFile('sitemap-static.xml', generateSitemapXML(STATIC_URLS));
+    sitemapFiles.push({ filename: 'sitemap-static.xml', lastmod: BUILD_DATE });
+
+    // 2. Categories
+    if (categoryUrls.length > 0) {
+      writeFile('sitemap-categories.xml', generateSitemapXML(categoryUrls));
+      sitemapFiles.push({ filename: 'sitemap-categories.xml', lastmod: BUILD_DATE });
     }
-    
+
+    // 3. Products (paginado em lotes de 5000)
+    if (productUrls.length > 0) {
+      const totalPages = Math.ceil(productUrls.length / PRODUCTS_PER_SITEMAP);
+      for (let i = 0; i < totalPages; i++) {
+        const chunk = productUrls.slice(i * PRODUCTS_PER_SITEMAP, (i + 1) * PRODUCTS_PER_SITEMAP);
+        const filename = totalPages === 1 ? 'sitemap-products.xml' : `sitemap-products-${i + 1}.xml`;
+        writeFile(filename, generateSitemapXML(chunk));
+        sitemapFiles.push({ filename, lastmod: BUILD_DATE });
+      }
+    }
+
+    // 4. Stores
+    if (storeUrls.length > 0) {
+      writeFile('sitemap-stores.xml', generateSitemapXML(storeUrls));
+      sitemapFiles.push({ filename: 'sitemap-stores.xml', lastmod: BUILD_DATE });
+    }
+
+    // 5. Blog
+    if (blogUrls.length > 0) {
+      writeFile('sitemap-blog.xml', generateSitemapXML(blogUrls));
+      sitemapFiles.push({ filename: 'sitemap-blog.xml', lastmod: BUILD_DATE });
+    }
+
+    // 6. Sitemap Index
+    writeFile('sitemap.xml', generateSitemapIndex(sitemapFiles));
+
+    // Resumo
+    const totalUrls = STATIC_URLS.length + categoryUrls.length + productUrls.length + storeUrls.length + blogUrls.length;
+    console.log(`\nSitemap gerado com sucesso!`);
+    console.log(`  Total de URLs: ${totalUrls}`);
+    console.log(`  - Estaticas: ${STATIC_URLS.length}`);
+    console.log(`  - Categorias: ${categoryUrls.length}`);
+    console.log(`  - Produtos: ${productUrls.length}`);
+    console.log(`  - Lojas: ${storeUrls.length}`);
+    console.log(`  - Blog: ${blogUrls.length}`);
+    console.log(`  Sitemaps gerados: ${sitemapFiles.length + 1} (index + ${sitemapFiles.length} filhos)`);
+    console.log(`  URL: ${BASE_URL}/sitemap.xml\n`);
+
   } catch (error) {
-    console.error('\n❌ Erro ao gerar sitemap:', error);
+    console.error('\nErro ao gerar sitemap:', error);
     process.exit(1);
   }
 }
 
-// Executar
 generateSitemap();

@@ -13,7 +13,7 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
-import { buildProductUrl } from '@utils/url';
+import { buildProductUrl, genderToSlug } from '@utils/url';
 import { FiSearch, FiStar, FiShoppingBag, FiChevronDown, FiChevronUp, FiTag, FiUsers, FiDollarSign, FiMaximize2, FiLayers, FiAward, FiChevronLeft, FiChevronRight, FiLink, FiShare2, FiHeart } from 'react-icons/fi';
 import { FaWhatsapp, FaFacebook, FaXTwitter } from 'react-icons/fa6';
 import { Tooltip } from '@components/common/Tooltip';
@@ -168,6 +168,7 @@ export const StorePage: React.FC = () => {
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
   const { sellerCoupons: storeSellerCoupons, platformCoupons: storePlatformCoupons, count: couponsCount } = usePublicCoupons(store?.id ?? null);
 
+
   // Fecha o menu ao clicar fora ou pressionar ESC
   useEffect(() => {
     if (!shareMenuOpen) return;
@@ -249,7 +250,7 @@ export const StorePage: React.FC = () => {
   const storeBreadcrumbItems = store
     ? [
         { name: 'Início', url: `${BASE_URL}/` },
-        { name: 'Explorar Lojas', url: `${BASE_URL}/explore/stores` },
+        { name: 'Explorar Lojas', url: `${BASE_URL}/lojas` },
         { name: store.brand_name ?? 'Loja' },
       ]
     : [];
@@ -321,9 +322,9 @@ export const StorePage: React.FC = () => {
   // Handler de clique no produto (memoizado)
   const handleProductClick = useCallback((product: { id: string; slug: string | null; [key: string]: any }) => {
     const url = buildProductUrl(
-      (product as any)?.gender ?? '',
-      (product as any)?.categories?.slug ?? '',
-      (product as any)?.subcategories?.slug ?? '',
+      (product as any)?.gender ? genderToSlug((product as any).gender) : 'moda-feminina',
+      (product as any)?.categories?.slug || 'categoria',
+      (product as any)?.subcategories?.slug || 'subcategoria',
       product.slug ?? product.id,
       (product as any)?.short_id ?? ''
     );
@@ -379,7 +380,7 @@ export const StorePage: React.FC = () => {
           <div className={s['store-error']}>
             <h2>Loja não encontrada</h2>
             <p>Esta loja não está disponível no momento.</p>
-            <button onClick={() => navigate('/marketplace')} className="btn-primary">
+            <button onClick={() => navigate('/')} className="btn-primary">
               Voltar ao Marketplace
             </button>
           </div>
@@ -1063,6 +1064,10 @@ const StoreSection = memo<StoreSectionProps>(({
               price: product.price,
               sale_price: product.sale_price,
               slug: product.slug || undefined,
+              short_id: (product as any).short_id ?? undefined,
+              gender: (product as any).gender ?? undefined,
+              categories: (product as any).categories ?? undefined,
+              subcategories: (product as any).subcategories ?? undefined,
               discount_value: product.discount_value,
               color_data: product.color_data ?? undefined,
               color_swatches: product.color_swatches,

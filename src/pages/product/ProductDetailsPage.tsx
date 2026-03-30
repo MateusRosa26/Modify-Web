@@ -10,7 +10,7 @@ import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import { useBreadcrumbs } from '@hooks/use-breadcrumbs';
 import { Breadcrumb } from '@components/ui/Breadcrumb';
 import { formatCurrency } from '@utils/formatters';
-import { buildStoreUrl } from '@utils/url';
+import { buildStoreUrl, buildProductUrl, extractShortId, genderToSlug, slugToGender } from '@utils/url';
 import { ROUTES } from '@constants/routes';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
@@ -102,7 +102,16 @@ function capitalizeFirstLetter(str: string): string {
 }
 
 export const ProductDetailsPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { productSlug: rawProductSlug, gender: genderSlug, category: categorySlug, subcategory: subcategorySlug } = useParams<{
+    productSlug: string;
+    gender: string;
+    category: string;
+    subcategory: string;
+  }>();
+  // Extrair short_id do slug (ex: "vestido-floral-midi-a1b2c3d4" → "a1b2c3d4")
+  const shortId = rawProductSlug ? extractShortId(rawProductSlug) : null;
+  // Fallback: se não tem short_id, usar slug textual (sem trailing hyphen)
+  const id = shortId || (rawProductSlug?.replace(/-$/, '') || '');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { addToCart } = useCart();
@@ -143,12 +152,30 @@ export const ProductDetailsPage: React.FC = () => {
     ? `${product.description.substring(0, 150)}...` 
     : `Compre ${productName} de ${brandName} na Modify. ${priceFormatted}. Guia de medidas e transparência total. Frete para todo Brasil.`;
   
-  const showNotFound = !isLoadingProduct && (!!error || !product);
+  // Validar que o produto pertence ao gender/categoria da URL
+  const urlGender = genderSlug ? slugToGender(genderSlug) : null;
+  const categoryMismatch = product && categorySlug && product.categories?.slug
+    ? product.categories.slug !== categorySlug
+    : false;
+  const genderMismatch = product && urlGender && product.gender
+    ? product.gender !== urlGender
+    : false;
+  const showNotFound = !isLoadingProduct && (!!error || !product || categoryMismatch || genderMismatch);
+  // Canonical URL usando a nova estrutura /{gender}/{category}/{subcategory}/{slug}-{shortid}
+  const productCanonicalPath = product
+    ? buildProductUrl(
+        product.gender ? genderToSlug(product.gender) : 'moda-feminina',
+        product.categories?.slug || 'categoria',
+        product.subcategories?.slug || 'subcategoria',
+        product.slug || product.id,
+        product.short_id || product.id.slice(0, 8)
+      )
+    : `/produto/${id}`;
   const seoData = usePageSEO({
     title: `${productName} - ${brandName} | Comprar na Modify`,
     description: productDescription,
     keywords: KEYWORDS_BY_PAGE.product,
-    canonical: `/product/${product?.slug || id}`,
+    canonical: productCanonicalPath,
     image: productImage,
     type: 'product',
     noIndex: showNotFound,
@@ -190,7 +217,7 @@ export const ProductDetailsPage: React.FC = () => {
     brandName,
     price || 0,
     'BRL',
-    `${BASE_URL}/product/${product.slug || id}`,
+    `${BASE_URL}${productCanonicalPath}`,
     (product.inventory && product.inventory.some((inv: any) => inv.available_quantity > 0)) ? 'InStock' : 'OutOfStock',
     productReviewsCount > 0 ? { value: productAverageRating, count: productReviewsCount } : undefined,
     product.id,
@@ -445,15 +472,15 @@ export const ProductDetailsPage: React.FC = () => {
     );
   }
 
-  if (error || !product) {
+  if (error || !product || categoryMismatch || genderMismatch) {
     return (
       <>
         <PageHelmet seoData={seoData} />
         <div className="product-details-error">
-          <h2>Produto não encontrado</h2>
-          <p>O produto que você está procurando não existe ou foi removido.</p>
-          <button onClick={() => navigate('/marketplace')} className="btn-primary">
-            Voltar para o Marketplace
+          <h2>Produto nao encontrado</h2>
+          <p>O produto que voce esta procurando nao existe ou foi removido.</p>
+          <button onClick={() => navigate('/')} className="btn-primary">
+            Voltar para o inicio
           </button>
         </div>
       </>
@@ -1193,7 +1220,7 @@ export const ProductDetailsPage: React.FC = () => {
             </div>
             {expandedSection === 'avaliacoes' && (
               <div className="accordion-content">
-                {id && <ProductReviews productId={id} initialDisplayCount={10} />}
+                {product?.id && <ProductReviews productId={product.id} initialDisplayCount={10} />}
               </div>
             )}
           </div>

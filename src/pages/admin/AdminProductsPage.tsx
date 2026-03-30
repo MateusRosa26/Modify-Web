@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@constants/routes';
+import { buildProductUrl, genderToSlug } from '@utils/url';
 import { useAdminAllProducts } from '@hooks/admin/use-admin-all-products';
 import type { AdminProduct } from '@hooks/admin/use-admin-all-products';
 import { AlertModal } from '@components/common/AlertModal';
@@ -258,7 +259,13 @@ export const AdminProductsPage: React.FC = () => {
                     <tr key={product.id}>
                       <td>
                         <Link
-                          to={`/product/${product.slug || product.id}`}
+                          to={buildProductUrl(
+                              product.gender ? genderToSlug(product.gender as any) : 'moda-feminina',
+                              product.categories?.slug || 'categoria',
+                              product.subcategories?.slug || 'subcategoria',
+                              product.slug || product.id,
+                              product.short_id || product.id.slice(0, 8)
+                            )}
                           className={s['admin-products-link']}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -287,7 +294,13 @@ export const AdminProductsPage: React.FC = () => {
                       <td>
                         <div className={s['admin-products-actions']}>
                           <Link
-                            to={`/product/${product.slug || product.id}`}
+                            to={buildProductUrl(
+                              product.gender ? genderToSlug(product.gender as any) : 'moda-feminina',
+                              product.categories?.slug || 'categoria',
+                              product.subcategories?.slug || 'subcategoria',
+                              product.slug || product.id,
+                              product.short_id || product.id.slice(0, 8)
+                            )}
                             className={`${s['admin-products-btn']} ${s['admin-products-btn--small']}`}
                             target="_blank"
                             rel="noopener noreferrer"

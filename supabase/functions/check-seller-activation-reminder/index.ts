@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const addProductUrl = `${APP_URL.replace(/\/$/, '')}/seller/products/new`;
+    const addProductUrl = `${APP_URL.replace(/\/$/, '')}/vendedor/produtos/novo`;
     let sent = 0;
 
     for (const u of users) {

@@ -25,10 +25,10 @@ Deno.serve(async (req) => {
   const errorParam = url.searchParams.get("error");
 
   const redirectError = (msg: string) =>
-    Response.redirect(`${APP_URL}/seller/integrations?error=${encodeURIComponent(msg)}`, 302);
+    Response.redirect(`${APP_URL}/vendedor/integracoes?error=${encodeURIComponent(msg)}`, 302);
 
   const redirectSuccess = () =>
-    Response.redirect(`${APP_URL}/seller/integrations?connected=true`, 302);
+    Response.redirect(`${APP_URL}/vendedor/integracoes?connected=true`, 302);
 
   // Handle error from NS
   if (errorParam) {

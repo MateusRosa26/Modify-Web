@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { supabase } from '@lib/supabase'
 import './PixPaymentPage.css'
 
@@ -276,6 +277,8 @@ export function PixPaymentPage() {
 
   // Active PIX
   return (
+    <>
+    <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
     <div className="pix-page">
       <div className="pix-page__card">
         <div className="pix-page__header">
@@ -327,5 +330,6 @@ export function PixPaymentPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

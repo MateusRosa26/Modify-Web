@@ -142,7 +142,7 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
   },
   seller_reengagement: {
     nome_seller: 'Maria',
-    dashboardUrl: 'https://www.modifybr.com.br/seller/dashboard',
+    dashboardUrl: 'https://www.modifybr.com.br/vendedor',
   },
   seller_ticket_resolved: {
     nome_seller: 'Maria',

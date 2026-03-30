@@ -103,7 +103,7 @@ export const HomePage = () => {
         name: 'Posso vender minha marca na Modify?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Sim! A Modify está aberta para marcas independentes brasileiras. Acesse modifybr.com.br/seller/signup para criar sua loja e começar a vender.',
+          text: 'Sim! A Modify está aberta para marcas independentes brasileiras. Acesse modifybr.com.br/vender para criar sua loja e começar a vender.',
         },
       },
     ],
@@ -149,7 +149,7 @@ export const HomePage = () => {
             <a href="#cta" aria-label="Baixar o aplicativo">BAIXE O APP</a>
             <button 
               className="explore-marketplace-btn"
-              onClick={() => navigate('/marketplace')}
+              onClick={() => navigate('/')}
               aria-label="Explorar marketplace"
             >
               MARKETPLACE
@@ -209,7 +209,7 @@ export const HomePage = () => {
             <button 
               className="mobile-explore-marketplace-btn"
               onClick={() => {
-                navigate('/marketplace');
+                navigate('/');
                 setIsMobileMenuOpen(false);
               }}
               aria-label="Explorar marketplace"
@@ -268,7 +268,7 @@ export const HomePage = () => {
                   <span>Saiba Mais</span>
                 </a>
                 <button 
-                  onClick={() => navigate('/marketplace')} 
+                  onClick={() => navigate('/')} 
                   className="cta-secondary" 
                   aria-label="Explorar marketplace"
                 >

@@ -20,7 +20,7 @@ export function buyerOrderDeliveredTemplate(data: BuyerOrderDeliveredEmailData):
 
   const rawUrl = reviewUrl || `${APP_URL}/user/orders`;
   const url = sanitizeUrl(rawUrl);
-  const rawStoreUrl = storeUrl || `${APP_URL}/explore/products`;
+  const rawStoreUrl = storeUrl || `${APP_URL}/novidades`;
   const safeStoreUrl = sanitizeUrl(rawStoreUrl);
 
   const contentHtml = `

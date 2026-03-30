@@ -12,7 +12,7 @@ export const SellerGuide: React.FC = () => {
     <div className={s['seller-guide']}>
       <div className={s['seller-guide-container']}>
         <div className={s['guide-header']}>
-          <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
+          <button className="btn-back" onClick={() => navigate('/vendedor')}>
             <FiArrowLeft /> Voltar
           </button>
           <div className="header-content">

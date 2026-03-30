@@ -7,6 +7,7 @@ export function useProductDetails(idOrSlug: string) {
     queryKey: ['product', idOrSlug],
     queryFn: async (): Promise<ProductBase | null> => {
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+      const isShortId = /^[a-f0-9]{8}$/i.test(idOrSlug);
       
       const selectFields = `
         *,
@@ -126,6 +127,8 @@ export function useProductDetails(idOrSlug: string) {
 
       if (isUuid) {
         query = query.eq('id', idOrSlug);
+      } else if (isShortId) {
+        query = query.eq('short_id', idOrSlug);
       } else {
         query = query.eq('slug', idOrSlug);
       }

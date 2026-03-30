@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { FiChevronRight } from 'react-icons/fi';
 
 export interface BreadcrumbItem {
   label: string;
@@ -36,19 +37,56 @@ export function Breadcrumb({ items, jsonLd = false }: BreadcrumbProps) {
           <script type="application/ld+json">{JSON.stringify(jsonLdData)}</script>
         </Helmet>
       )}
-      <nav aria-label="Breadcrumb" className="text-sm text-neutral-500 mb-4">
-        <ol className="flex flex-wrap items-center gap-1">
+      <nav aria-label="Breadcrumb" style={{ padding: '1.25rem 0 1rem' }}>
+        <ol style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: '0.25rem',
+          margin: 0,
+          padding: 0,
+          listStyle: 'none',
+          fontFamily: 'Inter, sans-serif',
+          fontSize: '0.75rem',
+          letterSpacing: '0.02em',
+        }}>
           {items.map((item, index) => {
             const isLast = index === items.length - 1;
             return (
-              <li key={index} className="flex items-center gap-1">
-                {index > 0 && <span className="text-neutral-400">{'>'}</span>}
+              <li key={index} style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.25rem',
+              }}>
+                {index > 0 && (
+                  <FiChevronRight
+                    size={12}
+                    style={{ color: '#D4D4D4', flexShrink: 0 }}
+                    aria-hidden="true"
+                  />
+                )}
                 {isLast || !item.href ? (
-                  <span aria-current={isLast ? 'page' : undefined} className="text-neutral-700">
+                  <span
+                    aria-current={isLast ? 'page' : undefined}
+                    style={{
+                      color: '#737373',
+                      fontWeight: 400,
+                    }}
+                  >
                     {item.label}
                   </span>
                 ) : (
-                  <Link to={item.href} className="hover:text-neutral-700 transition-colors">
+                  <Link
+                    to={item.href}
+                    style={{
+                      color: '#A3A3A3',
+                      textDecoration: 'none',
+                      fontWeight: 400,
+                      transition: 'color 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = '#737373')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = '#A3A3A3')}
+                  >
                     {item.label}
                   </Link>
                 )}

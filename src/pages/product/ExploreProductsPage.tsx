@@ -4,15 +4,17 @@ import {
   FiLayers, FiAward, FiStar, FiChevronLeft, FiChevronRight,
   FiSearch, FiX
 } from 'react-icons/fi';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { buildProductUrl } from '@utils/url';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
+import { buildProductUrl, slugToGender, genderToSlug } from '@utils/url';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters, ProductSort, type ProductFiltersData, type SortOrder } from '@components/product';
 import { PRICE_RANGE_CONFIG, LOCAL_STORAGE_EXPANDED_KEY } from '@components/product/ProductFilters.constants';
 import { useProductsExplore } from '@hooks/product/use-products-explore';
 import { usePageSEO } from '@hooks/seo';
-import { PageHelmet } from '@components/seo';
-import { KEYWORDS_BY_PAGE } from '@config/seo';
+import { PageHelmet, StructuredData, createCollectionPageSchema } from '@components/seo';
+import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
 import bannerVitrine from '@assets/Logos/Banner primeira compra VF (1).png';
 import { useStoreBanners } from '@hooks/store/use-store-banners';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
@@ -120,27 +122,119 @@ function getFiltersFromURL(search: string): ProductFiltersData {
 export const ExploreProductsPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { gender: genderSlug, category: categorySlug, subcategory: subcategorySlug } = useParams<{
+    gender?: string;
+    category?: string;
+    subcategory?: string;
+  }>();
   const { banners: productPageBanners } = useStoreBanners();
 
-  // SEO Meta Tags
-  const seoData = usePageSEO({
-    title: 'Explorar Roupas e Moda Independente | Marketplace Modify',
-    description: 'Explore roupas de marcas independentes brasileiras. Filtros por categoria, estilo, preço e qualidade. Compre moda autoral com transparência total.',
-    keywords: KEYWORDS_BY_PAGE.explore,
-    canonical: '/explore/products',
+  // Resolver gender slug → enum (ex: "moda-feminina" → "FEMININO")
+  const genderFromPath = genderSlug ? slugToGender(genderSlug) : null;
+
+  // Validar gender: se tem slug mas nao e valido → 404
+  const isInvalidGender = !!genderSlug && !genderFromPath;
+
+  // Resolver category slug → UUID
+  const { data: categoryFromPath, isFetched: categoryFetched } = useQuery({
+    queryKey: ['category-by-slug', categorySlug, genderFromPath],
+    queryFn: async () => {
+      let query = supabase
+        .from('product_categories')
+        .select('id, name')
+        .eq('slug', categorySlug!);
+      if (genderFromPath) query = query.eq('gender', genderFromPath);
+      const { data } = await query.limit(1).maybeSingle();
+      return data;
+    },
+    enabled: !!categorySlug,
+    staleTime: Infinity,
   });
 
+  // Resolver subcategory slug → UUID
+  const { data: subcategoryFromPath, isFetched: subcategoryFetched } = useQuery({
+    queryKey: ['subcategory-by-slug', subcategorySlug, categoryFromPath?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('product_subcategories')
+        .select('id, name')
+        .eq('slug', subcategorySlug!)
+        .eq('category_id', categoryFromPath!.id)
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!subcategorySlug && !!categoryFromPath?.id,
+    staleTime: Infinity,
+  });
+
+  // SEO Meta Tags — dinâmico baseado no path
+  const genderLabel = genderSlug === 'moda-feminina' ? 'Feminina'
+    : genderSlug === 'moda-masculina' ? 'Masculina'
+    : genderSlug === 'moda-unisex' ? 'Unisex' : '';
+  const seoTitle = subcategoryFromPath?.name
+    ? `${subcategoryFromPath.name} - ${categoryFromPath?.name || ''} | Moda ${genderLabel} | Modify`
+    : categoryFromPath?.name
+      ? `${categoryFromPath.name} | Moda ${genderLabel} | Modify`
+      : genderLabel
+        ? `Moda ${genderLabel} | Modify`
+        : 'Explorar Roupas e Moda Independente | Marketplace Modify';
+  const seoDescription = subcategoryFromPath?.name && categoryFromPath?.name
+    ? `${subcategoryFromPath.name} de ${categoryFromPath.name} - Moda ${genderLabel}. Encontre as melhores pecas na Modify. Marcas independentes brasileiras com transparencia total.`
+    : categoryFromPath?.name
+      ? `${categoryFromPath.name} de Moda ${genderLabel}. Explore pecas de marcas independentes na Modify. Filtros por estilo, preco e qualidade.`
+      : genderLabel
+        ? `Moda ${genderLabel} na Modify. Roupas de marcas independentes brasileiras com transparencia em materiais e qualidade.`
+        : 'Explore roupas de marcas independentes brasileiras. Filtros por categoria, estilo, preco e qualidade. Compre moda autoral com transparencia total.';
+  const seoData = usePageSEO({
+    title: seoTitle,
+    description: seoDescription,
+    keywords: KEYWORDS_BY_PAGE.explore,
+    canonical: location.pathname,
+  });
+
+
+
   const isManualChange = useRef(false);
+  const pathFiltersApplied = useRef(false);
 
   // Inicializar filtros com a URL e query params
   const [filters, setFilters] = useState<ProductFiltersData>(() => {
     const urlFilters = getFiltersFromURL(location.search);
-    // Se não houver sortOrder, usar padrão
     if (!urlFilters.sortOrder) {
       urlFilters.sortOrder = 'trending';
     }
+    // Aplicar gender do path imediatamente (não precisa de query)
+    if (genderFromPath && !urlFilters.gender) {
+      urlFilters.gender = genderFromPath;
+    }
     return urlFilters;
   });
+
+  // Aplicar filtros dos path params quando as queries resolverem
+  useEffect(() => {
+    if (pathFiltersApplied.current) return;
+    const pathFilters: Partial<ProductFiltersData> = {};
+    let hasNew = false;
+
+    if (genderFromPath && filters.gender !== genderFromPath) {
+      pathFilters.gender = genderFromPath;
+      hasNew = true;
+    }
+    if (categoryFromPath?.id && !filters.categoryIds?.includes(categoryFromPath.id)) {
+      pathFilters.categoryIds = [categoryFromPath.id];
+      hasNew = true;
+    }
+    if (subcategoryFromPath?.id && !filters.subcategoryIds?.includes(subcategoryFromPath.id)) {
+      pathFilters.subcategoryIds = [subcategoryFromPath.id];
+      hasNew = true;
+    }
+
+    if (hasNew) {
+      pathFiltersApplied.current = true;
+      setFilters(prev => ({ ...prev, ...pathFilters }));
+    }
+  }, [genderFromPath, categoryFromPath?.id, subcategoryFromPath?.id]);
 
   const { products, isLoading } = useProductsExplore({ filters });
 
@@ -215,9 +309,9 @@ export const ExploreProductsPage: React.FC = () => {
 
   const handleProductClick = (productId: string, slug?: string, product?: any) => {
     const url = buildProductUrl(
-      (product as any)?.gender ?? '',
-      (product as any)?.categories?.slug ?? '',
-      (product as any)?.subcategories?.slug ?? '',
+      (product as any)?.gender ? genderToSlug((product as any).gender) : 'moda-feminina',
+      (product as any)?.categories?.slug || 'categoria',
+      (product as any)?.subcategories?.slug || 'subcategoria',
       slug ?? productId,
       (product as any)?.short_id ?? ''
     );
@@ -246,9 +340,39 @@ export const ExploreProductsPage: React.FC = () => {
     setFilters(newFilters);
   };
 
+  // 404: gender invalido ou categoria/subcategoria inexistente no DB
+  const isNotFound =
+    isInvalidGender ||
+    (categorySlug && categoryFetched && !categoryFromPath) ||
+    (subcategorySlug && subcategoryFetched && !subcategoryFromPath);
+
+  if (isNotFound) {
+    return (
+      <>
+        <PageHelmet seoData={{ ...seoData, noIndex: true } as any} />
+        <div className="container" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
+          <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Pagina nao encontrada</h1>
+          <p style={{ color: '#666', marginBottom: '2rem' }}>
+            A categoria ou pagina que voce esta procurando nao existe.
+          </p>
+          <button onClick={() => navigate('/')} className="btn-primary">
+            Voltar para o inicio
+          </button>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHelmet seoData={seoData} />
+      {(categoryFromPath || genderLabel) && (
+        <StructuredData data={createCollectionPageSchema(
+          seoTitle,
+          seoDescription,
+          `${BASE_URL}${location.pathname}`
+        )} />
+      )}
       <div className={s['explore-products-page']}>
         <main className={s['explore-products-main']}>
           {/* H1 visualmente oculto para SEO */}

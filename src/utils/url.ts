@@ -172,7 +172,9 @@ export function buildProductUrl(
   productSlug: string,
   shortId: string
 ): string {
-  return `/${genderSlug}/${categorySlug}/${subcategorySlug}/${productSlug}-${shortId}`
+  // Se shortId vazio, usar só o slug (sem trailing hyphen)
+  const lastSegment = shortId ? `${productSlug}-${shortId}` : productSlug
+  return `/${genderSlug}/${categorySlug}/${subcategorySlug}/${lastSegment}`
 }
 
 // ---------------------------------------------------------------------------

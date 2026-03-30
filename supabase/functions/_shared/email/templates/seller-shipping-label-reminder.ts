@@ -16,7 +16,7 @@ export interface SellerShippingLabelReminderData {
 export function sellerShippingLabelReminderTemplate(data: SellerShippingLabelReminderData): EmailTemplate {
   const { nome_seller, numero_pedido, orderUrl } = data;
 
-  const rawUrl = orderUrl || `${APP_URL}/seller/orders`;
+  const rawUrl = orderUrl || `${APP_URL}/vendedor/pedidos`;
   const url = sanitizeUrl(rawUrl);
 
   const contentHtml = `

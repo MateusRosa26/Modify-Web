@@ -56,16 +56,18 @@ export function useProductReviews(productIdOrSlug: string) {
         };
       }
 
-      // Verificar se é UUID ou slug
+      // Verificar se é UUID, short_id ou slug
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productIdOrSlug);
+      const isShortId = /^[a-f0-9]{8}$/i.test(productIdOrSlug);
       let actualProductId = productIdOrSlug;
 
-      // Se não for UUID, buscar produto por slug para obter o ID
+      // Se não for UUID, buscar produto por short_id ou slug para obter o ID
       if (!isUuid) {
+        const lookupField = isShortId ? 'short_id' : 'slug';
         const { data: productData, error: productError } = await supabase
           .from('products')
           .select('id')
-          .eq('slug', productIdOrSlug)
+          .eq(lookupField, productIdOrSlug)
           .single();
 
         if (productError || !productData) {

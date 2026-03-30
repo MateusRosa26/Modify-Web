@@ -148,8 +148,8 @@ export const renderPage = () =>
   render(
     <MemoryRouter initialEntries={['/product/prod-1']}>
       <Routes>
-        <Route path="/product/:id" element={<ProductDetailsPage />} />
-        <Route path="/checkout" element={<div data-testid="checkout-page">Checkout</div>} />
+        <Route path="/:gender/:category/:subcategory/:productSlug" element={<ProductDetailsPage />} />
+        <Route path="/finalizar-compra" element={<div data-testid="checkout-page">Checkout</div>} />
       </Routes>
     </MemoryRouter>
   );
