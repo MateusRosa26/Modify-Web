@@ -172,7 +172,7 @@ export const MarketplacePage = () => {
                         <button
                           key={tag}
                           className="search-suggestion-tag"
-                          onClick={() => navigate(`/?search=${encodeURIComponent(tag)}`)}
+                          onClick={() => navigate(`${ROUTES.SEARCH}?q=${encodeURIComponent(tag)}`)}
                         >
                           {tag}
                         </button>

@@ -9,7 +9,6 @@ interface ProductRecommendationStripProps {
   isLoading?: boolean;
   skeletonCount?: number;
   grid?: boolean;
-  onProductClick?: (productId: string) => void;
 }
 
 export const ProductRecommendationStrip: React.FC<ProductRecommendationStripProps> = ({
@@ -18,7 +17,6 @@ export const ProductRecommendationStrip: React.FC<ProductRecommendationStripProp
   isLoading = false,
   skeletonCount = 4,
   grid = false,
-  onProductClick,
 }) => {
   if (!isLoading && products.length === 0) return null;
 
@@ -34,7 +32,6 @@ export const ProductRecommendationStrip: React.FC<ProductRecommendationStripProp
               <div key={product.id} className={s['recommendation-strip__item']}>
                 <ProductCard
                   product={product}
-                  onClick={onProductClick ? () => onProductClick(product.id) : undefined}
                 />
               </div>
             ))}

@@ -226,7 +226,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const handleSuccessNavigate = (orderId: string) => {
     cartItems.forEach(item => removeFromCart(item.id));
     setCheckoutScope(null);
-    navigate(`/user/orders/${orderId}`);
+    navigate(`/minha-conta/pedidos/${orderId}`);
   };
 
   // Handler: cartão de crédito
@@ -393,7 +393,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               <p className="ct-result__order-number">Pedido #{createdOrderNumber}</p>
             )}
             <p className="ct-result__desc">Seu pagamento está sendo processado. Você receberá a confirmação por e-mail assim que for aprovado.</p>
-            <button className="ct-result__btn ct-result__btn--primary" onClick={() => navigate(`/user/orders/${paymentResult.data.order_id}`)}>
+            <button className="ct-result__btn ct-result__btn--primary" onClick={() => navigate(`/minha-conta/pedidos/${paymentResult.data.order_id}`)}>
               Acompanhar Pedido
             </button>
           </div>

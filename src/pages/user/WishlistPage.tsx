@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useWishlist } from '@contexts/WishlistContext';
-import { buildProductUrl, buildStoreUrl, genderToSlug } from '@utils/url';
+import { buildStoreUrl } from '@utils/url';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import s from './WishlistPage.module.css';
@@ -114,16 +114,7 @@ const WishlistPage: React.FC = () => {
 
   const isLoading = wishlistLoading || productsLoading || storesLoading;
 
-  const handleProductClick = (product: any) => {
-    const url = buildProductUrl(
-      (product as any)?.gender ? genderToSlug((product as any).gender) : 'moda-feminina',
-      (product as any)?.categories?.slug || 'categoria',
-      (product as any)?.subcategories?.slug || 'subcategoria',
-      product.slug ?? product.id,
-      (product as any)?.short_id ?? ''
-    );
-    navigate(url);
-  };
+  // Sem handleProductClick — o ProductCard gera a URL canônica via <a href>
 
   const handleStoreClick = (store: any) => {
     navigate(buildStoreUrl((store as any).slug ?? store.id));
@@ -191,7 +182,6 @@ const WishlistPage: React.FC = () => {
                   <div key={product.id} className={s['wishlist-item-wrapper']}>
                     <ProductCard
                       product={product}
-                      onClick={() => handleProductClick(product)}
                     />
                   </div>
                 ))

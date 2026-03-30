@@ -334,6 +334,7 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
           selectFields += `,
             seller:seller_id(
               id,
+              slug,
               brand_name,
               is_verified
             )`;
