@@ -58,7 +58,7 @@ BEGIN
     p_name, p_description, p_price, p_sale_price,
     p_seller_id, p_gender, p_category_id, p_subcategory_id,
     p_weight, p_package_length, p_package_width, p_package_height,
-    p_sku, p_slug, p_status, v_total_stock, (v_total_stock > 0),
+    p_sku, p_slug, p_status::enum_products_status, v_total_stock, (v_total_stock > 0),
     p_color_data, p_size_data, p_color_variants, NULL,
     p_size_chart_id, p_subcategory_size_chart_id,
     true, false, NULL,

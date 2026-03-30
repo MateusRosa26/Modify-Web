@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
       const normalizedVariants = variants.map((v) => ({
         id: v.id,
         values: ((v.values as Array<unknown>) || []).map((val) => localizedText(val)),
-        price: v.price || v.promotional_price,
+        price: String(parseFloat(String(v.price)) || parseFloat(String(v.promotional_price)) || 0),
         promotional_price: v.promotional_price,
         stock: v.stock === "" ? 999 : Number(v.stock) || 0,
         sku: v.sku || null,
@@ -162,11 +162,19 @@ Deno.serve(async (req) => {
         inventory_levels: v.inventory_levels || null,
       }));
 
+      // Use product-level price, fallback to lowest variant price
+      const productPrice = parseFloat(String(p.price)) || 0;
+      const lowestVariantPrice = normalizedVariants
+        .map((v) => parseFloat(v.price))
+        .filter((pr) => pr > 0)
+        .sort((a, b) => a - b)[0] || 0;
+      const finalPrice = productPrice > 0 ? productPrice : lowestVariantPrice;
+
       return {
         id: Number(p.id),
         name: localizedText(p.name),
         description: localizedText(p.description),
-        price: p.price ? String(p.price) : "0",
+        price: String(finalPrice),
         promotional_price: p.promotional_price ? String(p.promotional_price) : null,
         images: images.map((img) => ({
           id: img.id,
