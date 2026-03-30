@@ -38,7 +38,7 @@ function buildOGHtml(opts: {
   const ogType = opts.type || 'website';
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" prefix="og: https://ogp.me/ns#">
 <head>
   <meta charset="UTF-8" />
   <title>${eTitle}</title>
@@ -47,8 +47,11 @@ function buildOGHtml(opts: {
   <meta property="og:title" content="${eTitle}" />
   <meta property="og:description" content="${eDesc}" />
   <meta property="og:image" content="${eImage}" />
+  <meta property="og:image:secure_url" content="${eImage}" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="${eTitle}" />
   <meta property="og:url" content="${eUrl}" />
   <meta property="og:site_name" content="Modify" />
   <meta property="og:locale" content="pt_BR" />
