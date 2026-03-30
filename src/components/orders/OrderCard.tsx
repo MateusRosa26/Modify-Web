@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
-import { formatCurrency, formatRelativeDate } from '@utils/formatters';
+import { formatCurrency, formatRelativeDate, stripHtml } from '@utils/formatters';
 import { InvoiceUploadModal } from './InvoiceUploadModal';
 import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { FiFileText } from 'react-icons/fi';
@@ -227,7 +227,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
                 order.items.map((item) => (
                   <div key={item.id} className={s['order-product-item']}>
                     <span className={s['product-quantity']}>{item.quantity}x</span>
-                    <span className={s['product-name']}>{item.product?.name || 'Produto não encontrado'}</span>
+                    <span className={s['product-name']}>{stripHtml(item.product?.name) || 'Produto não encontrado'}</span>
                   </div>
                 ))
               ) : (
