@@ -1999,7 +1999,7 @@ export const StoreSections: React.FC = () => {
     <div className={s['store-sections']}>
       {/* Status Notification */}
       {saveStatus.type && (
-          <div className={`${s['status-notification']}${saveStatus.type}`}>
+          <div className={`${s['status-notification']} ${saveStatus.type ? s[saveStatus.type] : ''}`}>
             <span>{saveStatus.message}</span>
             <button onClick={() => setSaveStatus({ type: null, message: '' })}>
               <FiX />
@@ -2457,7 +2457,7 @@ export const StoreSections: React.FC = () => {
                     return (
                       <div
                         key={product.id}
-                        className={`${s['available-product-item']}${isSelected ? s.selected : ''} ${isInactive ? s.inactive : ''}`}
+                        className={`${s['available-product-item']}${isSelected ? ` ${s.selected}` : ''}${isInactive ? ` ${s.inactive}` : ''}`}
                         onClick={(e) => {
                           // Se clicou diretamente no checkbox visual, não fazer nada (o onClick do checkbox já trata)
                           const target = e.target as HTMLElement;
@@ -2482,6 +2482,8 @@ export const StoreSections: React.FC = () => {
                             <img
                               src={product.product_images.find((img: any) => img.is_primary)?.image}
                               alt={product.name}
+                              draggable={false}
+                              onDragStart={(e) => e.preventDefault()}
                             />
                           ) : (
                             <div className={s['no-image']}>Sem imagem</div>

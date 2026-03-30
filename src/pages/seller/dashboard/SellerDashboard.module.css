@@ -861,26 +861,36 @@
     width: calc(100% + 32px);
     padding-left: 16px;
     padding-right: 16px;
-    --stats-cols: 1;
-    --stats-gap: 1rem;
+    --stats-cols: 2;
+    --stats-gap: 0.75rem;
     --stats-max-width: 100%;
+  }
+
+  .stat-card {
+    min-height: 120px;
+    height: auto;
+    padding: 12px 8px;
   }
 
   .stats-grid {
     grid-template-rows: unset;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0;
   }
-  
+
+  .stats-section {
+    margin-bottom: 0.75rem;
+  }
+
   .dashboard-header-simple {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 24px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
   }
 
   .dashboard-header-left {
     width: 100%;
-    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .dashboard-header-actions {
@@ -890,7 +900,7 @@
   }
 
   .period-selector {
-    justify-content: flex-start;
+    justify-content: center;
   }
 
   .period-btn {
@@ -900,6 +910,7 @@
 
   .dashboard-header-simple h1 {
     font-size: 24px;
+    text-align: center;
   }
 
   .btn-new-product {
@@ -912,11 +923,6 @@
   .btn-new-product svg {
     width: 18px;
     height: 18px;
-  }
-
-  .stat-card {
-    margin: 0;
-    padding: 4px 0 0 0;
   }
 
   .stat-icon {
@@ -981,19 +987,29 @@
     width: calc(100% + 24px);
     padding-left: 12px;
     padding-right: 12px;
-    --stats-cols: 1;
-    --stats-gap: 0.75rem;
+    --stats-cols: 2;
+    --stats-gap: 0.625rem;
     --stats-max-width: 100%;
+  }
+
+  .stat-card {
+    min-height: 110px;
+    height: auto;
+    padding: 10px 6px;
   }
 
   .stats-grid {
     grid-template-rows: unset;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0;
+  }
+
+  .stats-section {
+    margin-bottom: 0.5rem;
   }
 
   .dashboard-header-simple {
-    margin-bottom: 20px;
-    gap: 12px;
+    margin-bottom: 6px;
+    gap: 6px;
   }
 
   .dashboard-header-simple h1 {
@@ -1009,11 +1025,6 @@
     flex: 1 1 calc(33% - 4px);
     font-size: 12px;
     padding: 6px 12px;
-  }
-
-  .stat-card {
-    margin: 0;
-    padding: 4px 0 0 0;
   }
 
   .stat-content h3 {
@@ -1084,8 +1095,9 @@
   }
 
   .stat-card {
-    margin: 0;
-    padding: 4px 0 0 0;
+    min-height: 100px;
+    height: auto;
+    padding: 10px 4px;
   }
 
   .stat-icon {
