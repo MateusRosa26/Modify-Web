@@ -88,6 +88,7 @@ export function generateTemporalInsights(
       description: 'Queda nas vendas mesmo com visitantes chegando. Revise seus preços, crie cupons de desconto ou uma campanha de frete grátis.',
       trigger: `Queda de ${Math.abs(salesChange).toFixed(1)}% nas vendas com tráfego estável`,
       category: 'temporal',
+      action_url: '/vendedor/cupons',
       period_comparison: {
         current: current_period.sales_count,
         previous: previous_period.sales_count,

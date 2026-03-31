@@ -1,0 +1,307 @@
+/* Filters */
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.select {
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #525252;
+  background: #fff;
+  cursor: pointer;
+}
+
+.searchWrapper {
+  position: relative;
+  flex: 1;
+  min-width: 180px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #a3a3a3;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 8px 12px 8px 30px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #171717;
+  box-sizing: border-box;
+}
+
+.searchInput::placeholder {
+  color: #a3a3a3;
+}
+
+/* Table */
+.tableWrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 640px;
+}
+
+.table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #a3a3a3;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table td {
+  padding: 12px;
+  font-size: 13px;
+  color: #525252;
+  border-bottom: 1px solid #f3f4f6;
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rankTop {
+  font-weight: 700;
+  color: #C28358;
+}
+
+.rank {
+  font-weight: 700;
+  color: #171717;
+}
+
+.productCell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #f7f3ef;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.thumbFallback {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #f7f3ef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c28358;
+  flex-shrink: 0;
+}
+
+.productName {
+  font-weight: 500;
+  color: #171717;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+.convGood {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.convBad {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.emptyRow {
+  text-align: center;
+  color: #a3a3a3;
+  padding: 24px 12px !important;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.pageBtn {
+  padding: 6px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #525252;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.pageBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pageBtnActive {
+  background: #E6A57E;
+  color: #fff;
+  border-color: #E6A57E;
+}
+
+.pageBtnActive:hover {
+  background: #d4946b;
+}
+
+/* Two Column Layout */
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Chart Card */
+.chartCard {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.chartTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
+  margin: 0 0 12px;
+}
+
+.pieLayout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Legend */
+.legend {
+  flex: 1;
+}
+
+.legendItem {
+  font-size: 12px;
+  color: #525252;
+  line-height: 2.2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Donut Center */
+.donutWrapper {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  flex-shrink: 0;
+}
+.donutCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.donutNumber {
+  font-size: 16px;
+  font-weight: 700;
+  color: #171717;
+  display: block;
+}
+.donutLabel {
+  font-size: 10px;
+  color: #a3a3a3;
+  display: block;
+}
+
+/* Metric Toggle */
+.metricToggle {
+  display: flex;
+  gap: 0;
+  margin-bottom: 12px;
+  background: #f3f4f6;
+  border-radius: 6px;
+  padding: 2px;
+  width: fit-content;
+}
+
+.toggleBtn {
+  padding: 4px 12px;
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+  color: #737373;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggleBtnActive {
+  background: #fff;
+  color: #171717;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .searchWrapper {
+    min-width: auto;
+  }
+}

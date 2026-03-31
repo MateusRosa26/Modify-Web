@@ -1,6 +1,7 @@
 // Geração de insights compostos (cruzamento de métricas)
 
 import type { Insight, FunnelRates } from '../../types/insights';
+import { FASHION_BR_BENCHMARKS } from './benchmarks';
 
 /**
  * Gera insights compostos baseados em cruzamento de múltiplas métricas
@@ -39,6 +40,7 @@ export function generateCompoundInsights(
       description: 'Clientes se interessam mas abandonam o carrinho. O frete pode estar pesando. Considere uma campanha de frete grátis.',
       trigger: `Taxa de adição ao carrinho: ${rates.product_to_cart.toFixed(2)}% | Taxa de revisão: ${rates.cart_to_review.toFixed(2)}%`,
       category: 'compound',
+      action_url: '/vendedor/cupons',
       metadata: {
         product_to_cart_rate: rates.product_to_cart,
         cart_to_review_rate: rates.cart_to_review,
@@ -57,6 +59,7 @@ export function generateCompoundInsights(
       description: 'Clientes chegam até a finalização mas desistem. Uma campanha de frete grátis ou cupom de desconto pode fazer a diferença.',
       trigger: `Taxa de revisão: ${rates.cart_to_review.toFixed(2)}% | Taxa de conclusão: ${rates.review_to_sale.toFixed(2)}%`,
       category: 'compound',
+      action_url: '/vendedor/cupons',
       metadata: {
         cart_to_review_rate: rates.cart_to_review,
         review_to_sale_rate: rates.review_to_sale,
@@ -67,21 +70,13 @@ export function generateCompoundInsights(
   }
   
   // Insight: Todas as taxas acima do benchmark (Positivo)
-  // Usar valores MAX dos benchmarks (mais rigoroso = mais significativo)
-  const BENCHMARKS = {
-    store_to_product: { min: 3, max: 5 },
-    product_to_cart: { min: 7, max: 8 },
-    cart_to_review: { min: 22, max: 30 },
-    review_to_sale: { min: 45, max: 55 },
-    total_conversion: { min: 2, max: 3.5 },
-  };
-  
-  const allAboveBenchmark = 
-    rates.store_to_product > BENCHMARKS.store_to_product.max &&
-    rates.product_to_cart > BENCHMARKS.product_to_cart.max &&
-    rates.cart_to_review > BENCHMARKS.cart_to_review.max &&
-    rates.review_to_sale > BENCHMARKS.review_to_sale.max &&
-    rates.total_conversion > BENCHMARKS.total_conversion.max;
+  // Usar valores "good" dos benchmarks (mais rigoroso = mais significativo)
+  const allAboveBenchmark =
+    rates.store_to_product > FASHION_BR_BENCHMARKS.store_to_product.good &&
+    rates.product_to_cart > FASHION_BR_BENCHMARKS.product_to_cart.good &&
+    rates.cart_to_review > FASHION_BR_BENCHMARKS.cart_to_checkout.good &&
+    rates.review_to_sale > FASHION_BR_BENCHMARKS.checkout_to_sale.good &&
+    rates.total_conversion > FASHION_BR_BENCHMARKS.total_conversion.good;
   
   if (allAboveBenchmark) {
     insights.push({

@@ -1,0 +1,193 @@
+/* Segment Grid */
+.segmentGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.segmentCard {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-left: 3px solid;
+  transition: all 0.2s;
+}
+
+.segmentCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.segmentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.segmentName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #171717;
+}
+
+.segmentCount {
+  font-size: 20px;
+  font-weight: 700;
+  color: #171717;
+}
+
+.segmentPct {
+  font-size: 12px;
+  font-weight: 500;
+  color: #737373;
+  margin-bottom: 8px;
+}
+
+.segmentJustification {
+  font-size: 12px;
+  font-weight: 400;
+  color: #737373;
+  line-height: 1.5;
+  margin: 0 0 8px;
+}
+
+.segmentAction {
+  font-size: 12px;
+  font-weight: 600;
+  color: #C28358;
+  cursor: pointer;
+}
+
+/* Bottom Row */
+.bottomRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Mini KPIs */
+.miniKpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.miniKpi {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.miniKpiLabel {
+  font-size: 11px;
+  color: #a3a3a3;
+  font-weight: 500;
+  display: block;
+}
+
+.miniKpiValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: #171717;
+  display: block;
+  margin: 4px 0;
+}
+
+.miniKpiSub {
+  font-size: 11px;
+  color: #737373;
+  display: block;
+}
+
+/* Pie Card */
+.pieCard {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.pieTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
+  margin: 0 0 12px;
+}
+
+.pieLayout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Legend */
+.legend {
+  flex: 1;
+}
+
+.legendItem {
+  font-size: 12px;
+  color: #525252;
+  line-height: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Donut Center */
+.donutWrapper {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  flex-shrink: 0;
+}
+.donutCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.donutNumber {
+  font-size: 16px;
+  font-weight: 700;
+  color: #171717;
+  display: block;
+}
+.donutLabel {
+  font-size: 10px;
+  color: #a3a3a3;
+  display: block;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .segmentGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .bottomRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .segmentGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .miniKpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

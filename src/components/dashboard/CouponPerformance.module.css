@@ -1,0 +1,82 @@
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.codeWrapper {
+  flex-shrink: 0;
+}
+
+.code {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #C28358;
+  background: #fdf6f0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px dashed #E6A57E;
+  white-space: nowrap;
+}
+
+.info {
+  flex: 1;
+}
+
+.infoMain {
+  font-size: 13px;
+  font-weight: 500;
+  color: #171717;
+}
+
+.stats {
+  font-size: 12px;
+  color: #737373;
+  margin-top: 2px;
+}
+
+.roi {
+  font-size: 12px;
+  color: #525252;
+  margin-top: 4px;
+}
+
+.perf {
+  margin-left: auto;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.perfValue {
+  font-size: 16px;
+  font-weight: 700;
+  color: #171717;
+  display: block;
+}
+
+.perfLabel {
+  font-size: 11px;
+  color: #a3a3a3;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .card {
+    flex-wrap: wrap;
+  }
+
+  .perf {
+    margin-left: 0;
+    width: 100%;
+    text-align: left;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
+  }
+}

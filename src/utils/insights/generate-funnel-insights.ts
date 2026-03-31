@@ -1,15 +1,8 @@
 // Geração de insights por etapa do funil
 
-import type { Insight, FunnelRates, Benchmark, CatalogData } from '../../types/insights';
+import type { Insight, FunnelRates, CatalogData } from '../../types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
-
-const BENCHMARKS: Record<string, Benchmark> = {
-  store_to_product: { min: 3, max: 5 },
-  product_to_cart: { min: 7, max: 8 },
-  cart_to_review: { min: 22, max: 30 },
-  review_to_sale: { min: 45, max: 55 },
-  total_conversion: { min: 2, max: 3.5 },
-};
+import { FASHION_BR_BENCHMARKS } from './benchmarks';
 
 /**
  * Gera insights para todas as etapas do funil
@@ -26,13 +19,12 @@ export function generateFunnelInsights(
   
   // 1. VISITAS → PRODUTOS VISUALIZADOS
   const storeToProductRate = rates.store_to_product;
-  const storeToProductBenchmark = BENCHMARKS.store_to_product;
   const storeToProductChange = previousRates.store_to_product > 0
     ? ((storeToProductRate - previousRates.store_to_product) / previousRates.store_to_product) * 100
     : 0;
   
   // Insight: Taxa abaixo de 2% (Crítico)
-  if (storeToProductRate < 2) {
+  if (storeToProductRate < FASHION_BR_BENCHMARKS.store_to_product.poor) {
     insights.push({
       id: 'low_store_to_product',
       type: 'critical',
@@ -41,12 +33,12 @@ export function generateFunnelInsights(
       trigger: `Taxa de visualização de produtos: ${storeToProductRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: storeToProductRate,
-      benchmark: storeToProductBenchmark.min,
+      benchmark: FASHION_BR_BENCHMARKS.store_to_product.poor,
       created_at: now,
       expires_at: expiresAt,
     });
   }
-  
+
   // Insight: Queda >30% (Alerta)
   if (storeToProductChange < -30) {
     insights.push({
@@ -67,7 +59,7 @@ export function generateFunnelInsights(
   }
   
   // Insight: Taxa acima de 5% (Positivo)
-  if (storeToProductRate > 5) {
+  if (storeToProductRate > FASHION_BR_BENCHMARKS.store_to_product.good) {
     insights.push({
       id: 'high_store_to_product',
       type: 'positive',
@@ -76,12 +68,12 @@ export function generateFunnelInsights(
       trigger: `Taxa de visualização de produtos: ${storeToProductRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: storeToProductRate,
-      benchmark: storeToProductBenchmark.max,
+      benchmark: FASHION_BR_BENCHMARKS.store_to_product.good,
       created_at: now,
       expires_at: expiresAt,
     });
   }
-  
+
   // Insight: Crescimento >30% (Positivo)
   if (storeToProductChange > 30) {
     insights.push({
@@ -103,13 +95,12 @@ export function generateFunnelInsights(
   
   // 2. PRODUTOS → CARRINHO
   const productToCartRate = rates.product_to_cart;
-  const productToCartBenchmark = BENCHMARKS.product_to_cart;
   const productToCartChange = previousRates.product_to_cart > 0
     ? ((productToCartRate - previousRates.product_to_cart) / previousRates.product_to_cart) * 100
     : 0;
   
   // Insight: Taxa abaixo de 4% (Alerta)
-  if (productToCartRate < 4) {
+  if (productToCartRate < FASHION_BR_BENCHMARKS.product_to_cart.poor) {
     insights.push({
       id: 'low_product_to_cart',
       type: 'alert',
@@ -118,7 +109,7 @@ export function generateFunnelInsights(
       trigger: `Taxa de adição ao carrinho: ${productToCartRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: productToCartRate,
-      benchmark: productToCartBenchmark.min,
+      benchmark: FASHION_BR_BENCHMARKS.product_to_cart.poor,
       created_at: now,
       expires_at: expiresAt,
     });
@@ -138,7 +129,7 @@ export function generateFunnelInsights(
           trigger: `Taxa de adição ao carrinho: ${productToCartRate.toFixed(2)}% | ${qualityPercentage.toFixed(1)}% dos produtos sem Sistema de Qualidade`,
           category: 'funnel',
           calculated_rate: productToCartRate,
-          benchmark: productToCartBenchmark.min,
+          benchmark: FASHION_BR_BENCHMARKS.product_to_cart.poor,
           metadata: {
             qualityPercentage,
           },
@@ -158,7 +149,7 @@ export function generateFunnelInsights(
         trigger: `Taxa de adição ao carrinho: ${productToCartRate.toFixed(2)}% | Ticket médio: R$ ${analytics.avg_ticket.toFixed(2)}`,
         category: 'funnel',
         calculated_rate: productToCartRate,
-        benchmark: productToCartBenchmark.min,
+        benchmark: FASHION_BR_BENCHMARKS.product_to_cart.poor,
         metadata: {
           avg_ticket: analytics.avg_ticket,
         },
@@ -188,7 +179,7 @@ export function generateFunnelInsights(
   }
   
   // Insight: Taxa acima de 10% (Positivo)
-  if (productToCartRate > 10) {
+  if (productToCartRate > FASHION_BR_BENCHMARKS.product_to_cart.good) {
     insights.push({
       id: 'high_product_to_cart',
       type: 'positive',
@@ -197,7 +188,7 @@ export function generateFunnelInsights(
       trigger: `Taxa de adição ao carrinho: ${productToCartRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: productToCartRate,
-      benchmark: productToCartBenchmark.max,
+      benchmark: FASHION_BR_BENCHMARKS.product_to_cart.good,
       created_at: now,
       expires_at: expiresAt,
     });
@@ -205,13 +196,12 @@ export function generateFunnelInsights(
   
   // 3. CARRINHO → REVISÃO
   const cartToReviewRate = rates.cart_to_review;
-  const cartToReviewBenchmark = BENCHMARKS.cart_to_review;
   const cartToReviewChange = previousRates.cart_to_review > 0
     ? ((cartToReviewRate - previousRates.cart_to_review) / previousRates.cart_to_review) * 100
     : 0;
   
   // Insight: Taxa abaixo de 15% (Crítico)
-  if (cartToReviewRate < 15) {
+  if (cartToReviewRate < FASHION_BR_BENCHMARKS.cart_to_checkout.poor) {
     insights.push({
       id: 'low_cart_to_review',
       type: 'critical',
@@ -220,14 +210,15 @@ export function generateFunnelInsights(
       trigger: `Taxa de revisão de pedidos: ${cartToReviewRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: cartToReviewRate,
-      benchmark: cartToReviewBenchmark.min,
+      benchmark: FASHION_BR_BENCHMARKS.cart_to_checkout.poor,
+      action_url: '/vendedor/cupons',
       created_at: now,
       expires_at: expiresAt,
     });
   }
   
   // Insight: Taxa entre 15% e 20% (Alerta)
-  if (cartToReviewRate >= 15 && cartToReviewRate < 20) {
+  if (cartToReviewRate >= FASHION_BR_BENCHMARKS.cart_to_checkout.poor && cartToReviewRate < FASHION_BR_BENCHMARKS.cart_to_checkout.average) {
     insights.push({
       id: 'medium_cart_to_review',
       type: 'alert',
@@ -236,7 +227,8 @@ export function generateFunnelInsights(
       trigger: `Taxa de revisão de pedidos: ${cartToReviewRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: cartToReviewRate,
-      benchmark: cartToReviewBenchmark.min,
+      benchmark: FASHION_BR_BENCHMARKS.cart_to_checkout.poor,
+      action_url: '/vendedor/cupons',
       created_at: now,
       expires_at: expiresAt,
     });
@@ -251,6 +243,7 @@ export function generateFunnelInsights(
       description: 'Menos clientes estão avançando do carrinho para a finalização. Uma campanha de frete grátis ou cupom de desconto pode ajudar a reverter essa tendência.',
       trigger: `Queda de ${Math.abs(cartToReviewChange).toFixed(1)}% em relação ao período anterior`,
       category: 'temporal',
+      action_url: '/vendedor/cupons',
       period_comparison: {
         current: cartToReviewRate,
         previous: previousRates.cart_to_review,
@@ -262,7 +255,7 @@ export function generateFunnelInsights(
   }
   
   // Insight: Taxa acima de 35% (Positivo)
-  if (cartToReviewRate > 35) {
+  if (cartToReviewRate > FASHION_BR_BENCHMARKS.cart_to_checkout.good) {
     insights.push({
       id: 'high_cart_to_review',
       type: 'positive',
@@ -271,7 +264,7 @@ export function generateFunnelInsights(
       trigger: `Taxa de revisão de pedidos: ${cartToReviewRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: cartToReviewRate,
-      benchmark: cartToReviewBenchmark.max,
+      benchmark: FASHION_BR_BENCHMARKS.cart_to_checkout.good,
       created_at: now,
       expires_at: expiresAt,
     });
@@ -279,13 +272,12 @@ export function generateFunnelInsights(
   
   // 4. REVISÃO → VENDA
   const reviewToSaleRate = rates.review_to_sale;
-  const reviewToSaleBenchmark = BENCHMARKS.review_to_sale;
   const reviewToSaleChange = previousRates.review_to_sale > 0
     ? ((reviewToSaleRate - previousRates.review_to_sale) / previousRates.review_to_sale) * 100
     : 0;
   
   // Insight: Taxa abaixo de 30% (Crítico)
-  if (reviewToSaleRate < 30) {
+  if (reviewToSaleRate < FASHION_BR_BENCHMARKS.checkout_to_sale.poor) {
     insights.push({
       id: 'very_low_review_to_sale',
       type: 'critical',
@@ -294,13 +286,14 @@ export function generateFunnelInsights(
       trigger: `Taxa de conclusão: ${reviewToSaleRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: reviewToSaleRate,
-      benchmark: reviewToSaleBenchmark.min,
+      benchmark: FASHION_BR_BENCHMARKS.checkout_to_sale.poor,
+      action_url: '/vendedor/cupons',
       created_at: now,
       expires_at: expiresAt,
     });
   }
   // Insight: Taxa entre 30% e 40% (Alerta)
-  else if (reviewToSaleRate < 40) {
+  else if (reviewToSaleRate < FASHION_BR_BENCHMARKS.checkout_to_sale.average) {
     insights.push({
       id: 'low_review_to_sale',
       type: 'alert',
@@ -309,7 +302,8 @@ export function generateFunnelInsights(
       trigger: `Taxa de conclusão: ${reviewToSaleRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: reviewToSaleRate,
-      benchmark: reviewToSaleBenchmark.min,
+      benchmark: FASHION_BR_BENCHMARKS.checkout_to_sale.poor,
+      action_url: '/vendedor/cupons',
       created_at: now,
       expires_at: expiresAt,
     });
@@ -324,6 +318,7 @@ export function generateFunnelInsights(
       description: 'A conclusão de pedidos caiu em relação ao período anterior. Uma promoção ou campanha de frete grátis pode ajudar a recuperar o ritmo.',
       trigger: `Queda de ${Math.abs(reviewToSaleChange).toFixed(1)}% em relação ao período anterior`,
       category: 'temporal',
+      action_url: '/vendedor/cupons',
       period_comparison: {
         current: reviewToSaleRate,
         previous: previousRates.review_to_sale,
@@ -335,7 +330,7 @@ export function generateFunnelInsights(
   }
   
   // Insight: Taxa acima de 60% (Positivo)
-  if (reviewToSaleRate > 60) {
+  if (reviewToSaleRate > FASHION_BR_BENCHMARKS.checkout_to_sale.good) {
     insights.push({
       id: 'high_review_to_sale',
       type: 'positive',
@@ -344,7 +339,7 @@ export function generateFunnelInsights(
       trigger: `Taxa de conclusão: ${reviewToSaleRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: reviewToSaleRate,
-      benchmark: reviewToSaleBenchmark.max,
+      benchmark: FASHION_BR_BENCHMARKS.checkout_to_sale.good,
       created_at: now,
       expires_at: expiresAt,
     });
@@ -360,7 +355,7 @@ export function generateFunnelInsights(
       trigger: `Taxa de conclusão: 100%`,
       category: 'funnel',
       calculated_rate: reviewToSaleRate,
-      benchmark: reviewToSaleBenchmark.max,
+      benchmark: FASHION_BR_BENCHMARKS.checkout_to_sale.good,
       created_at: now,
       expires_at: expiresAt,
     });
@@ -368,13 +363,12 @@ export function generateFunnelInsights(
   
   // 5. CONVERSÃO TOTAL
   const totalConversionRate = rates.total_conversion;
-  const totalConversionBenchmark = BENCHMARKS.total_conversion;
   const totalConversionChange = previousRates.total_conversion > 0
     ? ((totalConversionRate - previousRates.total_conversion) / previousRates.total_conversion) * 100
     : 0;
   
   // Insight: Taxa abaixo de 0.5% (Crítico)
-  if (totalConversionRate < 0.5) {
+  if (totalConversionRate < FASHION_BR_BENCHMARKS.total_conversion.poor) {
     insights.push({
       id: 'low_total_conversion',
       type: 'critical',
@@ -383,14 +377,14 @@ export function generateFunnelInsights(
       trigger: `Conversão total: ${totalConversionRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: totalConversionRate,
-      benchmark: totalConversionBenchmark.min,
+      benchmark: FASHION_BR_BENCHMARKS.total_conversion.poor,
       created_at: now,
       expires_at: expiresAt,
     });
   }
   
   // Insight: Taxa acima de 3% (Positivo)
-  if (totalConversionRate > 3) {
+  if (totalConversionRate > FASHION_BR_BENCHMARKS.total_conversion.good) {
     insights.push({
       id: 'high_total_conversion',
       type: 'positive',
@@ -399,7 +393,7 @@ export function generateFunnelInsights(
       trigger: `Conversão total: ${totalConversionRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: totalConversionRate,
-      benchmark: totalConversionBenchmark.max,
+      benchmark: FASHION_BR_BENCHMARKS.total_conversion.good,
       created_at: now,
       expires_at: expiresAt,
     });

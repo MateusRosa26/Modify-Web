@@ -106,7 +106,13 @@
       "Bash(sed -i 's|path=\"\"/checkout\"\"|path=\"\"/finalizar-compra\"\"|g' src/pages/__tests__/ProductDetailsPage.quickwins.test.tsx)",
       "Bash(find /c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web -type f \\\\\\(-name *spec* -o -name *restructure* -o -name *URL* \\\\\\))",
       "Bash(sed \"s/\\\\.from\\(''''//g\")",
-      "Bash(sed 's/<[^>]*>//g')"
+      "Bash(sed 's/<[^>]*>//g')",
+      "Bash(npx supabase:*)",
+      "Bash(mv src/utils/analytics/session.ts src/utils/collect/session.ts)",
+      "Bash(mv src/utils/analytics/utm.ts src/utils/collect/utm.ts)",
+      "Bash(mv src/utils/analytics/device.ts src/utils/collect/device.ts)",
+      "Bash(mv src/utils/analytics/event-queue.ts src/utils/collect/event-queue.ts)",
+      "Bash(mv src/utils/analytics/init.ts src/utils/collect/init.ts)"
     ],
     "deny": [
       "Bash(rm -rf:*)",

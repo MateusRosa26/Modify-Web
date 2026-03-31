@@ -34,7 +34,8 @@ export async function getCatalogData(
       productsResult,
       customSizeTablesResult,
       customSubcategoryTablesResult,
-      inventoryResult
+      inventoryResult,
+      newestProductResult
     ] = await Promise.all([
       // 1. Buscar produtos ativos com qualidade, categorias e exclusividade
       supabase
@@ -78,7 +79,17 @@ export async function getCatalogData(
             .in('product_id', productIds)
             .eq('is_active', true)
             .gt('quantity', 0)
-        : Promise.resolve({ data: [], error: null } as { data: any[]; error: null })
+        : Promise.resolve({ data: [], error: null } as { data: any[]; error: null }),
+
+      // 5. Buscar data do produto mais recente
+      supabase
+        .from('products')
+        .select('created_at')
+        .eq('seller_id', sellerProfileId)
+        .eq('status', 'ACTIVE')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .single()
     ]);
     
     const products = productsResult.data || [];
@@ -182,12 +193,15 @@ export async function getCatalogData(
         }));
     }
     
+    const newestProductDate = newestProductResult.data?.created_at || null;
+
     return {
       totalProducts,
       productsWithoutQuality,
       hasCustomSizeGuide,
       hasClothingProducts,
       lowStockHighViews,
+      newestProductDate,
     };
     
   } catch (error) {

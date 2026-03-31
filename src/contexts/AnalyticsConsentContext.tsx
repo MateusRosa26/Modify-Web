@@ -5,6 +5,7 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { supabase } from '@lib/supabase';
+import { getAnalyticsEnrichment } from '@utils/collect/init';
 
 const STORAGE_KEY_CONSENT = 'analytics_consent';
 const STORAGE_KEY_SESSION = 'analytics_session_id';
@@ -109,6 +110,7 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
     async (eventData: any) => {
       if (consent === null) {
         try {
+          const enrichment = getAnalyticsEnrichment();
           const anonymousEventData = {
             seller_id: eventData.seller_id,
             event_type: eventData.event_type,
@@ -116,6 +118,8 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
             event_data: {
               platform: eventData.event_data?.platform ?? null,
               app_version: eventData.event_data?.app_version ?? null,
+              device_type: enrichment.device_type,
+              referrer: enrichment.referrer,
             },
             session_id: null,
             user_agent: null,
@@ -147,8 +151,13 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
           const ipAddress = await getIPAddress();
           const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : 'React Native App';
           const deviceFingerprint = getCurrentFingerprint();
+          const enrichment = getAnalyticsEnrichment();
           const result = await supabase.from('analytics_events').insert({
             ...eventData,
+            event_data: {
+              ...eventData.event_data,
+              ...enrichment,
+            },
             session_id: sessionId,
             user_agent: userAgent,
             ip_address: ipAddress,
@@ -162,6 +171,7 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
           return result;
         }
 
+        const rejectEnrichment = getAnalyticsEnrichment();
         const anonymousEventData = {
           seller_id: eventData.seller_id,
           event_type: eventData.event_type,
@@ -169,6 +179,8 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
           event_data: {
             platform: eventData.event_data?.platform ?? null,
             app_version: eventData.event_data?.app_version ?? null,
+            device_type: rejectEnrichment.device_type,
+            referrer: rejectEnrichment.referrer,
           },
           session_id: null,
           user_agent: null,

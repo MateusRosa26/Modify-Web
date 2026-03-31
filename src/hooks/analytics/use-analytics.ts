@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
+import { getAnalyticsEnrichment } from "@utils/collect/init";
 // Web-compatible platform detection
 const Platform = {
   OS: 'web'
@@ -250,13 +251,15 @@ export const useAnalytics = () => {
         // Obter device fingerprint
         const deviceFingerprint = await getCurrentFingerprint();
         
-        // Preparar dados do evento
+        // Preparar dados do evento (enriched with session/device/utm)
+        const enrichment = getAnalyticsEnrichment();
         const eventPayload = {
           seller_id: sellerIdForAnalytics, // ID do vendedor para analytics
           event_type: eventData.event_type,
           product_id: eventData.product_id || null,
           event_data: {
             ...eventData.event_data,
+            ...enrichment,
             platform: Platform.OS,
             app_version: "1.0.0",
             user_type: profile.user_type, // Tipo do usuário que rastreou

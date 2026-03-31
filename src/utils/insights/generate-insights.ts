@@ -9,6 +9,10 @@ import { generateFunnelInsights } from './generate-funnel-insights';
 import { generateCatalogInsights } from './generate-catalog-insights';
 import { generateCompoundInsights } from './generate-compound-insights';
 import { generateTemporalInsights } from './generate-temporal-insights';
+import { generateProductInsights } from './generate-product-insights';
+import { generateSegmentationInsights } from './generate-segmentation-insights';
+// generateCouponInsights not called here — coupon data not available in this context
+import { generateRatingInsights } from './generate-rating-insights';
 import { filterAndPrioritizeInsights, removeDuplicateInsights } from './prioritize';
 
 /**
@@ -115,13 +119,50 @@ export async function generateInsights(
     
     // 8. Gerar insights de variação temporal (síncrono, usa dados já calculados)
     const temporalInsights = generateTemporalInsights(analytics);
-    
-    // 9. Combinar todos os insights
+
+    // 9. Gerar insights de produto (síncrono)
+    const productInsights = analytics.top_products?.length
+      ? generateProductInsights(
+          (analytics.top_products as Array<Record<string, unknown>>).map((p) => ({
+            id: String(p.product_id || p.id || ''),
+            name: String(p.name || ''),
+            views: Number(p.views || 0),
+            sales: Number(p.sales || 0),
+            favorites: Number(p.favorites || 0),
+            conversionRate: Number(p.views) > 0 ? (Number(p.sales) / Number(p.views)) * 100 : 0,
+            prevSales: 0,
+            avgStoreConversion: analytics.sales_count > 0 && (analytics.store_views + analytics.product_views) > 0
+              ? (analytics.sales_count / (analytics.store_views + analytics.product_views)) * 100
+              : 0,
+          }))
+        )
+      : [];
+
+    // 10. Gerar insights de segmentação (síncrono)
+    const segmentationInsights = generateSegmentationInsights({
+      atRiskCount: 0,
+      atRiskPrevCount: 0,
+      loyalAndRecurringCount: analytics.repeat_customers_count || 0,
+      totalCustomers: analytics.sales_count > 0 ? Math.max(analytics.repeat_customers_count, 1) : 0,
+    });
+
+    // 11. Gerar insights de avaliação (síncrono)
+    const ratingInsights = analytics.customer_rating != null
+      ? generateRatingInsights({
+          currentAvg: analytics.customer_rating,
+          previousAvg: 0,
+        })
+      : [];
+
+    // 12. Combinar todos os insights
     const allInsights = [
       ...funnelInsights,
       ...catalogInsights,
       ...compoundInsights,
       ...temporalInsights,
+      ...productInsights,
+      ...segmentationInsights,
+      ...ratingInsights,
     ];
     
     // 10. Remover duplicados

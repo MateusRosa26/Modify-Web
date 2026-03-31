@@ -1,0 +1,103 @@
+.card {
+  border-radius: 10px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Border left by type */
+.critical {
+  border-left: 3px solid #c2410c;
+}
+
+.alert {
+  border-left: 3px solid #E6A57E;
+}
+
+.positive {
+  border-left: 3px solid #16a34a;
+}
+
+/* Badge */
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.critical .badge {
+  color: #c2410c;
+}
+
+.alert .badge {
+  color: #C28358;
+}
+
+.positive .badge {
+  color: #16a34a;
+}
+
+/* Content */
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #171717;
+  margin: 0 0 4px;
+}
+
+.desc {
+  font-size: 12px;
+  color: #737373;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Actions */
+.actions {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.action {
+  font-size: 12px;
+  font-weight: 600;
+  color: #C28358;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.action:hover {
+  color: #a67245;
+}
+
+.resolveBtn {
+  font-size: 11px;
+  font-weight: 500;
+  color: #a3a3a3;
+  background: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 3px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.resolveBtn:hover {
+  background: #f3f4f6;
+  color: #525252;
+}

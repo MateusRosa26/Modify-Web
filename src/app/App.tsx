@@ -13,6 +13,10 @@ import { ConsentBanner } from '@components/common/ConsentBanner'
 import { MetaPixel } from '@components/meta-pixel'
 import { ScrollToTop } from '@components/common/ScrollToTop'
 import { GlobalSchemas } from '@components/seo'
+import { initAnalytics } from '@utils/collect/init'
+
+// Initialize analytics tracking (session, UTM, device detection, event queue)
+initAnalytics();
 
 // Configurar QueryClient com retry e timeout adequados
 const queryClient = new QueryClient({

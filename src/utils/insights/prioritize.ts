@@ -72,8 +72,12 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
   const categoryPriority: Record<string, number> = {
     compound: 0,    // Mais prioritário (diagnóstico completo)
     catalog: 1,     // Ações diretas
+    segmentation: 1, // Segmentação de clientes
     temporal: 2,    // Tendências
+    product: 2,     // Produto específico
+    rating: 2,      // Avaliações
     funnel: 3,      // Etapa por etapa
+    coupon: 3,      // Cupons
   };
   
   // Ordem de prioridade dentro do funil (etapa mais avançada = mais urgente)
@@ -125,10 +129,10 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
   let positiveCount = 0;
   
   for (const insight of filtered) {
-    if (result.length >= 3) break;
-    
+    if (result.length >= 5) break;
+
     if (insight.type === 'positive') {
-      if (positiveCount >= 1) continue; // Máximo 1 positivo
+      if (positiveCount >= 2) continue; // Máximo 2 positivos
       positiveCount++;
     }
     
