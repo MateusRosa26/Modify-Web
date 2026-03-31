@@ -776,8 +776,9 @@
   min-width: 18px;
   height: 18px;
   border-radius: 9px;
-  background: #e6a57e;
-  color: #fff;
+  background: transparent;
+  color: #b45309;
+  border: 1px solid #e6a57e;
   font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1;
