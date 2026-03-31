@@ -18,7 +18,7 @@ A pagina convive com a sidebar do vendedor existente (SellerSidebar) — nenhuma
 ### 1.2 Estrutura de Secoes (ordem final)
 
 1. **Header** — Titulo "Dashboard" + subtitulo + seletor de periodo (7d/30d/60d/90d) + botao Exportar
-2. **Mini-nav sticky** — Visao Geral | Funil | Insights | Produtos | Clientes | Comportamento | Estoque | Cupons | Metas
+2. **Mini-nav sticky** — Visao Geral | Funil | Insights | Produtos | Clientes | Comportamento | Estoque | Cupons
 3. **Visao Geral** — 4 KPI cards primarios com sparklines + grafico temporal principal + 4 KPI cards secundarios
 4. **Funil de Vendas** — 5 estagios com taxas e indicador de benchmark
 5. **Insights da Semana** — Ate 5 cards com CTAs acionaveis
@@ -27,7 +27,6 @@ A pagina convive com a sidebar do vendedor existente (SellerSidebar) — nenhuma
 8. **Comportamento** — Dispositivos + origem do trafego + horarios de pico por dia
 9. **Metricas Operacionais** — Avaliacao, cancelamentos, reembolsos, produtos ativos, estoque total, valor estoque, aguardando envio + alertas de estoque
 10. **Cupons & Promocoes** — Performance de cada cupom com ROI
-11. **Metas** — Barras de progresso configuraveis (opcional)
 
 ### 1.3 Componentes a Criar
 
@@ -48,7 +47,6 @@ A pagina convive com a sidebar do vendedor existente (SellerSidebar) — nenhuma
 | `PeakDaysChart` | Grid de 7 blocos (Seg-Dom) com intensidade de cor por atividade |
 | `StockAlertList` | Lista de alertas de estoque com dots de severidade e acao |
 | `CouponPerformance` | Cards de cupons com codigo, usos, receita e ROI |
-| `GoalProgress` | Barra de progresso com meta, valor atual e % |
 
 ### 1.4 Biblioteca de Graficos
 
@@ -274,15 +272,6 @@ Para cada cupom ativo do vendedor:
 
 Fonte: `coupons` JOIN `coupon_usage` JOIN `orders`
 
-### 2.10 Metas
-
-- Vendedor define meta de receita e/ou vendas para o mes atual
-- Progresso: barra com gradiente peach, % de conclusao, valor atual vs meta, quanto falta
-- Armazenamento: nova tabela `seller_goals` com campos:
-  - `id`, `seller_id`, `goal_type` (revenue/sales), `target_value`, `month` (YYYY-MM), `created_at`
-- Se nao tem meta definida: mostrar card com CTA "Definir meta do mes"
-- Alerta de insight se estiver abaixo de 50% do ritmo esperado para o ponto do mes
-
 ---
 
 ## 3. Sistema de Insights (Reformulado)
@@ -407,12 +396,6 @@ const BENCHMARKS = {
 |---|---|---|---|---|
 | `rating_dropping` | alert | Avaliacao caiu >0.5 ponto no periodo | Avaliacao em Queda | Ver avaliacoes recentes |
 
-**META (1 insight):**
-
-| ID | Tipo | Condicao | Titulo | Acao |
-|---|---|---|---|---|
-| `goal_at_risk` | alert | Meta definida e progresso < 50% do esperado para o ponto do mes | Meta em Risco | Ver dashboard de metas |
-
 **COMPOUND (3 insights):**
 
 | ID | Tipo | Condicao | Titulo | Acao |
@@ -421,7 +404,7 @@ const BENCHMARKS = {
 | `high_cart_low_checkout` | critical | product_to_cart > average + cart_to_checkout < poor | Interesse Alto mas Checkout Abandonado | Campanha de frete gratis |
 | `healthy_funnel` | positive | Todas as taxas acima de `good` | Funil Saudavel | Escalar trafego |
 
-**Total: 25 tipos de insight** (11 critical, 9 alert, 5 positive)
+**Total: 24 tipos de insight** (11 critical, 8 alert, 5 positive)
 
 ---
 
@@ -503,7 +486,6 @@ O hook monolitico `useSellerAnalyticsPro` (2000+ linhas, ~15 queries) sera divid
 | `useDashboardBehavior` | Dispositivos + trafego + horarios pico | Comportamento |
 | `useDashboardOperations` | Estoque + alertas + avaliacoes + cancelamentos | Operacional |
 | `useDashboardCoupons` | Cupons + ROI | Cupons |
-| `useDashboardGoals` | Metas + progresso | Metas |
 | `useDashboardInsights` | Geracao e fetch de insights | Insights |
 
 Cada hook usa React Query com `staleTime: 5min` e `enabled` controlado pelo IntersectionObserver (so executa quando a secao entra no viewport).
@@ -529,24 +511,7 @@ Manter funcionalidades existentes (CSV, Excel, PDF) e expandir para incluir toda
 
 ---
 
-## 7. Nova Tabela: seller_goals
-
-```sql
-CREATE TABLE seller_goals (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  seller_id UUID NOT NULL REFERENCES seller_profiles(id) ON DELETE CASCADE,
-  goal_type TEXT NOT NULL CHECK (goal_type IN ('revenue', 'sales')),
-  target_value NUMERIC NOT NULL,
-  month TEXT NOT NULL, -- formato 'YYYY-MM'
-  created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now(),
-  UNIQUE(seller_id, goal_type, month)
-);
-```
-
----
-
-## 8. Migracao da Pagina Existente
+## 7. Migracao da Pagina Existente
 
 A pagina `SellerAnalyticsPro.tsx` atual (~1600 linhas + CSS) sera **substituida inteiramente**, nao incrementada. O arquivo CSS module tambem sera reescrito.
 
@@ -582,9 +547,9 @@ Remover:
 | Receita por cupom | `coupon_usage` JOIN `orders` | {revenue, discount, roi} | Cupons |
 | Horarios de pico | `analytics_events` GROUP BY EXTRACT(dow) | [{day, count}] | Horarios de pico |
 
-### 9.2 Migrations Necessarias
+### 9.2 Migration Necessaria
 
-**Migration 1: Expandir analytics_insights**
+**Expandir analytics_insights:**
 ```sql
 ALTER TABLE analytics_insights
   ADD COLUMN IF NOT EXISTS trigger TEXT,
@@ -592,27 +557,6 @@ ALTER TABLE analytics_insights
   ADD COLUMN IF NOT EXISTS action_url TEXT,
   ADD COLUMN IF NOT EXISTS metadata JSONB,
   ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
-```
-
-**Migration 2: Criar seller_goals**
-```sql
-CREATE TABLE seller_goals (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  seller_id UUID NOT NULL REFERENCES seller_profiles(id) ON DELETE CASCADE,
-  goal_type TEXT NOT NULL CHECK (goal_type IN ('revenue', 'sales')),
-  target_value NUMERIC NOT NULL,
-  month TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now(),
-  UNIQUE(seller_id, goal_type, month)
-);
-
-ALTER TABLE seller_goals ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Sellers can manage their own goals"
-  ON seller_goals FOR ALL
-  USING (seller_id IN (SELECT id FROM seller_profiles WHERE user_id = auth.uid()))
-  WITH CHECK (seller_id IN (SELECT id FROM seller_profiles WHERE user_id = auth.uid()));
 ```
 
 ### 9.3 Tracking Novo — Implementacao Gradual
@@ -727,8 +671,8 @@ const roi = totalDiscount > 0 ? (totalRevenue - totalDiscount) / totalDiscount :
 
 Para minimizar risco e entregar valor incremental:
 
-1. **Migrations** (seller_goals + analytics_insights expansion)
-2. **Hooks de dados** (dividir useSellerAnalyticsPro em 10 hooks menores)
+1. **Migration** (analytics_insights expansion)
+2. **Hooks de dados** (dividir useSellerAnalyticsPro em 9 hooks menores)
 3. **Componentes base** (KpiCard, SectionNav, DashboardChart)
 4. **Secao Visao Geral** (KPIs + grafico — ja entrega valor)
 5. **Secao Funil** (ja existe, melhorar com benchmarks)
@@ -737,11 +681,10 @@ Para minimizar risco e entregar valor incremental:
 8. **Secao Clientes** (segmentacao matricial)
 9. **Secao Operacional** (estoque + alertas)
 10. **Secao Cupons** (ROI)
-11. **Secao Metas** (goals)
-12. **Secao Comportamento** (depende do tracking novo)
-13. **Tracking novo** (initAnalytics, session, UTM, device)
-14. **Lazy loading + performance**
-15. **Responsividade mobile**
+11. **Secao Comportamento** (depende do tracking novo)
+12. **Tracking novo** (initAnalytics, session, UTM, device)
+13. **Lazy loading + performance**
+14. **Responsividade mobile**
 
 ---
 
