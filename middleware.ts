@@ -38,7 +38,7 @@ function buildOGHtml(opts: {
   const ogType = opts.type || 'website';
 
   return `<!doctype html>
-<html lang="pt-BR" prefix="og: https://ogp.me/ns#">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <title>${eTitle}</title>
@@ -47,11 +47,8 @@ function buildOGHtml(opts: {
   <meta property="og:title" content="${eTitle}" />
   <meta property="og:description" content="${eDesc}" />
   <meta property="og:image" content="${eImage}" />
-  <meta property="og:image:secure_url" content="${eImage}" />
-  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="${eTitle}" />
   <meta property="og:url" content="${eUrl}" />
   <meta property="og:site_name" content="Modify" />
   <meta property="og:locale" content="pt_BR" />
@@ -244,8 +241,7 @@ function handleStoreCrawler(store: any, canonicalUrl: string): Response {
     ? store.bio.substring(0, 160)
     : 'Conheça esta loja no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.';
 
-  // Priorizar cover_image (banner com fundo) sobre profile_image (logo que pode ser PNG transparente)
-  const image = store?.cover_image || store?.profile_image || DEFAULT_IMAGE;
+  const image = store?.profile_image || store?.cover_image || DEFAULT_IMAGE;
 
   return new Response(
     buildOGHtml({ title, description, image, url: canonicalUrl }),
