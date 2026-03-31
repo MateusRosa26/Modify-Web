@@ -76,18 +76,37 @@ Cards:              #FFFFFF com border #e5e7eb
 
 ## 2. Metricas e Fontes de Dados
 
+### NOTA CRITICA SOBRE FONTES DE DADOS
+
+O hook atual (`useSellerAnalyticsPro`) descobriu que `analytics_daily_metrics` pode estar desatualizado. Por isso, os dados sao buscados DIRETAMENTE das fontes primarias:
+
+- **Vendas/receita:** tabela `orders` (fonte mais confiavel)
+- **store_views, cart_adds, order_reviews:** tabela `analytics_events` (COUNT por event_type)
+- **product_views:** MAX entre 3 fontes: `analytics_product_metrics`, `analytics_events`, `analytics_daily_metrics`
+- **Dados de cliente:** tabela `orders` agrupada por `user_id`
+- **Dados de produto:** tabela `order_items` (campos: `selected_color`, `selected_size`)
+
+Os novos hooks DEVEM seguir este padrao: queries diretas nas tabelas de origem, nao depender de tabelas de agregacao.
+
 ### 2.1 KPIs Primarios (com sparkline)
 
-| Metrica | Fonte | Calculo | Sparkline |
+| Metrica | Query | Calculo | Sparkline |
 |---|---|---|---|
-| Receita Total | `analytics_daily_metrics.sales_revenue` | SUM no periodo | Peach (#e6a57e) |
-| Vendas | `analytics_daily_metrics.sales_count` | SUM no periodo | Brand (#c28358) |
-| Taxa de Conversao | Derivado | `sales_count / (product_views + store_views) * 100` | Brand (#a67245) |
+| Receita Total | `orders` WHERE seller_id + status sucesso + periodo | SUM(total_amount) | Peach (#e6a57e) |
+| Vendas | `orders` WHERE seller_id + status sucesso + periodo | COUNT(*) | Brand (#c28358) |
+| Taxa de Conversao | Derivado de vendas, product_views, store_views | `sales_count / (product_views + store_views) * 100` | Brand (#a67245) |
 | Ticket Medio | Derivado | `sales_revenue / sales_count` | Brand (#d4946b) |
+
+Status de sucesso para orders: `'PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'`
 
 Cada card mostra: icone (Feather), label, valor formatado, % variacao vs periodo anterior (verde/ambar), sparkline dos ultimos N dias do periodo.
 
-Sparklines geradas com Recharts `AreaChart` compacto (32px de altura), dados de `analytics_daily_metrics` por dia.
+**Sparklines — dados time-series:**
+Para gerar sparklines, precisamos de dados por dia. Duas abordagens:
+1. `orders` agrupados por `DATE(created_at)` para receita/vendas (query com GROUP BY)
+2. `analytics_events` agrupados por `DATE(created_at)` para views/cart (query com GROUP BY)
+
+Ambas retornam array `[{date, value}]` que alimenta o Recharts AreaChart compacto (32px altura).
 
 ### 2.2 Grafico Temporal Principal
 
@@ -98,8 +117,15 @@ Sparklines geradas com Recharts `AreaChart` compacto (32px de altura), dados de 
 - **Eixo X:** datas do periodo
 - **Eixo Y:** valores (formatados com `formatCurrency` ou `formatNumber` conforme a tab)
 - **Tooltip:** mostra data + valor no hover
-- **Dados:** `analytics_daily_metrics` agrupados por `date`, filtrados pelo periodo selecionado
 - **Granularidade:** Diaria (para 7d/30d), semanal (para 60d/90d)
+
+**Fontes de dados por tab (queries time-series retornando [{date, value}]):**
+- **Receita:** `orders` WHERE status sucesso + periodo, GROUP BY DATE(created_at) → SUM(total_amount)
+- **Vendas:** `orders` WHERE status sucesso + periodo, GROUP BY DATE(created_at) → COUNT
+- **Visitas:** `analytics_events` WHERE event_type IN ('store_view','product_view') + periodo, GROUP BY DATE(created_at) → COUNT
+- **Conversao:** Derivado dia-a-dia: (vendas do dia / visitas do dia) * 100
+
+**Periodo anterior:** Mesmas queries com date range deslocado. Hook `useDashboardChart` executa ambas em paralelo via Promise.all.
 
 ### 2.3 KPIs Secundarios (sem sparkline)
 
@@ -154,13 +180,13 @@ Dicas contextuais (`info-tip` com `?`) explicando cada estagio para vendedores i
 **Analise por Cor:**
 - Recharts `PieChart` donut
 - Cores: as cores reais dos produtos (hex de `standard_colors` ou `seller_custom_colors`)
-- Fonte: `order_items.color_name` agrupado por count
+- Fonte: `order_items.selected_color` agrupado por count
 
 **Analise por Tamanho:**
 - Recharts `BarChart` horizontal
 - Barras em peach com intensidade por volume
 - Tamanhos no eixo Y na ordem natural (PP, P, M, G, GG, XG)
-- Fonte: `order_items.size` agrupado por count
+- Fonte: `order_items.selected_size` agrupado por count
 
 ### 2.6 Segmentacao de Clientes
 
@@ -536,7 +562,190 @@ Remover:
 
 ---
 
-## 9. Criterios de Sucesso
+## 9. Auditoria de Dados — Gaps e Pre-requisitos
+
+### 9.1 Queries Novas Necessarias (dados existem, logica nao)
+
+| Query | Tabelas | Retorno | Usado em |
+|---|---|---|---|
+| Serie temporal de receita por dia | `orders` GROUP BY DATE(created_at) | [{date, value}] | Grafico principal, Sparklines |
+| Serie temporal de vendas por dia | `orders` GROUP BY DATE(created_at) | [{date, count}] | Grafico principal, Sparklines |
+| Serie temporal de visitas por dia | `analytics_events` GROUP BY DATE(created_at) | [{date, count}] | Grafico principal, Sparklines |
+| Vendas por cor | `order_items.selected_color` JOIN orders | [{color, count}] | Analise por Cor |
+| Vendas por tamanho | `order_items.selected_size` JOIN orders | [{size, count}] | Analise por Tamanho |
+| Tendencia por produto | Comparar metricas do periodo atual vs anterior por product_id | [{product_id, trend}] | Coluna Tendencia na tabela |
+| Frequencia de compra por cliente | `orders` GROUP BY user_id → COUNT | {user_id: count} | Segmentacao matricial |
+| Churn reformulado | Clientes "Ativo" no periodo anterior que sairam | number | KPI de churn |
+| Receita de fieis | `orders` WHERE user_id tem 4+ pedidos | number | KPI de receita fiel |
+| Cancelamentos/reembolsos | `orders` WHERE status IN ('CANCELLED','REFUNDED') | {count, percentage} | Metricas operacionais |
+| Valor de estoque | `product_inventory` JOIN `products` → SUM(quantity * price) | number | Metricas operacionais |
+| Receita por cupom | `coupon_usage` JOIN `orders` | {revenue, discount, roi} | Cupons |
+| Horarios de pico | `analytics_events` GROUP BY EXTRACT(dow) | [{day, count}] | Horarios de pico |
+
+### 9.2 Migrations Necessarias
+
+**Migration 1: Expandir analytics_insights**
+```sql
+ALTER TABLE analytics_insights
+  ADD COLUMN IF NOT EXISTS trigger TEXT,
+  ADD COLUMN IF NOT EXISTS category TEXT,
+  ADD COLUMN IF NOT EXISTS action_url TEXT,
+  ADD COLUMN IF NOT EXISTS metadata JSONB,
+  ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+```
+
+**Migration 2: Criar seller_goals**
+```sql
+CREATE TABLE seller_goals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  seller_id UUID NOT NULL REFERENCES seller_profiles(id) ON DELETE CASCADE,
+  goal_type TEXT NOT NULL CHECK (goal_type IN ('revenue', 'sales')),
+  target_value NUMERIC NOT NULL,
+  month TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE(seller_id, goal_type, month)
+);
+
+ALTER TABLE seller_goals ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Sellers can manage their own goals"
+  ON seller_goals FOR ALL
+  USING (seller_id IN (SELECT id FROM seller_profiles WHERE user_id = auth.uid()))
+  WITH CHECK (seller_id IN (SELECT id FROM seller_profiles WHERE user_id = auth.uid()));
+```
+
+### 9.3 Tracking Novo — Implementacao Gradual
+
+As secoes de **Dispositivos** e **Origem do Trafego** dependem de dados que ainda nao existem no `analytics_events.event_data`. A implementacao deve ser:
+
+1. **Fase 1 (com o dashboard):** Implementar `initAnalytics()` que captura session_id, device_type, utm_source, referrer e injeta em todo evento `analytics_events.event_data`
+2. **Fase 2 (apos ~7 dias de coleta):** Ativar as secoes no dashboard quando houver dados suficientes
+3. **Condicional no UI:** Verificar se existem eventos com `event_data->>'device_type' IS NOT NULL` antes de renderizar essas secoes. Se nao houver, ocultar.
+
+### 9.4 Campos Corretos nas Tabelas
+
+Mapeamento de nomes de campos reais (confirmados no codigo):
+
+| Onde o spec referencia | Campo real na tabela |
+|---|---|
+| `order_items.color_name` | `order_items.selected_color` (TEXT) |
+| `order_items.size` | `order_items.selected_size` (TEXT) |
+| `products.exclusivity_type` | Via relacao `product_exclusivity.exclusivity_type` |
+| `analytics_daily_metrics.sales_revenue` | Nao usar diretamente — buscar de `orders` |
+| `analytics_daily_metrics.product_views` | Nao usar diretamente — logica de 3 fontes |
+
+### 9.5 Supabase Queries — Exemplos das Mais Complexas
+
+**Vendas por cor (para PieChart):**
+```typescript
+const { data } = await supabase
+  .from('order_items')
+  .select('selected_color, orders!inner(seller_id, status, created_at)')
+  .eq('orders.seller_id', sellerProfileId)
+  .in('orders.status', SUCCESS_STATUSES)
+  .gte('orders.created_at', startDate.toISOString())
+  .lte('orders.created_at', endDate.toISOString());
+
+// Agrupar client-side:
+const colorCounts = data.reduce((acc, item) => {
+  const color = item.selected_color || 'Sem cor';
+  acc[color] = (acc[color] || 0) + 1;
+  return acc;
+}, {});
+```
+
+**Serie temporal de receita (para grafico):**
+```typescript
+const { data: orders } = await supabase
+  .from('orders')
+  .select('total_amount, created_at')
+  .eq('seller_id', sellerProfileId)
+  .in('status', SUCCESS_STATUSES)
+  .gte('created_at', startDate.toISOString())
+  .lte('created_at', endDate.toISOString())
+  .order('created_at', { ascending: true });
+
+// Agrupar por dia client-side:
+const dailyRevenue = orders.reduce((acc, order) => {
+  const date = order.created_at.split('T')[0];
+  acc[date] = (acc[date] || 0) + parseFloat(order.total_amount);
+  return acc;
+}, {});
+// Converter para array: Object.entries(dailyRevenue).map(([date, value]) => ({date, value}))
+```
+
+**Segmentacao matricial (recencia x frequencia):**
+```typescript
+// 1. Buscar todos os pedidos do seller agrupados por user_id
+const { data: allOrders } = await supabase
+  .from('orders')
+  .select('user_id, created_at')
+  .eq('seller_id', sellerProfileId)
+  .in('status', SUCCESS_STATUSES);
+
+// 2. Calcular recencia e frequencia por cliente
+const customers = {};
+allOrders.forEach(order => {
+  if (!order.user_id) return;
+  if (!customers[order.user_id]) {
+    customers[order.user_id] = { count: 0, lastPurchase: new Date(0) };
+  }
+  customers[order.user_id].count++;
+  const date = new Date(order.created_at);
+  if (date > customers[order.user_id].lastPurchase) {
+    customers[order.user_id].lastPurchase = date;
+  }
+});
+
+// 3. Classificar em segmentos
+const today = new Date();
+Object.entries(customers).forEach(([userId, data]) => {
+  const daysSince = Math.floor((today - data.lastPurchase) / (1000*60*60*24));
+  const recency = daysSince <= 90 ? 'recent' : daysSince <= 180 ? 'distant' : 'very_distant';
+  const frequency = data.count === 1 ? 'new' : data.count <= 3 ? 'recurring' : 'loyal';
+  // segment = SEGMENT_MAP[recency][frequency]
+});
+```
+
+**ROI de cupom:**
+```typescript
+const { data: usage } = await supabase
+  .from('coupon_usage')
+  .select('discount_amount, order_id, orders!inner(total_amount)')
+  .eq('coupon_id', couponId)
+  .eq('status', 'confirmed');
+
+const totalRevenue = usage.reduce((sum, u) => sum + parseFloat(u.orders.total_amount), 0);
+const totalDiscount = usage.reduce((sum, u) => sum + parseFloat(u.discount_amount), 0);
+const roi = totalDiscount > 0 ? (totalRevenue - totalDiscount) / totalDiscount : 0;
+```
+
+---
+
+## 10. Ordem de Implementacao Sugerida
+
+Para minimizar risco e entregar valor incremental:
+
+1. **Migrations** (seller_goals + analytics_insights expansion)
+2. **Hooks de dados** (dividir useSellerAnalyticsPro em 10 hooks menores)
+3. **Componentes base** (KpiCard, SectionNav, DashboardChart)
+4. **Secao Visao Geral** (KPIs + grafico — ja entrega valor)
+5. **Secao Funil** (ja existe, melhorar com benchmarks)
+6. **Secao Insights** (migrar para banco + novos gatilhos)
+7. **Secao Produtos** (tabela + cor + tamanho)
+8. **Secao Clientes** (segmentacao matricial)
+9. **Secao Operacional** (estoque + alertas)
+10. **Secao Cupons** (ROI)
+11. **Secao Metas** (goals)
+12. **Secao Comportamento** (depende do tracking novo)
+13. **Tracking novo** (initAnalytics, session, UTM, device)
+14. **Lazy loading + performance**
+15. **Responsividade mobile**
+
+---
+
+## 11. Criterios de Sucesso
 
 1. Dashboard carrega KPIs em < 2 segundos
 2. Todas as secoes carregam em < 5 segundos com lazy loading
