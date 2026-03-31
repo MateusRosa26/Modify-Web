@@ -104,7 +104,9 @@
       "Bash(sed -i \"s|initialEntries=\\\\[''/product/prod-1''\\\\]|initialEntries={[''/moda-feminina/camisetas/manga-curta/produto-teste-a1b2c3d4'']}|g\" src/pages/__tests__/ProductDetailsPage.quickwins.test.tsx)",
       "Bash(sed -i 's|path=\"\"/product/:id\"\"|path=\"\"/:gender/:category/:subcategory/:productSlug\"\"|g' src/pages/__tests__/ProductDetailsPage.quickwins.test.tsx)",
       "Bash(sed -i 's|path=\"\"/checkout\"\"|path=\"\"/finalizar-compra\"\"|g' src/pages/__tests__/ProductDetailsPage.quickwins.test.tsx)",
-      "Bash(find /c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web -type f \\\\\\(-name *spec* -o -name *restructure* -o -name *URL* \\\\\\))"
+      "Bash(find /c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web -type f \\\\\\(-name *spec* -o -name *restructure* -o -name *URL* \\\\\\))",
+      "Bash(sed \"s/\\\\.from\\(''''//g\")",
+      "Bash(sed 's/<[^>]*>//g')"
     ],
     "deny": [
       "Bash(rm -rf:*)",
