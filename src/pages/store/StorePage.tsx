@@ -479,6 +479,7 @@ export const StorePage: React.FC = () => {
                   aria-label={`Ver ${couponsCount} cupons disponíveis`}
                 >
                   Cupons
+                  <span className={s['coupons-badge']}>{couponsCount}</span>
                 </button>
               )}
               <button
