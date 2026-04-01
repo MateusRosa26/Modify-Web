@@ -121,36 +121,43 @@ export async function generateInsights(
     const temporalInsights = generateTemporalInsights(analytics);
 
     // 9. Gerar insights de produto (síncrono)
+    const wishlistCounts = (analytics as any).wishlist_counts || {};
+    const prevSalesPerProduct = (analytics as any).prev_sales_per_product || {};
     const productInsights = analytics.top_products?.length
       ? generateProductInsights(
-          (analytics.top_products as Array<Record<string, unknown>>).map((p) => ({
-            id: String(p.product_id || p.id || ''),
-            name: String(p.name || ''),
-            views: Number(p.views || 0),
-            sales: Number(p.sales || 0),
-            favorites: Number(p.favorites || 0),
-            conversionRate: Number(p.views) > 0 ? (Number(p.sales) / Number(p.views)) * 100 : 0,
-            prevSales: 0,
-            avgStoreConversion: analytics.sales_count > 0 && (analytics.store_views + analytics.product_views) > 0
-              ? (analytics.sales_count / (analytics.store_views + analytics.product_views)) * 100
-              : 0,
-          }))
+          (analytics.top_products as Array<Record<string, unknown>>).map((p) => {
+            const productId = String(p.product_id || p.id || '');
+            return {
+              id: productId,
+              name: String(p.name || ''),
+              views: Number(p.views || 0),
+              sales: Number(p.sales || 0),
+              favorites: Number(wishlistCounts[productId] || 0),
+              conversionRate: Number(p.views) > 0 ? (Number(p.sales) / Number(p.views)) * 100 : 0,
+              prevSales: Number(prevSalesPerProduct[productId] || 0),
+              avgStoreConversion: analytics.sales_count > 0 && (analytics.store_views + analytics.product_views) > 0
+                ? (analytics.sales_count / (analytics.store_views + analytics.product_views)) * 100
+                : 0,
+            };
+          })
         )
       : [];
 
     // 10. Gerar insights de segmentação (síncrono)
+    const atRiskCount = (analytics as any).at_risk_count || 0;
+    const allTimeCustomerCount = (analytics as any).all_time_customer_count || 0;
     const segmentationInsights = generateSegmentationInsights({
-      atRiskCount: 0,
-      atRiskPrevCount: 0,
+      atRiskCount,
       loyalAndRecurringCount: analytics.repeat_customers_count || 0,
-      totalCustomers: analytics.sales_count > 0 ? Math.max(analytics.repeat_customers_count, 1) : 0,
+      totalCustomers: allTimeCustomerCount > 0 ? allTimeCustomerCount : (analytics.sales_count > 0 ? Math.max(analytics.repeat_customers_count, 1) : 0),
     });
 
     // 11. Gerar insights de avaliação (síncrono)
+    const prevCustomerRating = (analytics as any).prev_customer_rating || 0;
     const ratingInsights = analytics.customer_rating != null
       ? generateRatingInsights({
           currentAvg: analytics.customer_rating,
-          previousAvg: 0,
+          previousAvg: prevCustomerRating,
         })
       : [];
 

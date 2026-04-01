@@ -28,6 +28,8 @@ export interface FunnelRate {
 export interface DashboardFunnel {
   stages: FunnelStage[];
   rates: FunnelRate[];
+  /** Total product views from all sources (store + marketplace). Useful as KPI. */
+  productViewsAll: number;
 }
 
 export function useDashboardFunnel(period: DashboardPeriod) {
@@ -43,7 +45,7 @@ export function useDashboardFunnel(period: DashboardPeriod) {
       const end = endDate.toISOString();
 
       // analytics_events use sellerId (auth uid), orders use sellerProfileId
-      const [storeViewsRes, productViewsRes, cartAddsRes, orderReviewsRes, salesRes] =
+      const [storeViewsRes, productViewsRes, productViewsAllRes, cartAddsRes, orderReviewsRes, salesRes] =
         await Promise.all([
           supabase
             .from('analytics_events')
@@ -52,6 +54,16 @@ export function useDashboardFunnel(period: DashboardPeriod) {
             .eq('event_type', 'store_view')
             .gte('created_at', start)
             .lte('created_at', end),
+          // Product views originados da loja (para o funil)
+          supabase
+            .from('analytics_events')
+            .select('id', { count: 'exact', head: true })
+            .eq('seller_id', sellerId)
+            .eq('event_type', 'product_view')
+            .eq('event_data->>source', 'store')
+            .gte('created_at', start)
+            .lte('created_at', end),
+          // Product views totais (todas as origens, para KPI)
           supabase
             .from('analytics_events')
             .select('id', { count: 'exact', head: true })
@@ -83,14 +95,16 @@ export function useDashboardFunnel(period: DashboardPeriod) {
         ]);
 
       const storeViews = storeViewsRes.count || 0;
-      const productViews = productViewsRes.count || 0;
+      const productViews = productViewsRes.count || 0; // só os que vieram da loja
+      const productViewsAll = productViewsAllRes.count || 0; // todas as origens
       const cartAdds = cartAddsRes.count || 0;
       const orderReviews = orderReviewsRes.count || 0;
       const sales = salesRes.count || 0;
 
-      const maxValue = Math.max(storeViews, productViews, 1); // largest stage = 100%
+      const maxValue = Math.max(productViewsAll, storeViews, 1); // largest stage = 100%
 
-      // Rates between stages
+      // Rates between stages (6-step funnel)
+      const allToStore = productViewsAll > 0 ? (storeViews / productViewsAll) * 100 : 0;
       const storeToProduct = storeViews > 0 ? (productViews / storeViews) * 100 : 0;
       const productToCart = productViews > 0 ? (cartAdds / productViews) * 100 : 0;
       const cartToCheckout = cartAdds > 0 ? (orderReviews / cartAdds) * 100 : 0;
@@ -98,45 +112,58 @@ export function useDashboardFunnel(period: DashboardPeriod) {
 
       const stages: FunnelStage[] = [
         {
-          label: 'Visitas à Loja',
-          value: storeViews,
-          percentage: (storeViews / maxValue) * 100,
+          label: 'Viram Produtos',
+          value: productViewsAll,
+          percentage: (productViewsAll / maxValue) * 100,
           color: FUNNEL_COLORS[0],
           benchmarkLevel: 'average' as BenchmarkLevel,
         },
         {
-          label: 'Viram Produtos',
+          label: 'Visitaram a Loja',
+          value: storeViews,
+          percentage: (storeViews / maxValue) * 100,
+          color: FUNNEL_COLORS[1],
+          benchmarkLevel: 'average' as BenchmarkLevel,
+        },
+        {
+          label: 'Viram Produtos da Loja',
           value: productViews,
           percentage: (productViews / maxValue) * 100,
-          color: FUNNEL_COLORS[1],
+          color: FUNNEL_COLORS[2],
           benchmarkLevel: getBenchmarkLevel(storeToProduct, 'store_to_product'),
         },
         {
           label: 'Add ao Carrinho',
           value: cartAdds,
           percentage: (cartAdds / maxValue) * 100,
-          color: FUNNEL_COLORS[2],
+          color: FUNNEL_COLORS[3],
           benchmarkLevel: getBenchmarkLevel(productToCart, 'product_to_cart'),
         },
         {
           label: 'Revisaram Pedido',
           value: orderReviews,
           percentage: (orderReviews / maxValue) * 100,
-          color: FUNNEL_COLORS[3],
+          color: FUNNEL_COLORS[4],
           benchmarkLevel: getBenchmarkLevel(cartToCheckout, 'cart_to_checkout'),
         },
         {
           label: 'Compraram',
           value: sales,
           percentage: (sales / maxValue) * 100,
-          color: FUNNEL_COLORS[4],
+          color: FUNNEL_COLORS[5],
           benchmarkLevel: getBenchmarkLevel(checkoutToSale, 'checkout_to_sale'),
         },
       ];
 
       const rates: FunnelRate[] = [
         {
-          label: `${storeToProduct.toFixed(1).replace('.', ',')}% visualizaram produtos`,
+          label: `${allToStore.toFixed(1).replace('.', ',')}% visitaram a loja`,
+          value: allToStore,
+          benchmarkKey: 'product_view_to_store',
+          benchmarkLevel: 'average' as BenchmarkLevel,
+        },
+        {
+          label: `${storeToProduct.toFixed(1).replace('.', ',')}% viram produtos da loja`,
           value: storeToProduct,
           benchmarkKey: 'store_to_product',
           benchmarkLevel: getBenchmarkLevel(storeToProduct, 'store_to_product'),
@@ -161,7 +188,7 @@ export function useDashboardFunnel(period: DashboardPeriod) {
         },
       ];
 
-      return { stages, rates };
+      return { stages, rates, productViewsAll };
     },
     enabled: !!sellerProfileId,
     staleTime: 5 * 60 * 1000,

@@ -4,8 +4,9 @@ import { Tooltip } from './Tooltip';
 import styles from './FunnelVisualization.module.css';
 
 const STEP_TOOLTIPS: Record<string, string> = {
-  'Visitas à Loja': 'Pessoas que visitaram a página da sua loja',
-  'Viram Produtos': 'Visitantes que clicaram para ver um produto em detalhe',
+  'Viram Produtos': 'Visualizações dos seus produtos em qualquer lugar do site (busca, homepage, explorar)',
+  'Visitaram a Loja': 'Pessoas que visitaram a página da sua loja',
+  'Viram Produtos da Loja': 'Visitantes da loja que clicaram para ver um produto em detalhe',
   'Add ao Carrinho': 'Visitantes que adicionaram um produto ao carrinho de compras',
   'Revisaram Pedido': 'Clientes que avançaram para a tela de finalização do pedido',
   'Compraram': 'Pedidos finalizados com pagamento confirmado',

@@ -355,11 +355,16 @@ export const ProductDetailsPage: React.FC = () => {
             });
           }
 
+          // Detectar se veio da loja do vendedor ou de outro lugar do marketplace
+          const referrer = document.referrer;
+          const isFromStore = referrer ? /\/loja\//.test(referrer) : false;
+
           await trackProductView(product.id, userId, {
             product_name: product.name,
             product_price: product.sale_price || product.price,
             category_id: product.category_id,
-            subcategory_id: product.subcategory_id
+            subcategory_id: product.subcategory_id,
+            source: isFromStore ? 'store' : 'marketplace',
           });
 
           const price = product.sale_price ?? product.price ?? 0;

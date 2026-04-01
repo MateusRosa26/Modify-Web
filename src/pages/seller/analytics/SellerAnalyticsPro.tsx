@@ -73,7 +73,7 @@ export function SellerAnalyticsPro() {
   const searchParams = new URLSearchParams(window.location.search);
   const isDemo = searchParams.has('demo');
   const showAllInsights = searchParams.get('insights') === 'all';
-  const demo = useDemoData();
+  const demo = useDemoData(chartTab);
 
   // Lazy loading — track which sections have entered the viewport
   const [loadedSections, setLoadedSections] = useState(new Set<string>());

@@ -2,7 +2,6 @@ import type { Insight } from '../../types/insights';
 
 interface SegmentationInsightData {
   atRiskCount: number;
-  atRiskPrevCount: number;
   loyalAndRecurringCount: number;
   totalCustomers: number;
 }
@@ -12,22 +11,19 @@ export function generateSegmentationInsights(data: SegmentationInsightData): Ins
   const now = new Date().toISOString();
   const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
 
-  // At-risk segment growing
-  if (data.atRiskPrevCount > 0 && data.atRiskCount > 0) {
-    const growth = ((data.atRiskCount - data.atRiskPrevCount) / data.atRiskPrevCount) * 100;
-    if (growth > 20) {
-      insights.push({
-        id: 'at_risk_growing',
-        type: 'critical',
-        title: 'Clientes Fiéis Estão Sumindo',
-        description: `Clientes que compravam frequentemente não voltam há mais de 3 meses. Crie um cupom especial de "sentimos sua falta" com 15-20% de desconto para recuperá-los.`,
-        trigger: `Clientes em risco: ${data.atRiskCount} (+${growth.toFixed(0)}%)`,
-        category: 'segmentation',
-        action_url: '/vendedor/cupons',
-        created_at: now,
-        expires_at: expiresAt,
-      });
-    }
+  // At-risk customers exist (loyal/recurring who haven't bought in 3+ months)
+  if (data.atRiskCount > 0) {
+    insights.push({
+      id: 'at_risk_growing',
+      type: 'critical',
+      title: 'Clientes Fiéis Estão Sumindo',
+      description: `Você tem ${data.atRiskCount} cliente${data.atRiskCount > 1 ? 's' : ''} que compravam frequentemente mas não voltam há mais de 3 meses. Crie um cupom especial de "sentimos sua falta" com 15-20% de desconto para recuperá-los.`,
+      trigger: `${data.atRiskCount} cliente${data.atRiskCount > 1 ? 's' : ''} em risco de churn`,
+      category: 'segmentation',
+      action_url: '/vendedor/cupons',
+      created_at: now,
+      expires_at: expiresAt,
+    });
   }
 
   // Strong loyal base

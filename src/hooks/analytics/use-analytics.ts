@@ -36,7 +36,9 @@ export type AnalyticsEventType =
   // Sprint 2 - Importantes (3)
   | 'search'
   | 'filter_applied'
-  | 'payment_method_selected';
+  | 'payment_method_selected'
+  // Sprint 3 - Funil expandido (1)
+  | 'product_impression';
 
 // Validação de event_type
 const VALID_EVENT_TYPES: AnalyticsEventType[] = [
@@ -47,7 +49,9 @@ const VALID_EVENT_TYPES: AnalyticsEventType[] = [
   'checkout_start', 'checkout_step',
   'coupon_applied', 'coupon_removed',
   // Sprint 2 - Importantes (3)
-  'search', 'filter_applied', 'payment_method_selected'
+  'search', 'filter_applied', 'payment_method_selected',
+  // Sprint 3 - Funil expandido (1)
+  'product_impression'
 ];
 
 // Interface para dados seguros do evento
@@ -102,7 +106,22 @@ export interface SafeEventData {
   
   // Payment
   payment_method?: string;
-  
+
+  // Source tracking (product_view origin)
+  source?: 'store' | 'marketplace';
+
+  // Product context (shared by product_view and product_impression)
+  product_name?: string;
+  product_price?: number;
+  category_id?: string;
+  subcategory_id?: string;
+
+  // Store context
+  store_name?: string;
+  store_id?: string;
+  is_verified?: boolean;
+  total_products?: number;
+
   [key: string]: unknown; // Restrito a tipos conhecidos
 }
 

@@ -112,7 +112,14 @@
       "Bash(mv src/utils/analytics/utm.ts src/utils/collect/utm.ts)",
       "Bash(mv src/utils/analytics/device.ts src/utils/collect/device.ts)",
       "Bash(mv src/utils/analytics/event-queue.ts src/utils/collect/event-queue.ts)",
-      "Bash(mv src/utils/analytics/init.ts src/utils/collect/init.ts)"
+      "Bash(mv src/utils/analytics/init.ts src/utils/collect/init.ts)",
+      "Bash(where mcp-server-supabase:*)",
+      "Bash(npm list:*)",
+      "Bash(npx --no-install mcp-server-supabase --version)",
+      "mcp__supabase__list_projects",
+      "Read(//c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/**)",
+      "mcp__supabase__list_edge_functions",
+      "mcp__supabase__get_edge_function"
     ],
     "deny": [
       "Bash(rm -rf:*)",

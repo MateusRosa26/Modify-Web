@@ -10,7 +10,7 @@ import {
   countByDay,
 } from './constants';
 
-export type ChartTab = 'revenue' | 'sales' | 'visits' | 'conversion';
+export type ChartTab = 'revenue' | 'sales' | 'visits' | 'product_views' | 'cart_adds' | 'conversion';
 
 export interface ChartData {
   currentSeries: TimeSeriesPoint[];
@@ -78,6 +78,32 @@ async function fetchSeriesForTab(
       .select('created_at')
       .eq('seller_id', authUserId)
       .in('event_type', ['store_view', 'product_view'])
+      .gte('created_at', start)
+      .lte('created_at', end)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    return countByDay(data || []);
+  }
+
+  if (tab === 'product_views') {
+    const { data, error } = await supabase
+      .from('analytics_events')
+      .select('created_at')
+      .eq('seller_id', authUserId)
+      .eq('event_type', 'product_view')
+      .gte('created_at', start)
+      .lte('created_at', end)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    return countByDay(data || []);
+  }
+
+  if (tab === 'cart_adds') {
+    const { data, error } = await supabase
+      .from('analytics_events')
+      .select('created_at')
+      .eq('seller_id', authUserId)
+      .eq('event_type', 'cart_add')
       .gte('created_at', start)
       .lte('created_at', end)
       .order('created_at', { ascending: true });

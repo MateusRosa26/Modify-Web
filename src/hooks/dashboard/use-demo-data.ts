@@ -66,7 +66,7 @@ const demoKpis: DashboardKpis = {
   avgTicketSeries: buildSparkline(DATES_30, 528, 0.2, 0.005),
   storeViews: 1842,
   storeViewsChange: 15.3,
-  productViews: 1058,
+  productViews: 3210,
   productViewsChange: 18.1,
   cartAdds: 284,
   cartAddsChange: -2.1,
@@ -76,39 +76,50 @@ const demoKpis: DashboardKpis = {
 
 // ── Chart ───────────────────────────────────────────────────────────
 
-const demoChart: ChartData = {
-  currentSeries: buildRevenueChart(DATES_30),
-  previousSeries: [],
+const demoChartByTab: Record<string, ChartData> = {
+  revenue: { currentSeries: buildRevenueChart(DATES_30), previousSeries: [] },
+  sales: { currentSeries: buildSparkline(DATES_30, 1.6, 0.6), previousSeries: [] },
+  visits: { currentSeries: buildSparkline(DATES_30, 61, 0.4), previousSeries: [] },
+  product_views: { currentSeries: buildSparkline(DATES_30, 107, 0.5), previousSeries: [] },
+  cart_adds: { currentSeries: buildSparkline(DATES_30, 9.5, 0.5), previousSeries: [] },
+  conversion: { currentSeries: buildSparkline(DATES_30, 2.8, 0.3, 0.01), previousSeries: [] },
 };
 
-// ── Funnel ──────────────────────────────────────────────────────────
+// ── Funnel (6 etapas) ──────────────────────────────────────────────
 
-const funnelValues = [1842, 1058, 284, 176, 47];
-const funnelLabels = ['Visitas à Loja', 'Viram Produtos', 'Add ao Carrinho', 'Revisaram Pedido', 'Compraram'];
-const funnelMax = Math.max(funnelValues[0], funnelValues[1], 1);
+const funnelValues = [3210, 1842, 1058, 284, 176, 47];
+const funnelLabels = ['Viram Produtos', 'Visitaram a Loja', 'Viram Produtos da Loja', 'Add ao Carrinho', 'Revisaram Pedido', 'Compraram'];
+const funnelMax = Math.max(...funnelValues, 1);
 
 // Rates between stages
-const storeToProduct = (funnelValues[1] / funnelValues[0]) * 100;  // ~57.4%
-const productToCart = (funnelValues[2] / funnelValues[1]) * 100;    // ~26.8%
-const cartToCheckout = (funnelValues[3] / funnelValues[2]) * 100;   // ~62.0%
-const checkoutToSale = (funnelValues[4] / funnelValues[3]) * 100;   // ~26.7%
+const allToStore = (funnelValues[1] / funnelValues[0]) * 100;        // ~57.3%
+const storeToProduct = (funnelValues[2] / funnelValues[1]) * 100;    // ~57.4%
+const productToCart = (funnelValues[3] / funnelValues[2]) * 100;      // ~26.8%
+const cartToCheckout = (funnelValues[4] / funnelValues[3]) * 100;     // ~62.0%
+const checkoutToSale = (funnelValues[5] / funnelValues[4]) * 100;     // ~26.7%
 
 const demoFunnelStages: FunnelStage[] = funnelValues.map((value, i) => ({
   label: funnelLabels[i],
   value,
   percentage: (value / funnelMax) * 100,
   color: FUNNEL_COLORS[i],
-  benchmarkLevel: i === 0
+  benchmarkLevel: i <= 1
     ? 'average' as const
     : getBenchmarkLevel(
-        [0, storeToProduct, productToCart, cartToCheckout, checkoutToSale][i],
-        ['', 'store_to_product', 'product_to_cart', 'cart_to_checkout', 'checkout_to_sale'][i],
+        [0, 0, storeToProduct, productToCart, cartToCheckout, checkoutToSale][i],
+        ['', '', 'store_to_product', 'product_to_cart', 'cart_to_checkout', 'checkout_to_sale'][i],
       ),
 }));
 
 const demoFunnelRates: FunnelRate[] = [
   {
-    label: `${storeToProduct.toFixed(1).replace('.', ',')}% visualizaram produtos`,
+    label: `${allToStore.toFixed(1).replace('.', ',')}% visitaram a loja`,
+    value: allToStore,
+    benchmarkKey: 'product_view_to_store',
+    benchmarkLevel: 'average' as const,
+  },
+  {
+    label: `${storeToProduct.toFixed(1).replace('.', ',')}% viram produtos da loja`,
     value: storeToProduct,
     benchmarkKey: 'store_to_product',
     benchmarkLevel: getBenchmarkLevel(storeToProduct, 'store_to_product'),
@@ -136,6 +147,7 @@ const demoFunnelRates: FunnelRate[] = [
 const demoFunnel: DashboardFunnel = {
   stages: demoFunnelStages,
   rates: demoFunnelRates,
+  productViewsAll: 3210,
 };
 
 // ── Insights ────────────────────────────────────────────────────────
@@ -537,12 +549,13 @@ export interface DemoData {
   coupons: { data: DashboardCoupons; isLoading: false; isError: false };
 }
 
-export function useDemoData(): DemoData {
+export function useDemoData(chartTab: string = 'revenue'): DemoData {
   const showAllInsights = new URLSearchParams(window.location.search).get('insights') === 'all';
+  const chartData = demoChartByTab[chartTab] || demoChartByTab.revenue;
 
   return {
     kpis: { data: demoKpis, isLoading: false as const, isError: false as const },
-    chart: { data: demoChart, isLoading: false as const, isError: false as const },
+    chart: { data: chartData, isLoading: false as const, isError: false as const },
     funnel: { data: demoFunnel, isLoading: false as const, isError: false as const },
     insights: {
       data: showAllInsights ? allInsights : demoInsights,

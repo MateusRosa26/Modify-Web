@@ -70,14 +70,19 @@ async function buildAnalyticsSnapshot(
   const [
     storeViewsRes,
     productViewsRes,
+    productViewsStoreRes,
     cartAddsRes,
     orderReviewsRes,
     ordersRes,
     prevStoreViewsRes,
     prevProductViewsRes,
     prevOrdersRes,
+    prevOrderItemsRes,
     ratingsRes,
+    prevRatingsRes,
     topProductsRes,
+    allOrdersRes,
+    wishlistRes,
   ] = await Promise.all([
     // 1. store_views (event_type = 'store_view')
     supabase
@@ -88,12 +93,22 @@ async function buildAnalyticsSnapshot(
       .gte('created_at', startISO)
       .lte('created_at', endISO),
 
-    // 2. product_views
+    // 2. product_views (todas as origens)
     supabase
       .from('analytics_events')
       .select('id', { count: 'exact', head: true })
       .eq('seller_id', sellerId)
       .eq('event_type', 'product_view')
+      .gte('created_at', startISO)
+      .lte('created_at', endISO),
+
+    // 2b. product_views (só da loja — para o funil)
+    supabase
+      .from('analytics_events')
+      .select('id', { count: 'exact', head: true })
+      .eq('seller_id', sellerId)
+      .eq('event_type', 'product_view')
+      .eq('event_data->>source', 'store')
       .gte('created_at', startISO)
       .lte('created_at', endISO),
 
@@ -151,14 +166,31 @@ async function buildAnalyticsSnapshot(
       .gte('created_at', prevStartISO)
       .lte('created_at', prevEndISO),
 
-    // 9. ratings (last 90 days)
+    // 8b. prev order_items (per-product sales in previous period, filtered by seller via orders join)
+    supabase
+      .from('order_items')
+      .select('product_id, quantity, orders!inner(seller_id, status, created_at)')
+      .eq('orders.seller_id', sellerProfileId)
+      .in('orders.status', [...SUCCESS_STATUSES])
+      .gte('orders.created_at', prevStartISO)
+      .lte('orders.created_at', prevEndISO),
+
+    // 9. ratings — current period (last 90 days)
     supabase
       .from('reviews')
       .select('rating')
       .eq('seller_id', sellerProfileId)
       .gte('created_at', new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()),
 
-    // 10. top products by views
+    // 10. ratings — previous period (90-180 days ago)
+    supabase
+      .from('reviews')
+      .select('rating')
+      .eq('seller_id', sellerProfileId)
+      .gte('created_at', new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString())
+      .lt('created_at', new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()),
+
+    // 11. top products by views
     supabase
       .from('analytics_events')
       .select('product_id')
@@ -168,10 +200,24 @@ async function buildAnalyticsSnapshot(
       .gte('created_at', startISO)
       .lte('created_at', endISO)
       .limit(500),
+
+    // 12. ALL orders (all-time) for customer segmentation (RFM)
+    supabase
+      .from('orders')
+      .select('id, buyer_id, created_at')
+      .eq('seller_id', sellerProfileId)
+      .in('status', [...SUCCESS_STATUSES]),
+
+    // 13. wishlist counts per product
+    supabase
+      .from('wishlist_items')
+      .select('item_id')
+      .eq('item_type', 'product'),
   ]);
 
   const storeViews = storeViewsRes.count ?? 0;
-  const productViews = productViewsRes.count ?? 0;
+  const productViews = productViewsRes.count ?? 0; // todas as origens
+  const productViewsStore = productViewsStoreRes.count ?? 0; // só da loja
   const cartAdds = cartAddsRes.count ?? 0;
   const orderReviews = orderReviewsRes.count ?? 0;
 
@@ -186,10 +232,14 @@ async function buildAnalyticsSnapshot(
   buyerIds.forEach((id) => { buyerFreq[id] = (buyerFreq[id] || 0) + 1; });
   const repeatCustomersCount = Object.values(buyerFreq).filter((c) => c > 1).length;
 
-  // Customer rating
+  // Customer rating (current + previous period)
   const ratings = ratingsRes.data ?? [];
   const customerRating = ratings.length > 0
     ? ratings.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / ratings.length
+    : 0;
+  const prevRatings = prevRatingsRes.data ?? [];
+  const prevCustomerRating = prevRatings.length > 0
+    ? prevRatings.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / prevRatings.length
     : 0;
 
   // Previous period
@@ -200,6 +250,51 @@ async function buildAnalyticsSnapshot(
   const prevRevenue = prevOrders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
   const prevAvgTicket = prevSalesCount > 0 ? prevRevenue / prevSalesCount : 0;
   const prevConversion = prevStoreViews > 0 ? (prevSalesCount / prevStoreViews) * 100 : 0;
+
+  // Previous period sales per product
+  const prevSalesPerProduct: Record<string, number> = {};
+  (prevOrderItemsRes.data ?? []).forEach((item) => {
+    if (item.product_id) {
+      prevSalesPerProduct[item.product_id] = (prevSalesPerProduct[item.product_id] || 0) + (item.quantity || 1);
+    }
+  });
+
+  // Customer segmentation (RFM) for at-risk insight
+  const allOrders = allOrdersRes.data ?? [];
+  const customerMap: Record<string, { count: number; lastPurchase: string }> = {};
+  allOrders.forEach((o) => {
+    if (!o.buyer_id) return;
+    const existing = customerMap[o.buyer_id];
+    if (!existing) {
+      customerMap[o.buyer_id] = { count: 1, lastPurchase: o.created_at };
+    } else {
+      existing.count++;
+      if (o.created_at > existing.lastPurchase) existing.lastPurchase = o.created_at;
+    }
+  });
+
+  const now = Date.now();
+  const segmentCounts: Record<string, number> = {};
+  Object.values(customerMap).forEach((c) => {
+    const daysSince = Math.floor((now - new Date(c.lastPurchase).getTime()) / (1000 * 60 * 60 * 24));
+    const recency = daysSince <= 90 ? 'recent' : daysSince <= 180 ? 'distant' : 'very_distant';
+    const frequency = c.count === 1 ? 'new' : c.count <= 3 ? 'recurring' : 'loyal';
+    const key = `${recency}_${frequency}`;
+    segmentCounts[key] = (segmentCounts[key] || 0) + 1;
+  });
+
+  const atRiskCount =
+    (segmentCounts['distant_loyal'] || 0) +
+    (segmentCounts['very_distant_loyal'] || 0) +
+    (segmentCounts['very_distant_recurring'] || 0);
+
+  // Wishlist/favorites aggregation per product
+  const wishlistCounts: Record<string, number> = {};
+  (wishlistRes.data ?? []).forEach((w) => {
+    if (w.item_id) {
+      wishlistCounts[w.item_id] = (wishlistCounts[w.item_id] || 0) + 1;
+    }
+  });
 
   // Top products aggregation
   const productViewCounts: Record<string, number> = {};
@@ -243,12 +338,14 @@ async function buildAnalyticsSnapshot(
   const analytics = {
     store_views: storeViews,
     product_views: productViews,
+    product_views_store: productViewsStore,
     sales_count: salesCount,
     sales_revenue: salesRevenue,
     order_reviews: orderReviews,
     conversion_rate: conversionRate,
     avg_ticket: avgTicket,
     customer_rating: customerRating,
+    prev_customer_rating: prevCustomerRating,
     pending_balance: 0,
 
     cart_abandonment: 0,
@@ -256,6 +353,10 @@ async function buildAnalyticsSnapshot(
     repeat_customers_count: repeatCustomersCount,
     total_customers: Object.keys(buyerFreq).length,
     churn_rate: 0,
+    at_risk_count: atRiskCount,
+    all_time_customer_count: Object.keys(customerMap).length,
+    wishlist_counts: wishlistCounts,
+    prev_sales_per_product: prevSalesPerProduct,
 
     top_products: topProducts,
     all_products: [],
@@ -265,15 +366,15 @@ async function buildAnalyticsSnapshot(
 
     sales_funnel: {
       store_views: storeViews,
-      product_views: productViews,
+      product_views: productViewsStore, // funil usa só views da loja
       cart_adds: cartAdds,
       order_reviews: orderReviews,
       sales_completed: salesCount,
       funnel_percentages: {
-        store_to_product: storeViews > 0 ? (productViews / storeViews) * 100 : 0,
-        product_to_cart: storeViews > 0 ? (cartAdds / storeViews) * 100 : 0,
-        cart_to_review: storeViews > 0 ? (orderReviews / storeViews) * 100 : 0,
-        review_to_sale: storeViews > 0 ? (salesCount / storeViews) * 100 : 0,
+        store_to_product: storeViews > 0 ? (productViewsStore / storeViews) * 100 : 0,
+        product_to_cart: productViewsStore > 0 ? (cartAdds / productViewsStore) * 100 : 0,
+        cart_to_review: cartAdds > 0 ? (orderReviews / cartAdds) * 100 : 0,
+        review_to_sale: orderReviews > 0 ? (salesCount / orderReviews) * 100 : 0,
       },
     },
 

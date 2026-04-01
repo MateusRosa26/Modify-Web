@@ -134,10 +134,11 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
   },
 };
 
-// Funnel stage colors (warm gradient)
+// Funnel stage colors (warm gradient — 6 stages)
 export const FUNNEL_COLORS = [
-  '#e6a57e', // Visitas a Loja
-  '#d4946b', // Viram Produtos
+  '#f0b896', // Viram Produtos (geral)
+  '#e6a57e', // Visitas à Loja
+  '#d4946b', // Viram Produtos (da loja)
   '#c28358', // Add ao Carrinho
   '#a67245', // Revisaram Pedido
   '#8a6132', // Compraram
