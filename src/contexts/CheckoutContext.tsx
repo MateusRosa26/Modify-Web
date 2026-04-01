@@ -12,6 +12,9 @@ export interface CheckoutState {
   couponCode: string | null;
   couponSubsidyType: 'seller' | 'platform' | null;
   discountAmount: number;
+  referralCode: string | null;
+  referralAffiliateId: string | null;
+  referralDiscountAmount: number;
 }
 
 interface CheckoutContextType {
@@ -20,6 +23,8 @@ interface CheckoutContextType {
   setShipping: (shippingId: string, cost: number, name?: string, estimatedDays?: number) => void;
   applyCoupon: (code: string, discount: number, subsidyType: 'seller' | 'platform') => void;
   removeCoupon: () => void;
+  applyReferral: (code: string, discount: number, affiliateId: string) => void;
+  removeReferral: () => void;
   isStep1Valid: () => boolean;
 }
 
@@ -35,6 +40,9 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     couponCode: null,
     couponSubsidyType: null,
     discountAmount: 0,
+    referralCode: null,
+    referralAffiliateId: null,
+    referralDiscountAmount: 0,
   });
 
   // Hook de analytics unificado
@@ -140,6 +148,9 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       couponCode: code,
       couponSubsidyType: subsidyType,
       discountAmount: discount,
+      referralCode: null,
+      referralAffiliateId: null,
+      referralDiscountAmount: 0,
     }));
 
     // Trackear coupon_applied
@@ -191,6 +202,65 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [trackEvent, state.couponCode, totalPrice, getSellerIdFromCart]);
 
+  const applyReferral = useCallback(async (code: string, discount: number, affiliateId: string) => {
+    setState(prev => ({
+      ...prev,
+      // Clear coupon — mutually exclusive
+      couponCode: null,
+      couponSubsidyType: null,
+      // Set referral
+      referralCode: code,
+      referralAffiliateId: affiliateId,
+      referralDiscountAmount: discount,
+      discountAmount: discount,
+    }));
+
+    try {
+      const sellerId = await getSellerIdFromCart();
+      trackEvent({
+        event_type: 'referral_applied',
+        seller_id: sellerId || undefined,
+        event_data: {
+          referral_code: code,
+          discount_amount: discount,
+          cart_value: totalPrice,
+          cart_value_after_discount: totalPrice - discount
+        }
+      });
+    } catch (error) {
+      console.error('❌ Erro ao trackear referral_applied:', error);
+    }
+  }, [trackEvent, totalPrice, getSellerIdFromCart]);
+
+  const removeReferral = useCallback(async () => {
+    const codeToTrack = state.referralCode;
+
+    setState(prev => ({
+      ...prev,
+      referralCode: null,
+      referralAffiliateId: null,
+      referralDiscountAmount: 0,
+      discountAmount: 0,
+    }));
+
+    if (codeToTrack) {
+      try {
+        const sellerId = await getSellerIdFromCart();
+        trackEvent({
+          event_type: 'referral_removed',
+          seller_id: sellerId || undefined,
+          event_data: {
+            referral_code: codeToTrack,
+            reason: 'user_action',
+            cart_value: totalPrice
+          }
+        });
+      } catch (error) {
+        console.error('❌ Erro ao trackear referral_removed:', error);
+      }
+    }
+  }, [trackEvent, state.referralCode, totalPrice, getSellerIdFromCart]);
+
   const isStep1Valid = useCallback((): boolean => {
     return !!(
       state.selectedAddressId &&
@@ -207,6 +277,8 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setShipping,
         applyCoupon,
         removeCoupon,
+        applyReferral,
+        removeReferral,
         isStep1Valid,
       }}
     >
