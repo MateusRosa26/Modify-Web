@@ -275,7 +275,7 @@ export const SellerSupport: React.FC = () => {
     <div className={s['seller-support']}>
       <div className={s['seller-support-container']}>
         <div className={s['support-header']}>
-          <button className="btn-back" onClick={() => navigate('/area-do-vendedor')}>
+          <button className="btn-back" onClick={() => navigate('/vendedor')}>
             <FiArrowLeft /> Voltar
           </button>
           <div className="header-content">
@@ -433,7 +433,7 @@ export const SellerSupport: React.FC = () => {
             {tickets.length > 0 && (
               <button 
                 className={s['btn-view-all']}
-                onClick={() => navigate('/seller/support/tickets')}
+                onClick={() => navigate('/vendedor/suporte/tickets')}
               >
                 <FiList size={16} />
                 Ver Todos

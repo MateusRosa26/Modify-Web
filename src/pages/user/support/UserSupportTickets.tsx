@@ -300,7 +300,7 @@ export const UserSupportTickets: React.FC = () => {
         <div className={s['tickets-header']}>
           <button
             className="btn-back"
-            onClick={() => navigate('/user/support')}
+            onClick={() => navigate('/minha-conta/suporte')}
           >
             <FiArrowLeft size={20} />
             Voltar
@@ -433,7 +433,7 @@ export const UserSupportTickets: React.FC = () => {
             <p>Nenhum ticket encontrado.</p>
             <button
               className="btn-primary"
-              onClick={() => navigate('/user/support/new')}
+              onClick={() => navigate('/minha-conta/suporte/novo')}
             >
               <FiPlus size={20} />
               Criar Novo Ticket
@@ -445,7 +445,7 @@ export const UserSupportTickets: React.FC = () => {
       {/* Floating Action Button */}
       <button
         className={s.fab}
-        onClick={() => navigate('/user/support/new')}
+        onClick={() => navigate('/minha-conta/suporte/novo')}
         title="Criar novo ticket"
       >
         <FiPlus size={24} />

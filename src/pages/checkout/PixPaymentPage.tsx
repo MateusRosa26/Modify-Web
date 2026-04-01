@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, useSearchParams, Link } from 'react-router-dom'
+import { Helmet } from 'react-helmet-async'
 import { supabase } from '@lib/supabase'
 import './PixPaymentPage.css'
 
@@ -207,7 +208,7 @@ export function PixPaymentPage() {
               <div className="pix-page__success__icon">✅</div>
               <h2>Pagamento confirmado!</h2>
               <p>Seu pagamento de {formatCurrency(orderData.total_amount)} foi recebido com sucesso.</p>
-              <Link to="/user/orders">Ver meus pedidos</Link>
+              <Link to="/minha-conta/pedidos">Ver meus pedidos</Link>
             </div>
           </div>
         </div>
@@ -276,6 +277,8 @@ export function PixPaymentPage() {
 
   // Active PIX
   return (
+    <>
+    <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
     <div className="pix-page">
       <div className="pix-page__card">
         <div className="pix-page__header">
@@ -327,5 +330,6 @@ export function PixPaymentPage() {
         </div>
       </div>
     </div>
+    </>
   )
 }

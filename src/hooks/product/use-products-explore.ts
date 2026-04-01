@@ -6,6 +6,7 @@ import { PRICE_RANGE_CONFIG } from '@components/product/ProductFilters.constants
 
 export interface ExploreProduct {
   id: string;
+  short_id?: string | null;
   name: string;
   price: number;
   sale_price?: number | null;
@@ -23,9 +24,12 @@ export interface ExploreProduct {
   }>;
   seller?: {
     id: string;
+    slug?: string | null;
     brand_name: string | null;
     profile_image: string | null;
   };
+  categories?: { slug: string | null; gender: string | null } | null;
+  subcategories?: { slug: string | null } | null;
 }
 
 interface UseProductsExploreOptions {
@@ -51,6 +55,7 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         .from('products')
         .select(`
           id,
+          short_id,
           name,
           price,
           sale_price,
@@ -74,8 +79,16 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
           ),
           seller:seller_profiles(
             id,
+            slug,
             brand_name,
             profile_image
+          ),
+          categories:category_id(
+            slug,
+            gender
+          ),
+          subcategories:product_subcategories!subcategory_id(
+            slug
           ),
           quality:product_quality(
             id,

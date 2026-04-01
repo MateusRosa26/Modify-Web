@@ -8,7 +8,6 @@ import { LoginModal } from '@components/auth/LoginModal';
 import { Footer } from '@components/layout/Footer';
 import { supabase } from '@lib/supabase';
 import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-login';
-import bannerImage from '@assets/Logos/Banner primeira compra VF (1).png';
 import clothingInMovementImage from '@assets/clothing-in-movement.webp';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 
@@ -54,7 +53,7 @@ export const HomePage = () => {
   const handleAuthButtonClick = () => {
     if (user) {
       // Se estiver logado, navegar para dados pessoais
-      navigate('/user/personal-data');
+      navigate('/minha-conta/dados-pessoais');
     } else {
       // Se não estiver logado, mostrar modal de login
       setShowLogin(!showLogin);
@@ -103,7 +102,7 @@ export const HomePage = () => {
         name: 'Posso vender minha marca na Modify?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Sim! A Modify está aberta para marcas independentes brasileiras. Acesse modifybr.com.br/seller/signup para criar sua loja e começar a vender.',
+          text: 'Sim! A Modify está aberta para marcas independentes brasileiras. Acesse modifybr.com.br/vender para criar sua loja e começar a vender.',
         },
       },
     ],
@@ -149,7 +148,7 @@ export const HomePage = () => {
             <a href="#cta" aria-label="Baixar o aplicativo">BAIXE O APP</a>
             <button 
               className="explore-marketplace-btn"
-              onClick={() => navigate('/marketplace')}
+              onClick={() => navigate('/')}
               aria-label="Explorar marketplace"
             >
               MARKETPLACE
@@ -209,7 +208,7 @@ export const HomePage = () => {
             <button 
               className="mobile-explore-marketplace-btn"
               onClick={() => {
-                navigate('/marketplace');
+                navigate('/');
                 setIsMobileMenuOpen(false);
               }}
               aria-label="Explorar marketplace"
@@ -268,7 +267,7 @@ export const HomePage = () => {
                   <span>Saiba Mais</span>
                 </a>
                 <button 
-                  onClick={() => navigate('/marketplace')} 
+                  onClick={() => navigate('/')} 
                   className="cta-secondary" 
                   aria-label="Explorar marketplace"
                 >
@@ -306,7 +305,7 @@ export const HomePage = () => {
             <div className="hero-visual">
               <div className="hero-image">
                 <img 
-                  src={bannerImage} 
+                  src={clothingInMovementImage}
                   alt="Araras de roupas de marcas brasileiras independentes disponíveis na Modify - marketplace de moda autoral" 
                   className="hero-image-real"
                   loading="eager"

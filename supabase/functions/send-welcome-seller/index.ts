@@ -86,7 +86,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const nome_seller = userData.user.user_metadata?.name || userData.user.email?.split('@')[0] || 'Vendedor';
-    const dashboardUrl = `${APP_URL}/area-do-vendedor`;
+    const dashboardUrl = `${APP_URL}/vendedor`;
 
     const email = sellerWelcomeTemplate({ nome_seller, dashboardUrl });
 

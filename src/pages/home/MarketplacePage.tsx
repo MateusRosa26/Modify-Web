@@ -10,6 +10,7 @@ import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { useStoreBanners } from '@hooks/store/use-store-banners';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import { ROUTES } from '@constants/routes';
+import { buildStoreUrl, buildCategoryUrl, ALL_GENDERS_SLUG } from '@utils/url';
 // Ícones SVG das categorias
 import iconVestidos from '@assets/Icons/Categorias/Vestidos.svg?url';
 import iconSaias from '@assets/Icons/Categorias/Saias.svg?url';
@@ -86,16 +87,10 @@ export const MarketplacePage = () => {
     enabled: searchQuery.trim().length > 0,
   });
 
-  const handleProductClick = (productId: string, slug?: string) => {
-    if (slug) {
-      navigate(`/product/${slug}`);
-    } else {
-      navigate(`/product/${productId}`);
-    }
-  };
+  // Sem handleProductClick — o ProductCard gera a URL canônica via <a href>
 
-  const handleStoreClick = (storeId: string) => {
-    navigate(`/store/${storeId}`);
+  const handleStoreClick = (storeId: string, storeSlug?: string) => {
+    navigate(buildStoreUrl(storeSlug ?? storeId));
   };
 
   // Carregar seções below-the-fold quando o usuário rolar até perto delas (Intersection Observer)
@@ -160,7 +155,6 @@ export const MarketplacePage = () => {
                     <ProductCard
                       key={product.id}
                       product={product}
-                      onClick={() => handleProductClick(product.id, product.slug)}
                     />
                   ))}
                 </div>
@@ -178,7 +172,7 @@ export const MarketplacePage = () => {
                         <button
                           key={tag}
                           className="search-suggestion-tag"
-                          onClick={() => navigate(`/?search=${encodeURIComponent(tag)}`)}
+                          onClick={() => navigate(`${ROUTES.SEARCH}?q=${encodeURIComponent(tag)}`)}
                         >
                           {tag}
                         </button>
@@ -213,7 +207,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Lojas</h2>
                   <button
                     className="section-link"
-                    onClick={() => navigate(ROUTES.EXPLORE_STORES)}
+                    onClick={() => navigate(ROUTES.STORES)}
                   >
                     Ver todos
                   </button>
@@ -226,7 +220,7 @@ export const MarketplacePage = () => {
                       <StoreCard
                         key={store.id}
                         store={store}
-                        onClick={() => handleStoreClick(store.id)}
+                        onClick={() => handleStoreClick(store.id, store.slug ?? undefined)}
                       />
                     ))}
                   </div>
@@ -241,7 +235,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Favoritos</h2>
                   <button
                     className="section-link"
-                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=trending`)}
+                    onClick={() => navigate(ROUTES.TRENDS)}
                   >
                     Ver todos
                   </button>
@@ -249,7 +243,7 @@ export const MarketplacePage = () => {
                 {isLoadingTrending ? (
                   <ProductsSkeleton />
                 ) : (
-                  <ProductsCarousel products={trendingProducts} onProductClick={handleProductClick} />
+                  <ProductsCarousel products={trendingProducts} />
                 )}
               </div>
             </section>
@@ -264,7 +258,7 @@ export const MarketplacePage = () => {
                   <h2 className="section-title">Novo na Modify</h2>
                   <button
                     className="section-link"
-                    onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=newest`)}
+                    onClick={() => navigate(ROUTES.NEWS)}
                   >
                     Ver todos
                   </button>
@@ -272,7 +266,7 @@ export const MarketplacePage = () => {
                 {!shouldLoadBelowFold || isLoadingNew ? (
                   <ProductsSkeleton />
                 ) : (
-                  <ProductsCarousel products={newProducts} onProductClick={handleProductClick} />
+                  <ProductsCarousel products={newProducts} />
                 )}
               </div>
             </section>
@@ -285,12 +279,12 @@ export const MarketplacePage = () => {
                     <h2 className="section-title">Promoções</h2>
                     <button
                       className="section-link"
-                      onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?sort=discount_desc`)}
+                      onClick={() => navigate(ROUTES.PROMOTIONS)}
                     >
                       Ver todos
                     </button>
                   </div>
-                  <ProductsCarousel products={promotionProducts} onProductClick={handleProductClick} />
+                  <ProductsCarousel products={promotionProducts} />
                 </div>
               </section>
             )}
@@ -303,7 +297,7 @@ export const MarketplacePage = () => {
                     <h2 className="section-title">Categorias</h2>
                     <button
                       className="section-link"
-                      onClick={() => navigate(ROUTES.EXPLORE_PRODUCTS)}
+                      onClick={() => navigate(ROUTES.TRENDS)}
                     >
                       Ver todas
                     </button>
@@ -314,7 +308,7 @@ export const MarketplacePage = () => {
                         key={cat.id}
                         type="button"
                         className="category-card"
-                        onClick={() => navigate(`${ROUTES.EXPLORE_PRODUCTS}?category=${cat.id}`)}
+                        onClick={() => navigate(buildCategoryUrl(ALL_GENDERS_SLUG, cat.slug))}
                       >
                         <img
                           src={getCategoryIcon(cat.name) || iconModaPet}
@@ -407,10 +401,9 @@ const StoresSkeleton: React.FC = () => (
 // Componente de Carrossel de Produtos com Setas
 interface ProductsCarouselProps {
   products: any[];
-  onProductClick: (productId: string, slug?: string) => void;
 }
 
-const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProductClick }) => {
+const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products }) => {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const [showLeftArrow, setShowLeftArrow] = React.useState(false);
   const [showRightArrow, setShowRightArrow] = React.useState(false);
@@ -492,7 +485,6 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products, onProduct
           <ProductCard
             key={product.id}
             product={product}
-            onClick={() => onProductClick(product.id, product.slug)}
           />
         ))}
       </div>

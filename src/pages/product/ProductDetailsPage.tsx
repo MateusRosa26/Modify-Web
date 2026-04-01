@@ -5,9 +5,13 @@ import { useProductDetails, useProductReviews } from '@hooks/product';
 import { useStickyCTA } from '@hooks/product/use-sticky-cta';
 import { useProductSizeCharts } from '@hooks/size-tables';
 import { usePageSEO } from '@hooks/seo';
-import { PageHelmet, StructuredData, createProductSchema, createBreadcrumbSchema } from '@components/seo';
+import { PageHelmet, StructuredData, createProductSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
+import { useBreadcrumbs } from '@hooks/use-breadcrumbs';
+import { Breadcrumb } from '@components/ui/Breadcrumb';
 import { formatCurrency } from '@utils/formatters';
+import { buildStoreUrl, buildProductUrl, extractShortId, genderToSlug, slugToGender } from '@utils/url';
+import { ROUTES } from '@constants/routes';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
@@ -98,7 +102,16 @@ function capitalizeFirstLetter(str: string): string {
 }
 
 export const ProductDetailsPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { productSlug: rawProductSlug, gender: genderSlug, category: categorySlug, subcategory: subcategorySlug } = useParams<{
+    productSlug: string;
+    gender: string;
+    category: string;
+    subcategory: string;
+  }>();
+  // Extrair short_id do slug (ex: "vestido-floral-midi-a1b2c3d4" → "a1b2c3d4")
+  const shortId = rawProductSlug ? extractShortId(rawProductSlug) : null;
+  // Fallback: se não tem short_id, usar slug textual (sem trailing hyphen)
+  const id = shortId || (rawProductSlug?.replace(/-$/, '') || '');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { addToCart } = useCart();
@@ -139,12 +152,37 @@ export const ProductDetailsPage: React.FC = () => {
     ? `${product.description.substring(0, 150)}...` 
     : `Compre ${productName} de ${brandName} na Modify. ${priceFormatted}. Guia de medidas e transparência total. Frete para todo Brasil.`;
   
-  const showNotFound = !isLoadingProduct && (!!error || !product);
+  // Validar que o produto pertence ao gender/categoria da URL
+  const urlGender = genderSlug ? slugToGender(genderSlug) : null;
+  const categoryMismatch = product && categorySlug && product.categories?.slug
+    ? product.categories.slug !== categorySlug
+    : false;
+  // UNISEX é compatível com qualquer gênero na URL; "moda" (neutro) aceita tudo
+  const genderMismatch = product && urlGender && product.gender
+    ? product.gender !== urlGender && product.gender !== 'UNISEX'
+    : false;
+  const showNotFound = !isLoadingProduct && (!!error || !product || categoryMismatch || genderMismatch);
+  // Canonical URL usando a nova estrutura /{gender}/{category}/{subcategory}/{slug}-{shortid}
+  const productCanonicalPath = product
+    ? buildProductUrl(
+        product.gender ? genderToSlug(product.gender as any) : 'moda-feminina',
+        product.categories?.slug || 'categoria',
+        product.subcategories?.slug || 'subcategoria',
+        product.slug || product.id,
+        (product as any).short_id || product.id.slice(0, 8)
+      )
+    : buildProductUrl(
+        genderSlug || 'moda-feminina',
+        categorySlug || 'categoria',
+        subcategorySlug || 'subcategoria',
+        rawProductSlug || id,
+        ''
+      );
   const seoData = usePageSEO({
     title: `${productName} - ${brandName} | Comprar na Modify`,
     description: productDescription,
     keywords: KEYWORDS_BY_PAGE.product,
-    canonical: `/product/${product?.slug || id}`,
+    canonical: productCanonicalPath,
     image: productImage,
     type: 'product',
     noIndex: showNotFound,
@@ -186,7 +224,7 @@ export const ProductDetailsPage: React.FC = () => {
     brandName,
     price || 0,
     'BRL',
-    `${BASE_URL}/product/${product.slug || id}`,
+    `${BASE_URL}${productCanonicalPath}`,
     (product.inventory && product.inventory.some((inv: any) => inv.available_quantity > 0)) ? 'InStock' : 'OutOfStock',
     productReviewsCount > 0 ? { value: productAverageRating, count: productReviewsCount } : undefined,
     product.id,
@@ -197,15 +235,14 @@ export const ProductDetailsPage: React.FC = () => {
     productAdditionalProperties.length > 0 ? productAdditionalProperties : undefined
   ) : null;
 
-  // JSON-LD BreadcrumbList (mesma trilha do nav visual; melhora rich results)
-  const breadcrumbItems = product ? [
-    { name: 'Início', url: BASE_URL + '/' },
-    ...(product.categories ? [{ name: product.categories.name, url: `${BASE_URL}/explore/products?category=${product.categories.id}` }] : []),
-    ...(product.subcategories ? [{ name: product.subcategories.name, url: `${BASE_URL}/explore/products?${[product.categories?.id && `category=${product.categories.id}`, product.subcategories?.id && `subcategory=${product.subcategories.id}`].filter(Boolean).join('&')}` }] : []),
-    { name: product.name },
-  ] : [];
-  const breadcrumbSchema = breadcrumbItems.length > 0 ? createBreadcrumbSchema(breadcrumbItems) : null;
-  
+  // Breadcrumb centralizado via hook
+  const categoryName = product?.categories?.name;
+  const { items: breadcrumbItems, isPublic: breadcrumbIsPublic } = useBreadcrumbs({
+    categoryName,
+    subcategoryName: product?.subcategories?.name,
+    productName: product?.name,
+  });
+
   // Função para formatar o texto de avaliações
   const formatReviewsText = (count: number): string => {
     if (count === 0) return '0 avaliações';
@@ -442,15 +479,15 @@ export const ProductDetailsPage: React.FC = () => {
     );
   }
 
-  if (error || !product) {
+  if (error || !product || categoryMismatch || genderMismatch) {
     return (
       <>
         <PageHelmet seoData={seoData} />
         <div className="product-details-error">
-          <h2>Produto não encontrado</h2>
-          <p>O produto que você está procurando não existe ou foi removido.</p>
-          <button onClick={() => navigate('/marketplace')} className="btn-primary">
-            Voltar para o Marketplace
+          <h2>Produto nao encontrado</h2>
+          <p>O produto que voce esta procurando nao existe ou foi removido.</p>
+          <button onClick={() => navigate('/')} className="btn-primary">
+            Voltar para o inicio
           </button>
         </div>
       </>
@@ -652,14 +689,14 @@ export const ProductDetailsPage: React.FC = () => {
 
   const handleBuy = () => {
     const success = handleAddToCart();
-    if (success) navigate('/checkout');
+    if (success) navigate(ROUTES.CHECKOUT);
   };
 
   return (
     <>
       <PageHelmet seoData={seoData} />
-      {(productSchema || breadcrumbSchema) && (
-        <StructuredData data={[productSchema, breadcrumbSchema].filter(Boolean)} />
+      {productSchema && (
+        <StructuredData data={[productSchema]} />
       )}
       {productImage && (
         <Helmet>
@@ -669,54 +706,7 @@ export const ProductDetailsPage: React.FC = () => {
       <div className="product-details-page">
         <div className="container">
           {/* Breadcrumbs */}
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <a 
-            href="/" 
-            onClick={(e) => {
-              e.preventDefault();
-              navigate('/');
-            }}
-          >
-            Início
-          </a>
-          {product.categories && (
-            <>
-              <span className="separator">›</span>
-              <a 
-                href={`/explore/products?category=${product.categories.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate(`/explore/products?category=${product.categories!.id}`);
-                }}
-              >
-                {product.categories.name}
-              </a>
-              <span className="separator">›</span>
-            </>
-          )}
-          {product.subcategories && (
-            <>
-              <a 
-                href={`/explore/products${product.categories?.id ? `?category=${product.categories.id}&subcategory=${product.subcategories.id}` : `?subcategory=${product.subcategories.id}`}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  const params = new URLSearchParams();
-                  if (product.categories?.id) {
-                    params.set('category', product.categories.id);
-                  }
-                  if (product.subcategories?.id) {
-                    params.set('subcategory', product.subcategories.id);
-                  }
-                  navigate(`/explore/products?${params.toString()}`);
-                }}
-              >
-                {product.subcategories.name}
-              </a>
-              <span className="separator">›</span>
-            </>
-          )}
-          <span className="current" aria-current="page">{product.name}</span>
-        </nav>
+          <Breadcrumb items={breadcrumbItems} jsonLd={breadcrumbIsPublic} />
 
         <div className="product-main">
           {/* Image Gallery */}
@@ -743,12 +733,12 @@ export const ProductDetailsPage: React.FC = () => {
             <div className="brand-header">
               <div className="brand-header-left">
                 {product.seller?.brand_name && product.seller_id ? (
-                  <a 
-                    href={`/store/${product.seller_id}`}
+                  <a
+                    href={buildStoreUrl((product as any).seller?.slug ?? product.seller_id)}
                     className="brand-name brand-name-link"
                     onClick={(e) => {
                       e.preventDefault();
-                      navigate(`/store/${product.seller_id}`);
+                      navigate(buildStoreUrl((product as any).seller?.slug ?? product.seller_id));
                     }}
                   >
                     {product.seller.brand_name}
@@ -1237,7 +1227,7 @@ export const ProductDetailsPage: React.FC = () => {
             </div>
             {expandedSection === 'avaliacoes' && (
               <div className="accordion-content">
-                {id && <ProductReviews productId={id} initialDisplayCount={10} />}
+                {product?.id && <ProductReviews productId={product.id} initialDisplayCount={10} />}
               </div>
             )}
           </div>

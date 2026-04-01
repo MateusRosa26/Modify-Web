@@ -4,6 +4,7 @@ import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 
 export interface HomepageStore {
   id: string;
+  slug: string | null;
   brand_name: string | null;
   bio: string | null;
   profile_image: string | null;
@@ -46,6 +47,7 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
         .from('seller_profiles')
         .select(`
           id,
+          slug,
           brand_name,
           bio,
           profile_image,

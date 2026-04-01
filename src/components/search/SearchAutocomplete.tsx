@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiSearch } from 'react-icons/fi';
 import { formatCurrency } from '@utils/formatters';
-import { useSearchAutocomplete } from '@hooks/search/use-search-autocomplete';
+import { buildProductUrl, buildStoreUrl, genderToSlug, slugify } from '@utils/url';
+import { useSearchAutocomplete, type AutocompleteProduct } from '@hooks/search/use-search-autocomplete';
 import { ROUTES } from '@constants/routes';
 import s from './SearchAutocomplete.module.css';
 
@@ -96,14 +97,20 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
     onNavigate?.();
   };
 
-  const handleStoreClick = (storeId: string) => {
-    navigate(`/store/${storeId}`);
+  const handleStoreClick = (store: { id: string; slug?: string | null }) => {
+    navigate(buildStoreUrl(store.slug || store.id));
     close(true);
     onNavigate?.();
   };
 
-  const handleProductClick = (slug?: string | null, id?: string) => {
-    const path = slug ? `/product/${slug}` : `/product/${id}`;
+  const handleProductClick = (product: AutocompleteProduct) => {
+    const path = buildProductUrl(
+      genderToSlug((product.gender || product.categories?.gender || 'FEMININO') as any),
+      product.categories?.slug || 'categoria',
+      product.subcategories?.slug || 'subcategoria',
+      product.slug || slugify(product.name),
+      product.short_id || ''
+    );
     navigate(path);
     close(true);
     onNavigate?.();
@@ -167,7 +174,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
                       key={store.id}
                       type="button"
                       className={s['search-dropdown__item']}
-                      onClick={() => handleStoreClick(store.id)}
+                      onClick={() => handleStoreClick(store)}
                     >
                       <div className={`${s['search-dropdown__store-avatar']}${store.profile_image ? ` ${s['search-dropdown__store-avatar--has-logo']}` : ''}`}>
                         {store.profile_image ? (
@@ -207,7 +214,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
                       key={product.id}
                       type="button"
                       className={s['search-dropdown__item']}
-                      onClick={() => handleProductClick(product.slug, product.id)}
+                      onClick={() => handleProductClick(product)}
                     >
                       {product.image_url ? (
                         <img

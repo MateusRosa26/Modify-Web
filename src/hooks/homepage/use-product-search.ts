@@ -36,6 +36,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
           favorites_count,
           total_favorites_count,
           slug,
+          short_id,
           seller_id,
           category_id,
           subcategory_id,
@@ -53,10 +54,17 @@ export function useProductSearch(options: UseProductSearchOptions) {
           ),
           seller:seller_profiles(
             id,
+            slug,
             brand_name,
             profile_image
           ),
-          product_categories!category_id(
+          categories:category_id(
+            id,
+            name,
+            slug,
+            gender
+          ),
+          subcategories:product_subcategories!subcategory_id(
             id,
             name,
             slug
@@ -103,6 +111,7 @@ export function useProductSearch(options: UseProductSearchOptions) {
             views_count,
             favorites_count,
             slug,
+            short_id,
             seller_id,
             category_id,
             subcategory_id,
@@ -120,10 +129,17 @@ export function useProductSearch(options: UseProductSearchOptions) {
             ),
             seller:seller_profiles(
               id,
+              slug,
               brand_name,
               profile_image
             ),
-            product_categories!category_id(
+            categories:category_id(
+              id,
+              name,
+              slug,
+              gender
+            ),
+            subcategories:product_subcategories!subcategory_id(
               id,
               name,
               slug
@@ -157,11 +173,12 @@ export function useProductSearch(options: UseProductSearchOptions) {
           .select(`
             id, name, description, price, sale_price, status, is_featured,
             sales_count, views_count, favorites_count, total_favorites_count,
-            slug, seller_id, category_id, subcategory_id, color_data, gender,
+            slug, short_id, seller_id, category_id, subcategory_id, color_data, gender,
             discount_type, discount_value, discount_valid_until,
             images:product_images(id, image, alt_text, is_primary, order),
-            seller:seller_profiles(id, brand_name, profile_image),
-            product_categories!category_id(id, name, slug)
+            seller:seller_profiles(id, slug, brand_name, profile_image),
+            categories:category_id(id, name, slug, gender),
+            subcategories:product_subcategories!subcategory_id(id, name, slug)
           `)
           .eq('status', 'ACTIVE')
           .eq('is_in_stock', true)
@@ -189,11 +206,12 @@ export function useProductSearch(options: UseProductSearchOptions) {
           .select(`
             id, name, description, price, sale_price, status, is_featured,
             sales_count, views_count, favorites_count, total_favorites_count,
-            slug, seller_id, category_id, subcategory_id, color_data, gender,
+            slug, short_id, seller_id, category_id, subcategory_id, color_data, gender,
             discount_type, discount_value, discount_valid_until,
             images:product_images(id, image, alt_text, is_primary, order),
-            seller:seller_profiles(id, brand_name, profile_image),
-            product_categories!category_id(id, name, slug)
+            seller:seller_profiles(id, slug, brand_name, profile_image),
+            categories:category_id(id, name, slug, gender),
+            subcategories:product_subcategories!subcategory_id(id, name, slug)
           `)
           .eq('status', 'ACTIVE')
           .eq('is_in_stock', true)
@@ -207,30 +225,15 @@ export function useProductSearch(options: UseProductSearchOptions) {
         }
       }
 
-      // Processar e formatar os dados - normalizar todos os produtos
-      const processed = allProducts.map((product: any) => {
-        // Normalizar category para product_categories
-        let product_categories = product.product_categories;
-        if (!product_categories && product.category) {
-          product_categories = Array.isArray(product.category) ? product.category : [product.category];
-        }
-        if (!product_categories) {
-          product_categories = [];
-        }
-        
-        // Remover category se existir para evitar confusão
-        const { category, ...productWithoutCategory } = product;
-        
-        return {
-          ...productWithoutCategory,
-          images: product.images?.sort((a: any, b: any) => {
-            if (a.is_primary && !b.is_primary) return -1;
-            if (!a.is_primary && b.is_primary) return 1;
-            return (a.order || 0) - (b.order || 0);
-          }) || [],
-          product_categories,
-        };
-      }) as HomepageProduct[];
+      // Processar e formatar os dados
+      const processed = allProducts.map((product: any) => ({
+        ...product,
+        images: product.images?.sort((a: any, b: any) => {
+          if (a.is_primary && !b.is_primary) return -1;
+          if (!a.is_primary && b.is_primary) return 1;
+          return (a.order || 0) - (b.order || 0);
+        }) || [],
+      })) as HomepageProduct[];
 
       // Resolver color_data (IDs) para color_swatches (nome + hex)
       const swatches = await resolveProductsColorSwatches(processed);

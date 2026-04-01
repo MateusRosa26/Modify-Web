@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const nome_seller = user.user_metadata?.name || user.email?.split('@')[0] || 'Vendedor';
-    const addProductUrl = `${APP_URL.replace(/\/$/, '')}/seller/products/new`;
+    const addProductUrl = `${APP_URL.replace(/\/$/, '')}/vendedor/produtos/novo`;
 
     const email = sellerFirstProductTemplate({ nome_seller, addProductUrl });
 

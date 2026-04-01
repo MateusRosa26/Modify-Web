@@ -107,7 +107,7 @@ export default function VerifyEmail() {
         
         // Redirecionar para o passo 3 do cadastro após 2 segundos
         setTimeout(() => {
-          navigate('/seller/signup?step=3');
+          navigate('/vender?step=3');
         }, 2000);
       } else {
         throw new Error(data?.error || 'Erro ao verificar email');
@@ -178,7 +178,7 @@ export default function VerifyEmail() {
         
         // Redirecionar para o passo 3 do cadastro após 2 segundos
         setTimeout(() => {
-          navigate('/seller/signup?step=3');
+          navigate('/vender?step=3');
         }, 2000);
       } else {
         throw new Error(data?.error || 'Código inválido ou expirado');
@@ -349,7 +349,7 @@ export default function VerifyEmail() {
           <button
             type="button"
             className={s['footer-link']}
-            onClick={() => navigate('/seller/signup')}
+            onClick={() => navigate('/vender')}
           >
             ← Voltar ao Cadastro
           </button>

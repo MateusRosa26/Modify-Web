@@ -5,6 +5,7 @@ import { getSellerIdsWithActiveProducts } from '@utils/seller-active-stores';
 
 export interface StoreWithProducts {
   id: string;
+  slug: string | null;
   brand_name: string | null;
   bio: string | null;
   profile_image: string | null;
@@ -61,6 +62,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
         .from('seller_profiles')
         .select(`
           id,
+          slug,
           brand_name,
           bio,
           profile_image,
@@ -146,7 +148,11 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
               price,
               sale_price,
               slug,
+              short_id,
+              gender,
               views_count,
+              categories:category_id(slug, gender),
+              subcategories:product_subcategories!subcategory_id(slug),
               product_images(
                 id,
                 image,
@@ -197,6 +203,10 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
             price: product.price,
             sale_price: product.sale_price,
             slug: product.slug,
+            short_id: product.short_id ?? null,
+            gender: product.gender ?? null,
+            categories: product.categories ?? null,
+            subcategories: product.subcategories ?? null,
             images: Array.isArray(product.product_images)
               ? product.product_images
                   .filter((img: any) => img.is_primary)

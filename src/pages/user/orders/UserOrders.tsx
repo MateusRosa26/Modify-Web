@@ -256,7 +256,7 @@ export const UserOrders: React.FC = () => {
                         </div>
                         <button
                           className={s['btn-help']}
-                          onClick={() => navigate(`/user/support/new?orderId=${order.id}&productId=${item.product_id}`)}
+                          onClick={() => navigate(`/minha-conta/suporte/novo?orderId=${order.id}&productId=${item.product_id}`)}
                           title="Preciso de ajuda com este produto"
                         >
                           <FiHelpCircle size={16} />
@@ -279,7 +279,7 @@ export const UserOrders: React.FC = () => {
                   <div className={s['order-card-actions']}>
                     <button
                       className={s['btn-view-details']}
-                      onClick={() => navigate(`/user/orders/${order.id}`)}
+                      onClick={() => navigate(`/minha-conta/pedidos/${order.id}`)}
                     >
                       <FiEye size={16} />
                       Ver Detalhes

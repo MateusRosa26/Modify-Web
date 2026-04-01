@@ -41,6 +41,7 @@ const PRODUCT_SELECT = `
   price,
   sale_price,
   slug,
+  short_id,
   discount_value,
   gender,
   category_id,
@@ -49,8 +50,10 @@ const PRODUCT_SELECT = `
   views_count,
   sales_count,
   total_stock,
+  categories:category_id(slug, gender),
+  subcategories:product_subcategories!subcategory_id(slug),
   images:product_images(id, image, alt_text, is_primary, order),
-  seller:seller_profiles(id, brand_name, profile_image)
+  seller:seller_profiles(id, slug, brand_name, profile_image)
 `;
 
 function buildExcludeFilter<T extends { neq: (col: string, val: string) => T; not: (col: string, op: string, val: string) => T }>(query: T, ids: string[]): T {

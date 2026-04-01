@@ -20,7 +20,7 @@ export interface SellerReengagementData {
 
 export function sellerReengagementTemplate(data: SellerReengagementData): EmailTemplate {
   const { nome_seller, dashboardUrl } = data;
-  const url = sanitizeUrl(dashboardUrl || `${APP_URL}/area-do-vendedor`);
+  const url = sanitizeUrl(dashboardUrl || `${APP_URL}/vendedor`);
 
   const actionsGrid = buildInfoGrid([
     { label: 'Vitrine', value: 'Adicione novos produtos para renovar sua vitrine' },

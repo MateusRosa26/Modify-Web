@@ -22,7 +22,7 @@ export interface SellerOrderCancellationData {
 
 export function sellerOrderCancellationTemplate(data: SellerOrderCancellationData): EmailTemplate {
   const { nome_seller, numero_pedido, tipo_evento, motivo, orderUrl } = data;
-  const url = sanitizeUrl(orderUrl || `${APP_URL}/seller/orders`);
+  const url = sanitizeUrl(orderUrl || `${APP_URL}/vendedor/pedidos`);
   const isCancellation = tipo_evento === 'Cancelado';
 
   const gridItems: Array<{ label: string; value: string }> = [

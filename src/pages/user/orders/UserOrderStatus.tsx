@@ -217,13 +217,13 @@ export const UserOrderStatus: React.FC = () => {
         {/* Ações */}
         <div className={s['status-actions']}>
           <button
-            onClick={() => navigate(`/user/orders/${id}`)}
+            onClick={() => navigate(`/minha-conta/pedidos/${id}`)}
             className="btn-primary"
           >
             Ver Detalhes do Pedido
           </button>
           <button
-            onClick={() => navigate('/user/orders')}
+            onClick={() => navigate('/minha-conta/pedidos')}
             className="btn-secondary"
           >
             Meus Pedidos

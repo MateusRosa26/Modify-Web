@@ -284,7 +284,7 @@ export const SellerSupportTickets: React.FC = () => {
         <div className={s['tickets-header']}>
           <button 
             className="btn-back"
-            onClick={() => navigate('/seller/support')}
+            onClick={() => navigate('/vendedor/suporte')}
           >
             <FiArrowLeft size={20} />
             Voltar
@@ -423,7 +423,7 @@ export const SellerSupportTickets: React.FC = () => {
               <p className={s['empty-state-hint']}>Crie um ticket para obter suporte.</p>
               <button
                 className={`btn-primary ${s['empty-state-cta']}`}
-                onClick={() => navigate('/seller/support')}
+                onClick={() => navigate('/vendedor/suporte')}
               >
                 <span className={s['btn-primary-icon']} aria-hidden>
                   <FiPlus size={20} />

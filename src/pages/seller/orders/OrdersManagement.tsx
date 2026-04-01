@@ -179,7 +179,7 @@ export const OrdersManagement: React.FC = () => {
       <div className={s['orders-header']}>
         <button
           className="btn-back"
-          onClick={() => navigate('/area-do-vendedor')}
+          onClick={() => navigate('/vendedor')}
         >
           <FiArrowLeft /> Voltar
         </button>

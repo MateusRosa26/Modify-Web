@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useWishlist } from '@contexts/WishlistContext';
+import { buildStoreUrl } from '@utils/url';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import s from './WishlistPage.module.css';
@@ -38,9 +39,13 @@ const WishlistPage: React.FC = () => {
           status,
           is_in_stock,
           slug,
+          short_id,
+          gender,
           discount_type,
           discount_value,
           discount_valid_until,
+          categories:category_id(slug, gender),
+          subcategories:product_subcategories!subcategory_id(slug),
           images:product_images(
             id,
             image,
@@ -109,12 +114,10 @@ const WishlistPage: React.FC = () => {
 
   const isLoading = wishlistLoading || productsLoading || storesLoading;
 
-  const handleProductClick = (product: any) => {
-    navigate(`/product/${product.slug || product.id}`);
-  };
+  // Sem handleProductClick — o ProductCard gera a URL canônica via <a href>
 
   const handleStoreClick = (store: any) => {
-    navigate(`/store/${store.id}`);
+    navigate(buildStoreUrl((store as any).slug ?? store.id));
   };
 
   return (
@@ -170,7 +173,7 @@ const WishlistPage: React.FC = () => {
                     ? 'Alguns produtos da sua lista podem ter sido desativados ou estão fora de estoque.'
                     : 'Algumas lojas da sua lista podem não estar mais disponíveis.'}
               </p>
-              <a href="/marketplace" className={s['explore-btn']}>Explorar Marketplace</a>
+              <a href="/" className={s['explore-btn']}>Explorar Marketplace</a>
             </div>
           ) : (
             <div className={`${s['wishlist-grid']} ${activeTab === 'product' ? s['products-grid'] : s['stores-grid']}`}>
@@ -179,7 +182,6 @@ const WishlistPage: React.FC = () => {
                   <div key={product.id} className={s['wishlist-item-wrapper']}>
                     <ProductCard
                       product={product}
-                      onClick={() => handleProductClick(product)}
                     />
                   </div>
                 ))

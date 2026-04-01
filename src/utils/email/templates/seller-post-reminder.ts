@@ -17,7 +17,7 @@ export interface SellerPostReminderData {
 export function sellerPostReminderTemplate(data: SellerPostReminderData): EmailTemplate {
   const { nome_seller, numero_pedido, status_etiqueta, orderUrl } = data;
 
-  const rawUrl = orderUrl || `${APP_URL}/seller/orders`;
+  const rawUrl = orderUrl || `${APP_URL}/vendedor/pedidos`;
   const url = sanitizeUrl(rawUrl);
 
   const infoGrid = buildInfoGrid([

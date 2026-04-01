@@ -911,12 +911,12 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         message={successModal.message}
         onClose={() => {
           setSuccessModal(prev => ({ ...prev, isOpen: false }));
-          navigate('/seller/products');
+          navigate('/vendedor/produtos');
         }}
         buttonText="Ver meus produtos"
         onAction={() => {
           setSuccessModal(prev => ({ ...prev, isOpen: false }));
-          navigate('/seller/products');
+          navigate('/vendedor/produtos');
         }}
         secondaryButtonText="Criar outro produto"
         onSecondaryAction={() => {

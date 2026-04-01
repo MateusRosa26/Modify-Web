@@ -72,13 +72,13 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
   }
 
   if (!isUser) {
-    if (userType === 'ADMIN') return <Navigate to={ROUTES.ADMIN_DASHBOARD} replace />;
-    if (userType === 'SELLER') return <Navigate to={ROUTES.SELLER_DASHBOARD} replace />;
+    if (userType === 'ADMIN') return <Navigate to={ROUTES.ADMIN} replace />;
+    if (userType === 'SELLER') return <Navigate to={ROUTES.SELLER} replace />;
     return <Navigate to={ROUTES.HOME} replace />;
   }
 
   if (needsEmailVerification) {
-    return <Navigate to={ROUTES.USER_VERIFY_EMAIL} replace />;
+    return <Navigate to={ROUTES.SIGNUP_VERIFY} replace />;
   }
 
   return <>{children}</>;

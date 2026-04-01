@@ -176,7 +176,7 @@ export const ProductReviews: React.FC = () => {
       <div className={s['reviews-header']}>
         <button 
           className="btn-back"
-          onClick={() => navigate('/area-do-vendedor')}
+          onClick={() => navigate('/vendedor')}
         >
           <FiArrowLeft /> Voltar
         </button>

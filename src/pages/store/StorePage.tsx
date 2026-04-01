@@ -120,7 +120,7 @@ const SidebarIconStrip: React.FC<SidebarIconStripProps> = ({ filters, onExpand }
 SidebarIconStrip.displayName = 'SidebarIconStrip';
 
 export const StorePage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
@@ -163,9 +163,10 @@ export const StorePage: React.FC = () => {
   const { trackStoreView } = useAnalyticsUnified();
   const hasTrackedView = useRef(false);
 
-  const { store, isLoading: isLoadingStore } = usePublicStore(id || null);
+  const { store, isLoading: isLoadingStore } = usePublicStore(slug || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
   const { sellerCoupons: storeSellerCoupons, platformCoupons: storePlatformCoupons, count: couponsCount } = usePublicCoupons(store?.id ?? null);
+
 
   // Fecha o menu ao clicar fora ou pressionar ESC
   useEffect(() => {
@@ -230,7 +231,7 @@ export const StorePage: React.FC = () => {
     title: `${brandName} | Comprar Roupas na Modify`,
     description: storeDescription,
     keywords: KEYWORDS_BY_PAGE.store,
-    canonical: `/store/${id}`,
+    canonical: `/loja/${slug}`,
     image: storeImage,
     noIndex: showStoreNotFound,
   });
@@ -238,7 +239,7 @@ export const StorePage: React.FC = () => {
   // JSON-LD Schema para Rich Results (LocalBusiness/Store)
   const storeSchema = store ? createLocalBusinessSchema(
     store.brand_name ?? 'Loja',
-    `${BASE_URL}/store/${id}`,
+    `${BASE_URL}/loja/${slug}`,
     storeImage,
     store.bio || storeDescription,
     (store.average_rating && store.total_reviews) ? { value: store.average_rating, count: store.total_reviews } : undefined
@@ -248,7 +249,7 @@ export const StorePage: React.FC = () => {
   const storeBreadcrumbItems = store
     ? [
         { name: 'Início', url: `${BASE_URL}/` },
-        { name: 'Explorar Lojas', url: `${BASE_URL}/explore/stores` },
+        { name: 'Explorar Lojas', url: `${BASE_URL}/lojas` },
         { name: store.brand_name ?? 'Loja' },
       ]
     : [];
@@ -278,9 +279,9 @@ export const StorePage: React.FC = () => {
     if (newFilters.fabricIds?.length) searchParams.set('fabricIds', newFilters.fabricIds.join(','));
     if (newFilters.qualityLevels?.length) searchParams.set('qualityLevels', newFilters.qualityLevels.join(','));
     const queryString = searchParams.toString();
-    navigate(`/store/${id}${queryString ? `?${queryString}` : ''}`, { replace: true });
+    navigate(`${location.pathname}${queryString ? `?${queryString}` : ''}`, { replace: true });
     setFilters(newFilters);
-  }, [id, navigate]);
+  }, [slug, navigate]);
 
   const activeStoreFiltersCount = useMemo(() => {
     let count = 0;
@@ -317,14 +318,7 @@ export const StorePage: React.FC = () => {
     setSectionFilteredCounts(prev => ({ ...prev, [sectionId]: count }));
   }, []);
 
-  // Handler de clique no produto (memoizado)
-  const handleProductClick = useCallback((product: { id: string; slug: string | null }) => {
-    if (product.slug) {
-      navigate(`/product/${product.slug}`);
-    } else {
-      navigate(`/product/${product.id}`);
-    }
-  }, [navigate]);
+  // Sem handleProductClick — o ProductCard gera a URL canônica via <a href>
 
   // Reset contagem por seção quando a lista de seções mudar
   const sectionIdsKey = sections.map(s => s.id).join(',');
@@ -375,7 +369,7 @@ export const StorePage: React.FC = () => {
           <div className={s['store-error']}>
             <h2>Loja não encontrada</h2>
             <p>Esta loja não está disponível no momento.</p>
-            <button onClick={() => navigate('/marketplace')} className="btn-primary">
+            <button onClick={() => navigate('/')} className="btn-primary">
               Voltar ao Marketplace
             </button>
           </div>
@@ -485,6 +479,7 @@ export const StorePage: React.FC = () => {
                   aria-label={`Ver ${couponsCount} cupons disponíveis`}
                 >
                   Cupons
+                  <span className={s['coupons-badge']}>{couponsCount}</span>
                 </button>
               )}
               <button
@@ -706,7 +701,7 @@ export const StorePage: React.FC = () => {
                 <p className={s['store-empty-description']}>
                   O vendedor ainda não adicionou produtos. Volte em breve ou explore outras lojas da Modify.
                 </p>
-                <a href="/explore/stores" className={s['store-empty-link']}>
+                <a href="/lojas" className={s['store-empty-link']}>
                   Explorar outras lojas →
                 </a>
               </div>
@@ -737,7 +732,6 @@ export const StorePage: React.FC = () => {
                       filters={filters}
                       isExpanded={expandedSections.has(section.id)}
                       onToggleExpand={() => toggleSectionExpand(section.id)}
-                      onProductClick={handleProductClick}
                       onFilteredCount={handleSectionFilteredCount}
                       initialLimit={INITIAL_PRODUCT_LIMIT}
                     />
@@ -836,7 +830,7 @@ interface StoreSectionProps {
   filters: ProductFiltersData;
   isExpanded: boolean;
   onToggleExpand: () => void;
-  onProductClick: (product: { id: string; slug: string | null }) => void;
+  onProductClick?: (product: { id: string; slug: string | null; [key: string]: any }) => void;
   onFilteredCount: (sectionId: string, count: number) => void;
   initialLimit: number;
   headerControls?: React.ReactNode;
@@ -905,7 +899,6 @@ const StoreSection = memo<StoreSectionProps>(({
   filters,
   isExpanded,
   onToggleExpand,
-  onProductClick,
   onFilteredCount,
   initialLimit,
   headerControls
@@ -1071,8 +1064,13 @@ const StoreSection = memo<StoreSectionProps>(({
                 id: sellerId,
                 brand_name: brandName ?? null,
               },
+              ...({
+                short_id: (product as any).short_id,
+                gender: (product as any).gender,
+                categories: (product as any).categories,
+                subcategories: (product as any).subcategories,
+              } as any),
             }}
-            onClick={() => onProductClick({ id: product.id, slug: product.slug })}
             hideSellerLink
           />
         ))}

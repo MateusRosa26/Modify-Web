@@ -82,13 +82,13 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           id: 'dashboard',
           label: 'Início',
           icon: <FiHome size={20} />,
-          path: '/area-do-vendedor'
+          path: '/vendedor'
         },
         {
           id: 'analytics',
           label: 'Dashboard',
           icon: <FiBarChart2 size={20} />,
-          path: '/seller/analytics-pro',
+          path: '/vendedor/analises',
         }
       ]
     },
@@ -99,19 +99,19 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           id: 'orders',
           label: 'Pedidos',
           icon: <FiShoppingCart size={20} />,
-          path: '/seller/orders'
+          path: '/vendedor/pedidos'
         },
         {
           id: 'reviews',
           label: 'Avaliações',
           icon: <FiStar size={20} />,
-          path: '/seller/reviews'
+          path: '/vendedor/avaliacoes'
         },
         {
           id: 'coupons',
           label: 'Cupons',
           icon: <FiTag size={20} />,
-          path: '/seller/cupons'
+          path: '/vendedor/cupons'
         }
       ]
     },
@@ -122,34 +122,34 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           id: 'products',
           label: 'Produtos',
           icon: <RiShirtLine size={20} />,
-          path: '/seller/products'
+          path: '/vendedor/produtos'
         },
         {
           id: 'inventory',
           label: 'Estoque',
           icon: <FiBox size={20} />,
-          path: '/seller/inventory'
+          path: '/vendedor/estoque'
         },
         {
           id: 'store-sections',
           label: 'Seções',
           icon: <FiGrid size={20} />,
-          path: '/seller/store-sections'
+          path: '/vendedor/secoes-da-loja'
         },
         {
           id: 'size-tables',
           label: 'Tabelas de Tamanho',
           icon: <FiLayers size={20} />,
-          path: '/seller/size-tables'
+          path: '/vendedor/tabelas-de-medidas'
         },
         {
           id: 'store-settings',
           label: 'Minha Loja',
           icon: <FiSettings size={20} />,
-          path: '/seller/store-settings'
+          path: '/vendedor/configuracoes-da-loja'
         },
-        { id: 'shipping-settings', label: 'Configurações de Frete', icon: <FiTruck size={20} />, path: '/seller/shipping-settings' },
-        { id: 'integrations', label: 'Integrações', icon: <FiLink size={20} />, path: '/seller/integrations' },
+        { id: 'shipping-settings', label: 'Configurações de Frete', icon: <FiTruck size={20} />, path: '/vendedor/configuracoes-de-envio' },
+        { id: 'integrations', label: 'Integrações', icon: <FiLink size={20} />, path: '/vendedor/integracoes' },
       ]
     },
     {
@@ -159,19 +159,19 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           id: 'personal-data',
           label: 'Meus dados',
           icon: <FiUser size={20} />,
-          path: '/seller/personal-data'
+          path: '/vendedor/dados-pessoais'
         },
         {
           id: 'guide',
           label: 'Guia',
           icon: <FiBook size={20} />,
-          path: '/seller/guide'
+          path: '/vendedor/guia'
         },
         {
           id: 'support',
           label: 'Suporte',
           icon: <FiMessageCircle size={20} />,
-          path: '/seller/support'
+          path: '/vendedor/suporte'
         }
       ]
     }

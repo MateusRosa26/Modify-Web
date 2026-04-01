@@ -4,6 +4,7 @@ import { supabase } from '@lib/supabase';
 
 export interface AutocompleteStore {
   id: string;
+  slug: string | null;
   brand_name: string;
   profile_image: string | null;
   first_style_tag: string | null;
@@ -16,6 +17,10 @@ export interface AutocompleteProduct {
   price: number;
   sale_price?: number | null;
   slug?: string | null;
+  short_id?: string | null;
+  gender?: string | null;
+  categories?: { slug: string; gender?: string } | null;
+  subcategories?: { slug: string } | null;
   image_url?: string | null;
   brand_name: string;
 }
@@ -34,7 +39,7 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
     // 1. Stores matching by brand name
     supabase
       .from('seller_profiles')
-      .select('id, brand_name, profile_image')
+      .select('id, slug, brand_name, profile_image')
       .ilike('brand_name', `%${q}%`)
       .eq('is_active', true)
       .eq('is_accepting_orders', true)
@@ -56,6 +61,10 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
         price,
         sale_price,
         slug,
+        short_id,
+        gender,
+        categories:category_id(slug, gender),
+        subcategories:product_subcategories!subcategory_id(slug),
         seller:seller_profiles!seller_id(brand_name),
         images:product_images(image, is_primary)
       `)
@@ -68,7 +77,7 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
 
   // Merge stores from name + tag matches (deduplicate by id), keep up to 3
   const seenIds = new Set<string>();
-  const mergedStoreBase: Array<{ id: string; brand_name: string; profile_image: string | null }> = [];
+  const mergedStoreBase: Array<{ id: string; slug: string | null; brand_name: string; profile_image: string | null }> = [];
 
   for (const s of storesByName.data ?? []) {
     if (!seenIds.has(s.id)) {
@@ -82,7 +91,7 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
     if (tagStoreIds.length > 0) {
       const { data: tagStores } = await supabase
         .from('seller_profiles')
-        .select('id, brand_name, profile_image')
+        .select('id, slug, brand_name, profile_image')
         .in('id', tagStoreIds)
         .eq('is_active', true)
         .eq('is_accepting_orders', true)
@@ -151,6 +160,7 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
   const stores: AutocompleteStore[] = mergedStoreBase
     .map(s => ({
       id: s.id,
+      slug: s.slug ?? null,
       brand_name: s.brand_name,
       profile_image: s.profile_image ?? null,
       first_style_tag: firstTagMap[s.id] ?? null,
@@ -171,6 +181,10 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
       price: p.price,
       sale_price: p.sale_price,
       slug: p.slug,
+      short_id: p.short_id ?? null,
+      gender: p.gender ?? null,
+      categories: p.categories ?? null,
+      subcategories: p.subcategories ?? null,
       image_url: primaryImg?.image ?? null,
       brand_name: sellerArr[0]?.brand_name ?? '',
     };

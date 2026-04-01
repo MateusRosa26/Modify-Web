@@ -91,10 +91,10 @@ export const ProductFormSinglePage: React.FC = () => {
   const { productId: productIdFromParams } = useParams<{ productId?: string }>();
   const location = useLocation();
   // Detectar rota de edição pelo pathname (mais confiável que params no primeiro render)
-  const isEditRoute = location.pathname.startsWith('/seller/products/edit/');
-  const productIdFromUrl = productIdFromParams ?? (isEditRoute ? location.pathname.split('/seller/products/edit/')[1]?.split('/')[0]?.trim() ?? null : null);
+  const isEditRoute = location.pathname.startsWith('/vendedor/produtos/editar/');
+  const productIdFromUrl = productIdFromParams ?? (isEditRoute ? location.pathname.split('/vendedor/produtos/editar/')[1]?.split('/')[0]?.trim() ?? null : null);
 
-  // Manter modo edição quando a URL é /seller/products/edit/:productId (ex.: após refresh)
+  // Manter modo edição quando a URL é /vendedor/produtos/editar/:productId (ex.: após refresh)
   useEffect(() => {
     if (productIdFromUrl) setEditingProductId(productIdFromUrl);
   }, [productIdFromUrl]);
@@ -217,7 +217,7 @@ export const ProductFormSinglePage: React.FC = () => {
       }
     }
 
-    // Rota de CRIAÇÃO (/seller/products/new): nunca aplicar product_edit_data; formulário vazio ou só duplicação
+    // Rota de CRIAÇÃO (/vendedor/produtos/novo): nunca aplicar product_edit_data; formulário vazio ou só duplicação
     if (!isEditRoute || !productIdFromUrl) {
       resetWizard();
       // Garantir que editingProductId seja nulo mesmo se o componente foi reutilizado
@@ -902,7 +902,7 @@ export const ProductFormSinglePage: React.FC = () => {
           onAction: () => {
             setAlertModal(prev => ({ ...prev, isOpen: false }));
             // Redirecionar para lista de produtos
-            window.location.href = '/seller/products';
+            window.location.href = '/vendedor/produtos';
           },
         });
       } else {
@@ -1352,7 +1352,7 @@ export const ProductFormSinglePage: React.FC = () => {
             const wasSuccess = alertModal.type === 'success';
             setAlertModal(prev => ({ ...prev, isOpen: false }));
             if (wasSuccess) {
-              window.location.href = '/seller/products';
+              window.location.href = '/vendedor/produtos';
             }
           }}
           onAction={alertModal.onAction}

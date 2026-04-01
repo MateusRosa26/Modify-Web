@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { useSellerTags } from '@hooks/seller/use-seller-tags';
-import { FiArrowLeft } from 'react-icons/fi';
+import { FiArrowLeft, FiCheck, FiX, FiEdit2 } from 'react-icons/fi';
 import { AlertModal } from '@components/common/AlertModal/AlertModal';
 import { compressImage, type ImageType } from '@utils/image-compression';
+import { isValidSlugSegment, isReservedSlug } from '@utils/url';
+import { supabase } from '@lib/supabase';
 import s from './StoreSettings.module.css';
 
 // Limite de entrada: 50MB (a compressão reduz drasticamente)
@@ -57,6 +59,14 @@ export const StoreSettings: React.FC = () => {
   // Estados para modais
   const [successModal, setSuccessModal] = useState<{ isOpen: boolean; message: string }>({ isOpen: false, message: '' });
   const [errorModal, setErrorModal] = useState<{ isOpen: boolean; message: string }>({ isOpen: false, message: '' });
+
+  // Estados para edição do slug
+  const [slugEditMode, setSlugEditMode] = useState(false);
+  const [slugInput, setSlugInput] = useState('');
+  const [slugStatus, setSlugStatus] = useState<'idle' | 'checking' | 'available' | 'unavailable' | 'invalid'>('idle');
+  const [slugError, setSlugError] = useState('');
+  const [isSavingSlug, setIsSavingSlug] = useState(false);
+  const slugDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
@@ -114,6 +124,135 @@ export const StoreSettings: React.FC = () => {
     console.log('📋 StoreSettings: Carregando tags selecionadas:', sellerTags);
     setSelectedTags(sellerTags);
   }, [sellerTags]);
+
+  // Validação e verificação de disponibilidade do slug com debounce
+  const validateAndCheckSlug = useCallback(async (value: string) => {
+    if (!value) {
+      setSlugStatus('idle');
+      setSlugError('');
+      return;
+    }
+
+    if (value.length < 3) {
+      setSlugStatus('invalid');
+      setSlugError('O slug deve ter no mínimo 3 caracteres.');
+      return;
+    }
+
+    if (value.length > 60) {
+      setSlugStatus('invalid');
+      setSlugError('O slug deve ter no máximo 60 caracteres.');
+      return;
+    }
+
+    if (!isValidSlugSegment(value)) {
+      setSlugStatus('invalid');
+      setSlugError('Use apenas letras minúsculas, números e hífens. Não pode começar ou terminar com hífen.');
+      return;
+    }
+
+    if (isReservedSlug(value)) {
+      setSlugStatus('invalid');
+      setSlugError('Este slug é reservado pelo sistema e não pode ser utilizado.');
+      return;
+    }
+
+    // Se é o mesmo slug atual, marcar como disponível sem verificar no banco
+    if (value === (sellerProfile?.slug ?? '')) {
+      setSlugStatus('available');
+      setSlugError('');
+      return;
+    }
+
+    setSlugStatus('checking');
+    setSlugError('');
+
+    try {
+      const { data, error } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('slug', value)
+        .neq('id', sellerProfile?.id ?? '')
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data) {
+        setSlugStatus('unavailable');
+        setSlugError('Este slug já está em uso por outra loja.');
+      } else {
+        setSlugStatus('available');
+        setSlugError('');
+      }
+    } catch {
+      setSlugStatus('idle');
+      setSlugError('Erro ao verificar disponibilidade. Tente novamente.');
+    }
+  }, [sellerProfile?.id, sellerProfile?.slug]);
+
+  const handleSlugInputChange = (value: string) => {
+    setSlugInput(value);
+
+    if (slugDebounceRef.current) {
+      clearTimeout(slugDebounceRef.current);
+    }
+
+    slugDebounceRef.current = setTimeout(() => {
+      validateAndCheckSlug(value);
+    }, 300);
+  };
+
+  const handleSlugEditStart = () => {
+    setSlugInput(sellerProfile?.slug ?? '');
+    setSlugStatus('idle');
+    setSlugError('');
+    setSlugEditMode(true);
+  };
+
+  const handleSlugEditCancel = () => {
+    setSlugInput('');
+    setSlugStatus('idle');
+    setSlugError('');
+    setSlugEditMode(false);
+    if (slugDebounceRef.current) clearTimeout(slugDebounceRef.current);
+  };
+
+  const handleSlugSave = async () => {
+    if (slugStatus !== 'available') return;
+    if (!slugInput || slugInput === sellerProfile?.slug) {
+      setSlugEditMode(false);
+      return;
+    }
+
+    setIsSavingSlug(true);
+    try {
+      const oldSlug = sellerProfile?.slug;
+
+      // Se havia slug anterior, registrar no slug_redirects
+      if (oldSlug) {
+        const { error: redirectError } = await supabase
+          .from('slug_redirects')
+          .insert({ old_slug: oldSlug, new_slug: slugInput, seller_id: sellerProfile?.id });
+
+        if (redirectError) {
+          console.error('Erro ao registrar redirect de slug:', redirectError);
+          // Não bloquear o save por falha no redirect
+        }
+      }
+
+      await updateSellerProfileAsync({ slug: slugInput });
+      await refetchProfile();
+
+      setSlugEditMode(false);
+      setSlugInput('');
+      setSlugStatus('idle');
+      setSuccessModal({ isOpen: true, message: 'URL da loja atualizada com sucesso!' });
+    } catch (error: any) {
+      setErrorModal({ isOpen: true, message: `Erro ao salvar URL da loja: ${error?.message ?? 'Erro desconhecido'}` });
+    } finally {
+      setIsSavingSlug(false);
+    }
+  };
 
   // Filtrar tags baseado na busca
   const filteredTags = tags.filter(tag =>
@@ -447,7 +586,7 @@ export const StoreSettings: React.FC = () => {
     return (
       <div className={s['store-settings-error']}>
         <p>Perfil de vendedor não encontrado</p>
-        <button onClick={() => navigate('/area-do-vendedor')}>Voltar</button>
+        <button onClick={() => navigate('/vendedor')}>Voltar</button>
       </div>
     );
   }
@@ -459,7 +598,7 @@ export const StoreSettings: React.FC = () => {
         <div className={s['store-settings-header']}>
           <button 
             className={s['btn-back']}
-            onClick={() => navigate('/area-do-vendedor')}
+            onClick={() => navigate('/vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>
@@ -646,6 +785,91 @@ export const StoreSettings: React.FC = () => {
             </div>
           </section>
 
+          {/* URL da Loja */}
+          <section className={s['store-slug-section']}>
+            <h2>URL da Loja</h2>
+
+            {!slugEditMode ? (
+              <div className={s['slug-display']}>
+                <div className={s['slug-preview-row']}>
+                  <span className={s['slug-preview-label']}>modifybr.com.br/loja/</span>
+                  <span className={s['slug-preview-value']}>
+                    {sellerProfile?.slug ?? <em className={s['slug-not-set']}>não definida</em>}
+                  </span>
+                </div>
+                <button
+                  className={s['slug-edit-btn']}
+                  onClick={handleSlugEditStart}
+                  disabled={!sellerProfile}
+                  aria-label="Editar URL da loja"
+                >
+                  <FiEdit2 size={15} />
+                  Editar URL
+                </button>
+              </div>
+            ) : (
+              <div className={s['slug-edit-wrapper']}>
+                <p className={s['slug-warning']}>
+                  Trocar a URL da loja pode afetar links externos. Links antigos serão redirecionados automaticamente.
+                </p>
+
+                <div className={s['slug-input-row']}>
+                  <span className={s['slug-prefix']}>modifybr.com.br/loja/</span>
+                  <div className={s['slug-input-container']}>
+                    <input
+                      type="text"
+                      className={`${s['slug-input']} ${
+                        slugStatus === 'available' ? s['slug-input--valid'] :
+                        slugStatus === 'unavailable' || slugStatus === 'invalid' ? s['slug-input--invalid'] : ''
+                      }`}
+                      value={slugInput}
+                      onChange={(e) => handleSlugInputChange(e.target.value.toLowerCase())}
+                      placeholder="minha-loja"
+                      maxLength={60}
+                      disabled={isSavingSlug}
+                      autoFocus
+                    />
+                    <div className={s['slug-status-icon']}>
+                      {slugStatus === 'checking' && (
+                        <span className={s['slug-spinner']} aria-label="Verificando..." />
+                      )}
+                      {slugStatus === 'available' && (
+                        <FiCheck size={18} className={s['slug-icon--ok']} aria-label="Disponível" />
+                      )}
+                      {(slugStatus === 'unavailable' || slugStatus === 'invalid') && (
+                        <FiX size={18} className={s['slug-icon--error']} aria-label="Indisponível" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {slugError && (
+                  <p className={s['slug-error-msg']}>{slugError}</p>
+                )}
+                {slugStatus === 'available' && (
+                  <p className={s['slug-ok-msg']}>Slug disponível.</p>
+                )}
+
+                <div className={s['slug-actions']}>
+                  <button
+                    className={s['slug-cancel-btn']}
+                    onClick={handleSlugEditCancel}
+                    disabled={isSavingSlug}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    className={s['slug-save-btn']}
+                    onClick={handleSlugSave}
+                    disabled={slugStatus !== 'available' || isSavingSlug}
+                  >
+                    {isSavingSlug ? 'Salvando...' : 'Salvar URL'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+
           {/* Tags da Loja */}
           <section className={s['store-tags-section']}>
           <h2>Tags da Loja</h2>
@@ -792,7 +1016,7 @@ export const StoreSettings: React.FC = () => {
         message={successModal.message}
         onClose={() => {
           setSuccessModal({ isOpen: false, message: '' });
-          navigate('/area-do-vendedor');
+          navigate('/vendedor');
         }}
         buttonText="OK"
         autoClose={false}

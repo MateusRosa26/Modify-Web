@@ -1988,7 +1988,7 @@ export const StoreSections: React.FC = () => {
       <div className={s['store-sections-error']}>
         <h2>Erro ao carregar seções</h2>
         <p>{error.message}</p>
-        <button onClick={() => navigate('/area-do-vendedor')}>Voltar ao Dashboard</button>
+        <button onClick={() => navigate('/vendedor')}>Voltar ao Dashboard</button>
       </div>
     );
   }
@@ -2019,7 +2019,7 @@ export const StoreSections: React.FC = () => {
         <div className={s['store-sections-header']}>
           <button 
             className="btn-back"
-            onClick={() => navigate('/area-do-vendedor')}
+            onClick={() => navigate('/vendedor')}
           >
             <FiArrowLeft /> Voltar
           </button>

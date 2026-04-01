@@ -79,24 +79,24 @@ const sellerRoute = (path: string, Page: React.ComponentType) => (
  */
 export const SellerRoutes = () => (
   <>
-    {sellerRoute('/area-do-vendedor', SellerDashboard)}
-    {sellerRoute('/seller/orders', OrdersManagement)}
-    {sellerRoute('/seller/products', MyProducts)}
-    {sellerRoute('/seller/products/new', ProductFormSinglePage)}
-    {sellerRoute('/seller/products/edit/:productId', ProductFormSinglePage)}
-    {sellerRoute('/seller/reviews', ProductReviews)}
-    {sellerRoute('/seller/inventory', InventoryManagement)}
-    {sellerRoute('/seller/cupons', CouponsManagement)}
-    {sellerRoute('/seller/store-settings', StoreSettings)}
-    {sellerRoute('/seller/shipping-settings', ShippingSettings)}
-    {sellerRoute('/seller/integrations', IntegrationsPage)}
-    {sellerRoute('/seller/store-sections', StoreSections)}
-    {sellerRoute('/seller/size-tables', SizeTablesManagement)}
-    {sellerRoute('/seller/personal-data', PersonalDataSettings)}
-    {sellerRoute('/seller/analytics-pro', SellerAnalyticsPro)}
-    {sellerRoute('/seller/support', SellerSupport)}
-    {sellerRoute('/seller/support/tickets', SellerSupportTickets)}
-    {sellerRoute('/seller/guide', SellerGuide)}
+    {sellerRoute('/vendedor', SellerDashboard)}
+    {sellerRoute('/vendedor/pedidos', OrdersManagement)}
+    {sellerRoute('/vendedor/produtos', MyProducts)}
+    {sellerRoute('/vendedor/produtos/novo', ProductFormSinglePage)}
+    {sellerRoute('/vendedor/produtos/editar/:id', ProductFormSinglePage)}
+    {sellerRoute('/vendedor/avaliacoes', ProductReviews)}
+    {sellerRoute('/vendedor/estoque', InventoryManagement)}
+    {sellerRoute('/vendedor/cupons', CouponsManagement)}
+    {sellerRoute('/vendedor/configuracoes-da-loja', StoreSettings)}
+    {sellerRoute('/vendedor/configuracoes-de-envio', ShippingSettings)}
+    {sellerRoute('/vendedor/integracoes', IntegrationsPage)}
+    {sellerRoute('/vendedor/secoes-da-loja', StoreSections)}
+    {sellerRoute('/vendedor/tabelas-de-medidas', SizeTablesManagement)}
+    {sellerRoute('/vendedor/dados-pessoais', PersonalDataSettings)}
+    {sellerRoute('/vendedor/analises', SellerAnalyticsPro)}
+    {sellerRoute('/vendedor/suporte', SellerSupport)}
+    {sellerRoute('/vendedor/suporte/tickets', SellerSupportTickets)}
+    {sellerRoute('/vendedor/guia', SellerGuide)}
   </>
 )
 
@@ -104,23 +104,23 @@ export const SellerRoutes = () => (
 // Deve ser React.Fragment — <Routes> não aceita componentes como filhos diretos
 export const sellerRoutes = (
   <>
-    {sellerRoute('/area-do-vendedor', SellerDashboard)}
-    {sellerRoute('/seller/orders', OrdersManagement)}
-    {sellerRoute('/seller/products', MyProducts)}
-    {sellerRoute('/seller/products/new', ProductFormSinglePage)}
-    {sellerRoute('/seller/products/edit/:productId', ProductFormSinglePage)}
-    {sellerRoute('/seller/reviews', ProductReviews)}
-    {sellerRoute('/seller/inventory', InventoryManagement)}
-    {sellerRoute('/seller/cupons', CouponsManagement)}
-    {sellerRoute('/seller/store-settings', StoreSettings)}
-    {sellerRoute('/seller/shipping-settings', ShippingSettings)}
-    {sellerRoute('/seller/integrations', IntegrationsPage)}
-    {sellerRoute('/seller/store-sections', StoreSections)}
-    {sellerRoute('/seller/size-tables', SizeTablesManagement)}
-    {sellerRoute('/seller/personal-data', PersonalDataSettings)}
-    {sellerRoute('/seller/analytics-pro', SellerAnalyticsPro)}
-    {sellerRoute('/seller/support', SellerSupport)}
-    {sellerRoute('/seller/support/tickets', SellerSupportTickets)}
-    {sellerRoute('/seller/guide', SellerGuide)}
+    {sellerRoute('/vendedor', SellerDashboard)}
+    {sellerRoute('/vendedor/pedidos', OrdersManagement)}
+    {sellerRoute('/vendedor/produtos', MyProducts)}
+    {sellerRoute('/vendedor/produtos/novo', ProductFormSinglePage)}
+    {sellerRoute('/vendedor/produtos/editar/:id', ProductFormSinglePage)}
+    {sellerRoute('/vendedor/avaliacoes', ProductReviews)}
+    {sellerRoute('/vendedor/estoque', InventoryManagement)}
+    {sellerRoute('/vendedor/cupons', CouponsManagement)}
+    {sellerRoute('/vendedor/configuracoes-da-loja', StoreSettings)}
+    {sellerRoute('/vendedor/configuracoes-de-envio', ShippingSettings)}
+    {sellerRoute('/vendedor/integracoes', IntegrationsPage)}
+    {sellerRoute('/vendedor/secoes-da-loja', StoreSections)}
+    {sellerRoute('/vendedor/tabelas-de-medidas', SizeTablesManagement)}
+    {sellerRoute('/vendedor/dados-pessoais', PersonalDataSettings)}
+    {sellerRoute('/vendedor/analises', SellerAnalyticsPro)}
+    {sellerRoute('/vendedor/suporte', SellerSupport)}
+    {sellerRoute('/vendedor/suporte/tickets', SellerSupportTickets)}
+    {sellerRoute('/vendedor/guia', SellerGuide)}
   </>
 )

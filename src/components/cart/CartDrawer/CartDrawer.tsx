@@ -73,7 +73,7 @@ export const CartDrawer: React.FC = () => {
 
   const handleCheckoutSeller = (itemIds: string[]) => {
     if (!user) {
-      navigate(ROUTES.USER_LOGIN, { state: { from: ROUTES.CHECKOUT } });
+      navigate(ROUTES.LOGIN, { state: { from: ROUTES.CHECKOUT } });
       setIsCartOpen(false);
       return;
     }

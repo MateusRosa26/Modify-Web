@@ -44,6 +44,27 @@ export const getTwitterTags = (title: string, description: string, image?: strin
 // Tipos de página para SEO
 export type PageType = 'home' | 'product' | 'store' | 'explore' | 'about' | 'pricing' | 'login' | 'signup';
 
+// Helper para meta description dinâmica de produto
+export function getProductDescription(name: string, price: number, storeName: string, category: string, rating?: number): string {
+  const ratingStr = rating ? ` com avaliação ${rating}★` : '';
+  return `${name} por R$${price.toFixed(2).replace('.', ',')} na ${storeName}. ${category}${ratingStr}. Compre na Modify!`;
+}
+
+// Helper para meta description dinâmica de loja
+export function getStoreDescription(name: string, styles: string[], rating?: number): string {
+  const stylesStr = styles.length > 0 ? `Moda ${styles.join(', ')}` : 'Moda';
+  const ratingStr = rating ? ` com avaliação ${rating}★` : '';
+  return `Conheça a ${name} na Modify. ${stylesStr}${ratingStr}. Confira os produtos!`;
+}
+
+// Helper para meta description dinâmica de categoria
+export function getCategoryDescription(subcategory: string | undefined, category: string, gender: string): string {
+  if (subcategory) {
+    return `${subcategory} de ${category} - ${gender}. Encontre as melhores peças na Modify.`;
+  }
+  return `${category} - ${gender}. Encontre as melhores peças na Modify.`;
+}
+
 // Keywords por tipo de página
 export const KEYWORDS_BY_PAGE: Record<PageType, string> = {
   home: 'marketplace de moda, comprar roupas online, moda independente brasil, marcas autorais brasileiras',

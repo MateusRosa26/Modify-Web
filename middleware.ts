@@ -6,6 +6,15 @@ const CRAWLER_UA =
 const BASE_URL = 'https://www.modifybr.com.br';
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`;
 
+// Mapeamento gender enum → slug URL
+const GENDER_TO_SLUG: Record<string, string> = {
+  FEMININO: 'moda-feminina',
+  MASCULINO: 'moda-masculina',
+  UNISEX: 'moda',
+};
+
+const GENDER_SLUGS = ['moda', 'moda-feminina', 'moda-masculina', 'moda-unisex'];
+
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, '&amp;')
@@ -78,190 +87,274 @@ function formatPrice(price: number): string {
   return `R$ ${price.toFixed(2).replace('.', ',')}`;
 }
 
-// ─── Store handler ──────────────────────────────────────────────────
-async function handleStore(
+// ─── Resolve product URL nova ───────────────────────────────────────
+async function resolveProductNewUrl(
   id: string,
   supabaseUrl: string,
-  supabaseKey: string
-): Promise<Response | null> {
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    try {
-      const resp = await supabaseFetch(
-        supabaseUrl,
-        supabaseKey,
-        'seller_profiles',
-        `id=eq.${encodeURIComponent(id)}&select=brand_name,bio,profile_image,cover_image`,
-        controller.signal
-      );
-      const data = await resp.json();
-      const store = Array.isArray(data) ? (data[0] ?? null) : null;
+  supabaseKey: string,
+  signal: AbortSignal
+): Promise<{ newUrl: string; product: any } | null> {
+  const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const isShortId = /^[a-f0-9]{8}$/i.test(id);
+  const filter = isUUID
+    ? `id=eq.${encodeURIComponent(id)}`
+    : isShortId
+      ? `short_id=eq.${encodeURIComponent(id)}`
+      : `slug=eq.${encodeURIComponent(id)}`;
 
-      const title = store?.brand_name
-        ? `${store.brand_name} | Comprar Roupas na Modify`
-        : 'Modify - Marketplace de Moda Independente Brasileira';
+  const resp = await supabaseFetch(
+    supabaseUrl,
+    supabaseKey,
+    'products',
+    `${filter}&select=id,name,slug,short_id,gender,price,sale_price,description,seller_id,category_id,subcategory_id,seller:seller_profiles(brand_name),categories:category_id(slug),subcategories:product_subcategories!subcategory_id(slug)`,
+    signal
+  );
+  const data = await resp.json();
+  const product = Array.isArray(data) ? (data[0] ?? null) : null;
+  if (!product) return null;
 
-      const description = store?.bio
-        ? store.bio.substring(0, 160)
-        : 'Conheça esta loja no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.';
+  const genderSlug = GENDER_TO_SLUG[product.gender] || 'moda-feminina';
+  const categorySlug = product.categories?.slug || 'categoria';
+  const subcategorySlug = product.subcategories?.slug || 'subcategoria';
+  const productSlug = product.slug || product.id;
+  const shortId = product.short_id || product.id.slice(0, 8);
 
-      const image = store?.profile_image || store?.cover_image || DEFAULT_IMAGE;
-      const storeUrl = `${BASE_URL}/store/${id}`;
-
-      return new Response(
-        buildOGHtml({ title, description, image, url: storeUrl }),
-        {
-          headers: {
-            'Content-Type': 'text/html; charset=utf-8',
-            'Cache-Control': 'public, s-maxage=3600, max-age=3600',
-          },
-        }
-      );
-    } finally {
-      clearTimeout(timeout);
-    }
-  } catch (err) {
-    console.error(`[middleware] Supabase fetch failed for store ${id}:`, err);
-    return null;
-  }
+  return {
+    newUrl: `${BASE_URL}/${genderSlug}/${categorySlug}/${subcategorySlug}/${productSlug}-${shortId}`,
+    product,
+  };
 }
 
-// ─── Product handler ────────────────────────────────────────────────
-async function handleProduct(
+// ─── Resolve store URL nova ─────────────────────────────────────────
+async function resolveStoreNewUrl(
   id: string,
   supabaseUrl: string,
-  supabaseKey: string
-): Promise<Response | null> {
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    try {
-      // Determine if id is UUID or slug
-      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-      const filter = isUUID ? `id=eq.${encodeURIComponent(id)}` : `slug=eq.${encodeURIComponent(id)}`;
+  supabaseKey: string,
+  signal: AbortSignal
+): Promise<{ newUrl: string; store: any } | null> {
+  // Tentar buscar por UUID ou slug
+  const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const filter = isUUID
+    ? `id=eq.${encodeURIComponent(id)}`
+    : `slug=eq.${encodeURIComponent(id)}`;
 
-      const resp = await supabaseFetch(
-        supabaseUrl,
-        supabaseKey,
-        'products',
-        `${filter}&select=id,name,price,sale_price,description,seller_id,seller:seller_profiles(brand_name)`,
-        controller.signal
-      );
-      const data = await resp.json();
-      const product = Array.isArray(data) ? (data[0] ?? null) : null;
-
-      if (!product) return null;
-
-      // Fetch primary image
-      const productId = isUUID ? id : null;
-      let imageUrl = DEFAULT_IMAGE;
-
-      if (productId || product?.id) {
-        const pid = productId || product.id;
-        const imgResp = await supabaseFetch(
-          supabaseUrl,
-          supabaseKey,
-          'product_images',
-          `product_id=eq.${encodeURIComponent(pid)}&is_primary=eq.true&select=image`,
-          controller.signal
-        );
-        const imgData = await imgResp.json();
-        const primaryImg = Array.isArray(imgData) ? (imgData[0] ?? null) : null;
-
-        if (primaryImg?.image) {
-          imageUrl = primaryImg.image;
-        } else {
-          // Fallback: get any image for this product
-          const imgResp2 = await supabaseFetch(
-            supabaseUrl,
-            supabaseKey,
-            'product_images',
-            `product_id=eq.${encodeURIComponent(pid)}&select=image&order=order.asc`,
-            controller.signal
-          );
-          const imgData2 = await imgResp2.json();
-          const anyImg = Array.isArray(imgData2) ? (imgData2[0] ?? null) : null;
-          if (anyImg?.image) {
-            imageUrl = anyImg.image;
-          }
-        }
-      }
-
-      const brandName = product.seller?.brand_name || '';
-      const displayPrice = product.sale_price || product.price;
-
-      const title = brandName
-        ? `${product.name} | ${brandName} - Modify`
-        : `${product.name} - Modify`;
-
-      const descParts: string[] = [];
-      if (displayPrice) descParts.push(formatPrice(displayPrice));
-      if (product.description) {
-        const cleanDesc = product.description.substring(0, 120);
-        descParts.push(cleanDesc);
-      }
-      const description = descParts.length > 0
-        ? descParts.join(' — ')
-        : 'Compre moda independente brasileira na Modify. Peças únicas com transparência total.';
-
-      const productUrl = `${BASE_URL}/product/${id}`;
-
-      return new Response(
-        buildOGHtml({ title, description, image: imageUrl, url: productUrl, type: 'product' }),
-        {
-          headers: {
-            'Content-Type': 'text/html; charset=utf-8',
-            'Cache-Control': 'public, s-maxage=3600, max-age=3600',
-          },
-        }
-      );
-    } finally {
-      clearTimeout(timeout);
+  const resp = await supabaseFetch(
+    supabaseUrl,
+    supabaseKey,
+    'seller_profiles',
+    `${filter}&select=id,slug,brand_name,bio,profile_image,cover_image`,
+    signal
+  );
+  const data = await resp.json();
+  const store = Array.isArray(data) ? (data[0] ?? null) : null;
+  if (!store) {
+    // Tentar slug_redirects
+    const redirectResp = await supabaseFetch(
+      supabaseUrl,
+      supabaseKey,
+      'slug_redirects',
+      `entity_type=eq.store&old_slug=eq.${encodeURIComponent(id)}&select=new_slug`,
+      signal
+    );
+    const redirectData = await redirectResp.json();
+    const redirect = Array.isArray(redirectData) ? (redirectData[0] ?? null) : null;
+    if (redirect?.new_slug) {
+      return { newUrl: `${BASE_URL}/loja/${redirect.new_slug}`, store: null };
     }
-  } catch (err) {
-    console.error(`[middleware] Supabase fetch failed for product ${id}:`, err);
     return null;
   }
+
+  const storeSlug = store.slug || store.id;
+  return {
+    newUrl: `${BASE_URL}/loja/${storeSlug}`,
+    store,
+  };
+}
+
+// ─── OG handler para crawlers (produto) ─────────────────────────────
+async function handleProductCrawler(
+  product: any,
+  canonicalUrl: string,
+  supabaseUrl: string,
+  supabaseKey: string,
+  signal: AbortSignal
+): Promise<Response> {
+  let imageUrl = DEFAULT_IMAGE;
+
+  // Buscar imagem primaria
+  const imgResp = await supabaseFetch(
+    supabaseUrl,
+    supabaseKey,
+    'product_images',
+    `product_id=eq.${encodeURIComponent(product.id)}&is_primary=eq.true&select=image`,
+    signal
+  );
+  const imgData = await imgResp.json();
+  const primaryImg = Array.isArray(imgData) ? (imgData[0] ?? null) : null;
+
+  if (primaryImg?.image) {
+    imageUrl = primaryImg.image;
+  } else {
+    const imgResp2 = await supabaseFetch(
+      supabaseUrl,
+      supabaseKey,
+      'product_images',
+      `product_id=eq.${encodeURIComponent(product.id)}&select=image&order=order.asc`,
+      signal
+    );
+    const imgData2 = await imgResp2.json();
+    const anyImg = Array.isArray(imgData2) ? (imgData2[0] ?? null) : null;
+    if (anyImg?.image) imageUrl = anyImg.image;
+  }
+
+  const brandName = product.seller?.brand_name || '';
+  const displayPrice = product.sale_price || product.price;
+  const title = brandName
+    ? `${product.name} | ${brandName} - Modify`
+    : `${product.name} - Modify`;
+
+  const descParts: string[] = [];
+  if (displayPrice) descParts.push(formatPrice(displayPrice));
+  if (product.description) descParts.push(product.description.substring(0, 120));
+  const description = descParts.length > 0
+    ? descParts.join(' — ')
+    : 'Compre moda independente brasileira na Modify. Peças únicas com transparência total.';
+
+  return new Response(
+    buildOGHtml({ title, description, image: imageUrl, url: canonicalUrl, type: 'product' }),
+    {
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=3600, max-age=3600',
+      },
+    }
+  );
+}
+
+// ─── OG handler para crawlers (loja) ────────────────────────────────
+function handleStoreCrawler(store: any, canonicalUrl: string): Response {
+  const title = store?.brand_name
+    ? `${store.brand_name} | Comprar Roupas na Modify`
+    : 'Modify - Marketplace de Moda Independente Brasileira';
+
+  const description = store?.bio
+    ? store.bio.substring(0, 160)
+    : 'Conheça esta loja no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.';
+
+  const image = store?.profile_image || store?.cover_image || DEFAULT_IMAGE;
+
+  return new Response(
+    buildOGHtml({ title, description, image, url: canonicalUrl }),
+    {
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=3600, max-age=3600',
+      },
+    }
+  );
+}
+
+// ─── Matchers para URLs novas ──────────────────────────────────────
+// Produto novo: /:gender/:category/:subcategory/:productSlug (slug termina com -shortid hex 8 chars)
+function matchNewProductUrl(pathname: string): string | null {
+  const parts = pathname.split('/').filter(Boolean);
+  if (parts.length !== 4) return null;
+  if (!GENDER_SLUGS.includes(parts[0])) return null;
+  const productSlug = parts[3];
+  const shortIdMatch = productSlug.match(/-([a-f0-9]{8})$/);
+  return shortIdMatch ? shortIdMatch[1] : null;
+}
+
+// Loja nova: /loja/:slug
+function matchNewStoreUrl(pathname: string): string | null {
+  const match = pathname.match(/^\/loja\/([^/]+)$/);
+  return match ? match[1] : null;
 }
 
 // ─── Main middleware ────────────────────────────────────────────────
 export default async function middleware(request: Request): Promise<Response> {
   const url = new URL(request.url);
 
-  const storeMatch = url.pathname.match(/^\/store\/([^/]+)$/);
-  const productMatch = url.pathname.match(/^\/product\/([^/]+)$/);
+  // URLs antigas (redirect 301)
+  const oldStoreMatch = url.pathname.match(/^\/store\/([^/]+)$/);
+  const oldProductMatch = url.pathname.match(/^\/product\/([^/]+)$/);
 
-  // Só intercepta /store/:id e /product/:id
-  if (!storeMatch && !productMatch) return next();
+  // URLs novas (OG tags para crawlers)
+  const newProductShortId = !oldStoreMatch && !oldProductMatch ? matchNewProductUrl(url.pathname) : null;
+  const newStoreSlug = !oldStoreMatch && !oldProductMatch ? matchNewStoreUrl(url.pathname) : null;
 
-  const ua = request.headers.get('user-agent') ?? '';
-
-  // Usuários normais: passa direto para o SPA
-  if (!CRAWLER_UA.test(ua)) return next();
-
-  const id = (storeMatch?.[1] || productMatch?.[1])!;
-
-  // Rejeita IDs malformados
-  if (id.length > 100 || !/^[a-zA-Z0-9_-]+$/.test(id)) return next();
+  const hasMatch = oldStoreMatch || oldProductMatch || newProductShortId || newStoreSlug;
+  if (!hasMatch) return next();
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) return next();
 
-  let response: Response | null = null;
+  const ua = request.headers.get('user-agent') ?? '';
+  const isCrawler = CRAWLER_UA.test(ua);
 
-  if (storeMatch) {
-    response = await handleStore(id, supabaseUrl, supabaseKey);
-  } else if (productMatch) {
-    response = await handleProduct(id, supabaseUrl, supabaseKey);
+  // URLs novas: só interceptar crawlers (usuarios normais usam a SPA)
+  if ((newProductShortId || newStoreSlug) && !isCrawler) return next();
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    // ── URLs antigas: redirect 301 ──
+    if (oldProductMatch) {
+      const id = oldProductMatch[1];
+      if (id.length > 100 || !/^[a-zA-Z0-9_-]+$/.test(id)) return next();
+      const resolved = await resolveProductNewUrl(id, supabaseUrl, supabaseKey, controller.signal);
+      if (!resolved) return next();
+
+      if (isCrawler && resolved.product) {
+        return await handleProductCrawler(resolved.product, resolved.newUrl, supabaseUrl, supabaseKey, controller.signal);
+      }
+      return Response.redirect(resolved.newUrl, 301);
+    }
+
+    if (oldStoreMatch) {
+      const id = oldStoreMatch[1];
+      if (id.length > 100 || !/^[a-zA-Z0-9_-]+$/.test(id)) return next();
+      const resolved = await resolveStoreNewUrl(id, supabaseUrl, supabaseKey, controller.signal);
+      if (!resolved) return next();
+
+      if (isCrawler && resolved.store) {
+        return handleStoreCrawler(resolved.store, resolved.newUrl);
+      }
+      return Response.redirect(resolved.newUrl, 301);
+    }
+
+    // ── URLs novas: OG tags para crawlers ──
+    if (newProductShortId) {
+      const resolved = await resolveProductNewUrl(newProductShortId, supabaseUrl, supabaseKey, controller.signal);
+      if (!resolved?.product) return next();
+      return await handleProductCrawler(resolved.product, `${BASE_URL}${url.pathname}`, supabaseUrl, supabaseKey, controller.signal);
+    }
+
+    if (newStoreSlug) {
+      const resolved = await resolveStoreNewUrl(newStoreSlug, supabaseUrl, supabaseKey, controller.signal);
+      if (!resolved?.store) return next();
+      return handleStoreCrawler(resolved.store, `${BASE_URL}${url.pathname}`);
+    }
+  } catch (err) {
+    console.error(`[middleware] Error handling ${url.pathname}:`, err);
+  } finally {
+    clearTimeout(timeout);
   }
 
-  // Se falhou, deixa o SPA lidar
-  return response || next();
+  return next();
 }
 
 export const config = {
-  matcher: ['/store/:path*', '/product/:path*'],
+  matcher: [
+    '/store/:path*',
+    '/product/:path*',
+    '/loja/:path*',
+    '/moda/:path*',
+    '/moda-feminina/:path*',
+    '/moda-masculina/:path*',
+    '/moda-unisex/:path*',
+  ],
 };

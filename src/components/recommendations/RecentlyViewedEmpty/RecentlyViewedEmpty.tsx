@@ -11,7 +11,7 @@ export const RecentlyViewedEmpty: React.FC<RecentlyViewedEmptyProps> = ({ onClos
 
   const handleExplore = () => {
     onClose();
-    navigate(ROUTES.EXPLORE_PRODUCTS);
+    navigate(ROUTES.HOME);
   };
 
   return (

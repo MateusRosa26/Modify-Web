@@ -11,6 +11,8 @@ import { BlogCard } from '@components/blog/BlogCard';
 import { StructuredData } from '@components/seo';
 import { ROUTES } from '@constants/routes';
 import { BASE_URL } from '@config/seo';
+import { useBreadcrumbs } from '@hooks/use-breadcrumbs';
+import { Breadcrumb } from '@components/ui/Breadcrumb';
 import s from './BlogPostPage.module.css';
 
 export const BlogPostPage: React.FC = () => {
@@ -19,6 +21,10 @@ export const BlogPostPage: React.FC = () => {
   const { data: relatedPosts } = useRelatedPosts(slug || '', post?.category, 3);
   
   useBlogPostMeta(post);
+
+  const { items: breadcrumbItems, isPublic: breadcrumbIsPublic } = useBreadcrumbs({
+    blogTitle: post?.title,
+  });
 
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
@@ -41,9 +47,9 @@ export const BlogPostPage: React.FC = () => {
       '@id': `${BASE_URL}/blog/${post.slug}`,
     },
     author: {
-      '@type': 'Organization',
-      name: 'Modify',
-      url: BASE_URL,
+      '@type': 'Person',
+      name: post.author || 'Equipe Modify',
+      url: `${BASE_URL}/blog`,
     },
     datePublished: post.date,
     dateModified: post.updated || post.date,
@@ -74,32 +80,6 @@ export const BlogPostPage: React.FC = () => {
       },
     },
   } : null;
-
-  // Breadcrumb Structured Data
-  const breadcrumbData = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Início',
-        item: `${BASE_URL}/`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Blog',
-        item: `${BASE_URL}/blog`,
-      },
-      ...(post ? [{
-        '@type': 'ListItem',
-        position: 3,
-        name: post.title,
-        item: `${BASE_URL}/blog/${post.slug}`,
-      }] : []),
-    ],
-  };
 
   if (isLoading) {
     return (
@@ -151,19 +131,11 @@ export const BlogPostPage: React.FC = () => {
 
   return (
     <div className={s['blog-page']}>
-      <StructuredData data={[...(structuredData ? [structuredData] : []), breadcrumbData]} />
+      {structuredData && <StructuredData data={[structuredData]} />}
+      <Breadcrumb items={breadcrumbItems} jsonLd={breadcrumbIsPublic} />
       <main className={s['blog-main']}>
         <section className={`marketplace-section ${s['blog-post-section']}`}>
           <div className="container">
-            {/* Breadcrumbs */}
-            <nav aria-label="Breadcrumb" className={s.breadcrumbs}>
-              <Link to={ROUTES.HOME}>Home</Link>
-              <span className={s.separator}>/</span>
-              <Link to={ROUTES.BLOG}>Blog</Link>
-              <span className={s.separator}>/</span>
-              <span className={s.current}>{post.title}</span>
-            </nav>
-
             {/* Artigo */}
             <article className={s['blog-content']}>
               {post.category && (

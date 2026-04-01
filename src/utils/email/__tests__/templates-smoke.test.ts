@@ -43,7 +43,7 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
       { productName: 'Calça Jeans', quantity: 1, price: 159.9 },
     ],
     customerNotes: 'Entregar de manhã.',
-    orderUrl: 'https://www.modifybr.com.br/seller/orders',
+    orderUrl: 'https://www.modifybr.com.br/vendedor/pedidos',
   },
   order_invoice: {
     email: 'cliente@teste.com',
@@ -54,7 +54,7 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
   },
   seller_welcome: {
     nome_seller: 'Maria',
-    dashboardUrl: 'https://www.modifybr.com.br/area-do-vendedor',
+    dashboardUrl: 'https://www.modifybr.com.br/vendedor',
   },
   buyer_order_confirmation: {
     nome_cliente: 'João',
@@ -62,7 +62,7 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_marca: 'Loja Demo',
     valor_total: '199,90',
     endereco_entrega: 'Rua Exemplo, 123\nBairro Centro\nSão Paulo - SP\n01234-567',
-    trackOrderUrl: 'https://www.modifybr.com.br/user/orders',
+    trackOrderUrl: 'https://www.modifybr.com.br/minha-conta/pedidos',
     items: [
       { productName: 'Camiseta Básica', quantity: 2, size: 'M', color: 'Branco' },
       { productName: 'Calça Jeans', quantity: 1, size: '38', color: 'Azul' },
@@ -81,68 +81,68 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_cliente: 'João',
     numero_pedido: 'ORD-2024-001',
     nome_marca: 'Loja Demo',
-    reviewUrl: 'https://www.modifybr.com.br/user/orders/123/review',
+    reviewUrl: 'https://www.modifybr.com.br/minha-conta/pedidos/123/review',
   },
   seller_shipping_label_reminder: {
     nome_seller: 'Maria',
     numero_pedido: 'ORD-2024-002',
-    orderUrl: 'https://www.modifybr.com.br/seller/orders',
+    orderUrl: 'https://www.modifybr.com.br/vendedor/pedidos',
   },
   seller_post_reminder: {
     nome_seller: 'Maria',
     numero_pedido: 'ORD-2024-002',
     status_etiqueta: 'Gerada' as const,
-    orderUrl: 'https://www.modifybr.com.br/seller/orders',
+    orderUrl: 'https://www.modifybr.com.br/vendedor/pedidos',
   },
   seller_post_reminder_urgent: {
     nome_seller: 'Maria',
     numero_pedido: 'ORD-2024-002',
-    orderUrl: 'https://www.modifybr.com.br/seller/orders',
+    orderUrl: 'https://www.modifybr.com.br/vendedor/pedidos',
   },
   seller_shipment_confirmed: {
     nome_seller: 'Maria',
     numero_pedido: 'ORD-2024-002',
     codigo_rastreio: 'AB123456789BR',
     previsao_entrega: '5 dias úteis',
-    orderUrl: 'https://www.modifybr.com.br/seller/orders',
+    orderUrl: 'https://www.modifybr.com.br/vendedor/pedidos',
   },
   seller_order_delivered: {
     nome_seller: 'Maria',
     numero_pedido: 'ORD-2024-002',
     nome_cliente: 'João Silva',
     data_entrega: '26/02/2025',
-    salesUrl: 'https://www.modifybr.com.br/area-do-vendedor',
+    salesUrl: 'https://www.modifybr.com.br/vendedor/pedidos',
   },
   seller_order_cancellation: {
     nome_seller: 'Maria',
     numero_pedido: 'ORD-2024-002',
     tipo_evento: 'Cancelado' as const,
     motivo: 'Solicitação do cliente',
-    orderUrl: 'https://www.modifybr.com.br/seller/orders',
+    orderUrl: 'https://www.modifybr.com.br/vendedor/pedidos',
   },
   buyer_order_update_cancellation: {
     nome_cliente: 'João',
     numero_pedido: 'ORD-2024-002',
     tipo_evento: 'Devolução em andamento' as const,
-    trackOrderUrl: 'https://www.modifybr.com.br/user/orders',
+    trackOrderUrl: 'https://www.modifybr.com.br/minha-conta/pedidos',
   },
   buyer_review_reminder: {
     nome_cliente: 'João',
     numero_pedido: 'ORD-2024-002',
     nome_marca: 'Loja Demo',
-    reviewUrl: 'https://www.modifybr.com.br/user/orders/123',
+    reviewUrl: 'https://www.modifybr.com.br/minha-conta/pedidos/123',
   },
   seller_activation_nudge: {
     nome_seller: 'Maria',
-    addProductUrl: 'https://www.modifybr.com.br/seller/products/new',
+    addProductUrl: 'https://www.modifybr.com.br/vendedor/produtos/novo',
   },
   seller_first_product: {
     nome_seller: 'Maria',
-    addProductUrl: 'https://www.modifybr.com.br/seller/products/new',
+    addProductUrl: 'https://www.modifybr.com.br/vendedor/produtos/novo',
   },
   seller_reengagement: {
     nome_seller: 'Maria',
-    dashboardUrl: 'https://www.modifybr.com.br/seller/dashboard',
+    dashboardUrl: 'https://www.modifybr.com.br/vendedor',
   },
   seller_ticket_resolved: {
     nome_seller: 'Maria',
@@ -156,7 +156,7 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
   },
   buyer_reengagement: {
     nome_cliente: 'João',
-    exploreUrl: 'https://www.modifybr.com.br/explore/products?sort=newest',
+    exploreUrl: 'https://www.modifybr.com.br/moda-feminina?sort=newest',
   },
   buyer_pix_pending: {
     nome_cliente: 'João',

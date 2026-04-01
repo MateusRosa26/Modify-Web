@@ -96,7 +96,7 @@ export const AdminDashboard: React.FC = () => {
       </Helmet>
 
       <nav className="admin-breadcrumb" aria-label="Navegação">
-        <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
+        <Link to={ROUTES.ADMIN}>Admin</Link>
         <span className="admin-breadcrumb-sep">/</span>
         <span>Dashboard</span>
       </nav>

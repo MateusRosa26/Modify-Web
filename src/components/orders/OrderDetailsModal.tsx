@@ -76,7 +76,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
   const hasShipment = (order.order_shipments ?? []).length > 0;
 
   const handleSupport = () => {
-    navigate('/seller/support', { state: { orderId: order.id, orderNumber: order.order_number } });
+    navigate('/vendedor/suporte', { state: { orderId: order.id, orderNumber: order.order_number } });
     onClose();
   };
 

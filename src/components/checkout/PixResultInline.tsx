@@ -132,7 +132,7 @@ export const PixResultInline: React.FC<PixResultInlineProps> = ({ result, total,
           </p>
         )}
 
-        <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/user/orders')}>
+        <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/minha-conta/pedidos')}>
           Meus Pedidos
         </button>
       </div>

@@ -65,9 +65,9 @@ export const Footer: React.FC = () => {
             <nav className="footer-links-group" role="navigation" aria-label="Links do rodapé">
               <div className="footer-column">
                 <h5>Empresa</h5>
-                <a href={ROUTES.SOBRE} aria-label="Sobre a Modify">Sobre Nós</a>
+                <a href={ROUTES.ABOUT} aria-label="Sobre a Modify">Sobre Nós</a>
                 <Link to={ROUTES.BLOG} aria-label="Blog da Modify">Blog</Link>
-                <a href={ROUTES.SELLER_SIGNUP} aria-label="Trabalhe conosco na Modify - Criar conta de vendedor">Trabalhe Conosco</a>
+                <a href={ROUTES.SELL} aria-label="Trabalhe conosco na Modify - Criar conta de vendedor">Trabalhe Conosco</a>
               </div>
               
               <div className="footer-column">
@@ -187,8 +187,8 @@ export const Footer: React.FC = () => {
               {/* Coluna Explorar: movida para o final do nav e oculta (mantida no DOM para acessibilidade/SEO se necessário) */}
               <div className="footer-column footer-column--hidden" aria-hidden="true">
                 <h5>Explorar</h5>
-                <a href="/explore/products" aria-label="Explorar produtos">Produtos</a>
-                <a href="/explore/stores" aria-label="Explorar lojas e marcas">Lojas</a>
+                <a href="/moda-feminina" aria-label="Explorar produtos">Produtos</a>
+                <a href="/lojas" aria-label="Explorar lojas e marcas">Lojas</a>
                 <a href="/" aria-label="Voltar ao marketplace">Marketplace</a>
               </div>
             </nav>

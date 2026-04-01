@@ -4,13 +4,15 @@ import type { PageSEOData } from '@hooks/seo/usePageSEO';
 
 interface PageHelmetProps {
   seoData: PageSEOData;
+  prevPage?: string;
+  nextPage?: string;
 }
 
 /**
  * Componente para renderizar meta tags de SEO no head
  * Usa dados preparados pelo hook usePageSEO
  */
-export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData }) => {
+export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData, prevPage, nextPage }) => {
   const {
     fullTitle,
     description,
@@ -32,6 +34,14 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData }) => {
       
       {/* Canonical URL */}
       {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+      {/* Hreflang */}
+      {canonicalUrl && <link rel="alternate" hrefLang="pt-BR" href={canonicalUrl} />}
+      {canonicalUrl && <link rel="alternate" hrefLang="x-default" href={canonicalUrl} />}
+
+      {/* Pagination */}
+      {prevPage && <link rel="prev" href={prevPage} />}
+      {nextPage && <link rel="next" href={nextPage} />}
       
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />

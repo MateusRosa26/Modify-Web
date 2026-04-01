@@ -133,7 +133,8 @@ export default function SellerSignUp() {
     title: 'Abrir Loja de Roupas Online Grátis | Vender na Modify',
     description: 'Cadastre sua marca de moda no marketplace Modify. Alcance clientes que buscam moda independente. Transparência, ferramentas completas e suporte dedicado.',
     keywords: KEYWORDS_BY_PAGE.pricing,
-    canonical: '/seller/signup',
+    canonical: '/vender',
+    noIndex: true,
   });
 
   // Estados do formulário
@@ -553,7 +554,7 @@ export default function SellerSignUp() {
             clearAnyStoredData();
             setFormData(getInitialFormData());
             setTimeout(() => {
-              navigate('/seller/verify-email');
+              navigate('/vender/verificar-email');
             }, 2000);
             setIsRegisterLoading(false);
             return;
@@ -632,7 +633,7 @@ export default function SellerSignUp() {
               clearAnyStoredData();
               setFormData(getInitialFormData());
               setTimeout(() => {
-                navigate('/seller/verify-email');
+                navigate('/vender/verificar-email');
               }, 2000);
               setIsRegisterLoading(false);
               return;
@@ -694,7 +695,7 @@ export default function SellerSignUp() {
 
       // Redirecionar para página de verificação de email
       setTimeout(() => {
-        navigate('/seller/verify-email');
+        navigate('/vender/verificar-email');
       }, 2000);
 
     } catch (err) {
@@ -755,7 +756,7 @@ export default function SellerSignUp() {
       clearAnyStoredData();
       setFormData(getInitialFormData());
       setTimeout(() => {
-        navigate('/seller/verify-email');
+        navigate('/vender/verificar-email');
       }, 2000);
       return;
     }
@@ -769,7 +770,7 @@ export default function SellerSignUp() {
       // SEGURANÇA: Limpar dados antes de redirecionar
       clearAnyStoredData();
       setFormData(getInitialFormData());
-      setTimeout(() => navigate('/area-do-vendedor'), 2000);
+      setTimeout(() => navigate('/vendedor'), 2000);
       return;
     }
 

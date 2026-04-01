@@ -82,7 +82,7 @@ describe('SearchAutocomplete', () => {
     const input = getInput();
     fireEvent.change(input, { target: { value: 'vestido' } });
     fireEvent.submit(input.closest('form')!);
-    expect(mockNavigate).toHaveBeenCalledWith('/search?q=vestido');
+    expect(mockNavigate).toHaveBeenCalledWith('/busca?q=vestido');
   });
 
   it('shows store results when hook returns stores', async () => {

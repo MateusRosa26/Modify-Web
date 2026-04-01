@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const dashboardUrl = `${APP_URL.replace(/\/$/, '')}/seller/dashboard`;
+    const dashboardUrl = `${APP_URL.replace(/\/$/, '')}/vendedor`;
     let sent = 0;
 
     for (const userId of candidateUserIds) {

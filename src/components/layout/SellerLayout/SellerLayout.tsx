@@ -51,7 +51,7 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
         // Verificar se email está verificado
         if (!userData.is_email_verified) {
           console.log('⚠️ Email não verificado, redirecionando para verificação...');
-          navigate('/seller/verify-email', { replace: true });
+          navigate('/vender/verificar-email', { replace: true });
           return;
         }
 
@@ -60,7 +60,7 @@ export const SellerLayout: React.FC<SellerLayoutProps> = ({ children }) => {
 
         if (!hasValidCredentials) {
           console.log('⚠️ Não tem payment credentials válidas, redirecionando para vinculação...');
-          navigate('/seller/signup?step=3', { replace: true });
+          navigate('/vender?step=3', { replace: true });
           return;
         }
 

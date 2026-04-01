@@ -320,7 +320,7 @@ export const UserSupport: React.FC = () => {
             {tickets.length > 0 && (
               <button
                 className={s['btn-view-all']}
-                onClick={() => navigate('/user/support/tickets')}
+                onClick={() => navigate('/minha-conta/suporte/tickets')}
               >
                 <FiList size={16} />
                 Ver Todos
@@ -328,7 +328,7 @@ export const UserSupport: React.FC = () => {
             )}
             <button
               className={s['btn-new-ticket']}
-              onClick={() => navigate('/user/support/new')}
+              onClick={() => navigate('/minha-conta/suporte/novo')}
             >
               <FiPlus size={16} />
               Criar Novo Ticket
@@ -380,7 +380,7 @@ export const UserSupport: React.FC = () => {
               <p>Você ainda não possui tickets de suporte.</p>
               <button
                 className="btn-primary"
-                onClick={() => navigate('/user/support/new')}
+                onClick={() => navigate('/minha-conta/suporte/novo')}
               >
                 <FiPlus size={20} />
                 Criar Novo Ticket

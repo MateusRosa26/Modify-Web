@@ -23,7 +23,7 @@ export interface SellerWelcomeEmailData {
 
 export function sellerWelcomeTemplate(data: SellerWelcomeEmailData): EmailTemplate {
   const { nome_seller, dashboardUrl } = data;
-  const url = sanitizeUrl(dashboardUrl || `${APP_URL}/area-do-vendedor`);
+  const url = sanitizeUrl(dashboardUrl || `${APP_URL}/vendedor`);
 
   const stepsGrid = buildInfoGrid([
     { label: 'Passo 1', value: 'Cadastrar seus produtos' },

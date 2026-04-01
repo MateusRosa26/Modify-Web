@@ -32,7 +32,7 @@ export function buyerTicketResolvedTemplate(data: BuyerTicketResolvedData): Emai
 </p>
 
 <div style="text-align:center;margin:24px 0;">
-  ${buildCtaButton('Ver detalhes', `${APP_URL}/user/support`)}
+  ${buildCtaButton('Ver detalhes', `${APP_URL}/minha-conta/suporte`)}
 </div>`;
 
   const html = wrapEmailLayout({
@@ -60,7 +60,7 @@ Status: Resolvido
 
 Se precisar de mais ajuda, pode reabrir entrando em contato com nossa equipe de suporte.
 
-Ver detalhes: ${APP_URL}/user/support
+Ver detalhes: ${APP_URL}/minha-conta/suporte
 
 ---
 Modify — modifybr.com.br`,

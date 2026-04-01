@@ -151,7 +151,7 @@ Deno.serve(async (req: Request) => {
         const { data: { user: sellerUser } } = await supabase.auth.admin.getUserById(seller.user_id);
         if (sellerUser?.email) {
           const nome_seller = sellerUser.user_metadata?.name || sellerUser.email?.split('@')[0] || 'Vendedor';
-          const orderUrl = `${APP_URL.replace(/\/$/, '')}/seller/orders?orderId=${order.id}`;
+          const orderUrl = `${APP_URL.replace(/\/$/, '')}/vendedor/pedidos?orderId=${order.id}`;
           const previsao = estimatedDelivery || 'Consulte o rastreio';
           const s11 = sellerShipmentConfirmedTemplate({
             nome_seller,
@@ -191,7 +191,7 @@ Deno.serve(async (req: Request) => {
         const { data: { user: sellerUser } } = await supabase.auth.admin.getUserById(seller.user_id);
         if (sellerUser?.email) {
           const nome_seller = sellerUser.user_metadata?.name || sellerUser.email?.split('@')[0] || 'Vendedor';
-          const salesUrl = `${APP_URL.replace(/\/$/, '')}/area-do-vendedor`;
+          const salesUrl = `${APP_URL.replace(/\/$/, '')}/vendedor`;
           const s12 = sellerOrderDeliveredTemplate({
             nome_seller,
             numero_pedido: order.order_number,

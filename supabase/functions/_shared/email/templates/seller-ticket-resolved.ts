@@ -32,7 +32,7 @@ export function sellerTicketResolvedTemplate(data: SellerTicketResolvedData): Em
 </p>
 
 <div style="text-align:center;margin:24px 0;">
-  ${buildCtaButton('Ver detalhes', `${APP_URL}/seller/support`)}
+  ${buildCtaButton('Ver detalhes', `${APP_URL}/vendedor/suporte`)}
 </div>`;
 
   const html = wrapEmailLayout({
@@ -60,7 +60,7 @@ Status: Resolvido
 
 Se precisar, pode reabrir entrando em contato com nossa equipe de suporte.
 
-Ver detalhes: ${APP_URL}/seller/support
+Ver detalhes: ${APP_URL}/vendedor/suporte
 
 ---
 Modify — modifybr.com.br`,

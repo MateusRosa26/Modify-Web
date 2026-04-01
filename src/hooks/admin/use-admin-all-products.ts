@@ -5,12 +5,16 @@ export interface AdminProduct {
   id: string;
   name: string;
   slug: string | null;
+  short_id: string | null;
+  gender: string | null;
   price: number;
   sale_price: number | null;
   status: string;
   created_at: string;
   seller_id: string | null;
   seller_store?: { brand_name: string | null } | null;
+  categories?: { slug: string | null; gender?: string | null } | null;
+  subcategories?: { slug: string | null } | null;
 }
 
 export interface AdminProductsFilters {
@@ -63,7 +67,7 @@ export function useAdminAllProducts(
 
       let q = supabase
         .from('products')
-        .select('id, name, slug, price, sale_price, status, created_at, seller_id')
+        .select('id, name, slug, short_id, gender, price, sale_price, status, created_at, seller_id, categories:category_id(slug, gender), subcategories:product_subcategories!subcategory_id(slug)')
         .order('created_at', { ascending: false })
         .range(from, to);
 
@@ -76,7 +80,7 @@ export function useAdminAllProducts(
       const { data: products, error } = await q;
       if (error) throw error;
 
-      const list = (products ?? []) as Omit<AdminProduct, 'seller_store'>[];
+      const list = (products ?? []) as unknown as Omit<AdminProduct, 'seller_store'>[];
 
       const sellerIds = [...new Set(list.map(p => p.seller_id).filter(Boolean))] as string[];
       const storeMap: Record<string, string | null> = {};

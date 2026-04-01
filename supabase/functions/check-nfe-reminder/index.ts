@@ -97,7 +97,7 @@ Deno.serve(async (req: Request) => {
       if (!user?.email) continue;
 
       const nome_seller = user.user_metadata?.name || user.email?.split('@')[0] || 'Vendedor';
-      const orderUrl = `${APP_URL}/seller/orders`;
+      const orderUrl = `${APP_URL}/vendedor/pedidos`;
       const email = buildS7Email({
         nome_seller,
         numero_pedido: order.order_number,

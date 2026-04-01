@@ -169,7 +169,7 @@ export const UserNewTicket: React.FC = () => {
       });
 
       alert('Ticket criado com sucesso! Você receberá uma resposta por email.');
-      navigate('/user/support');
+      navigate('/minha-conta/suporte');
     } catch (error: any) {
       console.error('Erro ao criar ticket:', error);
       alert('Erro ao criar ticket. Tente novamente.');
@@ -199,7 +199,7 @@ export const UserNewTicket: React.FC = () => {
       {cameFromOrders && (
         <button
           className={s['btn-back-to-orders']}
-          onClick={() => navigate('/user/orders')}
+          onClick={() => navigate('/minha-conta/pedidos')}
         >
           <FiArrowLeft size={18} />
           Voltar para Pedidos
@@ -319,7 +319,7 @@ export const UserNewTicket: React.FC = () => {
           <button
             type="button"
             className={s['btn-cancel']}
-            onClick={() => navigate('/user/support')}
+            onClick={() => navigate('/minha-conta/suporte')}
           >
             Cancelar
           </button>

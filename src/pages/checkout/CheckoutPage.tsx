@@ -58,8 +58,8 @@ const CheckoutPageContent: React.FC = () => {
   // Redirecionar se não estiver autenticado
   useEffect(() => {
     if (!authLoading && !user) {
-      navigate(ROUTES.USER_LOGIN, {
-        state: { from: '/checkout' },
+      navigate(ROUTES.LOGIN, {
+        state: { from: '/finalizar-compra' },
         replace: true
       });
     }
@@ -147,7 +147,7 @@ const CheckoutPageContent: React.FC = () => {
         message="Vendedores não podem realizar compras na Modify. Para comprar, crie uma conta de comprador separada com outro e-mail."
         onClose={() => navigate(ROUTES.HOME, { replace: true })}
         buttonText="Criar conta de comprador"
-        onAction={() => navigate(ROUTES.USER_SIGNUP)}
+        onAction={() => navigate(ROUTES.SIGNUP)}
         secondaryButtonText="Voltar"
         onSecondaryAction={() => navigate(ROUTES.HOME, { replace: true })}
       />

@@ -148,7 +148,7 @@ export const ContactPage: React.FC = () => {
               <p className={s['seller-section-text']}>
                 Quer saber mais? Entre em contato pelo WhatsApp ou e-mail, ou crie sua conta de vendedor agora mesmo.
               </p>
-              <Link to={ROUTES.SELLER_SIGNUP} className={s['seller-cta']}>
+              <Link to={ROUTES.SELL} className={s['seller-cta']}>
                 Criar conta de vendedor <FiArrowRight size={16} />
               </Link>
             </div>

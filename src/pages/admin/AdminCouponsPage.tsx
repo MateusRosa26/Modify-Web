@@ -217,7 +217,7 @@ export const AdminCouponsPage: React.FC = () => {
 
       {/* Breadcrumb */}
       <nav className="admin-breadcrumb">
-        <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
+        <Link to={ROUTES.ADMIN}>Admin</Link>
         <span>/</span>
         <span>Cupons</span>
       </nav>

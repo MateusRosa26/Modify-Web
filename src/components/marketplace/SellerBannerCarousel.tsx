@@ -77,7 +77,7 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
       {activeBanner && (
         <Link
           key={current}
-          to={`/store/${activeBanner.storeId}`}
+          to={`/loja/${activeBanner.storeSlug || activeBanner.storeId}`}
           className={s['seller-banner-cta']}
           aria-label={`Visitar loja ${activeBanner.brandName}`}
         >

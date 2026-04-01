@@ -24,12 +24,12 @@ export async function redirectSellerOrAdminAfterLogin(
   if (error || !userData) return false;
 
   if (userData.user_type === 'SELLER') {
-    navigate(ROUTES.SELLER_DASHBOARD, { replace: true });
+    navigate(ROUTES.SELLER, { replace: true });
     return true;
   }
 
   if (userData.user_type === 'ADMIN') {
-    navigate(ROUTES.ADMIN_DASHBOARD, { replace: true });
+    navigate(ROUTES.ADMIN, { replace: true });
     return true;
   }
 
