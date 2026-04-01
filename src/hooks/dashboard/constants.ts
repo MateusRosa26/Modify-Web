@@ -1,3 +1,5 @@
+import type { CampaignPreset } from '../../types/campaign';
+
 // Dashboard period type
 export type DashboardPeriod = '7d' | '30d' | '60d' | '90d';
 
@@ -191,3 +193,43 @@ export function countByDay(items: { created_at: string }[]): TimeSeriesPoint[] {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, value]) => ({ date, value }));
 }
+
+// ─── Campaign Presets ──────────────────────────────────────────────
+
+/** Presets for campaign creation from customer segments */
+export const SEGMENT_CAMPAIGN_PRESETS: Record<string, Omit<CampaignPreset, 'sourceType' | 'sourceKey' | 'targetSegmentKeys'>> = {
+  recent_new:          { codePrefixSuggestion: 'BEMVINDA',    discountType: 'percentage',    discountValue: 10, validityDays: 15 },
+  recent_recurring:    { codePrefixSuggestion: 'FRETE',       discountType: 'free_shipping', discountValue: 0,  validityDays: 20 },
+  recent_loyal:        { codePrefixSuggestion: 'VIP',         discountType: 'percentage',    discountValue: 10, validityDays: 30 },
+  distant_new:         { codePrefixSuggestion: 'VOLTAAQUI',   discountType: 'percentage',    discountValue: 10, validityDays: 20 },
+  distant_recurring:   { codePrefixSuggestion: 'SENTIMOS',    discountType: 'percentage',    discountValue: 15, validityDays: 30 },
+  distant_loyal:       { codePrefixSuggestion: 'SENTIMOS',    discountType: 'percentage',    discountValue: 15, validityDays: 30 },
+  very_distant_new:    { codePrefixSuggestion: 'VOLTA',       discountType: 'percentage',    discountValue: 20, validityDays: 30 },
+  very_distant_recurring: { codePrefixSuggestion: 'VOLTA',    discountType: 'percentage',    discountValue: 20, validityDays: 30 },
+  very_distant_loyal:  { codePrefixSuggestion: 'VOLTA',       discountType: 'percentage',    discountValue: 20, validityDays: 30 },
+};
+
+/** Presets for campaign creation from insights */
+export const INSIGHT_CAMPAIGN_PRESETS: Record<string, Omit<CampaignPreset, 'sourceType' | 'sourceKey'>> = {
+  at_risk_growing: {
+    codePrefixSuggestion: 'VOLTACLIENTE',
+    discountType: 'percentage',
+    discountValue: 15,
+    validityDays: 30,
+    targetSegmentKeys: ['distant_loyal', 'distant_recurring'],
+  },
+  high_cart_abandonment: {
+    codePrefixSuggestion: 'CARRINHO',
+    discountType: 'percentage',
+    discountValue: 10,
+    validityDays: 15,
+    targetSegmentKeys: [],
+  },
+  product_low_conversion: {
+    codePrefixSuggestion: 'PROMO',
+    discountType: 'percentage',
+    discountValue: 10,
+    validityDays: 15,
+    targetSegmentKeys: [],
+  },
+};
