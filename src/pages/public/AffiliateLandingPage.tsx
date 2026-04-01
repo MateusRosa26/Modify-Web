@@ -4,10 +4,18 @@ import { useAuth } from '@contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import type { AffiliateTier } from '@hooks/referral/use-affiliate-profile';
+import { PageHelmet } from '@components/seo';
+import { usePageSEO } from '@hooks/seo';
 
 export const AffiliateLandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+
+  const seoData = usePageSEO({
+    title: 'Programa de Afiliados | Modify',
+    description: 'Indique produtos de moda independente e ganhe comissoes por cada venda. Programa gratuito com comissoes progressivas.',
+    canonical: '/afiliados',
+  });
 
   const { data: tiers } = useQuery({
     queryKey: ['affiliate-tiers'],
@@ -31,7 +39,9 @@ export const AffiliateLandingPage: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: 800, margin: '0 auto', padding: '3rem 1.5rem' }}>
+    <>
+      <PageHelmet seoData={seoData} />
+      <div style={{ maxWidth: 800, margin: '0 auto', padding: '3rem 1.5rem' }}>
       {/* Hero */}
       <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
         <h1 style={{ fontSize: '2rem', fontWeight: 700, color: '#1f2937', marginBottom: '0.75rem' }}>
@@ -148,5 +158,6 @@ export const AffiliateLandingPage: React.FC = () => {
         </button>
       </div>
     </div>
+    </>
   );
 };

@@ -135,6 +135,7 @@ export function useAffiliateProfile() {
         .single();
 
       if (error) throw error;
+      // Note: referral_codes row (with discount config) is created when admin approves the affiliate
       return data as AffiliateProfile;
     },
     onSuccess: () => {

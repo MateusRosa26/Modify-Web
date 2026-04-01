@@ -50,7 +50,7 @@ export function clearSavedReferralCode(): void {
 }
 
 export function useReferralTracking(): void {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     const refCode = searchParams.get('ref');
@@ -97,10 +97,10 @@ export function useReferralTracking(): void {
         if (error) console.error('[Referral] Failed to track visit:', error.message);
       });
 
-    // Remove ?ref= from URL without page reload
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete('ref');
-    setSearchParams(newParams, { replace: true });
+    // Remove ?ref= from URL without page reload (avoid react-router re-renders)
+    const url = new URL(window.location.href);
+    url.searchParams.delete('ref');
+    window.history.replaceState({}, '', url.pathname + (url.search || '') + url.hash);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Run once on mount only — intentionally excludes searchParams to avoid re-execution on URL changes
 }

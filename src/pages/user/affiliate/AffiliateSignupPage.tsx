@@ -4,7 +4,7 @@ import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 
 export const AffiliateSignupPage: React.FC = () => {
   const navigate = useNavigate();
-  const { profile, isLoading, tiers, signup, isSigningUp, signupError } = useAffiliateProfile();
+  const { profile, isLoading, tiers, signup, isSigningUp } = useAffiliateProfile();
   const [pixKey, setPixKey] = useState('');
   const [pixError, setPixError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -153,11 +153,6 @@ export const AffiliateSignupPage: React.FC = () => {
           />
           {pixError && (
             <p style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem' }}>{pixError}</p>
-          )}
-          {signupError && (
-            <p style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.25rem' }}>
-              {signupError instanceof Error ? signupError.message : 'Erro ao cadastrar'}
-            </p>
           )}
         </div>
 

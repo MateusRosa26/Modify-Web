@@ -300,16 +300,6 @@ export const userRoutes = (
         </AuthProtectedRoute>
       }
     />
-    <Route
-      path="/user/affiliate/signup"
-      element={
-        <UserProtectedRoute>
-          <UserLayout>
-            <AffiliateSignupPage />
-          </UserLayout>
-        </UserProtectedRoute>
-      }
-    />
   </>
 )
 
