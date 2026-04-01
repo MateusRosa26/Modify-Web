@@ -7,6 +7,9 @@ export interface CouponValidationResult {
   couponId: string;
   discountAmount: number;
   subsidyType: 'seller' | 'platform';
+  source: 'coupon' | 'campaign';
+  campaignId?: string;
+  couponCodeId?: string;
 }
 
 export const useValidateCoupon = () => {
@@ -26,7 +29,11 @@ export const useValidateCoupon = () => {
       .eq('is_active', true)
       .maybeSingle();
 
-    if (error || !coupon) throw new Error('Cupom inválido ou não encontrado');
+    if (error || !coupon) {
+      const campaignResult = await validateCampaignCode(code, cartItems, user.id);
+      if (!campaignResult) throw new Error('Cupom inválido ou não encontrado');
+      return campaignResult;
+    }
 
     // 2. Validar datas
     const now = new Date();
@@ -152,8 +159,96 @@ export const useValidateCoupon = () => {
 
     const subsidyType: 'seller' | 'platform' = coupon.subsidy_type === 'seller' ? 'seller' : 'platform';
 
-    return { couponId: coupon.id, discountAmount, subsidyType };
+    return { couponId: coupon.id, discountAmount, subsidyType, source: 'coupon' as const };
   }, [user]);
+
+  async function validateCampaignCode(
+    code: string,
+    cartItems: CartItem[],
+    userId: string | undefined,
+  ): Promise<CouponValidationResult | null> {
+    if (!userId) return null;
+
+    const { data: codeRow, error: codeErr } = await supabase
+      .from('coupon_codes')
+      .select('id, campaign_id, customer_id, status')
+      .eq('code', code)
+      .maybeSingle();
+
+    if (codeErr || !codeRow) return null;
+
+    if (codeRow.status !== 'sent') {
+      if (codeRow.status === 'used') throw new Error('Este cupom já foi utilizado');
+      if (codeRow.status === 'expired') throw new Error('Este cupom expirou');
+      return null;
+    }
+
+    if (codeRow.customer_id !== userId) {
+      throw new Error('Este cupom é exclusivo para outro cliente');
+    }
+
+    const { data: campaign, error: campaignErr } = await supabase
+      .from('coupon_campaigns')
+      .select('*')
+      .eq('id', codeRow.campaign_id)
+      .eq('is_active', true)
+      .single();
+
+    if (campaignErr || !campaign) throw new Error('Campanha inativa ou não encontrada');
+
+    const now = new Date();
+    if (campaign.valid_from && new Date(campaign.valid_from) > now) {
+      throw new Error('Este cupom ainda não está válido');
+    }
+    if (campaign.valid_until && new Date(campaign.valid_until) < now) {
+      throw new Error('Este cupom expirou');
+    }
+
+    // Filter cart items by seller
+    const productIds = cartItems.map((item) => item.productId);
+    const { data: products } = await supabase
+      .from('products')
+      .select('id, seller_id')
+      .in('id', productIds);
+
+    const eligibleItems = cartItems.filter((item) =>
+      (products || []).some((p) => p.id === item.productId && p.seller_id === campaign.seller_id),
+    );
+
+    if (eligibleItems.length === 0) {
+      throw new Error('Nenhum item do carrinho é desta loja');
+    }
+
+    const eligibleSubtotal = eligibleItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    if (campaign.min_purchase_amount && eligibleSubtotal < campaign.min_purchase_amount) {
+      throw new Error(`Compra mínima de R$ ${Number(campaign.min_purchase_amount).toFixed(2).replace('.', ',')} para este cupom`);
+    }
+
+    let discountAmount: number;
+    if (campaign.discount_type === 'percentage') {
+      discountAmount = eligibleSubtotal * (campaign.discount_value / 100);
+    } else if (campaign.discount_type === 'free_shipping') {
+      discountAmount = 0;
+    } else {
+      discountAmount = Number(campaign.discount_value);
+    }
+
+    if (campaign.max_discount_amount) {
+      discountAmount = Math.min(discountAmount, Number(campaign.max_discount_amount));
+    }
+    discountAmount = Math.min(discountAmount, eligibleSubtotal);
+    discountAmount = Math.round(discountAmount * 100) / 100;
+
+    return {
+      couponId: campaign.id,
+      discountAmount,
+      subsidyType: 'seller',
+      source: 'campaign',
+      campaignId: campaign.id,
+      couponCodeId: codeRow.id,
+    };
+  }
 
   return { validateCoupon };
 };
