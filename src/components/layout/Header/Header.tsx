@@ -152,6 +152,11 @@ export const Header: React.FC = () => {
     setIsProfileDropdownOpen(false);
   };
 
+  const handleNavigateToAffiliate = () => {
+    navigate('/user/affiliate/signup');
+    setIsProfileDropdownOpen(false);
+  };
+
   // Handler de navegação para admin
   const handleNavigateToAdminDashboard = () => {
     navigate(ROUTES.ADMIN_DASHBOARD);
@@ -526,6 +531,10 @@ export const Header: React.FC = () => {
                               <FiHelpCircle size={18} />
                               <span>Ajuda</span>
                             </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToAffiliate}>
+                              <FiTag size={18} />
+                              <span>Programa de Afiliados</span>
+                            </button>
                           </>
                         )}
                         <button className={`${s['dropdown-item']} ${s['dropdown-item-logout']}`} onClick={handleLogout}>
@@ -690,6 +699,9 @@ export const Header: React.FC = () => {
                       </button>
                       <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSupport(); }}>
                         <FiHelpCircle size={20} /> Ajuda
+                      </button>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAffiliate(); }}>
+                        <FiTag size={20} /> Programa de Afiliados
                       </button>
                     </>
                   )}

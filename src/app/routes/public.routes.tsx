@@ -41,6 +41,9 @@ const BlogPostPage = lazy(() =>
 const PixPaymentPage = lazy(() =>
   import('@pages/checkout/PixPaymentPage').then(m => ({ default: m.PixPaymentPage }))
 )
+const AffiliateLandingPage = lazy(() =>
+  import('@pages/public/AffiliateLandingPage').then(m => ({ default: m.AffiliateLandingPage }))
+)
 
 /**
  * Rotas públicas - acessíveis sem autenticação
@@ -105,6 +108,7 @@ export const publicRoutes = (
       <Route path="/faq" element={<FAQPage />} />
       <Route path="/politica-de-trocas" element={<ExchangePolicyPage />} />
       <Route path="/contato" element={<ContactPage />} />
+      <Route path="/afiliados" element={<Suspense fallback={<PageFallback />}><AffiliateLandingPage /></Suspense>} />
     </Route>
 
     {/* Rotas sem MarketplaceLayout */}
