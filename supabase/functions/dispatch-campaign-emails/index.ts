@@ -65,6 +65,28 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ success: false, error: 'Campaign not found' }), { status: 404, headers: getCorsHeaders() });
     }
 
+    // 1b. Verify caller owns this campaign
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: getCorsHeaders() });
+    }
+
+    const token = authHeader.replace('Bearer ', '');
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) {
+      return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: getCorsHeaders() });
+    }
+
+    const { data: callerSellerProfile } = await supabase
+      .from('seller_profiles')
+      .select('id')
+      .eq('user_id', user.id)
+      .single();
+
+    if (!callerSellerProfile || callerSellerProfile.id !== campaign.seller_id) {
+      return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), { status: 403, headers: getCorsHeaders() });
+    }
+
     // 2. Fetch seller brand name
     const { data: sellerProfile } = await supabase
       .from('seller_profiles')
