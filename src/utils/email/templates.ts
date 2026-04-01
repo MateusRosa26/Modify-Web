@@ -33,6 +33,7 @@ import { buyerReengagementTemplate } from './templates/buyer-reengagement';
 import { buyerPixPendingTemplate } from './templates/buyer-pix-pending';
 import { buyerPixExpiredTemplate } from './templates/buyer-pix-expired';
 import { buyerAbandonedCartTemplate } from './templates/buyer-abandoned-cart';
+import { buyerSegmentCouponTemplate } from './templates/buyer-segment-coupon';
 
 export const templates = {
   verification: verificationTemplate,
@@ -62,4 +63,5 @@ export const templates = {
   buyer_pix_pending: buyerPixPendingTemplate,
   buyer_pix_expired: buyerPixExpiredTemplate,
   buyer_abandoned_cart: buyerAbandonedCartTemplate,
+  buyer_segment_coupon: buyerSegmentCouponTemplate,
 };
