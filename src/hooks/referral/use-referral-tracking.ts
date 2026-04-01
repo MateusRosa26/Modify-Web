@@ -85,14 +85,18 @@ export function useReferralTracking(): void {
     }
 
     // Register visit in referral_tracking (fire-and-forget, non-blocking)
+    // Unique constraint on (referral_code, visitor_id) prevents spam — duplicate silently ignored
     supabase
       .from('referral_tracking')
-      .insert({
-        referral_code: code,
-        visitor_id: visitorId,
-        landed_at: now.toISOString(),
-        expires_at: expiresAt.toISOString(),
-      })
+      .upsert(
+        {
+          referral_code: code,
+          visitor_id: visitorId,
+          landed_at: now.toISOString(),
+          expires_at: expiresAt.toISOString(),
+        },
+        { onConflict: 'referral_code,visitor_id', ignoreDuplicates: true },
+      )
       .then(({ error }) => {
         if (error) console.error('[Referral] Failed to track visit:', error.message);
       });
