@@ -29,7 +29,7 @@ import { useDashboardBehavior } from '@hooks/dashboard/use-dashboard-behavior';
 import type { DashboardPeriod } from '@hooks/dashboard/constants';
 import { SEGMENT_CAMPAIGN_PRESETS, INSIGHT_CAMPAIGN_PRESETS } from '@hooks/dashboard/constants';
 import { CampaignModal } from '@components/seller/CampaignModal';
-import type { CampaignPreset } from '@types/campaign';
+import type { CampaignPreset } from '../../../types/campaign';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionNav } from '@components/dashboard/SectionNav';
 import { DashboardSection } from '@components/dashboard/DashboardSection';

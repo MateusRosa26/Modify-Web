@@ -79,6 +79,7 @@ export function CampaignModal({ open, preset, onClose }: CampaignModalProps) {
 
   async function handleCreateAndPrepare(e: React.FormEvent) {
     e.preventDefault();
+    if (!preset) return;
     setError(null);
 
     if (!codePrefix.trim()) {
@@ -256,7 +257,7 @@ export function CampaignModal({ open, preset, onClose }: CampaignModalProps) {
         </div>
 
         {/* Segmentos alvo (somente leitura) */}
-        {preset.targetSegmentKeys.length > 0 && (
+        {preset && preset.targetSegmentKeys.length > 0 && (
           <div className={styles.fieldGroup}>
             <span className={styles.label}>Segmentos alvo</span>
             <div className={styles.badgesWrapper}>
