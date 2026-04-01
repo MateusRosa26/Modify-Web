@@ -65,7 +65,9 @@
       "mcp__supabase__get_edge_function",
       "mcp__supabase__list_migrations",
       "mcp__supabase__get_logs",
-      "Bash(python3 -c \"import sys,json; data=json.load\\(sys.stdin\\); text=data[0]['text']; tables=json.loads\\(text\\)['tables']; si=[t for t in tables if 'seller_integrations' in t['name']]; print\\(json.dumps\\(si, indent=2\\)\\)\")"
+      "Bash(python3 -c \"import sys,json; data=json.load\\(sys.stdin\\); text=data[0]['text']; tables=json.loads\\(text\\)['tables']; si=[t for t in tables if 'seller_integrations' in t['name']]; print\\(json.dumps\\(si, indent=2\\)\\)\")",
+      "Bash(python3 -c ':*)",
+      "Bash(python3 -c \" import json with open\\('/home/mateus/.claude/projects/-mnt-c-Users-mateu-OneDrive-Desktop-ModifyWeb-Modify-Web/9c6cdabc-967e-43cb-af33-e2a2542032d6/tool-results/b3gq2e12n.txt'\\) as f: for line in f: line = line.strip\\(\\) if not line: continue try: obj = json.loads\\(line\\) if obj.get\\('type'\\) == 'assistant': content = obj.get\\('message', {}\\).get\\('content', ''\\) if isinstance\\(content, list\\): for block in content: if isinstance\\(block, dict\\) and block.get\\('type'\\) == 'text': print\\(block['text'][-2000:]\\) elif isinstance\\(content, str\\) and len\\(content\\) > 100: print\\(content[-2000:]\\) except: pass \")"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
