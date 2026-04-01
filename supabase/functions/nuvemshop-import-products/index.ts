@@ -31,14 +31,19 @@ function generateSlug(name: string): string {
   );
 }
 
-function sanitizeHtml(html: string): string {
-  // Simple HTML sanitizer: allow only safe tags
-  const allowedTags = ["b", "i", "strong", "em", "ul", "ol", "li", "p", "br", "h2", "h3"];
-  const tagPattern = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g;
-  return html.replace(tagPattern, (match, tag) => {
-    return allowedTags.includes(tag.toLowerCase()) ? match : "";
-  }).replace(/<(img|iframe|script|style|link|object|embed)[^>]*>[\s\S]*?<\/\1>/gi, "")
-    .replace(/<(img|iframe|script|style|link|object|embed)[^>]*\/?>/gi, "");
+function stripHtml(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n")
+    .replace(/<\/li>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 interface ImportProduct {
@@ -230,7 +235,7 @@ async function importSingleProduct(
   const name = product.name?.trim();
   if (!name || name.length < 3) throw new Error(`Nome muito curto: "${name}"`);
 
-  const description = sanitizeHtml(product.description || "");
+  const description = stripHtml(product.description || "");
   if (description.length < 10) {
     status = "DRAFT";
     draftReason = "Descricao muito curta";
