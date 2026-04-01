@@ -9,6 +9,12 @@ interface InsightCardProps {
   onCampaignAction?: (insightKey: string) => void;
 }
 
+const INSIGHT_PRESET_MAP: Record<string, string> = {
+  segmentation: 'at_risk_growing',
+  funnel: 'high_cart_abandonment',
+  product: 'product_low_conversion',
+};
+
 const TYPE_CONFIG = {
   critical: { icon: FiAlertTriangle, label: 'CRÍTICO' },
   alert: { icon: FiAlertCircle, label: 'ALERTA' },
@@ -31,10 +37,10 @@ export function InsightCard({ insight, onResolve, onCampaignAction }: InsightCar
 
       <div className={styles.actions}>
         {insight.actionUrl && (
-          insight.actionUrl.includes('cupons') && onCampaignAction ? (
+          insight.actionUrl.includes('cupons') && onCampaignAction && INSIGHT_PRESET_MAP[insight.category] ? (
             <button
               className={styles.action}
-              onClick={() => onCampaignAction(insight.category === 'segmentation' ? 'at_risk_growing' : 'product_low_conversion')}
+              onClick={() => onCampaignAction(INSIGHT_PRESET_MAP[insight.category])}
               type="button"
             >
               {getActionLabel(insight.category, insight.actionUrl)}
