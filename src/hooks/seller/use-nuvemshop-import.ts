@@ -5,6 +5,7 @@
 
 import { useState, useCallback } from 'react';
 import { supabase } from '@lib/supabase';
+import type { ProductQualitySelection } from '@/types/product/quality-system.types';
 
 export interface NsProduct {
   id: number;
@@ -107,6 +108,7 @@ export function useNuvemshopImport() {
     enrichment: ImportEnrichment,
     colorMappings: Record<string, ColorMapping>,
     sizeMappings: Record<string, string>,
+    qualitySelection?: ProductQualitySelection | null,
   ): Promise<ImportResult> => {
     setIsImporting(true);
     setImportResults(null);
@@ -138,6 +140,7 @@ export function useNuvemshopImport() {
             enrichment,
             color_mappings: colorMappings,
             size_mappings: sizeMappings,
+            quality_selection: qualitySelection || null,
           },
         });
 
