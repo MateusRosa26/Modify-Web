@@ -94,6 +94,9 @@ export const CheckoutPaymentStep: React.FC = () => {
         couponCode: state.couponCode,
         discountAmount: state.discountAmount,
         couponSubsidyType: state.couponSubsidyType,
+        couponSource: state.couponSource,
+        campaignId: state.campaignId,
+        couponCodeId: state.couponCodeId,
         customerNotes,
       });
 

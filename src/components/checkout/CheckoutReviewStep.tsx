@@ -116,7 +116,12 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
   const handleCouponApply = async (code: string): Promise<void> => {
     // Valida o cupom no banco e calcula desconto apenas sobre o subtotal de produtos
     const result = await validateCoupon(code, cartItems);
-    applyCoupon(code, result.discountAmount, result.subsidyType);
+    applyCoupon(code, result.discountAmount, result.subsidyType, {
+      source: result.source,
+      discountType: result.discountType,
+      campaignId: result.campaignId,
+      couponCodeId: result.couponCodeId,
+    });
   };
 
   const canContinue = isStep1Valid();

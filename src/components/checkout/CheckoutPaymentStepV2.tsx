@@ -200,6 +200,9 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         couponCode: state.couponCode,
         discountAmount: state.discountAmount,
         couponSubsidyType: state.couponSubsidyType,
+        couponSource: state.couponSource,
+        campaignId: state.campaignId,
+        couponCodeId: state.couponCodeId,
         customerNotes,
       });
       setCreatedOrderId(order.id);

@@ -8,6 +8,7 @@ export interface CouponValidationResult {
   discountAmount: number;
   subsidyType: 'seller' | 'platform';
   source: 'coupon' | 'campaign';
+  discountType?: 'percentage' | 'fixed' | 'free_shipping';
   campaignId?: string;
   couponCodeId?: string;
 }
@@ -245,6 +246,7 @@ export const useValidateCoupon = () => {
       discountAmount,
       subsidyType: 'seller',
       source: 'campaign',
+      discountType: campaign.discount_type as 'percentage' | 'fixed' | 'free_shipping',
       campaignId: campaign.id,
       couponCodeId: codeRow.id,
     };
