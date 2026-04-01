@@ -101,5 +101,6 @@ export function useReferralTracking(): void {
     const newParams = new URLSearchParams(searchParams);
     newParams.delete('ref');
     setSearchParams(newParams, { replace: true });
-  }, []); // Run once on mount only
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run once on mount only — intentionally excludes searchParams to avoid re-execution on URL changes
 }
