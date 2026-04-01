@@ -10,9 +10,10 @@ import styles from './CustomerSegmentation.module.css';
 
 interface CustomerSegmentationProps {
   data: DashboardCustomers;
+  onCampaignAction?: (segmentKey: string) => void;
 }
 
-export function CustomerSegmentation({ data }: CustomerSegmentationProps) {
+export function CustomerSegmentation({ data, onCampaignAction }: CustomerSegmentationProps) {
   const { segments, uniqueCustomersPeriod, repeatRate, churnRate, cartAbandonment, loyalRevenuePercentage } = data;
 
   return (
@@ -34,7 +35,17 @@ export function CustomerSegmentation({ data }: CustomerSegmentationProps) {
               {seg.percentage.toFixed(1).replace('.', ',')}% dos clientes
             </div>
             <p className={styles.segmentJustification}>{seg.justification}</p>
-            <span className={styles.segmentAction}>{seg.suggestedAction} →</span>
+            {onCampaignAction ? (
+              <button
+                className={styles.segmentActionBtn}
+                onClick={() => onCampaignAction(seg.key)}
+                type="button"
+              >
+                {seg.suggestedAction} →
+              </button>
+            ) : (
+              <span className={styles.segmentAction}>{seg.suggestedAction} →</span>
+            )}
           </div>
         ))}
       </div>

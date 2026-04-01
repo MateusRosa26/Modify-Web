@@ -6,6 +6,7 @@ import styles from './InsightCard.module.css';
 interface InsightCardProps {
   insight: DashboardInsight;
   onResolve?: (id: string) => void;
+  onCampaignAction?: (insightKey: string) => void;
 }
 
 const TYPE_CONFIG = {
@@ -14,7 +15,7 @@ const TYPE_CONFIG = {
   positive: { icon: FiCheckCircle, label: 'POSITIVO' },
 } as const;
 
-export function InsightCard({ insight, onResolve }: InsightCardProps) {
+export function InsightCard({ insight, onResolve, onCampaignAction }: InsightCardProps) {
   const config = TYPE_CONFIG[insight.type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.alert;
   const Icon = config.icon;
 
@@ -30,10 +31,21 @@ export function InsightCard({ insight, onResolve }: InsightCardProps) {
 
       <div className={styles.actions}>
         {insight.actionUrl && (
-          <Link to={insight.actionUrl} className={styles.action}>
-            {getActionLabel(insight.category, insight.actionUrl)}
-            <FiChevronRight size={12} aria-hidden="true" />
-          </Link>
+          insight.actionUrl.includes('cupons') && onCampaignAction ? (
+            <button
+              className={styles.action}
+              onClick={() => onCampaignAction(insight.category === 'segmentation' ? 'at_risk_growing' : 'product_low_conversion')}
+              type="button"
+            >
+              {getActionLabel(insight.category, insight.actionUrl)}
+              <FiChevronRight size={12} aria-hidden="true" />
+            </button>
+          ) : (
+            <Link to={insight.actionUrl} className={styles.action}>
+              {getActionLabel(insight.category, insight.actionUrl)}
+              <FiChevronRight size={12} aria-hidden="true" />
+            </Link>
+          )
         )}
         {onResolve && (
           <button

@@ -27,6 +27,9 @@ import { useDashboardOperations } from '@hooks/dashboard/use-dashboard-operation
 import { useDashboardCoupons } from '@hooks/dashboard/use-dashboard-coupons';
 import { useDashboardBehavior } from '@hooks/dashboard/use-dashboard-behavior';
 import type { DashboardPeriod } from '@hooks/dashboard/constants';
+import { SEGMENT_CAMPAIGN_PRESETS, INSIGHT_CAMPAIGN_PRESETS } from '@hooks/dashboard/constants';
+import { CampaignModal } from '@components/seller/CampaignModal';
+import type { CampaignPreset } from '@types/campaign';
 import { KpiCard } from '@components/dashboard/KpiCard';
 import { SectionNav } from '@components/dashboard/SectionNav';
 import { DashboardSection } from '@components/dashboard/DashboardSection';
@@ -64,6 +67,7 @@ export function SellerAnalyticsPro() {
   const [activeSection, setActiveSection] = useState('visao-geral');
   const [chartTab, setChartTab] = useState<ChartTab>('revenue');
   const [compareEnabled, setCompareEnabled] = useState(false);
+  const [campaignModal, setCampaignModal] = useState<{ open: boolean; preset: CampaignPreset | null }>({ open: false, preset: null });
 
   // Demo mode: ?demo in URL, ?demo&insights=all for all insight types
   const searchParams = new URLSearchParams(window.location.search);
@@ -172,6 +176,24 @@ export function SellerAnalyticsPro() {
     },
     [chartTab]
   );
+
+  const handleInsightCampaign = (insightKey: string) => {
+    const presetData = INSIGHT_CAMPAIGN_PRESETS[insightKey];
+    if (!presetData) return;
+    setCampaignModal({
+      open: true,
+      preset: { ...presetData, sourceType: 'insight', sourceKey: insightKey },
+    });
+  };
+
+  const handleSegmentCampaign = (segmentKey: string) => {
+    const presetData = SEGMENT_CAMPAIGN_PRESETS[segmentKey];
+    if (!presetData) return;
+    setCampaignModal({
+      open: true,
+      preset: { ...presetData, sourceType: 'segment', sourceKey: segmentKey, targetSegmentKeys: [segmentKey] },
+    });
+  };
 
   const kpiData = kpis.data;
 
@@ -339,6 +361,7 @@ export function SellerAnalyticsPro() {
                   key={insight.id}
                   insight={insight}
                   onResolve={insights.resolveInsight}
+                  onCampaignAction={handleInsightCampaign}
                 />
               ))}
             </div>
@@ -376,7 +399,7 @@ export function SellerAnalyticsPro() {
           emptyText="Dados aparecerão quando sua loja tiver vendas confirmadas"
         >
           {customers.data && (
-            <CustomerSegmentation data={customers.data} />
+            <CustomerSegmentation data={customers.data} onCampaignAction={handleSegmentCampaign} />
           )}
         </DashboardSection>
 
@@ -510,6 +533,12 @@ export function SellerAnalyticsPro() {
           )}
         </DashboardSection>
       </div>
+
+      <CampaignModal
+        open={campaignModal.open}
+        preset={campaignModal.preset}
+        onClose={() => setCampaignModal({ open: false, preset: null })}
+      />
     </div>
   );
 }

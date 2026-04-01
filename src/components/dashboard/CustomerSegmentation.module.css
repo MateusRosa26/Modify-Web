@@ -60,6 +60,22 @@
   cursor: pointer;
 }
 
+.segmentActionBtn {
+  font-size: 12px;
+  font-weight: 600;
+  color: #C28358;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  transition: color 0.15s;
+}
+
+.segmentActionBtn:hover {
+  color: #e6a57e;
+}
+
 /* Bottom Row */
 .bottomRow {
   display: flex;
