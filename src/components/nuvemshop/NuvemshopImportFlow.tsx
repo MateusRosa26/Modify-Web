@@ -5,7 +5,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNuvemshopImport, type NsProduct, type ImportEnrichment, type ColorMapping } from '@hooks/seller/use-nuvemshop-import';
+import { useNuvemshopImport, type ImportEnrichment, type ColorMapping } from '@hooks/seller/use-nuvemshop-import';
 import { useProductCategories, useProductSubcategories } from '@hooks/product/use-product-categories';
 import { useProductColors } from '@hooks/product/use-product-colors';
 import { useAuth } from '@contexts/AuthContext';
@@ -62,7 +62,7 @@ type Step = 'loading' | 'select' | 'enrich' | 'review' | 'quality' | 'importing'
 export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
   const { user } = useAuth();
   const {
-    nsProducts, totalProducts, isFetching, fetchError,
+    nsProducts, isFetching, fetchError,
     fetchProducts, isImporting, importProgress, importResults, importProducts,
   } = useNuvemshopImport();
 
