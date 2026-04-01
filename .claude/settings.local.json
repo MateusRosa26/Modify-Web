@@ -86,7 +86,8 @@
       "Read(//</div>$/ && /checkout-content/ { \n  print; \n  getline; \n  if \\(/^      </div>$/\\) {\n    print;\n    print \"\"\"\"      <MobileStickyTotal /**)",
       "Bash(mv /tmp/temp.tsx src/pages/checkout/CheckoutPageV2.tsx)",
       "Bash(find /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web -type f \\\\\\(-iname *nuvem* -o -iname *tiendanube* \\\\\\))",
-      "Bash(find /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web -type f \\\\\\(-iname *shopify* \\\\\\))"
+      "Bash(find /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web -type f \\\\\\(-iname *shopify* \\\\\\))",
+      "mcp__supabase__list_tables"
     ],
     "deny": [
       "Bash(rm -rf:*)",
