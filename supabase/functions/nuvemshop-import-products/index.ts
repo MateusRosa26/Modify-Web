@@ -79,6 +79,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
 
+  // Track integration ID for cleanup in catch block
+  let lockedIntegrationId: string | null = null;
+  let adminClient: ReturnType<typeof createClient> | null = null;
+
   try {
     // 1. Authenticate
     const authHeader = req.headers.get("Authorization");
@@ -97,6 +101,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    adminClient = supabaseAdmin;
 
     const { data: seller } = await supabaseAdmin
       .from("seller_profiles")
@@ -133,6 +138,8 @@ Deno.serve(async (req) => {
     if (!locked || locked.length === 0) {
       return jsonResponse({ error: "Importação já em andamento" }, 409);
     }
+
+    lockedIntegrationId = integrationData.id;
 
     // 4. Parse body
     const body = await req.json();
@@ -184,6 +191,17 @@ Deno.serve(async (req) => {
 
   } catch (error) {
     console.error("Erro em nuvemshop-import-products:", error);
+    // Reset import_status so future imports aren't permanently locked
+    if (lockedIntegrationId && adminClient) {
+      try {
+        await adminClient
+          .from("seller_integrations")
+          .update({ import_status: "failed", updated_at: new Date().toISOString() })
+          .eq("id", lockedIntegrationId);
+      } catch (resetErr) {
+        console.error("Failed to reset import_status:", resetErr);
+      }
+    }
     return jsonResponse({ error: "Erro interno" }, 500);
   }
 });

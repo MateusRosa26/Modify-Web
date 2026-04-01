@@ -24,26 +24,19 @@ Deno.serve(async (req) => {
   const state = url.searchParams.get("state");
   const errorParam = url.searchParams.get("error");
 
-  const htmlResponse = (connected: boolean, errorMsg?: string) => {
-    const data = JSON.stringify({ type: 'nuvemshop-oauth-result', connected, error: errorMsg });
-    return new Response(
-      `<!DOCTYPE html><html><head><title>Conectando...</title></head><body>
-      <p style="font-family:sans-serif;text-align:center;margin-top:40vh">
-        ${connected ? 'Conectado! Fechando...' : (errorMsg || 'Erro. Fechando...')}
-      </p>
-      <script>
-        if (window.opener) {
-          window.opener.postMessage(${data}, '*');
-        }
-        setTimeout(function() { window.close(); }, 500);
-      </script>
-      </body></html>`,
-      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
-    );
+  const redirectResponse = (connected: boolean, errorMsg?: string) => {
+    const params = new URLSearchParams();
+    params.set('connected', String(connected));
+    if (errorMsg) params.set('error', errorMsg);
+    const redirectUrl = `${APP_URL}/oauth-callback.html?${params.toString()}`;
+    return new Response(null, {
+      status: 302,
+      headers: { 'Location': redirectUrl },
+    });
   };
 
-  const redirectError = (msg: string) => htmlResponse(false, msg);
-  const redirectSuccess = () => htmlResponse(true);
+  const redirectError = (msg: string) => redirectResponse(false, msg);
+  const redirectSuccess = () => redirectResponse(true);
 
   // Handle error from NS
   if (errorParam) {
