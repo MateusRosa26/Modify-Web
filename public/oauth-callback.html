@@ -13,6 +13,11 @@
     var params = new URLSearchParams(window.location.search);
     var connected = params.get('connected') === 'true';
     var error = params.get('error');
+    var payload = {
+      type: 'nuvemshop-oauth-result',
+      connected: connected,
+      error: error ? decodeURIComponent(error) : undefined
+    };
 
     if (error) {
       document.getElementById('msg').textContent = decodeURIComponent(error);
@@ -20,12 +25,24 @@
       document.getElementById('msg').textContent = 'Erro. Fechando...';
     }
 
+    // BroadcastChannel — works cross-window on same origin, no window.opener needed
+    try {
+      var bc = new BroadcastChannel('nuvemshop-oauth');
+      bc.postMessage(payload);
+      bc.close();
+    } catch (e) {}
+
+    // Fallback: localStorage event (fires in other tabs on same origin)
+    try {
+      localStorage.setItem('nuvemshop-oauth-result', JSON.stringify(payload));
+      localStorage.removeItem('nuvemshop-oauth-result');
+    } catch (e) {}
+
+    // Also try window.opener if available
     if (window.opener) {
-      window.opener.postMessage({
-        type: 'nuvemshop-oauth-result',
-        connected: connected,
-        error: error ? decodeURIComponent(error) : undefined
-      }, window.location.origin);
+      try {
+        window.opener.postMessage(payload, window.location.origin);
+      } catch (e) {}
     }
 
     setTimeout(function() { window.close(); }, 800);
