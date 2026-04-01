@@ -15,6 +15,8 @@ export interface CreateOrderData {
   discountAmount: number;
   couponSubsidyType?: 'seller' | 'platform' | null;
   customerNotes?: string;
+  referralCode?: string | null;
+  referralAffiliateId?: string | null;
 }
 
 export interface CreatedOrder {
@@ -106,9 +108,12 @@ export const useCreateOrder = () => {
           total_amount: totalAmount,
           billing_address_id: data.shippingAddressId,
           coupon_code: data.couponCode || null,
-          coupon_discount_amount: data.discountAmount || 0,
+          referral_code: data.referralCode || null,
+          coupon_discount_amount: data.couponCode ? (data.discountAmount || 0) : 0,
           seller_subsidy: isSellerCoupon ? data.discountAmount : 0,
-          platform_subsidy: isSellerCoupon ? 0 : (data.discountAmount || 0),
+          platform_subsidy: data.referralCode
+            ? data.discountAmount
+            : (isSellerCoupon ? 0 : (data.discountAmount || 0)),
           customer_notes: data.customerNotes || null,
           order_date: now,
           created_at: now,
@@ -255,7 +260,7 @@ export const useCreateOrder = () => {
       }
 
       // 6. Aplicar cupom (se houver)
-      if (data.couponCode && data.discountAmount > 0) {
+      if (data.couponCode && !data.referralCode && data.discountAmount > 0) {
         console.log('🎟️ Aplicando cupom...');
         
         // Buscar coupon_id
@@ -290,6 +295,52 @@ export const useCreateOrder = () => {
           } else {
             console.log('✅ Cupom aplicado com sucesso');
           }
+        }
+      }
+
+      // 7. Trigger referral commission (fire-and-forget)
+      if (data.referralCode && data.referralAffiliateId) {
+        console.log('🔗 Registrando comissão de referral...');
+
+        const orderAmount = data.subtotal - data.discountAmount;
+
+        supabase.functions
+          .invoke('referral-commission', {
+            body: {
+              orderId: order.id,
+              referralCode: data.referralCode,
+              affiliateId: data.referralAffiliateId,
+              orderAmount,
+            },
+          })
+          .then(({ error: fnError }) => {
+            if (fnError) {
+              console.warn('⚠️ Erro ao chamar referral-commission (não bloqueia pedido):', fnError.message);
+            } else {
+              console.log('✅ Comissão de referral registrada');
+            }
+          });
+
+        // Update referral_tracking with converted_order_id
+        try {
+          const visitorId = localStorage.getItem('modify_visitor_id');
+          if (visitorId) {
+            await supabase
+              .from('referral_tracking')
+              .update({ converted_order_id: order.id })
+              .eq('referral_code', data.referralCode)
+              .eq('visitor_id', visitorId)
+              .is('converted_order_id', null);
+          }
+        } catch (trackErr) {
+          console.warn('⚠️ Erro ao atualizar referral_tracking:', trackErr);
+        }
+
+        // Clear saved referral from localStorage
+        try {
+          localStorage.removeItem('modify_referral');
+        } catch {
+          // localStorage blocked
         }
       }
 
