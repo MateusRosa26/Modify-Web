@@ -14,6 +14,7 @@ export interface AffiliateProfile {
   status: 'pending' | 'approved' | 'rejected' | 'suspended';
   tier_id: string | null;
   custom_commission_rate: number | null;
+  custom_discount_rate: number | null;
   pix_key: string | null;
   referral_code: string;
   total_sales_count: number;
@@ -28,6 +29,7 @@ export interface AffiliateTier {
   id: string;
   name: string;
   commission_percent: number;
+  buyer_discount_percent: number;
   min_sales_count: number;
   sort_order: number;
 }
