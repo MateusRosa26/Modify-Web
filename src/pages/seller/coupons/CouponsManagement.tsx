@@ -75,7 +75,7 @@ export const CouponsManagement: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'cupons' | 'campanhas'>('cupons');
   const [campaignModalOpen, setCampaignModalOpen] = useState(false);
   const [campaignPreset, setCampaignPreset] = useState<CampaignPreset | null>(null);
-  const { campaigns, isLoading: campaignsLoading } = useSellerCampaigns();
+  const { campaigns, isLoading: campaignsLoading, deleteCampaign, isDeleting } = useSellerCampaigns();
 
   const [filter, setFilter] = useState<FilterKey>('all');
   const [modalOpen, setModalOpen] = useState(false);
@@ -377,7 +377,7 @@ export const CouponsManagement: React.FC = () => {
           ) : campaigns.length === 0 ? (
             <p className={s.emptyState}>Nenhuma campanha criada. Crie uma a partir dos insights ou segmentos de clientes no dashboard.</p>
           ) : (
-            campaigns.map((c) => <CampaignCard key={c.id} campaign={c} />)
+            campaigns.map((c) => <CampaignCard key={c.id} campaign={c} onDelete={deleteCampaign} isDeleting={isDeleting} />)
           )}
         </div>
       )}

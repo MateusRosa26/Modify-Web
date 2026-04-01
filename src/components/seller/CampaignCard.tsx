@@ -6,6 +6,7 @@ import {
   FiCheckCircle,
   FiClock,
   FiLoader,
+  FiTrash2,
 } from 'react-icons/fi';
 import type { CampaignWithMetrics, CouponCode } from '../../types/campaign';
 import { useSellerCampaigns } from '@hooks/seller/use-seller-campaigns';
@@ -13,6 +14,8 @@ import styles from './CampaignCard.module.css';
 
 interface CampaignCardProps {
   campaign: CampaignWithMetrics;
+  onDelete?: (campaignId: string) => void;
+  isDeleting?: boolean;
 }
 
 const STATUS_CONFIG = {
@@ -95,8 +98,9 @@ function ExpandedCodes({ campaignId }: { campaignId: string }) {
   );
 }
 
-export function CampaignCard({ campaign }: CampaignCardProps) {
+export function CampaignCard({ campaign, onDelete, isDeleting }: CampaignCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const statusConfig =
     STATUS_CONFIG[campaign.dispatch_status as keyof typeof STATUS_CONFIG] ??
@@ -122,6 +126,36 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
           <StatusIcon size={12} aria-hidden="true" />
           {statusConfig.label}
         </span>
+        {campaign.dispatch_status === 'pending' && onDelete && (
+          confirmDelete ? (
+            <span className={styles.confirmGroup}>
+              <button
+                type="button"
+                className={styles.confirmDeleteBtn}
+                onClick={() => { onDelete(campaign.id); setConfirmDelete(false); }}
+                disabled={isDeleting}
+              >
+                {isDeleting ? 'Excluindo...' : 'Confirmar'}
+              </button>
+              <button
+                type="button"
+                className={styles.cancelDeleteBtn}
+                onClick={() => setConfirmDelete(false)}
+              >
+                Cancelar
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              className={styles.deleteBtn}
+              onClick={() => setConfirmDelete(true)}
+              aria-label="Excluir campanha"
+            >
+              <FiTrash2 size={14} />
+            </button>
+          )
+        )}
         <button
           type="button"
           className={styles.expandBtn}

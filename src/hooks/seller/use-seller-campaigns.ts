@@ -151,6 +151,30 @@ export function useSellerCampaigns() {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: async (campaignId: string): Promise<void> => {
+      if (!sellerProfileId) throw new Error('No seller profile');
+
+      // Delete codes first (FK constraint)
+      await supabase
+        .from('coupon_codes')
+        .delete()
+        .eq('campaign_id', campaignId);
+
+      const { error } = await supabase
+        .from('coupon_campaigns')
+        .delete()
+        .eq('id', campaignId)
+        .eq('seller_id', sellerProfileId)
+        .eq('dispatch_status', 'pending');
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['seller-campaigns'] });
+    },
+  });
+
   return {
     campaigns: campaignsQuery.data || [],
     isLoading: campaignsQuery.isLoading,
@@ -162,5 +186,7 @@ export function useSellerCampaigns() {
     isPreparing: prepareMutation.isPending,
     dispatchCampaign: dispatchMutation.mutateAsync,
     isDispatching: dispatchMutation.isPending,
+    deleteCampaign: deleteMutation.mutateAsync,
+    isDeleting: deleteMutation.isPending,
   };
 }
