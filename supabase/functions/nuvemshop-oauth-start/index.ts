@@ -62,9 +62,7 @@ Deno.serve(async (req) => {
     const appId = Deno.env.get("NUVEMSHOP_APP_ID");
     if (!appId) return jsonResponse({ error: "NUVEMSHOP_APP_ID not configured" }, 500);
 
-    const callbackUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/nuvemshop-oauth-callback`;
-
-    const authUrl = `https://www.tiendanube.com/apps/${appId}/authorize?response_type=code&scope=read_products&state=${state}&redirect_uri=${encodeURIComponent(callbackUrl)}`;
+    const authUrl = `https://www.tiendanube.com/apps/${appId}/authorize?state=${state}`;
 
     console.log("NS OAuth started for seller:", seller.id);
     return jsonResponse({ auth_url: authUrl }, 200);

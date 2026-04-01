@@ -106,3 +106,11 @@ export const formatRelativeDate = (dateIso: string | Date | undefined | null): s
   if (diffDays < 7) return `há ${diffDays} dias`;
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(date);
 };
+
+/**
+ * Remove tags HTML de uma string, retornando apenas o texto.
+ */
+export const stripHtml = (html: string | undefined | null): string => {
+  if (!html) return '';
+  return html.replace(/<[^>]*>/g, '').trim();
+};

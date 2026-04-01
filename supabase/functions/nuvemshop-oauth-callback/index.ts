@@ -24,11 +24,19 @@ Deno.serve(async (req) => {
   const state = url.searchParams.get("state");
   const errorParam = url.searchParams.get("error");
 
-  const redirectError = (msg: string) =>
-    Response.redirect(`${APP_URL}/seller/integrations?error=${encodeURIComponent(msg)}`, 302);
+  const redirectResponse = (connected: boolean, errorMsg?: string) => {
+    const params = new URLSearchParams();
+    params.set('connected', String(connected));
+    if (errorMsg) params.set('error', errorMsg);
+    const redirectUrl = `${APP_URL}/oauth-callback.html?${params.toString()}`;
+    return new Response(null, {
+      status: 302,
+      headers: { 'Location': redirectUrl },
+    });
+  };
 
-  const redirectSuccess = () =>
-    Response.redirect(`${APP_URL}/seller/integrations?connected=true`, 302);
+  const redirectError = (msg: string) => redirectResponse(false, msg);
+  const redirectSuccess = () => redirectResponse(true);
 
   // Handle error from NS
   if (errorParam) {

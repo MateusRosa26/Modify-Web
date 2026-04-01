@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '@hooks/analytics/use-seller-analytics-adapter';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { OrderCard } from '@components/orders/OrderCard';
-import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
+import { formatCurrency, formatPercentage, formatNumber, stripHtml } from '@utils/formatters';
 import {
   FiPackage,
   FiShoppingCart,
@@ -341,7 +341,7 @@ export const SellerDashboard: React.FC = () => {
                           {mainImage?.image ? (
                             <img
                               src={mainImage.image}
-                              alt={mainImage.alt_text || product.name}
+                              alt={mainImage.alt_text || stripHtml(product.name)}
                             />
                           ) : (
                             <div className={s['no-image']}>
@@ -351,7 +351,7 @@ export const SellerDashboard: React.FC = () => {
                         </div>
                       </div>
                       <div className={s['product-info']}>
-                        <h4 className={s['product-name']}>{product.name}</h4>
+                        <h4 className={s['product-name']}>{stripHtml(product.name)}</h4>
                         <div className={s['product-stats']}>
                           <span className={s['views-count']}>
                             <FiEye size={14} />
