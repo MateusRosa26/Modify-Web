@@ -13,6 +13,7 @@ import { ConsentBanner } from '@components/common/ConsentBanner'
 import { MetaPixel } from '@components/meta-pixel'
 import { ScrollToTop } from '@components/common/ScrollToTop'
 import { GlobalSchemas } from '@components/seo'
+import { useReferralTracking } from '@hooks/referral/use-referral-tracking'
 
 // Configurar QueryClient com retry e timeout adequados
 const queryClient = new QueryClient({
@@ -55,6 +56,12 @@ const queryClient = new QueryClient({
   },
 })
 
+/** Referral link tracker — must be inside BrowserRouter */
+function ReferralTracker() {
+  useReferralTracking();
+  return null;
+}
+
 function App() {
   return (
     <HelmetProvider>
@@ -66,6 +73,7 @@ function App() {
               <WishlistProvider>
                 <CartProvider>
                   <ScrollToTop />
+                  <ReferralTracker />
                   <ConnectionMonitor />
                   <MetaPixel />
                   <AppRoutes />
