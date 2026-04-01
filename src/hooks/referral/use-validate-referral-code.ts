@@ -32,7 +32,7 @@ export const useValidateReferralCode = () => {
     // 1. Look up the active referral code
     const { data: referralCode, error: codeError } = await supabase
       .from('referral_codes')
-      .select('code, affiliate_id, type, custom_discount_rate')
+      .select('id, affiliate_id')
       .eq('code', normalizedCode)
       .eq('is_active', true)
       .maybeSingle();
@@ -44,7 +44,7 @@ export const useValidateReferralCode = () => {
     // 2. Fetch the affiliate profile and verify approval
     const { data: affiliate, error: affiliateError } = await supabase
       .from('affiliate_profiles')
-      .select('id, user_id, status, tier_id, custom_discount_rate')
+      .select('id, user_id, type, status, tier_id, custom_discount_rate')
       .eq('id', referralCode.affiliate_id)
       .maybeSingle();
 
@@ -64,7 +64,7 @@ export const useValidateReferralCode = () => {
     // 4. Determine discount percent based on code type
     let discountPercent: number;
 
-    if (referralCode.type === 'referrer') {
+    if (affiliate.type === 'referrer') {
       // Referrer codes are valid only for the buyer's first paid order
       const { count: paidOrdersCount } = await supabase
         .from('orders')
@@ -79,10 +79,8 @@ export const useValidateReferralCode = () => {
       discountPercent = REFERRER_DISCOUNT_PERCENT;
     } else {
       // Affiliate code: prefer custom_discount_rate, fall back to tier's buyer_discount_percent
-      const customRate = referralCode.custom_discount_rate ?? affiliate.custom_discount_rate;
-
-      if (customRate !== null && customRate !== undefined) {
-        discountPercent = customRate;
+      if (affiliate.custom_discount_rate !== null && affiliate.custom_discount_rate !== undefined) {
+        discountPercent = Number(affiliate.custom_discount_rate);
       } else if (affiliate.tier_id) {
         const { data: tier, error: tierError } = await supabase
           .from('affiliate_tiers')
@@ -94,7 +92,7 @@ export const useValidateReferralCode = () => {
           throw new Error('Não foi possível calcular o desconto para este código');
         }
 
-        discountPercent = tier.buyer_discount_percent;
+        discountPercent = Number(tier.buyer_discount_percent);
       } else {
         throw new Error('Não foi possível calcular o desconto para este código');
       }
