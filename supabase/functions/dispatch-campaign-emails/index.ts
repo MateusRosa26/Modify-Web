@@ -1,10 +1,163 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
-import { buyerSegmentCouponTemplate } from '../_shared/email/templates/buyer-segment-coupon.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const APP_URL = Deno.env.get('APP_URL') || 'https://www.modifybr.com.br';
 
 const BATCH_SIZE = 10;
+
+// ---------------------------------------------------------------------------
+// Helpers HTML (inline — mesmo padrão das outras edge functions de email)
+// ---------------------------------------------------------------------------
+
+function escapeHtml(text: string): string {
+  if (text == null) return '';
+  const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+  return String(text).replace(/[&<>"']/g, (ch) => map[ch] ?? ch);
+}
+
+function sanitizeUrl(url: string): string {
+  if (!url) return '#';
+  try {
+    const parsed = new URL(url);
+    if (['http:', 'https:', 'mailto:'].includes(parsed.protocol)) return url;
+    return '#';
+  } catch {
+    return '#';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Template de email — buyer-segment-coupon (inlined)
+// ---------------------------------------------------------------------------
+
+interface BuyerSegmentCouponData {
+  nome_cliente: string;
+  nome_marca: string;
+  codigo_cupom: string;
+  desconto_texto: string;
+  condicoes_texto: string;
+  mensagem_tipo: 'reengajamento' | 'boas_vindas' | 'fidelidade' | 'geral';
+  loja_url: string;
+}
+
+const MENSAGENS: Record<string, { titulo: (marca: string) => string; corpo: string }> = {
+  reengajamento: {
+    titulo: (marca) => `Sentimos sua falta na ${marca}!`,
+    corpo: 'Faz um tempo que você não nos visita. Preparamos um desconto especial para você voltar:',
+  },
+  boas_vindas: {
+    titulo: (marca) => `Obrigada por comprar na ${marca}!`,
+    corpo: 'Para agradecer sua primeira compra, separamos um presente exclusivo:',
+  },
+  fidelidade: {
+    titulo: (marca) => `Você é especial para a ${marca}!`,
+    corpo: 'Como agradecimento pela sua fidelidade, aqui vai um mimo:',
+  },
+  geral: {
+    titulo: (marca) => `A ${marca} tem uma oferta para você!`,
+    corpo: 'Preparamos uma oferta especial:',
+  },
+};
+
+function buyerSegmentCouponTemplate(data: BuyerSegmentCouponData): { subject: string; html: string; text: string } {
+  const { nome_cliente, nome_marca, codigo_cupom, desconto_texto, condicoes_texto, mensagem_tipo, loja_url } = data;
+
+  const msg = MENSAGENS[mensagem_tipo] || MENSAGENS.geral;
+  const url = sanitizeUrl(loja_url);
+  const safeName = escapeHtml(nome_cliente);
+  const safeMarca = escapeHtml(nome_marca);
+  const safeCodigo = escapeHtml(codigo_cupom);
+  const safeDesconto = escapeHtml(desconto_texto);
+  const safeCondicoes = escapeHtml(condicoes_texto);
+
+  const subject = msg.titulo(nome_marca);
+  const year = new Date().getFullYear();
+  const preheaderPadding = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(subject)}</title>
+</head>
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">
+    ${safeDesconto} esperando por você na ${safeMarca}
+  </div>
+  <div style="display:none;max-height:0;overflow:hidden;">${preheaderPadding}</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+    <tr><td align="center" style="padding:24px 8px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr><td style="height:3px;background:linear-gradient(90deg,#e6a57e,#d4956e);font-size:0;line-height:0;" height="3">&nbsp;</td></tr>
+        <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td width="32" style="width:32px;">
+                <div style="width:32px;height:32px;background:#e6a57e;border-radius:8px;text-align:center;line-height:32px;font-size:14px;font-weight:700;color:#ffffff;">M</div>
+              </td>
+              <td width="10" style="width:10px;"></td>
+              <td style="font-size:14px;font-weight:700;letter-spacing:1.5px;color:#1a1a1a;">MODIFY</td>
+              <td align="right">
+                <span style="font-size:9px;color:#737373;background:#f5f5f5;padding:3px 8px;border-radius:4px;">Oferta Exclusiva</span>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:28px 24px;">
+          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${safeName}, ${escapeHtml(msg.titulo(nome_marca).replace(nome_marca, ''))}<strong>${safeMarca}</strong></p>
+          <p style="font-size:14px;color:#404040;line-height:1.6;margin:0 0 20px;">${escapeHtml(msg.corpo)}</p>
+          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
+            <tr>
+              <td align="center" style="background:#faf5f0;border-radius:12px;padding:24px;">
+                <p style="font-size:12px;color:#737373;margin:0 0 8px;text-transform:uppercase;letter-spacing:1px;">Seu cupom exclusivo</p>
+                <p style="font-size:28px;font-weight:800;color:#1a1a1a;margin:0 0 8px;letter-spacing:2px;">${safeCodigo}</p>
+                <p style="font-size:16px;font-weight:600;color:#e6a57e;margin:0 0 4px;">${safeDesconto}</p>
+                <p style="font-size:12px;color:#737373;margin:0;">${safeCondicoes}</p>
+              </td>
+            </tr>
+          </table>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+            <tr>
+              <td align="center" bgcolor="#e6a57e" style="border-radius:8px;padding:12px 32px;text-align:center;">
+                <a href="${escapeHtml(url)}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;">
+                  Usar meu cupom
+                </a>
+              </td>
+            </tr>
+          </table>
+          <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;">
+            <p style="font-size:13px;color:#a3a3a3;margin:0;">Equipe Modify</p>
+          </div>
+        </td></tr>
+        <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          <a href="${APP_URL}/user/orders" style="color:#737373;font-size:11px;text-decoration:none;">Minha conta</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${APP_URL}/user/support" style="color:#737373;font-size:11px;text-decoration:none;">Suporte</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${APP_URL}" style="color:#737373;font-size:11px;text-decoration:none;">modifybr.com.br</a>
+          <br><br>
+          <a href="${APP_URL}/unsubscribe" style="color:#a3a3a3;font-size:10px;text-decoration:underline;">Cancelar inscrição</a>
+          &nbsp;·&nbsp; <span style="font-size:10px;color:#a3a3a3;">Modify · São Paulo, SP, Brasil</span>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">Este é um email automático — não responda diretamente.</p>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:4px;margin-bottom:0;">© ${year} Modify</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  const text = `${nome_cliente}, ${msg.titulo(nome_marca)}\n\n${msg.corpo}\n\nSeu cupom: ${codigo_cupom}\n${desconto_texto}\n${condicoes_texto}\n\nUsar cupom: ${url}`;
+
+  return { subject, html, text };
+}
+
+// ---------------------------------------------------------------------------
+// Helpers de campanha
+// ---------------------------------------------------------------------------
 
 function getCorsHeaders() {
   return {
