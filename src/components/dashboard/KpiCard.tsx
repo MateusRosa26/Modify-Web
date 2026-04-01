@@ -1,4 +1,5 @@
 import { ResponsiveContainer, AreaChart, Area } from 'recharts';
+import { Tooltip } from './Tooltip';
 import styles from './KpiCard.module.css';
 
 interface KpiCardProps {
@@ -24,7 +25,9 @@ export function KpiCard({ icon, label, value, trend, sparklineData, sparklineCol
           {label}
         </span>
         {tooltip && (
-          <span className={styles.infoTip} title={tooltip}>?</span>
+          <Tooltip text={tooltip}>
+            <span className={styles.infoTip}>?</span>
+          </Tooltip>
         )}
       </div>
       <div className={styles.value}>{value}</div>

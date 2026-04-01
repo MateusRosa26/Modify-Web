@@ -62,15 +62,15 @@
 
 /* Bottom Row */
 .bottomRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
 
 /* Mini KPIs */
 .miniKpis {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 12px;
 }
 
@@ -177,8 +177,8 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .bottomRow {
-    grid-template-columns: 1fr;
+  .miniKpis {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 

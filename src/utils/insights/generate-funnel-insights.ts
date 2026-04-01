@@ -23,8 +23,8 @@ export function generateFunnelInsights(
     ? ((storeToProductRate - previousRates.store_to_product) / previousRates.store_to_product) * 100
     : 0;
   
-  // Insight: Taxa abaixo de 2% (Crítico)
-  if (storeToProductRate < FASHION_BR_BENCHMARKS.store_to_product.poor) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && storeToProductRate < FASHION_BR_BENCHMARKS.store_to_product.poor) {
     insights.push({
       id: 'low_store_to_product',
       type: 'critical',
@@ -39,8 +39,8 @@ export function generateFunnelInsights(
     });
   }
 
-  // Insight: Queda >30% (Alerta)
-  if (storeToProductChange < -30) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && storeToProductChange < -30) {
     insights.push({
       id: 'drop_store_to_product',
       type: 'alert',
@@ -58,8 +58,8 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Taxa acima de 5% (Positivo)
-  if (storeToProductRate > FASHION_BR_BENCHMARKS.store_to_product.good) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && storeToProductRate > FASHION_BR_BENCHMARKS.store_to_product.good) {
     insights.push({
       id: 'high_store_to_product',
       type: 'positive',
@@ -74,8 +74,8 @@ export function generateFunnelInsights(
     });
   }
 
-  // Insight: Crescimento >30% (Positivo)
-  if (storeToProductChange > 30) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && storeToProductChange > 30) {
     insights.push({
       id: 'growth_store_to_product',
       type: 'positive',
@@ -104,8 +104,8 @@ export function generateFunnelInsights(
     insights.push({
       id: 'low_product_to_cart',
       type: 'alert',
-      title: 'Baixa Adição ao Carrinho',
-      description: 'Visitantes visualizam mas não adicionam ao carrinho. Revise as descrições, fotos e guia de medidas dos seus produtos. Fotos em mais ângulos e medidas detalhadas ajudam o cliente a decidir.',
+      title: 'Clientes Olham mas Não Adicionam',
+      description: 'Seus produtos recebem visitas mas poucos vão para o carrinho. As 3 maiores barreiras em moda são: falta de foto em modelo, sem guia de medidas e descrição incompleta. Resolva uma por vez.',
       trigger: `Taxa de adição ao carrinho: ${productToCartRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: productToCartRate,
@@ -114,10 +114,10 @@ export function generateFunnelInsights(
       expires_at: expiresAt,
     });
     
-    // Insight: Taxa < 4% + mais de 50% sem Sistema de Qualidade (Alerta)
-    if (catalogData) {
-      const qualityPercentage = catalogData.totalProducts > 0
-        ? (catalogData.productsWithoutQuality / catalogData.totalProducts) * 100
+    // DEFERRED: precisa de mais volume de tráfego
+    if (false && catalogData) {
+      const qualityPercentage = catalogData!.totalProducts > 0
+        ? (catalogData!.productsWithoutQuality / catalogData!.totalProducts) * 100
         : 0;
       
       if (qualityPercentage > 50) {
@@ -139,8 +139,8 @@ export function generateFunnelInsights(
       }
     }
     
-    // Insight: Taxa < 4% + ticket médio > R$200 (Alerta)
-    if (analytics.avg_ticket > 200) {
+    // DEFERRED: precisa de mais volume de tráfego
+    if (false && analytics.avg_ticket > 200) {
       insights.push({
         id: 'low_product_to_cart_high_ticket',
         type: 'alert',
@@ -159,8 +159,8 @@ export function generateFunnelInsights(
     }
   }
   
-  // Insight: Queda >25% (Alerta)
-  if (productToCartChange < -25) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && productToCartChange < -25) {
     insights.push({
       id: 'drop_product_to_cart',
       type: 'alert',
@@ -178,8 +178,8 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Taxa acima de 10% (Positivo)
-  if (productToCartRate > FASHION_BR_BENCHMARKS.product_to_cart.good) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && productToCartRate > FASHION_BR_BENCHMARKS.product_to_cart.good) {
     insights.push({
       id: 'high_product_to_cart',
       type: 'positive',
@@ -205,8 +205,8 @@ export function generateFunnelInsights(
     insights.push({
       id: 'low_cart_to_review',
       type: 'critical',
-      title: 'Alto Abandono de Carrinho',
-      description: 'Muitos clientes abandonam o carrinho antes de finalizar. O frete pode estar pesando na decisão. Considere criar uma campanha de frete grátis para incentivar a conclusão da compra.',
+      title: 'Carrinho Sendo Abandonado',
+      description: 'A maioria dos carrinhos são abandonados. Na moda, os principais motivos são frete caro e insegurança com tamanho. Crie um cupom de frete grátis para pedidos acima do seu ticket médio.',
       trigger: `Taxa de revisão de pedidos: ${cartToReviewRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: cartToReviewRate,
@@ -222,8 +222,8 @@ export function generateFunnelInsights(
     insights.push({
       id: 'medium_cart_to_review',
       type: 'alert',
-      title: 'Abandono de Carrinho',
-      description: 'Clientes estão abandonando o carrinho. Uma campanha de frete grátis ou cupom de desconto pode ajudar a converter mais vendas.',
+      title: 'Carrinho Sendo Abandonado',
+      description: 'Clientes estão abandonando o carrinho. Na moda, os principais motivos são frete caro e insegurança com tamanho. Ofereça frete grátis ou um cupom de desconto para converter mais vendas.',
       trigger: `Taxa de revisão de pedidos: ${cartToReviewRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: cartToReviewRate,
@@ -234,8 +234,8 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Queda >20% (Alerta)
-  if (cartToReviewChange < -20) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && cartToReviewChange < -20) {
     insights.push({
       id: 'drop_cart_to_review',
       type: 'alert',
@@ -254,8 +254,8 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Taxa acima de 35% (Positivo)
-  if (cartToReviewRate > FASHION_BR_BENCHMARKS.cart_to_checkout.good) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && cartToReviewRate > FASHION_BR_BENCHMARKS.cart_to_checkout.good) {
     insights.push({
       id: 'high_cart_to_review',
       type: 'positive',
@@ -281,8 +281,8 @@ export function generateFunnelInsights(
     insights.push({
       id: 'very_low_review_to_sale',
       type: 'critical',
-      title: 'Taxa Crítica de Desistência',
-      description: 'Taxa crítica de desistência na finalização. Avalie criar um cupom de desconto ou campanha de frete grátis para recuperar essas vendas.',
+      title: 'Desistência no Checkout',
+      description: 'Clientes vão até a finalização mas desistem. Isso geralmente indica que o custo final (produto + frete) surpreendeu. Crie um cupom de desconto para primeira compra.',
       trigger: `Taxa de conclusão: ${reviewToSaleRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: reviewToSaleRate,
@@ -297,8 +297,8 @@ export function generateFunnelInsights(
     insights.push({
       id: 'low_review_to_sale',
       type: 'alert',
-      title: 'Desistência na Finalização',
-      description: 'Clientes estão desistindo na etapa final. O custo do frete pode ser o fator decisivo. Considere uma campanha de frete grátis para pedidos acima de determinado valor.',
+      title: 'Desistência no Checkout',
+      description: 'Clientes chegam até a finalização mas desistem. Isso geralmente indica que o custo final (produto + frete) surpreendeu. Ofereça frete grátis ou crie um cupom de desconto.',
       trigger: `Taxa de conclusão: ${reviewToSaleRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: reviewToSaleRate,
@@ -309,8 +309,8 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Queda >20% (Alerta)
-  if (reviewToSaleChange < -20) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && reviewToSaleChange < -20) {
     insights.push({
       id: 'drop_review_to_sale',
       type: 'alert',
@@ -329,8 +329,8 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Taxa acima de 60% (Positivo)
-  if (reviewToSaleRate > FASHION_BR_BENCHMARKS.checkout_to_sale.good) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && reviewToSaleRate > FASHION_BR_BENCHMARKS.checkout_to_sale.good) {
     insights.push({
       id: 'high_review_to_sale',
       type: 'positive',
@@ -345,8 +345,8 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Taxa = 100% (Positivo)
-  if (reviewToSaleRate === 100) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && reviewToSaleRate === 100) {
     insights.push({
       id: 'perfect_review_to_sale',
       type: 'positive',
@@ -367,8 +367,8 @@ export function generateFunnelInsights(
     ? ((totalConversionRate - previousRates.total_conversion) / previousRates.total_conversion) * 100
     : 0;
   
-  // Insight: Taxa abaixo de 0.5% (Crítico)
-  if (totalConversionRate < FASHION_BR_BENCHMARKS.total_conversion.poor) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && totalConversionRate < FASHION_BR_BENCHMARKS.total_conversion.poor) {
     insights.push({
       id: 'low_total_conversion',
       type: 'critical',
@@ -388,8 +388,8 @@ export function generateFunnelInsights(
     insights.push({
       id: 'high_total_conversion',
       type: 'positive',
-      title: 'Conversão Acima da Média',
-      description: 'Conversão acima da média do mercado de moda. Continue monitorando para manter esse desempenho.',
+      title: 'Sua Loja Está Convertendo Bem',
+      description: 'Sua conversão está acima do mercado de moda! Seu catálogo e preços estão calibrados. Agora invista em divulgar sua loja para atrair mais visitantes.',
       trigger: `Conversão total: ${totalConversionRate.toFixed(2)}%`,
       category: 'funnel',
       calculated_rate: totalConversionRate,
@@ -399,8 +399,8 @@ export function generateFunnelInsights(
     });
   }
   
-  // Insight: Crescimento >50% (Positivo)
-  if (totalConversionChange > 50) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && totalConversionChange > 50) {
     insights.push({
       id: 'growth_total_conversion',
       type: 'positive',

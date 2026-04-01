@@ -159,7 +159,9 @@
 /* Device Grid */
 .deviceGrid {
   display: flex;
-  gap: 32px;
+  gap: 48px;
+  justify-content: center;
+  padding: 8px 0;
 }
 
 .deviceItem {
@@ -167,7 +169,7 @@
 }
 
 .deviceValue {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 700;
   color: #171717;
   display: block;

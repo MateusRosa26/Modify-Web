@@ -25,8 +25,8 @@ export function generateProductInsights(products: ProductInsightData[]): Insight
       insights.push({
         id: `product_low_conversion_${product.id}`,
         type: 'alert',
-        title: `${product.name} Atrai mas Não Converte`,
-        description: `Este produto tem muitas visualizações mas conversão abaixo da média da loja. Revise fotos, descrição e preço.`,
+        title: `${product.name} Atrai Olhares mas Não Converte`,
+        description: `Este produto recebe muitas visitas mas a conversão está abaixo da sua média. Crie um cupom de desconto ou uma promoção para incentivar a compra, e revise a descrição para justificar o valor.`,
         trigger: `Views: ${product.views}, Conversão: ${product.conversionRate.toFixed(1)}% (média loja: ${product.avgStoreConversion.toFixed(1)}%)`,
         category: 'product',
         action_url: `/vendedor/produtos`,
@@ -42,8 +42,8 @@ export function generateProductInsights(products: ProductInsightData[]): Insight
       insights.push({
         id: `product_high_favorites_low_sales_${product.id}`,
         type: 'alert',
-        title: `${product.name} com Demanda Não Convertida`,
-        description: `Este produto é muito favoritado mas não vende. Considere criar um cupom direcionado ou ajustar o preço.`,
+        title: `${product.name} É Desejado mas Não Vendido`,
+        description: `Muito favoritado mas com poucas vendas — o cliente gosta mas algo o impede. Crie um cupom de desconto para essa peça ou revise o preço.`,
         trigger: `Favoritos: ${product.favorites}, Vendas: ${product.sales}`,
         category: 'product',
         action_url: `/vendedor/cupons`,
@@ -60,8 +60,8 @@ export function generateProductInsights(products: ProductInsightData[]): Insight
       insights.push({
         id: `product_declining_${product.id}`,
         type: 'alert',
-        title: `${product.name} em Queda`,
-        description: `Vendas deste produto caíram ${Math.abs(decline).toFixed(0)}% em relação ao período anterior. Revise preço e fotos.`,
+        title: `${product.name} Perdendo Força`,
+        description: `Vendas deste produto caíram ${Math.abs(decline).toFixed(0)}% no período. Renove as fotos, mude a posição nas seções da loja ou crie uma promoção.`,
         trigger: `Vendas: ${product.sales} (anterior: ${product.prevSales})`,
         category: 'product',
         action_url: `/vendedor/produtos`,

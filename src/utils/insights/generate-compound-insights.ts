@@ -13,8 +13,8 @@ export function generateCompoundInsights(
   const now = new Date().toISOString();
   const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
   
-  // Insight: Alta visualização + Baixa adição ao carrinho
-  if (rates.store_to_product > 5 && rates.product_to_cart < 4) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && rates.store_to_product > 5 && rates.product_to_cart < 4) {
     insights.push({
       id: 'high_views_low_cart',
       type: 'critical',
@@ -31,8 +31,8 @@ export function generateCompoundInsights(
     });
   }
   
-  // Insight: Alta adição ao carrinho + Baixa revisão
-  if (rates.product_to_cart > 7 && rates.cart_to_review < 20) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && rates.product_to_cart > 7 && rates.cart_to_review < 20) {
     insights.push({
       id: 'high_cart_low_review',
       type: 'critical',
@@ -50,8 +50,8 @@ export function generateCompoundInsights(
     });
   }
   
-  // Insight: Alta revisão + Baixa conclusão
-  if (rates.cart_to_review > 30 && rates.review_to_sale < 40) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && rates.cart_to_review > 30 && rates.review_to_sale < 40) {
     insights.push({
       id: 'high_review_low_sale',
       type: 'critical',
@@ -82,8 +82,8 @@ export function generateCompoundInsights(
     insights.push({
       id: 'healthy_funnel',
       type: 'positive',
-      title: 'Funil Saudável',
-      description: 'Seu funil está saudável. Foque em atrair mais visitantes para escalar suas vendas.',
+      title: 'Funil de Vendas Saudável',
+      description: 'Todas as etapas do seu funil estão acima da média! Seu foco agora deve ser atrair mais visitantes para escalar suas vendas.',
       trigger: `Todas as taxas acima do benchmark máximo`,
       category: 'compound',
       metadata: {

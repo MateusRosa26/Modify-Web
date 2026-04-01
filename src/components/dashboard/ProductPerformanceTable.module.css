@@ -184,10 +184,10 @@
   background: #d4946b;
 }
 
-/* Two Column Layout */
+/* Three Column Layout (Categoria + Cor + Tamanho) */
 .twoCol {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   margin-top: 16px;
 }
@@ -292,6 +292,12 @@
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  .twoCol {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 768px) {
   .twoCol {
     grid-template-columns: 1fr;

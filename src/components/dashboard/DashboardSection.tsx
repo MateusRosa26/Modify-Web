@@ -1,4 +1,5 @@
 import { FiAlertCircle } from 'react-icons/fi';
+import { Tooltip } from './Tooltip';
 import styles from './DashboardSection.module.css';
 
 interface DashboardSectionProps {
@@ -37,7 +38,9 @@ export function DashboardSection({
           <h2 className={styles.title}>
             {title}
             {tooltip && (
-              <span className={styles.infoTip} title={tooltip}>?</span>
+              <Tooltip text={tooltip}>
+                <span className={styles.infoTip}>?</span>
+              </Tooltip>
             )}
           </h2>
           {subtitle && <p className={styles.subtitle}>{subtitle}</p>}

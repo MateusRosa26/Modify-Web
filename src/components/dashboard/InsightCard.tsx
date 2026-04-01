@@ -31,7 +31,7 @@ export function InsightCard({ insight, onResolve }: InsightCardProps) {
       <div className={styles.actions}>
         {insight.actionUrl && (
           <Link to={insight.actionUrl} className={styles.action}>
-            {getActionLabel(insight.category)}
+            {getActionLabel(insight.category, insight.actionUrl)}
             <FiChevronRight size={12} aria-hidden="true" />
           </Link>
         )}
@@ -49,7 +49,15 @@ export function InsightCard({ insight, onResolve }: InsightCardProps) {
   );
 }
 
-function getActionLabel(category: string): string {
+function getActionLabel(category: string, actionUrl: string): string {
+  if (actionUrl.includes('cupons')) return 'Criar cupom';
+  if (actionUrl.includes('estoque')) return 'Ver estoque';
+  if (actionUrl.includes('produtos/novo')) return 'Cadastrar produto';
+  if (actionUrl.includes('produtos')) return 'Ver produtos';
+  if (actionUrl.includes('avaliacoes')) return 'Ver avaliações';
+  if (actionUrl.includes('pedidos')) return 'Ver pedidos';
+  if (actionUrl.includes('secoes')) return 'Editar seções';
+  if (actionUrl.includes('tabelas-de-tamanho')) return 'Criar guia de medidas';
   switch (category) {
     case 'funnel': return 'Ver funil';
     case 'catalog': return 'Ver catálogo';

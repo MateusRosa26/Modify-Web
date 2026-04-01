@@ -88,7 +88,7 @@ export function useDashboardFunnel(period: DashboardPeriod) {
       const orderReviews = orderReviewsRes.count || 0;
       const sales = salesRes.count || 0;
 
-      const first = storeViews || 1; // avoid division by zero
+      const maxValue = Math.max(storeViews, productViews, 1); // largest stage = 100%
 
       // Rates between stages
       const storeToProduct = storeViews > 0 ? (productViews / storeViews) * 100 : 0;
@@ -100,35 +100,35 @@ export function useDashboardFunnel(period: DashboardPeriod) {
         {
           label: 'Visitas à Loja',
           value: storeViews,
-          percentage: 100,
+          percentage: (storeViews / maxValue) * 100,
           color: FUNNEL_COLORS[0],
           benchmarkLevel: 'average' as BenchmarkLevel,
         },
         {
           label: 'Viram Produtos',
           value: productViews,
-          percentage: (productViews / first) * 100,
+          percentage: (productViews / maxValue) * 100,
           color: FUNNEL_COLORS[1],
           benchmarkLevel: getBenchmarkLevel(storeToProduct, 'store_to_product'),
         },
         {
           label: 'Add ao Carrinho',
           value: cartAdds,
-          percentage: (cartAdds / first) * 100,
+          percentage: (cartAdds / maxValue) * 100,
           color: FUNNEL_COLORS[2],
           benchmarkLevel: getBenchmarkLevel(productToCart, 'product_to_cart'),
         },
         {
           label: 'Revisaram Pedido',
           value: orderReviews,
-          percentage: (orderReviews / first) * 100,
+          percentage: (orderReviews / maxValue) * 100,
           color: FUNNEL_COLORS[3],
           benchmarkLevel: getBenchmarkLevel(cartToCheckout, 'cart_to_checkout'),
         },
         {
           label: 'Compraram',
           value: sales,
-          percentage: (sales / first) * 100,
+          percentage: (sales / maxValue) * 100,
           color: FUNNEL_COLORS[4],
           benchmarkLevel: getBenchmarkLevel(checkoutToSale, 'checkout_to_sale'),
         },

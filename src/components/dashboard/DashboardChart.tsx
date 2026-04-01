@@ -128,7 +128,16 @@ export function DashboardChart({
               width={60}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(v) => formatValue(v)}
+              tickFormatter={(v) => {
+                const n = Number(v);
+                if (activeTab === 'revenue') {
+                  if (n >= 1000) return `R$ ${(n / 1000).toFixed(0)}k`;
+                  return `R$ ${n}`;
+                }
+                if (activeTab === 'conversion') return `${n.toFixed(1)}%`;
+                if (n >= 1000) return `${(n / 1000).toFixed(0)}k`;
+                return String(n);
+              }}
             />
             <Tooltip
               content={

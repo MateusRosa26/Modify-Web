@@ -19,8 +19,8 @@ export function generateSegmentationInsights(data: SegmentationInsightData): Ins
       insights.push({
         id: 'at_risk_growing',
         type: 'critical',
-        title: 'Clientes de Alto Valor Saindo',
-        description: `O segmento "Em Risco" cresceu ${growth.toFixed(0)}%. Envie uma campanha de reengajamento com desconto para recuperar esses clientes.`,
+        title: 'Clientes Fiéis Estão Sumindo',
+        description: `Clientes que compravam frequentemente não voltam há mais de 3 meses. Crie um cupom especial de "sentimos sua falta" com 15-20% de desconto para recuperá-los.`,
         trigger: `Clientes em risco: ${data.atRiskCount} (+${growth.toFixed(0)}%)`,
         category: 'segmentation',
         action_url: '/vendedor/cupons',
@@ -37,8 +37,8 @@ export function generateSegmentationInsights(data: SegmentationInsightData): Ins
       insights.push({
         id: 'loyal_base_strong',
         type: 'positive',
-        title: 'Base de Clientes Saudável',
-        description: `${loyalPct.toFixed(0)}% dos seus clientes são recorrentes ou fiéis. Considere criar um programa de fidelidade.`,
+        title: 'Você Tem uma Base Fiel',
+        description: `${loyalPct.toFixed(0)}% dos seus clientes voltam para comprar de novo! Crie cupons exclusivos para clientes recorrentes e dê a eles acesso antecipado a lançamentos.`,
         trigger: `${data.loyalAndRecurringCount} clientes recorrentes/fiéis de ${data.totalCustomers} total`,
         category: 'segmentation',
         created_at: now,

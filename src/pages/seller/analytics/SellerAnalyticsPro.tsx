@@ -38,6 +38,7 @@ import { CustomerSegmentation } from '@components/dashboard/CustomerSegmentation
 import { StockAlertList } from '@components/dashboard/StockAlertList';
 import { CouponPerformance } from '@components/dashboard/CouponPerformance';
 import { PeakDaysChart } from '@components/dashboard/PeakDaysChart';
+import { useDemoData } from '@hooks/dashboard/use-demo-data';
 import s from './SellerAnalyticsPro.module.css';
 
 const PERIODS: { value: DashboardPeriod; label: string }[] = [
@@ -64,21 +65,38 @@ export function SellerAnalyticsPro() {
   const [chartTab, setChartTab] = useState<ChartTab>('revenue');
   const [compareEnabled, setCompareEnabled] = useState(false);
 
+  // Demo mode: ?demo in URL, ?demo&insights=all for all insight types
+  const searchParams = new URLSearchParams(window.location.search);
+  const isDemo = searchParams.has('demo');
+  const showAllInsights = searchParams.get('insights') === 'all';
+  const demo = useDemoData();
+
   // Lazy loading — track which sections have entered the viewport
   const [loadedSections, setLoadedSections] = useState(new Set<string>());
 
-  // Hooks — immediate sections
-  const kpis = useDashboardKpis(period);
-  const chart = useDashboardChart(period, chartTab, compareEnabled);
-  const funnel = useDashboardFunnel(period);
+  // Hooks — immediate sections (disabled in demo mode)
+  const kpisReal = useDashboardKpis(period);
+  const chartReal = useDashboardChart(period, chartTab, compareEnabled);
+  const funnelReal = useDashboardFunnel(period);
 
-  // Hooks — lazy sections (only fetch when section enters viewport)
-  const insights = useDashboardInsights(period);
-  const products = useDashboardProducts(period, loadedSections.has('produtos'));
-  const customers = useDashboardCustomers(period, loadedSections.has('clientes'));
-  const behavior = useDashboardBehavior(period, loadedSections.has('comportamento'));
-  const operations = useDashboardOperations(period, loadedSections.has('operacional'));
-  const coupons = useDashboardCoupons(period, loadedSections.has('cupons'));
+  // Hooks — lazy sections (disabled in demo mode)
+  const insightsReal = useDashboardInsights(period);
+  const productsReal = useDashboardProducts(period, !isDemo && loadedSections.has('produtos'));
+  const customersReal = useDashboardCustomers(period, !isDemo && loadedSections.has('clientes'));
+  const behaviorReal = useDashboardBehavior(period, !isDemo && loadedSections.has('comportamento'));
+  const operationsReal = useDashboardOperations(period, !isDemo && loadedSections.has('operacional'));
+  const couponsReal = useDashboardCoupons(period, !isDemo && loadedSections.has('cupons'));
+
+  // Use demo or real data
+  const kpis = isDemo ? demo.kpis : kpisReal;
+  const chart = isDemo ? demo.chart : chartReal;
+  const funnel = isDemo ? demo.funnel : funnelReal;
+  const insights = isDemo ? demo.insights : insightsReal;
+  const products = isDemo ? demo.products : productsReal;
+  const customers = isDemo ? demo.customers : customersReal;
+  const behavior = isDemo ? demo.behavior : behaviorReal;
+  const operations = isDemo ? demo.operations : operationsReal;
+  const coupons = isDemo ? demo.coupons : couponsReal;
 
   // Scroll spy — track which sections are visible, pick the topmost one
   const visibleSections = useRef(new Set<string>());
@@ -305,8 +323,8 @@ export function SellerAnalyticsPro() {
         {/* Insights */}
         <DashboardSection
           id="insights"
-          title="Insights da Semana"
-          subtitle="Recomendações baseadas nos seus dados"
+          title={showAllInsights ? 'Todos os Insights (24 tipos)' : 'Insights da Semana'}
+          subtitle={showAllInsights ? 'Preview de todos os tipos de insight disponíveis no sistema' : 'Recomendações baseadas nos seus dados'}
           isLoading={insights.isLoading}
           error={insights.isError}
           isEmpty={!insights.data?.length}
@@ -449,11 +467,6 @@ export function SellerAnalyticsPro() {
                   <span className={s.miniKpiLabel}>Cancelamentos</span>
                   <span className={s.miniKpiValue}>{operations.data.cancelCount}</span>
                   <span className={s.miniKpiSub}>{operations.data.cancelRate.toFixed(1)}% dos pedidos</span>
-                </div>
-                <div className={s.miniKpi}>
-                  <span className={s.miniKpiLabel}>Reembolsos</span>
-                  <span className={s.miniKpiValue}>{operations.data.refundCount}</span>
-                  <span className={s.miniKpiSub}>{operations.data.refundRate.toFixed(1)}% dos pedidos</span>
                 </div>
                 <div className={s.miniKpi}>
                   <span className={s.miniKpiLabel}>Produtos Ativos</span>

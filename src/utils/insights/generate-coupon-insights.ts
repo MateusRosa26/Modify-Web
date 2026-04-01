@@ -16,8 +16,8 @@ export function generateCouponInsights(coupons: CouponInsightData[]): Insight[] 
       insights.push({
         id: `coupon_low_roi_${coupon.code}`,
         type: 'alert',
-        title: `Cupom ${coupon.code} com Baixo Retorno`,
-        description: `Este cupom tem ROI de ${coupon.roi.toFixed(1)}x — o desconto está custando mais do que gera em receita. Considere revisar o valor ou desativá-lo.`,
+        title: `Cupom ${coupon.code} Não Está Compensando`,
+        description: `Este cupom tem ROI de ${coupon.roi.toFixed(1)}x — o desconto está custando mais do que gera em receita. Reduza o percentual, aumente o valor mínimo de compra ou desative.`,
         trigger: `ROI: ${coupon.roi.toFixed(1)}x`,
         category: 'coupon',
         action_url: '/vendedor/cupons',

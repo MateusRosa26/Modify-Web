@@ -28,7 +28,6 @@ export function PeakDaysChart({ peakDays }: PeakDaysChartProps) {
             key={day.day}
             className={styles.day}
             style={{ backgroundColor: interpolateColor(ratio) }}
-            title={`${day.day}: ${day.count.toLocaleString('pt-BR')} visitas`}
           >
             <span className={styles.dayLabel} style={{ color: isMax ? '#fff' : '#525252' }}>
               {day.day}

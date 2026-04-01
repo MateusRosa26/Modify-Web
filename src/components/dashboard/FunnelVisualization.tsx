@@ -1,5 +1,6 @@
 import type { FunnelStage, FunnelRate } from '@hooks/dashboard/use-dashboard-funnel';
 import { BENCHMARKS } from '@hooks/dashboard/constants';
+import { Tooltip } from './Tooltip';
 import styles from './FunnelVisualization.module.css';
 
 const STEP_TOOLTIPS: Record<string, string> = {
@@ -32,7 +33,9 @@ export function FunnelVisualization({ stages, rates }: FunnelVisualizationProps)
             <span className={styles.label}>
               {stage.label}
               {STEP_TOOLTIPS[stage.label] && (
-                <span className={styles.infoTip} title={STEP_TOOLTIPS[stage.label]}>?</span>
+                <Tooltip text={STEP_TOOLTIPS[stage.label]}>
+                  <span className={styles.infoTip}>?</span>
+                </Tooltip>
               )}
             </span>
             <div className={styles.barWrapper}>
@@ -60,10 +63,11 @@ export function FunnelVisualization({ stages, rates }: FunnelVisualizationProps)
             <div className={styles.rate}>
               <span className={styles.rateArrow}>↓</span>
               <span>{rates[i].label}</span>
-              <span
-                className={`${styles.benchmarkDot} ${styles[rates[i].benchmarkLevel]}`}
-                title={getBenchmarkTooltip(rates[i].benchmarkKey, rates[i].benchmarkLevel)}
-              />
+              <Tooltip text={getBenchmarkTooltip(rates[i].benchmarkKey, rates[i].benchmarkLevel)}>
+                <span
+                  className={`${styles.benchmarkDot} ${styles[rates[i].benchmarkLevel]}`}
+                />
+              </Tooltip>
             </div>
           )}
         </div>

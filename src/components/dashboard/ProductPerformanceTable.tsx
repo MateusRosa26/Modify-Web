@@ -284,33 +284,33 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
               </div>
             </div>
           )}
-        </div>
-      )}
 
-      {/* Size Bar Chart */}
-      {data.sizeData.length > 0 && (
-        <div className={styles.chartCard} style={{ marginTop: 16 }}>
-          <h3 className={styles.chartTitle}>Vendas por Tamanho</h3>
-          <ResponsiveContainer width="100%" height={Math.max(160, data.sizeData.length * 32)}>
-            <BarChart data={data.sizeData} layout="vertical">
-              <XAxis type="number" hide />
-              <YAxis
-                type="category"
-                dataKey="size"
-                width={30}
-                tick={{ fontSize: 12, fill: '#525252' }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Bar dataKey="count" fill="#e6a57e" radius={[0, 4, 4, 0]} barSize={20}>
-                <LabelList
-                  dataKey="count"
-                  position="right"
-                  style={{ fontSize: 12, fill: '#737373' }}
-                />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          {/* Size Bar Chart */}
+          {data.sizeData.length > 0 && (
+            <div className={styles.chartCard}>
+              <h3 className={styles.chartTitle}>Vendas por Tamanho</h3>
+              <ResponsiveContainer width="100%" height={Math.max(140, data.sizeData.length * 28)}>
+                <BarChart data={data.sizeData} layout="vertical">
+                  <XAxis type="number" hide />
+                  <YAxis
+                    type="category"
+                    dataKey="size"
+                    width={30}
+                    tick={{ fontSize: 12, fill: '#525252' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Bar dataKey="count" fill="#e6a57e" radius={[0, 4, 4, 0]} barSize={18}>
+                    <LabelList
+                      dataKey="count"
+                      position="right"
+                      style={{ fontSize: 12, fill: '#737373' }}
+                    />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
       )}
     </div>

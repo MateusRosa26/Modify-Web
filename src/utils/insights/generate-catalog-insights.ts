@@ -24,8 +24,8 @@ export function generateCatalogInsights(
     insights.push({
       id: 'low_quality_coverage',
       type: 'alert',
-      title: 'Sistema de Qualidade Incompleto',
-      description: 'Mais da metade dos seus produtos não tem o Sistema de Qualidade preenchido. Complete as especificações para ganhar selos que aumentam a confiança do cliente.',
+      title: 'Selos de Qualidade Aumentam Vendas',
+      description: 'Mais da metade dos seus produtos não têm especificações de qualidade. Produtos com selo vendem mais — o cliente confia quando vê detalhes sobre tecido, acabamento, performance e confecção.',
       trigger: `${qualityPercentage.toFixed(1)}% dos produtos sem Sistema de Qualidade`,
       category: 'catalog',
       metadata: {
@@ -43,8 +43,8 @@ export function generateCatalogInsights(
     insights.push({
       id: 'missing_size_guide',
       type: 'alert',
-      title: 'Guia de Medidas Personalizado',
-      description: 'Você ainda não criou um guia de medidas personalizado para sua marca. Medidas precisas reduzem dúvidas e aumentam a chance de compra.',
+      title: 'Tabela de Medidas Reduz Dúvidas',
+      description: 'Sem guia de medidas, o cliente fica inseguro sobre o tamanho e desiste da compra. Marcas com tabela personalizada têm menos abandono de carrinho e menos trocas.',
       trigger: 'Vendedor sem guia de medidas personalizado',
       category: 'catalog',
       metadata: {
@@ -65,8 +65,8 @@ export function generateCatalogInsights(
     insights.push({
       id: 'low_stock_high_views',
       type: 'critical',
-      title: 'Produtos Populares com Estoque Baixo',
-      description: 'Você tem produtos populares com estoque baixo. Considere repor o estoque para não perder vendas.',
+      title: 'Estoque Crítico em Produtos Populares',
+      description: `${productNames} estão com estoque baixo e são dos mais procurados. Cada dia sem estoque é venda perdida — reponha o quanto antes.`,
       trigger: `${catalogData.lowStockHighViews.length} produto(s) popular(es) com estoque ≤ 3 unidades`,
       category: 'catalog',
       action_url: '/vendedor/estoque',
@@ -80,17 +80,17 @@ export function generateCatalogInsights(
   }
 
 
-  // Insight: Nenhum produto novo nos últimos 30 dias
+  // Insight: Nenhum produto novo nos últimos 90 dias (slow fashion)
   if (catalogData.newestProductDate) {
     const daysSinceNew = Math.floor(
       (Date.now() - new Date(catalogData.newestProductDate).getTime()) / (1000 * 60 * 60 * 24)
     );
-    if (daysSinceNew > 30) {
+    if (daysSinceNew > 90) {
       insights.push({
         id: 'no_new_products_30d',
         type: 'alert',
-        title: 'Catálogo Sem Novidades',
-        description: `Nenhum produto novo há ${daysSinceNew} dias. Adicionar novidades mantém sua loja relevante e atrai clientes de volta.`,
+        title: 'Seu Catálogo Precisa de Novidades',
+        description: `Há ${daysSinceNew} dias sem produtos novos. Clientes de moda buscam novidades constantemente. Adicionar peças novas mantém sua loja relevante e atrai quem já visitou antes.`,
         trigger: `Último produto cadastrado há ${daysSinceNew} dias`,
         category: 'catalog',
         action_url: '/vendedor/produtos/novo',

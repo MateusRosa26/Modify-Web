@@ -34,8 +34,8 @@ export function generateTemporalInsights(
       ? Infinity // Crescimento infinito (primeira vez com dados)
       : 0; // Sem dados em ambos os períodos
   
-  // Insight: Visitas caiu >40% (Crítico) - Só gerar se período anterior tinha dados
-  if (previous_period.store_views > 0 && visitChange < -40) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && previous_period.store_views > 0 && visitChange < -40) {
     insights.push({
       id: 'drop_visits',
       type: 'critical',
@@ -53,10 +53,9 @@ export function generateTemporalInsights(
     });
   }
   
-  // Insight: Produtos visualizados caiu >30% com visitas estáveis
-  // Só gerar se período anterior tinha dados
+  // DEFERRED: precisa de mais volume de tráfego
   const visitsStable = visitChange >= -15 && visitChange <= 15 && visitChange !== Infinity;
-  if (previous_period.product_views > 0 && productViewsChange < -30 && visitsStable) {
+  if (false && previous_period.product_views > 0 && productViewsChange < -30 && visitsStable) {
     insights.push({
       id: 'drop_product_views_stable_visits',
       type: 'alert',
@@ -78,9 +77,8 @@ export function generateTemporalInsights(
     });
   }
   
-  // Insight: Vendas caiu >50% com tráfego estável
-  // Só gerar se período anterior tinha dados
-  if (previous_period.sales_count > 0 && salesChange < -50 && visitsStable) {
+  // DEFERRED: precisa de mais volume de tráfego
+  if (false && previous_period.sales_count > 0 && salesChange < -50 && visitsStable) {
     insights.push({
       id: 'drop_sales_stable_traffic',
       type: 'critical',
@@ -108,9 +106,9 @@ export function generateTemporalInsights(
     insights.push({
       id: 'growth_visits',
       type: 'positive',
-      title: visitChange === Infinity ? 'Primeiras Visitas!' : 'Visitas Dobraram!',
+      title: visitChange === Infinity ? 'Bem-vinda à Modify!' : 'Visitas Dobraram!',
       description: visitChange === Infinity
-        ? 'Suas primeiras visitas! Aproveite o momento para garantir que seu catálogo está completo, com fotos de qualidade e Sistema de Qualidade preenchido.'
+        ? 'Suas primeiras visitas chegaram! Garanta uma boa primeira impressão: verifique se as fotos estão em alta qualidade, os preços corretos e o guia de medidas preenchido.'
         : 'Suas visitas dobraram! Aproveite o momento para garantir que seu catálogo está completo, com fotos de qualidade e Sistema de Qualidade preenchido.',
       trigger: visitChange === Infinity
         ? 'Primeiras visitas registradas'
@@ -131,9 +129,9 @@ export function generateTemporalInsights(
     insights.push({
       id: 'growth_sales',
       type: 'positive',
-      title: salesChange === Infinity ? 'Primeiras Vendas!' : 'Crescimento Expressivo nas Vendas',
+      title: salesChange === Infinity ? 'Primeira Venda Realizada!' : 'Crescimento Expressivo nas Vendas',
       description: salesChange === Infinity
-        ? 'Suas primeiras vendas! Fique atento ao estoque dos produtos mais vendidos e ao tempo de resposta das mensagens dos clientes.'
+        ? 'Parabéns pela primeira venda! Envie rápido, embale com carinho e fique atenta aos pedidos. Uma boa experiência faz o cliente voltar e recomendar sua marca.'
         : 'Crescimento expressivo nas vendas. Fique atento ao estoque dos produtos mais vendidos e ao tempo de resposta das mensagens dos clientes.',
       trigger: salesChange === Infinity
         ? 'Primeiras vendas registradas'
