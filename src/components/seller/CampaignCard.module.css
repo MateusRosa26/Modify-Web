@@ -1,0 +1,251 @@
+.card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e5e5e5;
+  padding: 20px;
+  transition: box-shadow 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+}
+
+.expired {
+  opacity: 0.6;
+}
+
+/* Header row */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.prefix {
+  font-weight: 700;
+  font-size: 16px;
+  color: #171717;
+  flex-shrink: 0;
+}
+
+.discount {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6a57e;
+  flex-shrink: 0;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.statusPending {
+  color: #a3a3a3;
+  background: #f5f5f5;
+}
+
+.statusDispatching {
+  color: #e6a57e;
+  background: #fdf3eb;
+}
+
+.statusCompleted {
+  color: #16a34a;
+  background: #f0fdf4;
+}
+
+.statusFailed {
+  color: #c2410c;
+  background: #fff7ed;
+}
+
+.expandBtn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #737373;
+  border-radius: 6px;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.expandBtn:hover {
+  background: #f5f5f5;
+  color: #171717;
+}
+
+/* Segment badges row */
+.segRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.segBadge {
+  font-size: 11px;
+  font-weight: 500;
+  color: #737373;
+  background: #faf5f0;
+  border: 1px solid #f0e8df;
+  border-radius: 20px;
+  padding: 2px 8px;
+  text-transform: capitalize;
+}
+
+/* Metrics row */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #f5f5f5;
+}
+
+.metricItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metricLabel {
+  font-size: 11px;
+  color: #a3a3a3;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.metricValue {
+  font-size: 15px;
+  font-weight: 600;
+  color: #171717;
+}
+
+/* Expanded section */
+.expandedSection {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.codesTitle {
+  font-size: 12px;
+  font-weight: 600;
+  color: #737373;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 10px 0;
+}
+
+.loadingText {
+  font-size: 13px;
+  color: #a3a3a3;
+  margin: 0;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.codeTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.codeTable th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a3a3a3;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 8px 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.codeTable td {
+  padding: 7px 8px 7px 0;
+  border-bottom: 1px solid #f9f9f9;
+  color: #404040;
+  vertical-align: middle;
+}
+
+.codeTable tr:last-child td {
+  border-bottom: none;
+}
+
+.codeCell {
+  font-family: monospace;
+  font-size: 12px;
+  color: #171717;
+  font-weight: 600;
+}
+
+.dateCell {
+  white-space: nowrap;
+  color: #a3a3a3;
+}
+
+.emptyCell {
+  text-align: center;
+  color: #a3a3a3;
+  padding: 16px 0 !important;
+}
+
+/* Code status badges */
+.codeStatus {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+.codeStatus_sent {
+  color: #e6a57e;
+  background: #fdf3eb;
+}
+
+.codeStatus_used {
+  color: #16a34a;
+  background: #f0fdf4;
+}
+
+.codeStatus_expired {
+  color: #a3a3a3;
+  background: #f5f5f5;
+}
+
+.codeStatus_pending {
+  color: #737373;
+  background: #f5f5f5;
+}
+
+@media (max-width: 480px) {
+  .metrics {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .metricValue {
+    font-size: 13px;
+  }
+}
