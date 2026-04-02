@@ -80,3 +80,32 @@
     border-top: 1px solid #f3f4f6;
   }
 }
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .code {
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+
+  .infoMain {
+    font-size: 12px;
+  }
+
+  .stats {
+    font-size: 11px;
+  }
+
+  .roi {
+    font-size: 11px;
+  }
+
+  .perfValue {
+    font-size: 14px;
+  }
+}
