@@ -216,8 +216,8 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
                         data={categoryPieData}
                         cx="50%"
                         cy="50%"
-                        innerRadius="28%"
-                        outerRadius="48%"
+                        innerRadius="38%"
+                        outerRadius="70%"
                         paddingAngle={2}
                         dataKey="value"
                       >
@@ -228,10 +228,6 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
                       <Tooltip formatter={(v) => categoryMetric === 'revenue' ? formatCurrency(Number(v)) : Number(v).toLocaleString('pt-BR')} />
                     </PieChart>
                   </ResponsiveContainer>
-                  <div className={styles.donutCenter}>
-                    <span className={styles.donutNumber}>{categoryPieData.length}</span>
-                    <span className={styles.donutLabel}>categorias</span>
-                  </div>
                 </div>
                 <div className={styles.legend}>
                   {categoryPieData.map((entry) => (
@@ -258,8 +254,8 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
                         data={data.colorData}
                         cx="50%"
                         cy="50%"
-                        innerRadius="28%"
-                        outerRadius="48%"
+                        innerRadius="38%"
+                        outerRadius="70%"
                         paddingAngle={2}
                         dataKey="value"
                       >
@@ -270,10 +266,6 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
                       <Tooltip />
                     </PieChart>
                   </ResponsiveContainer>
-                  <div className={styles.donutCenter}>
-                    <span className={styles.donutNumber}>{data.colorData.length}</span>
-                    <span className={styles.donutLabel}>cores</span>
-                  </div>
                 </div>
                 <div className={styles.legend}>
                   {data.colorData.map((entry) => (
