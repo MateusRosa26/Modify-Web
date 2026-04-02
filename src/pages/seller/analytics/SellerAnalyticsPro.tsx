@@ -44,6 +44,8 @@ import { StockAlertList } from '@components/dashboard/StockAlertList';
 import { CouponPerformance } from '@components/dashboard/CouponPerformance';
 import { PeakDaysChart } from '@components/dashboard/PeakDaysChart';
 import { useDemoData } from '@hooks/dashboard/use-demo-data';
+import { OnboardingChecklist } from '@components/dashboard/OnboardingChecklist';
+import { useSellerId } from '@hooks/dashboard/use-seller-id';
 import s from './SellerAnalyticsPro.module.css';
 
 const PERIODS: { value: DashboardPeriod; label: string }[] = [
@@ -234,6 +236,11 @@ export function SellerAnalyticsPro() {
 
   const kpiData = kpis.data;
 
+  const { slug, hasProducts } = useSellerId();
+  const hasSales = (kpiData?.sales ?? 0) > 0;
+  const showOnboarding = !isDemo && hasProducts !== null && (!hasProducts || !hasSales);
+  const storeUrl = slug ? `https://www.modifybr.com.br/loja/${slug}` : '';
+
   return (
     <div className={s.page}>
       {/* Header */}
@@ -283,6 +290,14 @@ export function SellerAnalyticsPro() {
 
       {/* Dashboard Body */}
       <div className={s.body}>
+        {showOnboarding && (
+          <OnboardingChecklist
+            hasProducts={hasProducts ?? false}
+            storeUrl={storeUrl}
+            hasSales={hasSales}
+          />
+        )}
+
         {/* Visão Geral */}
         <DashboardSection
           id="visao-geral"
