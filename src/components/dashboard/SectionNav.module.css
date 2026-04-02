@@ -44,4 +44,17 @@
     top: 0;
     z-index: 40;
   }
+
+  .link {
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .link {
+    padding: 10px 10px;
+    font-size: 11px;
+  }
 }

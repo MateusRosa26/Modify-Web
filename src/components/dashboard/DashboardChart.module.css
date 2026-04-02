@@ -98,3 +98,23 @@
     padding: 16px;
   }
 }
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .card {
+    padding: 12px;
+  }
+
+  .tabs {
+    margin-bottom: 16px;
+  }
+
+  .tab {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .compareToggle {
+    font-size: 11px;
+  }
+}
