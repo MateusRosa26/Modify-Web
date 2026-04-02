@@ -145,7 +145,7 @@ export function CustomerSegmentation({ data, onCampaignAction }: CustomerSegment
             </Tooltip>
           </div>
           <span className={styles.miniKpiValue}>{churnRate.toFixed(1).replace('.', ',')}%</span>
-          <span className={styles.miniKpiSub}>em risco ou dormentes</span>
+          <span className={styles.miniKpiSub}>clientes inativos</span>
         </div>
         <div className={styles.miniKpi}>
           <div className={styles.miniKpiLabelRow}>

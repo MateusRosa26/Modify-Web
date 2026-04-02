@@ -47,7 +47,6 @@
 
 .barActive {
   background: #86c7a0;
-  border-radius: 6px 0 0 6px;
 }
 
 .barAttention {
@@ -56,6 +55,13 @@
 
 .barRisk {
   background: #d4897a;
+}
+
+.bar > div:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.bar > div:last-child {
   border-radius: 0 6px 6px 0;
 }
 

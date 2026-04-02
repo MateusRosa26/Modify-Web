@@ -159,22 +159,20 @@ export function useDashboardCustomers(period: DashboardPeriod, enabled = true) {
       const abandoned = Math.max(0, uniqueCarts - periodSales);
       const cartAbandonment = uniqueCarts > 0 ? (abandoned / uniqueCarts) * 100 : 0;
 
-      // Build health groups with revenue
-      const customerEntries = Object.values(customers);
+      // Build revenue per segment in a single pass
+      const segmentRevenue: Record<string, number> = {};
+      Object.values(customers).forEach((data) => {
+        const daysSince = Math.floor((today.getTime() - data.lastPurchase.getTime()) / (1000 * 60 * 60 * 24));
+        const { key } = classifyCustomer(daysSince, data.count);
+        segmentRevenue[key] = (segmentRevenue[key] || 0) + data.totalRevenue;
+      });
+
+      // Build health groups
       const healthGroups: HealthGroupData[] = Object.entries(HEALTH_GROUPS).map(
         ([groupKey, groupInfo]) => {
           const groupSegments = segments.filter((s) => groupInfo.segments.includes(s.key));
           const groupCustomerCount = groupSegments.reduce((sum, s) => sum + s.count, 0);
-
-          // Sum revenue of customers whose segment key is in this group
-          let groupRevenue = 0;
-          customerEntries.forEach((data) => {
-            const daysSince = Math.floor((today.getTime() - data.lastPurchase.getTime()) / (1000 * 60 * 60 * 24));
-            const { key } = classifyCustomer(daysSince, data.count);
-            if (groupInfo.segments.includes(key)) {
-              groupRevenue += data.totalRevenue;
-            }
-          });
+          const groupRevenue = groupInfo.segments.reduce((sum, key) => sum + (segmentRevenue[key] || 0), 0);
 
           return {
             key: groupKey,
