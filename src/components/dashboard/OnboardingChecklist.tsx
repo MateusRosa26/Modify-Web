@@ -1,4 +1,5 @@
-import { FiCheckCircle, FiCircle, FiPackage, FiShare2, FiShoppingBag, FiArrowRight } from 'react-icons/fi';
+import { useState } from 'react';
+import { FiCheckCircle, FiCircle, FiPackage, FiShare2, FiShoppingBag, FiArrowRight, FiCheck } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import styles from './OnboardingChecklist.module.css';
 
@@ -9,6 +10,15 @@ interface OnboardingChecklistProps {
 }
 
 export function OnboardingChecklist({ hasProducts, storeUrl, hasSales }: OnboardingChecklistProps) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(storeUrl).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
   const steps = [
     {
       id: 'products',
@@ -24,7 +34,7 @@ export function OnboardingChecklist({ hasProducts, storeUrl, hasSales }: Onboard
       description: 'Divulgue o link da sua loja nas redes sociais para atrair visitantes',
       done: false,
       icon: <FiShare2 />,
-      action: { onClick: () => copyStoreLink(storeUrl), label: 'Copiar link da loja' },
+      action: { onClick: handleCopyLink, label: copied ? 'Link copiado!' : 'Copiar link da loja' },
     },
     {
       id: 'sales',
@@ -75,7 +85,7 @@ export function OnboardingChecklist({ hasProducts, storeUrl, hasSales }: Onboard
                       className={styles.stepAction}
                       onClick={step.action.onClick}
                     >
-                      {step.action.label} <FiArrowRight size={14} />
+                      {step.action.label} {copied ? <FiCheck size={14} /> : <FiArrowRight size={14} />}
                     </button>
                   ) : null
                 )}
@@ -92,14 +102,4 @@ export function OnboardingChecklist({ hasProducts, storeUrl, hasSales }: Onboard
       </div>
     </div>
   );
-}
-
-function copyStoreLink(url: string) {
-  navigator.clipboard.writeText(url).then(() => {
-    const el = document.querySelector('[data-copy-feedback]');
-    if (el) {
-      el.textContent = 'Link copiado!';
-      setTimeout(() => { el.textContent = 'Copiar link da loja'; }, 2000);
-    }
-  });
 }
