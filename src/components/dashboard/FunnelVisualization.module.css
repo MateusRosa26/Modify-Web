@@ -10,6 +10,11 @@
   align-items: center;
   gap: 16px;
   margin-bottom: 4px;
+  transition: background 0.2s;
+}
+
+.step:hover {
+  background: #fafafa;
 }
 
 .label {
