@@ -16,35 +16,52 @@ function formatDiscountLabel(type: string, value: number): string {
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return 'Sem validade';
   const d = new Date(dateStr);
-  return `Até ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+}
+
+function formatUsage(current: number, limit: number | null): string {
+  if (limit === null) return `${current} usos`;
+  return `${current}/${limit}`;
 }
 
 export function CouponPerformance({ coupons }: CouponPerformanceProps) {
-  if (coupons.length === 0) {
-    return null;
-  }
+  if (coupons.length === 0) return null;
 
   return (
-    <div>
+    <div className={styles.list}>
       {coupons.map((coupon) => (
         <div key={coupon.id} className={styles.card}>
-          <div className={styles.codeWrapper}>
+          <div className={styles.cardHeader}>
             <span className={styles.code}>{coupon.code}</span>
-          </div>
-          <div className={styles.info}>
-            <div className={styles.infoMain}>
+            <span className={styles.discount}>
               {formatDiscountLabel(coupon.discountType, coupon.discountValue)}
+            </span>
+          </div>
+          <div className={styles.metrics}>
+            <div className={styles.metric}>
+              <span className={styles.metricValue}>{formatCurrency(coupon.revenue)}</span>
+              <span className={styles.metricLabel}>Receita gerada</span>
             </div>
-            <div className={styles.stats}>
-              {formatDate(coupon.validUntil)} | {coupon.currentUses}/{coupon.usageLimit ?? '∞'} usos
+            <div className={styles.metric}>
+              <span className={styles.metricValue}>{coupon.roi.toFixed(1)}x</span>
+              <span className={styles.metricLabel}>ROI</span>
             </div>
-            <div className={styles.roi}>
-              Desconto dado: {formatCurrency(coupon.totalDiscount)} | ROI: {coupon.roi.toFixed(1)}x | Ticket médio: {formatCurrency(coupon.avgTicket)}
+            <div className={styles.metric}>
+              <span className={styles.metricValue}>{formatCurrency(coupon.avgTicket)}</span>
+              <span className={styles.metricLabel}>Ticket médio</span>
+            </div>
+            <div className={styles.metric}>
+              <span className={styles.metricValue}>{formatUsage(coupon.currentUses, coupon.usageLimit)}</span>
+              <span className={styles.metricLabel}>Usos</span>
             </div>
           </div>
-          <div className={styles.perf}>
-            <span className={styles.perfValue}>{formatCurrency(coupon.revenue)}</span>
-            <span className={styles.perfLabel}>receita</span>
+          <div className={styles.cardFooter}>
+            <span className={styles.footerItem}>
+              Desconto dado: {formatCurrency(coupon.totalDiscount)}
+            </span>
+            <span className={styles.footerItem}>
+              Validade: {formatDate(coupon.validUntil)}
+            </span>
           </div>
         </div>
       ))}

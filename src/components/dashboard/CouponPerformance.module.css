@@ -1,12 +1,14 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .card {
   background: #fff;
   border-radius: 10px;
   padding: 16px;
   border: 1px solid #e5e7eb;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 10px;
   transition: all 0.2s;
 }
 
@@ -14,8 +16,12 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-.codeWrapper {
-  flex-shrink: 0;
+/* Card header: code + discount label */
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .code {
@@ -30,59 +36,63 @@
   white-space: nowrap;
 }
 
-.info {
-  flex: 1;
-}
-
-.infoMain {
+.discount {
   font-size: 13px;
   font-weight: 500;
-  color: #171717;
-}
-
-.stats {
-  font-size: 12px;
-  color: #737373;
-  margin-top: 2px;
-}
-
-.roi {
-  font-size: 12px;
   color: #525252;
-  margin-top: 4px;
 }
 
-.perf {
-  margin-left: auto;
-  text-align: right;
-  flex-shrink: 0;
+/* Metrics grid */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.perfValue {
-  font-size: 16px;
+.metric {
+  text-align: center;
+  padding: 10px 4px;
+  background: #fafafa;
+  border-radius: 8px;
+}
+
+.metricValue {
+  font-size: 15px;
   font-weight: 700;
   color: #171717;
   display: block;
 }
 
-.perfLabel {
+.metricLabel {
   font-size: 11px;
   color: #a3a3a3;
+  display: block;
+  margin-top: 2px;
 }
 
-/* Mobile */
+/* Card footer: secondary info */
+.cardFooter {
+  display: flex;
+  gap: 16px;
+  padding-top: 10px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.footerItem {
+  font-size: 12px;
+  color: #737373;
+}
+
+/* Tablet */
 @media (max-width: 768px) {
-  .card {
-    flex-wrap: wrap;
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .perf {
-    margin-left: 0;
-    width: 100%;
-    text-align: left;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid #f3f4f6;
+  .cardFooter {
+    flex-direction: column;
+    gap: 4px;
   }
 }
 
@@ -90,7 +100,6 @@
 @media (max-width: 480px) {
   .card {
     padding: 12px;
-    gap: 10px;
   }
 
   .code {
@@ -98,19 +107,19 @@
     padding: 3px 8px;
   }
 
-  .infoMain {
+  .discount {
     font-size: 12px;
   }
 
-  .stats {
-    font-size: 11px;
-  }
-
-  .roi {
-    font-size: 11px;
-  }
-
-  .perfValue {
+  .metricValue {
     font-size: 14px;
+  }
+
+  .metricLabel {
+    font-size: 10px;
+  }
+
+  .footerItem {
+    font-size: 11px;
   }
 }
