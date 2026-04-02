@@ -1,107 +1,229 @@
-/* Segment Grid */
-.segmentGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.segmentCard {
+/* Health Bar */
+.healthBar {
   background: #fff;
-  border-radius: 10px;
-  padding: 16px;
   border: 1px solid #e5e7eb;
-  border-left: 3px solid;
-  transition: all 0.2s;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
 }
 
-.segmentCard:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-.segmentHeader {
+.healthBarHeader {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2px;
+  margin-bottom: 10px;
 }
 
-.segmentName {
+.healthBarTitle {
   font-size: 13px;
   font-weight: 600;
   color: #171717;
 }
 
+.healthBarTotal {
+  font-size: 12px;
+  color: #a3a3a3;
+}
+
+.bar {
+  display: flex;
+  height: 28px;
+  border-radius: 6px;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.bar > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bar > div > span {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.barActive {
+  background: #86c7a0;
+  border-radius: 6px 0 0 6px;
+}
+
+.barAttention {
+  background: #e2b97e;
+}
+
+.barRisk {
+  background: #d4897a;
+  border-radius: 0 6px 6px 0;
+}
+
+.bar > div:first-child:last-child {
+  border-radius: 6px;
+}
+
+.healthLegend {
+  display: flex;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.healthLegend > span {
+  font-size: 10px;
+  color: #a3a3a3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legendDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 16px 0;
+}
+
+/* Groups */
+.group {
+  margin-bottom: 8px;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.groupAccent {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.groupLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #404040;
+}
+
+.groupMeta {
+  font-size: 11px;
+  color: #a3a3a3;
+}
+
+/* Segment Grid */
+.segmentGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.segmentCard {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.2s;
+}
+
+.segmentCard:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.segmentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.segmentName {
+  font-size: 12px;
+  font-weight: 600;
+  color: #404040;
+}
+
 .segmentCount {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   color: #171717;
 }
 
-.segmentPct {
-  font-size: 12px;
-  font-weight: 500;
-  color: #737373;
-  margin-bottom: 8px;
-}
-
-.segmentJustification {
-  font-size: 12px;
-  font-weight: 400;
-  color: #737373;
+.segmentDesc {
+  font-size: 11px;
+  color: #a3a3a3;
+  margin: 0 0 10px;
   line-height: 1.5;
-  margin: 0 0 8px;
+  flex: 1;
 }
 
-.segmentAction {
-  font-size: 12px;
+.segmentCta {
+  font-size: 11px;
   font-weight: 600;
   color: #C28358;
-  cursor: pointer;
-}
-
-.segmentActionBtn {
-  font-size: 12px;
-  font-weight: 600;
-  color: #C28358;
-  cursor: pointer;
   background: none;
   border: none;
   padding: 0;
   text-align: left;
+  cursor: pointer;
   transition: color 0.15s;
 }
 
-.segmentActionBtn:hover {
+.segmentCta:hover {
   color: #e6a57e;
 }
 
-/* Bottom Row */
-.bottomRow {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.segmentCtaText {
+  font-size: 11px;
+  font-weight: 600;
+  color: #C28358;
 }
 
 /* Mini KPIs */
 .miniKpis {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
+  gap: 10px;
+  margin-top: 24px;
 }
 
 .miniKpi {
   background: #fff;
-  border-radius: 10px;
-  padding: 16px;
   border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.miniKpiLabelRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .miniKpiLabel {
-  font-size: 11px;
+  font-size: 10px;
   color: #a3a3a3;
   font-weight: 500;
-  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.infoIcon {
+  color: #d4d4d4;
+  cursor: help;
+  flex-shrink: 0;
 }
 
 .miniKpiValue {
@@ -113,77 +235,8 @@
 }
 
 .miniKpiSub {
-  font-size: 11px;
-  color: #737373;
-  display: block;
-}
-
-/* Pie Card */
-.pieCard {
-  background: #fff;
-  border-radius: 10px;
-  padding: 16px;
-  border: 1px solid #e5e7eb;
-}
-
-.pieTitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: #171717;
-  margin: 0 0 12px;
-}
-
-.pieLayout {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-/* Legend */
-.legend {
-  flex: 1;
-}
-
-.legendItem {
-  font-size: 12px;
-  color: #525252;
-  line-height: 2;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legendDot {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-/* Donut Center */
-.donutWrapper {
-  position: relative;
-  width: 130px;
-  height: 130px;
-  flex-shrink: 0;
-}
-.donutCenter {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  pointer-events: none;
-}
-.donutNumber {
-  font-size: 16px;
-  font-weight: 700;
-  color: #171717;
-  display: block;
-}
-.donutLabel {
   font-size: 10px;
-  color: #a3a3a3;
+  color: #b0b0b0;
   display: block;
 }
 
@@ -208,7 +261,6 @@
   }
 }
 
-/* Small mobile */
 @media (max-width: 480px) {
   .segmentCount {
     font-size: 16px;
@@ -222,12 +274,11 @@
     padding: 12px;
   }
 
-  .donutWrapper {
-    width: 100px;
-    height: 100px;
+  .healthBar {
+    padding: 14px 16px;
   }
 
-  .pieTitle {
-    font-size: 13px;
+  .bar {
+    height: 24px;
   }
 }
