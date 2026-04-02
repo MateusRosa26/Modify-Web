@@ -38,6 +38,12 @@
   font-weight: 600;
 }
 
+.link:focus-visible {
+  outline: 2px solid #E6A57E;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
 @media (max-width: 768px) {
   .nav {
     padding: 0 16px;

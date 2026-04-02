@@ -34,6 +34,12 @@
   font-weight: 600;
 }
 
+.tab:focus-visible {
+  outline: 2px solid #E6A57E;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
 .chartArea {
   margin: 0 -8px;
 }

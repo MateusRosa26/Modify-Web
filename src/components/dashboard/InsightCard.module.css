@@ -105,6 +105,16 @@
   color: #525252;
 }
 
+.action:focus-visible {
+  outline: 2px solid #E6A57E;
+  outline-offset: 2px;
+}
+
+.resolveBtn:focus-visible {
+  outline: 2px solid #E6A57E;
+  outline-offset: 2px;
+}
+
 /* Tablet */
 @media (max-width: 768px) {
   .card {

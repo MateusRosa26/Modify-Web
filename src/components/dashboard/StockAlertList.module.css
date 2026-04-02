@@ -63,6 +63,11 @@
   color: #a67245;
 }
 
+.action:focus-visible {
+  outline: 2px solid #E6A57E;
+  outline-offset: 2px;
+}
+
 /* Mobile */
 @media (max-width: 768px) {
   .alert {
