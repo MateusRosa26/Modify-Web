@@ -7,6 +7,9 @@ import {
   type FrequencyLevel,
   SUCCESS_STATUSES,
   SEGMENT_MAP,
+  LOYALTY_THRESHOLD,
+  HEALTH_GROUPS,
+  classifyCustomer,
   getDateRange,
 } from './constants';
 
@@ -20,7 +23,17 @@ export interface CustomerSegment {
   suggestedAction: string;
 }
 
+export interface HealthGroupData {
+  key: string;
+  label: string;
+  color: string;
+  segments: CustomerSegment[];
+  customerCount: number;
+  revenue: number;
+}
+
 export interface DashboardCustomers {
+  healthGroups: HealthGroupData[];
   segments: CustomerSegment[];
   totalCustomers: number;
   uniqueCustomersPeriod: number;
@@ -95,9 +108,7 @@ export function useDashboardCustomers(period: DashboardPeriod, enabled = true) {
 
       Object.values(customers).forEach((data) => {
         const daysSince = Math.floor((today.getTime() - data.lastPurchase.getTime()) / (1000 * 60 * 60 * 24));
-        const recency: RecencyLevel = daysSince <= 90 ? 'recent' : daysSince <= 180 ? 'distant' : 'very_distant';
-        const frequency: FrequencyLevel = data.count === 1 ? 'new' : data.count <= 3 ? 'recurring' : 'loyal';
-        const key = `${recency}_${frequency}`;
+        const { key } = classifyCustomer(daysSince, data.count);
         segmentCounts[key] = (segmentCounts[key] || 0) + 1;
       });
 
@@ -133,10 +144,10 @@ export function useDashboardCustomers(period: DashboardPeriod, enabled = true) {
       const repeatCustomers = Object.values(customers).filter((c) => c.count >= 2).length;
       const repeatRate = totalCustomers > 0 ? (repeatCustomers / totalCustomers) * 100 : 0;
 
-      // Loyal revenue: revenue from customers with 4+ orders
+      // Loyal revenue: revenue from customers with LOYALTY_THRESHOLD+ orders
       const totalRevenue = Object.values(customers).reduce((sum, c) => sum + c.totalRevenue, 0);
       const loyalRevenue = Object.values(customers)
-        .filter((c) => c.count >= 4)
+        .filter((c) => c.count >= LOYALTY_THRESHOLD)
         .reduce((sum, c) => sum + c.totalRevenue, 0);
       const loyalRevenuePercentage = totalRevenue > 0 ? (loyalRevenue / totalRevenue) * 100 : 0;
 
@@ -148,14 +159,42 @@ export function useDashboardCustomers(period: DashboardPeriod, enabled = true) {
       const abandoned = Math.max(0, uniqueCarts - periodSales);
       const cartAbandonment = uniqueCarts > 0 ? (abandoned / uniqueCarts) * 100 : 0;
 
-      // Churn: simplified — customers in "distant" or "very_distant" who were previously "recent"
-      // Without previous period segmentation data, approximate as % in at-risk segments
-      const atRiskCount = (segmentCounts['distant_loyal'] || 0) +
-        (segmentCounts['very_distant_loyal'] || 0) +
-        (segmentCounts['very_distant_recurring'] || 0);
-      const churnRate = totalCustomers > 0 ? (atRiskCount / totalCustomers) * 100 : 0;
+      // Build health groups with revenue
+      const customerEntries = Object.values(customers);
+      const healthGroups: HealthGroupData[] = Object.entries(HEALTH_GROUPS).map(
+        ([groupKey, groupInfo]) => {
+          const groupSegments = segments.filter((s) => groupInfo.segments.includes(s.key));
+          const groupCustomerCount = groupSegments.reduce((sum, s) => sum + s.count, 0);
+
+          // Sum revenue of customers whose segment key is in this group
+          let groupRevenue = 0;
+          customerEntries.forEach((data) => {
+            const daysSince = Math.floor((today.getTime() - data.lastPurchase.getTime()) / (1000 * 60 * 60 * 24));
+            const { key } = classifyCustomer(daysSince, data.count);
+            if (groupInfo.segments.includes(key)) {
+              groupRevenue += data.totalRevenue;
+            }
+          });
+
+          return {
+            key: groupKey,
+            label: groupInfo.label,
+            color: groupInfo.color,
+            segments: groupSegments,
+            customerCount: groupCustomerCount,
+            revenue: groupRevenue,
+          };
+        }
+      );
+
+      // Churn: % of customers NOT in active group
+      const activeCount = healthGroups.find((g) => g.key === 'active')?.customerCount ?? 0;
+      const churnRate = totalCustomers > 0
+        ? ((totalCustomers - activeCount) / totalCustomers) * 100
+        : 0;
 
       return {
+        healthGroups,
         segments,
         totalCustomers,
         uniqueCustomersPeriod,
