@@ -97,6 +97,56 @@
   margin-top: 24px;
 }
 
+/* Freshness indicator */
+.freshness {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.freshnessText {
+  font-size: 12px;
+  color: #a3a3a3;
+  white-space: nowrap;
+}
+
+.refreshBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #737373;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.refreshBtn:hover {
+  background: #f3f4f6;
+  color: #171717;
+}
+
+.refreshBtn:focus-visible {
+  outline: 2px solid #E6A57E;
+  outline-offset: 2px;
+}
+
+.refreshing {
+  pointer-events: none;
+}
+
+.refreshing svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* Insights Grid */
 .insightsGrid {
   display: grid;
@@ -258,6 +308,11 @@
   .miniKpiGrid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .freshness {
+    order: -1;
+    width: 100%;
+  }
 }
 
 /* Small mobile */
@@ -272,6 +327,10 @@
 
   .headerSubtitle {
     font-size: 12px;
+  }
+
+  .freshnessText {
+    font-size: 11px;
   }
 
   .periodBtn {

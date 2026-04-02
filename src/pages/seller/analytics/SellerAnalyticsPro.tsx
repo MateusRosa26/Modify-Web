@@ -15,7 +15,9 @@ import {
   FiSmartphone,
   FiMonitor,
   FiTablet,
+  FiRefreshCw,
 } from 'react-icons/fi';
+import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { useDashboardKpis } from '@hooks/dashboard/use-dashboard-kpis';
 import { useDashboardChart, type ChartTab } from '@hooks/dashboard/use-dashboard-chart';
@@ -68,6 +70,32 @@ export function SellerAnalyticsPro() {
   const [chartTab, setChartTab] = useState<ChartTab>('revenue');
   const [compareEnabled, setCompareEnabled] = useState(false);
   const [campaignModal, setCampaignModal] = useState<{ open: boolean; preset: CampaignPreset | null }>({ open: false, preset: null });
+
+  const queryClient = useQueryClient();
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-chart'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-funnel'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-insights'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-products'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-customers'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-behavior'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-operations'] });
+    await queryClient.invalidateQueries({ queryKey: ['dashboard-coupons'] });
+    setLastUpdated(new Date());
+    setIsRefreshing(false);
+  }, [queryClient]);
+
+  // Update relative time display every minute
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const interval = setInterval(() => setTick((t) => t + 1), 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Demo mode: ?demo in URL, ?demo&insights=all for all insight types
   const searchParams = new URLSearchParams(window.location.search);
@@ -195,6 +223,15 @@ export function SellerAnalyticsPro() {
     });
   };
 
+  function formatRelativeTime(date: Date): string {
+    const diffMs = Date.now() - date.getTime();
+    const diffMin = Math.floor(diffMs / 60000);
+    if (diffMin < 1) return 'agora';
+    if (diffMin < 60) return `há ${diffMin} min`;
+    const diffHours = Math.floor(diffMin / 60);
+    return `há ${diffHours}h`;
+  }
+
   const kpiData = kpis.data;
 
   return (
@@ -206,6 +243,20 @@ export function SellerAnalyticsPro() {
           <p className={s.headerSubtitle}>Acompanhe o desempenho da sua marca</p>
         </div>
         <div className={s.headerControls}>
+          <div className={s.freshness}>
+            <span className={s.freshnessText}>
+              Atualizado {formatRelativeTime(lastUpdated)}
+            </span>
+            <button
+              type="button"
+              className={`${s.refreshBtn} ${isRefreshing ? s.refreshing : ''}`}
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              aria-label="Atualizar dados"
+            >
+              <FiRefreshCw size={14} />
+            </button>
+          </div>
           <div className={s.periodSelector}>
             {PERIODS.map((p) => (
               <button
