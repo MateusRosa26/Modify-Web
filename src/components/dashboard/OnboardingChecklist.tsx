@@ -65,11 +65,11 @@ export function OnboardingChecklist({ hasProducts, storeUrl, hasSales }: Onboard
                   <p className={styles.stepDesc}>{step.description}</p>
                 </div>
                 {step.action && !step.done && (
-                  'to' in step.action ? (
+                  'to' in step.action && step.action.to ? (
                     <Link to={step.action.to} className={styles.stepAction}>
                       {step.action.label} <FiArrowRight size={14} />
                     </Link>
-                  ) : (
+                  ) : 'onClick' in step.action && step.action.onClick ? (
                     <button
                       type="button"
                       className={styles.stepAction}
@@ -77,7 +77,7 @@ export function OnboardingChecklist({ hasProducts, storeUrl, hasSales }: Onboard
                     >
                       {step.action.label} <FiArrowRight size={14} />
                     </button>
-                  )
+                  ) : null
                 )}
               </div>
             </div>
