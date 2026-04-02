@@ -2,9 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Create the `referral-commission` and `referral-cron` edge functions, hook them into payment webhooks, remove the frontend commission call, and set up pg_cron for quarantine release.
+**Goal:** Create the `referral-commission` and `referral-cron` edge functions, trigger commission via database trigger on PAID, remove the frontend commission call, and set up pg_cron for quarantine release.
 
-**Architecture:** `referral-commission` is called by `mp-webhook` (PIX) and `mp-process-payment` (card) after payment is confirmed. It calculates commission, updates balances, checks tier promotion, handles milestones, and sends emails. `referral-cron` runs every 6h via pg_cron to release or cancel quarantined commissions. Both are self-contained Deno edge functions using service_role access.
+**Architecture:** `referral-commission` is triggered by a Postgres trigger on `orders` when `payment_status` changes to `PAID` and `referral_code` is set (via pg_net HTTP call). No changes to MP webhooks. `referral-cron` runs every 6h via pg_cron to release or cancel quarantined commissions. Both are self-contained Deno edge functions using service_role access.
+
+**UPDATE:** Tasks 4-5 (webhook modifications) replaced with Task 4b (database trigger) — safer approach that doesn't touch payment-critical code.
 
 **Tech Stack:** Deno, Supabase Edge Functions (JSR imports), Resend API (via `send-email` function), pg_cron
 
