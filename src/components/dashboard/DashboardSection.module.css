@@ -104,3 +104,52 @@
 .retryBtn:hover {
   background: #e5e7eb;
 }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .section {
+    margin-bottom: 24px;
+  }
+
+  .title {
+    font-size: 15px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+  }
+
+  .emptyState {
+    padding: 24px 16px;
+    min-height: 120px;
+  }
+
+  .emptyIcon svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .emptyTitle {
+    font-size: 14px;
+  }
+
+  .emptyText {
+    font-size: 13px;
+    max-width: 90%;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .section {
+    margin-bottom: 20px;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+
+  .emptyState {
+    padding: 20px 12px;
+  }
+}

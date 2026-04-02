@@ -62,3 +62,30 @@
 .action:hover {
   color: #a67245;
 }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .alert {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .action {
+    font-size: 11px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .title {
+    font-size: 13px;
+  }
+
+  .text {
+    font-size: 11px;
+  }
+
+  .action {
+    font-size: 11px;
+  }
+}

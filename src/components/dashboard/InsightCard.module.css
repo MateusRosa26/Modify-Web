@@ -104,3 +104,39 @@
   background: #f3f4f6;
   color: #525252;
 }
+
+/* Tablet */
+@media (max-width: 768px) {
+  .card {
+    padding: 14px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .card {
+    padding: 12px;
+  }
+
+  .title {
+    font-size: 12px;
+  }
+
+  .desc {
+    font-size: 11px;
+  }
+
+  .action {
+    font-size: 11px;
+  }
+
+  .resolveBtn {
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+}
