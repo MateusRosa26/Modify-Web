@@ -304,14 +304,17 @@
     grid-template-columns: 1fr;
   }
 
-  .pieLayout {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+  .donutWrapper {
+    width: 100px;
+    height: 100px;
   }
 
-  .donutWrapper {
-    align-self: center;
+  .donutNumber {
+    font-size: 14px;
+  }
+
+  .donutLabel {
+    font-size: 9px;
   }
 
   .filters {

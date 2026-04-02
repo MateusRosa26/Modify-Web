@@ -208,7 +208,7 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
               </div>
               <div className={styles.pieLayout}>
                 <div className={styles.donutWrapper}>
-                  <ResponsiveContainer width={130} height={130}>
+                  <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={categoryPieData}
@@ -250,7 +250,7 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
               <h3 className={styles.chartTitle}>Vendas por Cor</h3>
               <div className={styles.pieLayout}>
                 <div className={styles.donutWrapper}>
-                  <ResponsiveContainer width={130} height={130}>
+                  <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={data.colorData}
