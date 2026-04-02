@@ -5,6 +5,8 @@ import { supabase } from '@lib/supabase';
 interface UseSellerIdResult {
   sellerId: string | null;        // auth user id
   sellerProfileId: string | null; // seller_profiles.id
+  slug: string | null;
+  hasProducts: boolean | null;
   isLoading: boolean;
   error: Error | null;
 }
@@ -19,12 +21,23 @@ export function useSellerId(): UseSellerIdResult {
 
       const { data, error } = await supabase
         .from('seller_profiles')
-        .select('id')
+        .select('id, slug')
         .eq('user_id', user.id)
         .single();
 
       if (error) throw error;
-      return data.id as string;
+
+      const { count } = await supabase
+        .from('products')
+        .select('id', { count: 'exact', head: true })
+        .eq('seller_id', data.id)
+        .eq('status', 'active');
+
+      return {
+        id: data.id as string,
+        slug: (data.slug || '') as string,
+        hasProducts: (count ?? 0) > 0,
+      };
     },
     enabled: !!user?.id,
     staleTime: Infinity, // seller ID never changes
@@ -32,7 +45,9 @@ export function useSellerId(): UseSellerIdResult {
 
   return {
     sellerId: user?.id ?? null,
-    sellerProfileId: data ?? null,
+    sellerProfileId: data?.id ?? null,
+    slug: data?.slug ?? null,
+    hasProducts: data?.hasProducts ?? null,
     isLoading,
     error: error as Error | null,
   };
