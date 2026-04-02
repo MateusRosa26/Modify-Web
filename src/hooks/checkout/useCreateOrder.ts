@@ -298,45 +298,8 @@ export const useCreateOrder = () => {
         }
       }
 
-      // 7. Trigger referral commission (fire-and-forget)
-      if (data.referralCode && data.referralAffiliateId) {
-        console.log('🔗 Registrando comissão de referral...');
-
-        const orderAmount = data.subtotal - data.discountAmount;
-
-        supabase.functions
-          .invoke('referral-commission', {
-            body: {
-              orderId: order.id,
-              referralCode: data.referralCode,
-              affiliateId: data.referralAffiliateId,
-              orderAmount,
-            },
-          })
-          .then(({ error: fnError }) => {
-            if (fnError) {
-              console.warn('⚠️ Erro ao chamar referral-commission (não bloqueia pedido):', fnError.message);
-            } else {
-              console.log('✅ Comissão de referral registrada');
-            }
-          });
-
-        // Update referral_tracking with converted_order_id
-        try {
-          const visitorId = localStorage.getItem('modify_visitor_id');
-          if (visitorId) {
-            await supabase
-              .from('referral_tracking')
-              .update({ converted_order_id: order.id })
-              .eq('referral_code', data.referralCode)
-              .eq('visitor_id', visitorId)
-              .is('converted_order_id', null);
-          }
-        } catch (trackErr) {
-          console.warn('⚠️ Erro ao atualizar referral_tracking:', trackErr);
-        }
-
-        // Clear saved referral from localStorage
+      // 7. Clear saved referral from localStorage (commission is handled by payment webhook)
+      if (data.referralCode) {
         try {
           localStorage.removeItem('modify_referral');
         } catch {
