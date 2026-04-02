@@ -4,7 +4,7 @@ import type { ChartData } from './use-dashboard-chart';
 import type { DashboardFunnel, FunnelStage, FunnelRate } from './use-dashboard-funnel';
 import type { DashboardInsight } from './use-dashboard-insights';
 import type { DashboardProducts, ProductRow } from './use-dashboard-products';
-import type { DashboardCustomers, CustomerSegment } from './use-dashboard-customers';
+import type { DashboardCustomers, CustomerSegment, HealthGroupData } from './use-dashboard-customers';
 import type { DashboardBehavior, PeakDay } from './use-dashboard-behavior';
 import type { DashboardOperations, StockAlert } from './use-dashboard-operations';
 import type { DashboardCoupons, CouponData } from './use-dashboard-coupons';
@@ -372,7 +372,7 @@ const demoProducts: DashboardProducts = {
 
 // ── Customers ───────────────────────────────────────────────────────
 
-const totalCustomers = 31;
+const totalCustomers = 35;
 
 const demoCustomerSegments: CustomerSegment[] = [
   {
@@ -380,63 +380,124 @@ const demoCustomerSegments: CustomerSegment[] = [
     name: 'Novo Ativo',
     count: 12,
     percentage: (12 / totalCustomers) * 100,
-    color: '#16a34a',
-    justification: 'Comprou pela primeira vez recentemente. Oportunidade de fidelizar.',
-    suggestedAction: 'Enviar email de boas-vindas com desconto na próxima compra',
+    color: '#86c7a0',
+    justification: 'Comprou pela 1a vez recentemente',
+    suggestedAction: 'Criar cupom de boas-vindas',
   },
   {
     key: 'recent_recurring',
     name: 'Recorrente',
     count: 8,
     percentage: (8 / totalCustomers) * 100,
-    color: '#16a34a',
-    justification: 'Comprou 2-3 vezes e continua ativo. Cliente em crescimento.',
-    suggestedAction: 'Oferecer frete grátis para incentivar recorrência',
+    color: '#86c7a0',
+    justification: 'Comprou 2-3 vezes e continua ativo',
+    suggestedAction: 'Oferecer frete grátis',
   },
   {
     key: 'recent_loyal',
     name: 'Fiel',
     count: 5,
     percentage: (5 / totalCustomers) * 100,
-    color: '#16a34a',
-    justification: 'Comprou 4+ vezes e está ativo. Seus melhores clientes!',
-    suggestedAction: 'Oferecer acesso VIP a lançamentos exclusivos',
+    color: '#86c7a0',
+    justification: 'Compra frequentemente, seus melhores clientes',
+    suggestedAction: 'Dar acesso VIP a lançamentos',
   },
   {
     key: 'distant_new',
     name: 'Sumiu',
-    count: 3,
-    percentage: (3 / totalCustomers) * 100,
-    color: '#a3a3a3',
-    justification: 'Comprou uma vez há 3-6 meses e não voltou.',
-    suggestedAction: 'Enviar campanha de reengajamento com 10% de desconto',
+    count: 2,
+    percentage: (2 / totalCustomers) * 100,
+    color: '#e2b97e',
+    justification: 'Comprou 1 vez há 4-9 meses e não voltou',
+    suggestedAction: 'Enviar cupom de 10%',
   },
   {
     key: 'distant_recurring',
     name: 'Esfriando',
     count: 2,
     percentage: (2 / totalCustomers) * 100,
-    color: '#b45309',
-    justification: 'Era recorrente mas não compra há 3-6 meses.',
-    suggestedAction: 'Enviar novidades e promoções personalizadas',
+    color: '#e2b97e',
+    justification: 'Era recorrente, não compra há 4-9 meses',
+    suggestedAction: 'Enviar novidades + 15% off',
   },
   {
     key: 'distant_loyal',
     name: 'Em Risco',
     count: 1,
     percentage: (1 / totalCustomers) * 100,
-    color: '#c2410c',
-    justification: 'Cliente fiel que não compra há 3-6 meses. Alto valor em risco.',
-    suggestedAction: 'Enviar campanha de reengajamento com 15% de desconto',
+    color: '#d4897a',
+    justification: 'Era fiel, não compra há 4-9 meses',
+    suggestedAction: 'Resgatar com 15% off',
+  },
+  {
+    key: 'very_distant_new',
+    name: 'Perdido',
+    count: 1,
+    percentage: (1 / totalCustomers) * 100,
+    color: '#e2b97e',
+    justification: 'Comprou 1 vez há 9+ meses, difícil reativar',
+    suggestedAction: 'Campanha de reativação',
+  },
+  {
+    key: 'very_distant_recurring',
+    name: 'Dormente',
+    count: 2,
+    percentage: (2 / totalCustomers) * 100,
+    color: '#d4897a',
+    justification: 'Era recorrente, sumiu há 9+ meses',
+    suggestedAction: 'Cupom agressivo de 20%',
+  },
+  {
+    key: 'very_distant_loyal',
+    name: 'Precisa Resgatar',
+    count: 2,
+    percentage: (2 / totalCustomers) * 100,
+    color: '#d4897a',
+    justification: 'Era fiel, sumiu há 9+ meses. Ação urgente.',
+    suggestedAction: 'Oferta exclusiva personalizada',
+  },
+];
+
+const demoHealthGroups: HealthGroupData[] = [
+  {
+    key: 'active',
+    label: 'Ativos',
+    color: '#86c7a0',
+    segments: demoCustomerSegments.filter((s) =>
+      ['recent_new', 'recent_recurring', 'recent_loyal'].includes(s.key)
+    ),
+    customerCount: 25,
+    revenue: 18200,
+  },
+  {
+    key: 'attention',
+    label: 'Precisam de Atenção',
+    color: '#e2b97e',
+    segments: demoCustomerSegments.filter((s) =>
+      ['distant_new', 'distant_recurring', 'very_distant_new'].includes(s.key)
+    ),
+    customerCount: 5,
+    revenue: 3680,
+  },
+  {
+    key: 'risk',
+    label: 'Em Risco',
+    color: '#d4897a',
+    segments: demoCustomerSegments.filter((s) =>
+      ['distant_loyal', 'very_distant_recurring', 'very_distant_loyal'].includes(s.key)
+    ),
+    customerCount: 5,
+    revenue: 6920,
   },
 ];
 
 const demoCustomers: DashboardCustomers = {
+  healthGroups: demoHealthGroups,
   segments: demoCustomerSegments,
   totalCustomers,
   uniqueCustomersPeriod: 22,
   repeatRate: 41.9,
-  churnRate: 3.2,
+  churnRate: 28.6,
   loyalRevenue: 8450,
   loyalRevenuePercentage: 34.0,
   cartAbandonment: 38.0,
