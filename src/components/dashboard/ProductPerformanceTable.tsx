@@ -193,18 +193,20 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
               : data.categoryData;
             return (
             <div className={styles.chartCard}>
-              <h3 className={styles.chartTitle}>{categoryTitles[categoryMetric]}</h3>
-              <div className={styles.metricToggle}>
-                {([['revenue', 'Receita'], ['sales', 'Vendas'], ['views', 'Views']] as const).map(([key, label]) => (
-                  <button
-                    key={key}
-                    className={`${styles.toggleBtn} ${categoryMetric === key ? styles.toggleBtnActive : ''}`}
-                    onClick={() => setCategoryMetric(key)}
-                    type="button"
-                  >
-                    {label}
-                  </button>
-                ))}
+              <div className={styles.chartHeader}>
+                <h3 className={styles.chartTitle}>{categoryTitles[categoryMetric]}</h3>
+                <div className={styles.metricToggle}>
+                  {([['revenue', 'Receita'], ['sales', 'Vendas'], ['views', 'Views']] as const).map(([key, label]) => (
+                    <button
+                      key={key}
+                      className={`${styles.toggleBtn} ${categoryMetric === key ? styles.toggleBtnActive : ''}`}
+                      onClick={() => setCategoryMetric(key)}
+                      type="button"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className={styles.pieLayout}>
                 <div className={styles.donutWrapper}>
@@ -214,8 +216,8 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
                         data={categoryPieData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={35}
-                        outerRadius={60}
+                        innerRadius="28%"
+                        outerRadius="48%"
                         paddingAngle={2}
                         dataKey="value"
                       >
@@ -256,8 +258,8 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
                         data={data.colorData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={35}
-                        outerRadius={60}
+                        innerRadius="28%"
+                        outerRadius="48%"
                         paddingAngle={2}
                         dataKey="value"
                       >

@@ -200,11 +200,19 @@
   border: 1px solid #e5e7eb;
 }
 
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .chartTitle {
   font-size: 14px;
   font-weight: 600;
   color: #171717;
-  margin: 0 0 12px;
+  margin: 0;
 }
 
 .pieLayout {
@@ -266,7 +274,6 @@
 .metricToggle {
   display: flex;
   gap: 0;
-  margin-bottom: 12px;
   background: #f3f4f6;
   border-radius: 6px;
   padding: 2px;
@@ -304,9 +311,13 @@
     grid-template-columns: 1fr;
   }
 
+  .pieLayout {
+    gap: 12px;
+  }
+
   .donutWrapper {
-    width: 100px;
-    height: 100px;
+    width: 110px;
+    height: 110px;
   }
 
   .donutNumber {
@@ -315,6 +326,10 @@
 
   .donutLabel {
     font-size: 9px;
+  }
+
+  .chartHeader {
+    flex-wrap: wrap;
   }
 
   .filters {
@@ -347,15 +362,24 @@
   }
 
   .donutWrapper {
-    width: 100px;
-    height: 100px;
+    width: 90px;
+    height: 90px;
   }
 
   .donutNumber {
     font-size: 13px;
   }
 
+  .donutLabel {
+    font-size: 8px;
+  }
+
   .chartTitle {
     font-size: 13px;
+  }
+
+  .legendItem {
+    font-size: 11px;
+    line-height: 2;
   }
 }
