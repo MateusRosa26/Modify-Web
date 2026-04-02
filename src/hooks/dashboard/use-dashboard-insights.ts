@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useSellerId } from './use-seller-id';
-import { SUCCESS_STATUSES, getDateRange } from './constants';
+import { SUCCESS_STATUSES, getDateRange, classifyCustomer, HEALTH_GROUPS } from './constants';
 import type { DashboardPeriod } from './constants';
 import type { Insight, Period } from '../../types/insights';
 import { generateInsights } from '@utils/insights/generate-insights';
@@ -277,16 +277,13 @@ async function buildAnalyticsSnapshot(
   const segmentCounts: Record<string, number> = {};
   Object.values(customerMap).forEach((c) => {
     const daysSince = Math.floor((now - new Date(c.lastPurchase).getTime()) / (1000 * 60 * 60 * 24));
-    const recency = daysSince <= 90 ? 'recent' : daysSince <= 180 ? 'distant' : 'very_distant';
-    const frequency = c.count === 1 ? 'new' : c.count <= 3 ? 'recurring' : 'loyal';
-    const key = `${recency}_${frequency}`;
+    const { key } = classifyCustomer(daysSince, c.count);
     segmentCounts[key] = (segmentCounts[key] || 0) + 1;
   });
 
-  const atRiskCount =
-    (segmentCounts['distant_loyal'] || 0) +
-    (segmentCounts['very_distant_loyal'] || 0) +
-    (segmentCounts['very_distant_recurring'] || 0);
+  // atRiskCount: all customers in risk health group
+  const riskSegments = HEALTH_GROUPS.risk.segments;
+  const atRiskCount = riskSegments.reduce((sum, key) => sum + (segmentCounts[key] || 0), 0);
 
   // Wishlist/favorites aggregation per product
   const wishlistCounts: Record<string, number> = {};
