@@ -259,3 +259,48 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .header {
+    padding: 12px;
+  }
+
+  .headerTitle {
+    font-size: 18px;
+  }
+
+  .headerSubtitle {
+    font-size: 12px;
+  }
+
+  .periodBtn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .body {
+    padding: 12px 8px 32px;
+  }
+
+  .kpiGrid {
+    gap: 8px;
+  }
+
+  .miniKpiGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .deviceGrid {
+    gap: 24px;
+  }
+
+  .deviceValue {
+    font-size: 20px;
+  }
+
+  .trafficLabel {
+    flex: 0 0 60px;
+    font-size: 11px;
+  }
+}
