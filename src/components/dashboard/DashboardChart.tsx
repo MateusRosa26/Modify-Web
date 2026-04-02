@@ -23,7 +23,6 @@ const TABS = [
   { key: 'sales', label: 'Vendas' },
   { key: 'visits', label: 'Visitas' },
   { key: 'product_views', label: 'Visualizações' },
-  { key: 'cart_adds', label: 'Carrinho' },
   { key: 'conversion', label: 'Conversão' },
 ] as const;
 
