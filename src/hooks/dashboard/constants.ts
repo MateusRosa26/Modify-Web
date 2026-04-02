@@ -75,62 +75,113 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
   recent: {
     new: {
       name: 'Novo Ativo',
-      color: '#16a34a',
-      justification: 'Comprou pela primeira vez recentemente. Oportunidade de fidelizar.',
-      suggestedAction: 'Enviar email de boas-vindas com desconto na próxima compra',
+      color: '#86c7a0',
+      justification: 'Comprou pela 1a vez recentemente',
+      suggestedAction: 'Criar cupom de boas-vindas',
     },
     recurring: {
       name: 'Recorrente',
-      color: '#16a34a',
-      justification: 'Comprou 2-3 vezes e continua ativo. Cliente em crescimento.',
-      suggestedAction: 'Oferecer frete grátis para incentivar recorrência',
+      color: '#86c7a0',
+      justification: 'Comprou 2-3 vezes e continua ativo',
+      suggestedAction: 'Oferecer frete grátis',
     },
     loyal: {
       name: 'Fiel',
-      color: '#16a34a',
-      justification: 'Comprou 4+ vezes e está ativo. Seus melhores clientes!',
-      suggestedAction: 'Oferecer acesso VIP a lançamentos exclusivos',
+      color: '#86c7a0',
+      justification: 'Compra frequentemente, seus melhores clientes',
+      suggestedAction: 'Dar acesso VIP a lançamentos',
     },
   },
   distant: {
     new: {
       name: 'Sumiu',
-      color: '#a3a3a3',
-      justification: 'Comprou uma vez há 3-6 meses e não voltou.',
-      suggestedAction: 'Enviar campanha de reengajamento com 10% de desconto',
+      color: '#e2b97e',
+      justification: 'Comprou 1 vez há 4-9 meses e não voltou',
+      suggestedAction: 'Enviar cupom de 10%',
     },
     recurring: {
       name: 'Esfriando',
-      color: '#b45309',
-      justification: 'Era recorrente mas não compra há 3-6 meses.',
-      suggestedAction: 'Enviar novidades e promoções personalizadas',
+      color: '#e2b97e',
+      justification: 'Era recorrente, não compra há 4-9 meses',
+      suggestedAction: 'Enviar novidades + 15% off',
     },
     loyal: {
       name: 'Em Risco',
-      color: '#c2410c',
-      justification: 'Cliente fiel que não compra há 3-6 meses. Alto valor em risco.',
-      suggestedAction: 'Enviar campanha de reengajamento com 15% de desconto',
+      color: '#d4897a',
+      justification: 'Era fiel, não compra há 4-9 meses',
+      suggestedAction: 'Resgatar com 15% off',
     },
   },
   very_distant: {
     new: {
       name: 'Perdido',
-      color: '#a3a3a3',
-      justification: 'Comprou uma vez há mais de 6 meses. Difícil reativar.',
-      suggestedAction: 'Incluir em campanhas de reativação genéricas',
+      color: '#e2b97e',
+      justification: 'Comprou 1 vez há 9+ meses, difícil reativar',
+      suggestedAction: 'Campanha de reativação',
     },
     recurring: {
       name: 'Dormente',
-      color: '#c2410c',
-      justification: 'Era recorrente mas não compra há mais de 6 meses.',
-      suggestedAction: 'Enviar oferta agressiva de volta com cupom de 20%',
+      color: '#d4897a',
+      justification: 'Era recorrente, sumiu há 9+ meses',
+      suggestedAction: 'Cupom agressivo de 20%',
     },
     loyal: {
       name: 'Precisa Resgatar',
-      color: '#c2410c',
-      justification: 'Era fiel e sumiu há mais de 6 meses. Precisa de ação urgente.',
-      suggestedAction: 'Contato direto com oferta exclusiva e personalizada',
+      color: '#d4897a',
+      justification: 'Era fiel, sumiu há 9+ meses. Ação urgente.',
+      suggestedAction: 'Oferta exclusiva personalizada',
     },
+  },
+};
+
+// ─── Recency/Frequency Thresholds (calibrated for BR fashion) ───────
+export const RECENCY_THRESHOLDS = {
+  recent: 120,    // 0-120 days
+  distant: 270,   // 121-270 days
+  // very_distant: 271+ days (implicit)
+} as const;
+
+export const LOYALTY_THRESHOLD = 3; // 3+ orders = loyal (was 4)
+
+/** Classify a customer into a segment key based on days since last purchase and order count */
+export function classifyCustomer(daysSinceLastPurchase: number, orderCount: number): { recency: RecencyLevel; frequency: FrequencyLevel; key: string } {
+  const recency: RecencyLevel = daysSinceLastPurchase <= RECENCY_THRESHOLDS.recent
+    ? 'recent'
+    : daysSinceLastPurchase <= RECENCY_THRESHOLDS.distant
+      ? 'distant'
+      : 'very_distant';
+  const frequency: FrequencyLevel = orderCount === 1
+    ? 'new'
+    : orderCount < LOYALTY_THRESHOLD
+      ? 'recurring'
+      : 'loyal';
+  return { recency, frequency, key: `${recency}_${frequency}` };
+}
+
+// ─── Health Groups ──────────────────────────────────────────────────
+export type HealthGroup = 'active' | 'attention' | 'risk';
+
+export interface HealthGroupInfo {
+  label: string;
+  color: string;
+  segments: string[];
+}
+
+export const HEALTH_GROUPS: Record<HealthGroup, HealthGroupInfo> = {
+  active: {
+    label: 'Ativos',
+    color: '#86c7a0',
+    segments: ['recent_new', 'recent_recurring', 'recent_loyal'],
+  },
+  attention: {
+    label: 'Precisam de Atenção',
+    color: '#e2b97e',
+    segments: ['distant_new', 'distant_recurring', 'very_distant_new'],
+  },
+  risk: {
+    label: 'Em Risco',
+    color: '#d4897a',
+    segments: ['distant_loyal', 'very_distant_recurring', 'very_distant_loyal'],
   },
 };
 
@@ -199,15 +250,15 @@ export function countByDay(items: { created_at: string }[]): TimeSeriesPoint[] {
 
 /** Presets for campaign creation from customer segments */
 export const SEGMENT_CAMPAIGN_PRESETS: Record<string, Omit<CampaignPreset, 'sourceType' | 'sourceKey' | 'targetSegmentKeys'>> = {
-  recent_new:          { codePrefixSuggestion: 'BEMVINDA',    discountType: 'percentage',    discountValue: 10, validityDays: 15 },
-  recent_recurring:    { codePrefixSuggestion: 'FRETE',       discountType: 'free_shipping', discountValue: 0,  validityDays: 20 },
-  recent_loyal:        { codePrefixSuggestion: 'VIP',         discountType: 'percentage',    discountValue: 10, validityDays: 30 },
-  distant_new:         { codePrefixSuggestion: 'VOLTAAQUI',   discountType: 'percentage',    discountValue: 10, validityDays: 20 },
-  distant_recurring:   { codePrefixSuggestion: 'SENTIMOS',    discountType: 'percentage',    discountValue: 15, validityDays: 30 },
-  distant_loyal:       { codePrefixSuggestion: 'SENTIMOS',    discountType: 'percentage',    discountValue: 15, validityDays: 30 },
-  very_distant_new:    { codePrefixSuggestion: 'VOLTA',       discountType: 'percentage',    discountValue: 20, validityDays: 30 },
-  very_distant_recurring: { codePrefixSuggestion: 'VOLTA',    discountType: 'percentage',    discountValue: 20, validityDays: 30 },
-  very_distant_loyal:  { codePrefixSuggestion: 'VOLTA',       discountType: 'percentage',    discountValue: 20, validityDays: 30 },
+  recent_new:             { codePrefixSuggestion: 'BEMVINDA',   discountType: 'percentage',    discountValue: 10, validityDays: 15 },
+  recent_recurring:       { codePrefixSuggestion: 'FRETE',      discountType: 'free_shipping', discountValue: 0,  validityDays: 20 },
+  recent_loyal:           { codePrefixSuggestion: 'VIP',        discountType: 'percentage',    discountValue: 10, validityDays: 30 },
+  distant_new:            { codePrefixSuggestion: 'VOLTAAQUI',  discountType: 'percentage',    discountValue: 10, validityDays: 20 },
+  distant_recurring:      { codePrefixSuggestion: 'SENTIMOS',   discountType: 'percentage',    discountValue: 15, validityDays: 30 },
+  distant_loyal:          { codePrefixSuggestion: 'RESGATA',    discountType: 'percentage',    discountValue: 20, validityDays: 30 },
+  very_distant_new:       { codePrefixSuggestion: 'VOLTA',      discountType: 'percentage',    discountValue: 15, validityDays: 30 },
+  very_distant_recurring: { codePrefixSuggestion: 'VOLTAJA',    discountType: 'percentage',    discountValue: 20, validityDays: 45 },
+  very_distant_loyal:     { codePrefixSuggestion: 'EXCLUSIVE',  discountType: 'percentage',    discountValue: 25, validityDays: 45 },
 };
 
 /** Presets for campaign creation from insights */
