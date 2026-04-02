@@ -262,7 +262,7 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
                         dataKey="value"
                       >
                         {data.colorData.map((entry, i) => (
-                          <Cell key={i} fill={entry.hex} />
+                          <Cell key={i} fill={entry.hex} stroke="#e5e7eb" strokeWidth={1} />
                         ))}
                       </Pie>
                       <Tooltip />
