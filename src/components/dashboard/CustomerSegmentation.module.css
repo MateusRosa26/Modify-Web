@@ -207,3 +207,27 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .segmentCount {
+    font-size: 16px;
+  }
+
+  .miniKpiValue {
+    font-size: 16px;
+  }
+
+  .miniKpi {
+    padding: 12px;
+  }
+
+  .donutWrapper {
+    width: 100px;
+    height: 100px;
+  }
+
+  .pieTitle {
+    font-size: 13px;
+  }
+}

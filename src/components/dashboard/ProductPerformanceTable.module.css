@@ -311,3 +311,37 @@
     min-width: auto;
   }
 }
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .table {
+    min-width: 520px;
+  }
+
+  .table th {
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .table td {
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  .productName {
+    max-width: 120px;
+  }
+
+  .donutWrapper {
+    width: 100px;
+    height: 100px;
+  }
+
+  .donutNumber {
+    font-size: 13px;
+  }
+
+  .chartTitle {
+    font-size: 13px;
+  }
+}

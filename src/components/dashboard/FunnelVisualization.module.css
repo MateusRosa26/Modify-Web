@@ -118,3 +118,33 @@
     padding-left: 96px;
   }
 }
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .container {
+    padding: 16px;
+  }
+
+  .label {
+    width: 60px;
+    font-size: 10px;
+  }
+
+  .bar {
+    height: 28px;
+  }
+
+  .barValue {
+    font-size: 11px;
+  }
+
+  .percentage {
+    width: 40px;
+    font-size: 11px;
+  }
+
+  .rate {
+    padding-left: 76px;
+    font-size: 10px;
+  }
+}

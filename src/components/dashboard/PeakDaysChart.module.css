@@ -48,3 +48,22 @@
     font-size: 12px;
   }
 }
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .grid {
+    gap: 2px;
+  }
+
+  .day {
+    padding: 6px 2px;
+  }
+
+  .dayLabel {
+    font-size: 9px;
+  }
+
+  .dayValue {
+    font-size: 11px;
+  }
+}
