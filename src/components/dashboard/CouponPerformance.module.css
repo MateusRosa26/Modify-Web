@@ -1,17 +1,12 @@
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .card {
   background: #fff;
   border-radius: 10px;
-  padding: 14px 16px;
+  padding: 16px;
   border: 1px solid #e5e7eb;
   display: flex;
   align-items: center;
   gap: 14px;
+  margin-bottom: 10px;
   transition: all 0.2s;
 }
 
@@ -19,7 +14,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-.left {
+.codeWrapper {
   flex-shrink: 0;
 }
 
@@ -35,49 +30,42 @@
   white-space: nowrap;
 }
 
-.center {
+.info {
   flex: 1;
-  min-width: 0;
 }
 
-.discount {
+.infoMain {
   font-size: 13px;
   font-weight: 500;
   color: #171717;
-  display: block;
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 2px;
+.stats {
   font-size: 12px;
   color: #737373;
-  flex-wrap: wrap;
+  margin-top: 2px;
 }
 
-.dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #d4d4d4;
-  flex-shrink: 0;
+.roi {
+  font-size: 12px;
+  color: #525252;
+  margin-top: 4px;
 }
 
-.right {
+.perf {
+  margin-left: auto;
   text-align: right;
   flex-shrink: 0;
 }
 
-.revenue {
-  font-size: 15px;
+.perfValue {
+  font-size: 16px;
   font-weight: 700;
   color: #171717;
   display: block;
 }
 
-.revenueLabel {
+.perfLabel {
   font-size: 11px;
   color: #a3a3a3;
 }
@@ -88,8 +76,13 @@
     flex-wrap: wrap;
   }
 
-  .right {
-    margin-left: auto;
+  .perf {
+    margin-left: 0;
+    width: 100%;
+    text-align: left;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #f3f4f6;
   }
 }
 
@@ -105,15 +98,19 @@
     padding: 3px 8px;
   }
 
-  .discount {
+  .infoMain {
     font-size: 12px;
   }
 
-  .meta {
+  .stats {
     font-size: 11px;
   }
 
-  .revenue {
+  .roi {
+    font-size: 11px;
+  }
+
+  .perfValue {
     font-size: 14px;
   }
 }

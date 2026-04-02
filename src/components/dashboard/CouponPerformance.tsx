@@ -16,34 +16,35 @@ function formatDiscountLabel(type: string, value: number): string {
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return 'Sem validade';
   const d = new Date(dateStr);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  return `Até ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
 }
 
 export function CouponPerformance({ coupons }: CouponPerformanceProps) {
-  if (coupons.length === 0) return null;
+  if (coupons.length === 0) {
+    return null;
+  }
 
   return (
-    <div className={styles.list}>
+    <div>
       {coupons.map((coupon) => (
         <div key={coupon.id} className={styles.card}>
-          <div className={styles.left}>
+          <div className={styles.codeWrapper}>
             <span className={styles.code}>{coupon.code}</span>
           </div>
-          <div className={styles.center}>
-            <span className={styles.discount}>
+          <div className={styles.info}>
+            <div className={styles.infoMain}>
               {formatDiscountLabel(coupon.discountType, coupon.discountValue)}
-            </span>
-            <div className={styles.meta}>
-              <span>{formatDate(coupon.validUntil)}</span>
-              <span className={styles.dot} />
-              <span>{coupon.currentUses}{coupon.usageLimit ? `/${coupon.usageLimit}` : ''} usos</span>
-              <span className={styles.dot} />
-              <span>ROI {coupon.roi.toFixed(1)}x</span>
+            </div>
+            <div className={styles.stats}>
+              {formatDate(coupon.validUntil)} | {coupon.currentUses}/{coupon.usageLimit ?? '∞'} usos
+            </div>
+            <div className={styles.roi}>
+              Desconto dado: {formatCurrency(coupon.totalDiscount)} | ROI: {coupon.roi.toFixed(1)}x | Ticket médio: {formatCurrency(coupon.avgTicket)}
             </div>
           </div>
-          <div className={styles.right}>
-            <span className={styles.revenue}>{formatCurrency(coupon.revenue)}</span>
-            <span className={styles.revenueLabel}>receita</span>
+          <div className={styles.perf}>
+            <span className={styles.perfValue}>{formatCurrency(coupon.revenue)}</span>
+            <span className={styles.perfLabel}>receita</span>
           </div>
         </div>
       ))}
