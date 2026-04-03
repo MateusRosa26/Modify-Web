@@ -121,7 +121,11 @@
       "mcp__supabase__list_edge_functions",
       "mcp__supabase__get_edge_function",
       "Bash(git -C \"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\" log --all --oneline)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "mcp__supabase__get_logs",
+      "mcp__supabase__get_advisors",
+      "mcp__supabase__list_tables",
+      "mcp__supabase__apply_migration"
     ],
     "deny": [
       "Bash(rm -rf:*)",
