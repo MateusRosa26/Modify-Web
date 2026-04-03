@@ -83,18 +83,7 @@ export function useCartSync(userId: string | undefined) {
     if (!userId) return null;
     if (cartIdRef.current) return cartIdRef.current;
 
-    const { data } = await supabase
-      .from('shopping_carts')
-      .upsert({ user_id: userId }, { onConflict: 'user_id', ignoreDuplicates: true })
-      .select('id')
-      .single();
-
-    if (data) {
-      cartIdRef.current = data.id;
-      return data.id;
-    }
-
-    // Fallback: if upsert returned nothing (ignoreDuplicates), fetch existing
+    // Try to fetch existing cart first
     const { data: existing } = await supabase
       .from('shopping_carts')
       .select('id')
@@ -104,6 +93,18 @@ export function useCartSync(userId: string | undefined) {
     if (existing) {
       cartIdRef.current = existing.id;
       return existing.id;
+    }
+
+    // No cart yet — create one
+    const { data: created } = await supabase
+      .from('shopping_carts')
+      .insert({ user_id: userId })
+      .select('id')
+      .single();
+
+    if (created) {
+      cartIdRef.current = created.id;
+      return created.id;
     }
 
     return null;
