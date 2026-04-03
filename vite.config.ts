@@ -45,9 +45,12 @@ export default defineConfig({
             // "Cannot set properties of undefined (setting 'unstable_now')" (scheduler duplicado)
             if (id.includes('react-dom') || id.includes('react-router-dom') || id.includes('scheduler') || id.includes('node_modules/react/')) return 'react-vendor';
             if (id.includes('react-icons')) return 'icons';
+            if (id.includes('recharts') || id.includes('d3-')) return 'recharts';
             if (id.includes('browser-image-compression')) return 'image-tools';
             return 'vendor';
           }
+          // Dashboard analytics — chunk isolado (recharts, hooks, componentes pesados)
+          if (id.includes('/components/dashboard/') || id.includes('/hooks/dashboard/') || id.includes('/utils/insights/')) return 'dashboard';
           if (id.includes('/pages/seller/') || id.includes('/pages/admin/') || id.includes('/components/analytics/')) return 'seller-admin';
           if (id.includes('/pages/blog/') || id.includes('/components/blog/') || id.includes('/hooks/blog/')) return 'blog';
         }
