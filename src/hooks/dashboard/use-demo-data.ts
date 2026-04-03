@@ -8,7 +8,7 @@ import type { DashboardProducts, ProductRow } from './use-dashboard-products';
 import type { DashboardCustomers, CustomerSegment, HealthGroupData } from './use-dashboard-customers';
 import type { DashboardBehavior, PeakDay } from './use-dashboard-behavior';
 import type { DashboardOperations, StockAlert } from './use-dashboard-operations';
-import type { DashboardCoupons, CouponData } from './use-dashboard-coupons';
+import type { DashboardCoupons, CouponData, CampaignData } from './use-dashboard-coupons';
 import { FUNNEL_COLORS, getBenchmarkLevel } from './constants';
 
 const PERIOD_DAYS: Record<DashboardPeriod, number> = { '7d': 7, '30d': 30, '60d': 60, '90d': 90 };
@@ -395,7 +395,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (12 / totalCustomers) * 100,
     color: '#86c7a0',
     justification: 'Comprou pela 1a vez recentemente',
-    suggestedAction: 'Criar cupom de boas-vindas',
+    suggestedAction: 'Enviar cupom de boas-vindas (10%)',
   },
   {
     key: 'recent_recurring',
@@ -404,7 +404,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (8 / totalCustomers) * 100,
     color: '#86c7a0',
     justification: 'Comprou 2-3 vezes e continua ativo',
-    suggestedAction: 'Oferecer frete grátis',
+    suggestedAction: 'Enviar cupom de frete grátis',
   },
   {
     key: 'recent_loyal',
@@ -413,7 +413,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (5 / totalCustomers) * 100,
     color: '#86c7a0',
     justification: 'Compra frequentemente, seus melhores clientes',
-    suggestedAction: 'Criar cupom exclusivo de 10%',
+    suggestedAction: 'Enviar cupom exclusivo (10%)',
   },
   {
     key: 'distant_new',
@@ -422,7 +422,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (2 / totalCustomers) * 100,
     color: '#e2b97e',
     justification: 'Comprou 1 vez há 4-9 meses e não voltou',
-    suggestedAction: 'Enviar cupom de 10%',
+    suggestedAction: 'Enviar cupom saudade (10%)',
   },
   {
     key: 'distant_recurring',
@@ -431,7 +431,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (2 / totalCustomers) * 100,
     color: '#e2b97e',
     justification: 'Era recorrente, não compra há 4-9 meses',
-    suggestedAction: 'Enviar campanha com 15% off',
+    suggestedAction: 'Enviar campanha de 15% off',
   },
   {
     key: 'distant_loyal',
@@ -440,7 +440,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (1 / totalCustomers) * 100,
     color: '#d4897a',
     justification: 'Era fiel, não compra há 4-9 meses',
-    suggestedAction: 'Resgatar com 15% off',
+    suggestedAction: 'Resgatar com 20% off',
   },
   {
     key: 'very_distant_new',
@@ -449,7 +449,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (1 / totalCustomers) * 100,
     color: '#e2b97e',
     justification: 'Comprou 1 vez há 9+ meses, difícil reativar',
-    suggestedAction: 'Enviar campanha com 15% off',
+    suggestedAction: 'Enviar campanha de reencontro (15%)',
   },
   {
     key: 'very_distant_recurring',
@@ -458,7 +458,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (2 / totalCustomers) * 100,
     color: '#d4897a',
     justification: 'Era recorrente, sumiu há 9+ meses',
-    suggestedAction: 'Cupom agressivo de 20%',
+    suggestedAction: 'Enviar surpresa de 20% off',
   },
   {
     key: 'very_distant_loyal',
@@ -467,7 +467,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (2 / totalCustomers) * 100,
     color: '#d4897a',
     justification: 'Era fiel, sumiu há 9+ meses. Ação urgente.',
-    suggestedAction: 'Enviar campanha com 20% off',
+    suggestedAction: 'Enviar cupom exclusivo (25%)',
   },
 ];
 
@@ -607,8 +607,42 @@ const demoCouponData: CouponData[] = [
   },
 ];
 
+const demoCampaignData: CampaignData[] = [
+  {
+    id: 'demo-campaign-1',
+    codePrefix: 'SAUDADE10',
+    discountType: 'percentage',
+    discountValue: 10,
+    dispatchStatus: 'completed',
+    totalCodes: 12,
+    usedCodes: 4,
+    validUntil: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString(),
+    sourceType: 'segment',
+    revenue: 1840,
+    totalDiscount: 184,
+    roi: 9.0,
+    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'demo-campaign-2',
+    codePrefix: 'VOLTE15',
+    discountType: 'percentage',
+    discountValue: 15,
+    dispatchStatus: 'completed',
+    totalCodes: 5,
+    usedCodes: 1,
+    validUntil: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString(),
+    sourceType: 'segment',
+    revenue: 520,
+    totalDiscount: 78,
+    roi: 5.7,
+    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+];
+
 const demoCoupons: DashboardCoupons = {
   coupons: demoCouponData,
+  campaigns: demoCampaignData,
 };
 
 // ─── main export ────────────────────────────────────────────────────

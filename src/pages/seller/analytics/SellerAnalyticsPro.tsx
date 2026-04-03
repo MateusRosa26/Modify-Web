@@ -644,8 +644,8 @@ export function SellerAnalyticsPro() {
           emptyTitle="Nenhum cupom ativo"
           emptyText="Crie cupons de desconto para atrair mais clientes"
         >
-          {coupons.data && coupons.data.coupons.length > 0 && (
-            <CouponPerformance coupons={coupons.data.coupons} />
+          {coupons.data && (coupons.data.coupons.length > 0 || coupons.data.campaigns.length > 0) && (
+            <CouponPerformance coupons={coupons.data.coupons} campaigns={coupons.data.campaigns} />
           )}
         </DashboardSection>
       </div>

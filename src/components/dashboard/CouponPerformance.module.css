@@ -1,3 +1,22 @@
+/* Section */
+.section {
+  margin-bottom: 16px;
+}
+
+.section:last-child {
+  margin-bottom: 0;
+}
+
+.sectionTitle {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #a3a3a3;
+  margin: 0 0 10px;
+}
+
+/* Card */
 .card {
   background: #fff;
   border-radius: 10px;
@@ -10,12 +29,18 @@
   transition: all 0.2s;
 }
 
+.card:last-child {
+  margin-bottom: 0;
+}
+
 .card:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .codeWrapper {
   flex-shrink: 0;
+  width: 120px;
+  text-align: center;
 }
 
 .code {
@@ -38,6 +63,9 @@
   font-size: 13px;
   font-weight: 500;
   color: #171717;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .stats {
@@ -70,6 +98,38 @@
   color: #a3a3a3;
 }
 
+/* Status badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.badge_completed {
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.badge_pending {
+  background: #fef9ee;
+  color: #b45309;
+}
+
+.badge_dispatching {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.badge_failed {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
 /* Mobile */
 @media (max-width: 768px) {
   .card {
@@ -93,6 +153,10 @@
     gap: 10px;
   }
 
+  .codeWrapper {
+    width: 100px;
+  }
+
   .code {
     font-size: 12px;
     padding: 3px 8px;
@@ -100,6 +164,7 @@
 
   .infoMain {
     font-size: 12px;
+    flex-wrap: wrap;
   }
 
   .stats {

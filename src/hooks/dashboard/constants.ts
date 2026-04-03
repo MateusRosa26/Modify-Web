@@ -77,19 +77,19 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
       name: 'Novo Ativo',
       color: '#86c7a0',
       justification: 'Comprou pela 1a vez recentemente',
-      suggestedAction: 'Criar cupom de boas-vindas',
+      suggestedAction: 'Enviar cupom de boas-vindas (10%)',
     },
     recurring: {
       name: 'Recorrente',
       color: '#86c7a0',
       justification: 'Comprou 2-3 vezes e continua ativo',
-      suggestedAction: 'Oferecer frete grátis',
+      suggestedAction: 'Enviar cupom de frete grátis',
     },
     loyal: {
       name: 'Fiel',
       color: '#86c7a0',
       justification: 'Compra frequentemente, seus melhores clientes',
-      suggestedAction: 'Criar cupom exclusivo de 10%',
+      suggestedAction: 'Enviar cupom exclusivo (10%)',
     },
   },
   distant: {
@@ -97,19 +97,19 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
       name: 'Sumiu',
       color: '#e2b97e',
       justification: 'Comprou 1 vez há 4-9 meses e não voltou',
-      suggestedAction: 'Enviar cupom de 10%',
+      suggestedAction: 'Enviar cupom saudade (10%)',
     },
     recurring: {
       name: 'Esfriando',
       color: '#e2b97e',
       justification: 'Era recorrente, não compra há 4-9 meses',
-      suggestedAction: 'Enviar campanha com 15% off',
+      suggestedAction: 'Enviar campanha de 15% off',
     },
     loyal: {
       name: 'Em Risco',
       color: '#d4897a',
       justification: 'Era fiel, não compra há 4-9 meses',
-      suggestedAction: 'Resgatar com 15% off',
+      suggestedAction: 'Resgatar com 20% off',
     },
   },
   very_distant: {
@@ -117,19 +117,19 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
       name: 'Perdido',
       color: '#e2b97e',
       justification: 'Comprou 1 vez há 9+ meses, difícil reativar',
-      suggestedAction: 'Enviar campanha com 15% off',
+      suggestedAction: 'Enviar campanha de reencontro (15%)',
     },
     recurring: {
       name: 'Dormente',
       color: '#d4897a',
       justification: 'Era recorrente, sumiu há 9+ meses',
-      suggestedAction: 'Cupom agressivo de 20%',
+      suggestedAction: 'Enviar surpresa de 20% off',
     },
     loyal: {
       name: 'Precisa Resgatar',
       color: '#d4897a',
       justification: 'Era fiel, sumiu há 9+ meses. Ação urgente.',
-      suggestedAction: 'Enviar campanha com 20% off',
+      suggestedAction: 'Enviar cupom exclusivo (25%)',
     },
   },
 };
@@ -250,15 +250,15 @@ export function countByDay(items: { created_at: string }[]): TimeSeriesPoint[] {
 
 /** Presets for campaign creation from customer segments */
 export const SEGMENT_CAMPAIGN_PRESETS: Record<string, Omit<CampaignPreset, 'sourceType' | 'sourceKey' | 'targetSegmentKeys'>> = {
-  recent_new:             { codePrefixSuggestion: 'BEMVINDA',   discountType: 'percentage',    discountValue: 10, validityDays: 15 },
-  recent_recurring:       { codePrefixSuggestion: 'FRETE',      discountType: 'free_shipping', discountValue: 0,  validityDays: 20 },
+  recent_new:             { codePrefixSuggestion: 'PRIMEIRA10', discountType: 'percentage',    discountValue: 10, validityDays: 15 },
+  recent_recurring:       { codePrefixSuggestion: 'FRETEOFF',   discountType: 'free_shipping', discountValue: 0,  validityDays: 20 },
   recent_loyal:           { codePrefixSuggestion: 'FIEL',       discountType: 'percentage',    discountValue: 10, validityDays: 30 },
-  distant_new:            { codePrefixSuggestion: 'VOLTAAQUI',  discountType: 'percentage',    discountValue: 10, validityDays: 20 },
-  distant_recurring:      { codePrefixSuggestion: 'SENTIMOS',   discountType: 'percentage',    discountValue: 15, validityDays: 30 },
-  distant_loyal:          { codePrefixSuggestion: 'RESGATA',    discountType: 'percentage',    discountValue: 20, validityDays: 30 },
-  very_distant_new:       { codePrefixSuggestion: 'VOLTA',      discountType: 'percentage',    discountValue: 15, validityDays: 30 },
-  very_distant_recurring: { codePrefixSuggestion: 'VOLTAJA',    discountType: 'percentage',    discountValue: 20, validityDays: 45 },
-  very_distant_loyal:     { codePrefixSuggestion: 'EXCLUSIVE',  discountType: 'percentage',    discountValue: 25, validityDays: 45 },
+  distant_new:            { codePrefixSuggestion: 'SAUDADE10',  discountType: 'percentage',    discountValue: 10, validityDays: 20 },
+  distant_recurring:      { codePrefixSuggestion: 'VOLTE15',    discountType: 'percentage',    discountValue: 15, validityDays: 30 },
+  distant_loyal:          { codePrefixSuggestion: 'FALTAVC20',  discountType: 'percentage',    discountValue: 20, validityDays: 30 },
+  very_distant_new:       { codePrefixSuggestion: 'REENCONTRO', discountType: 'percentage',    discountValue: 15, validityDays: 30 },
+  very_distant_recurring: { codePrefixSuggestion: 'SURPRESA20', discountType: 'percentage',    discountValue: 20, validityDays: 45 },
+  very_distant_loyal:     { codePrefixSuggestion: 'EXCLUSIVO25',discountType: 'percentage',    discountValue: 25, validityDays: 45 },
 };
 
 /** Presets for campaign creation from insights */

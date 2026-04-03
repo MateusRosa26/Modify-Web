@@ -66,9 +66,14 @@
   letter-spacing: 0.5px;
   color: #a3a3a3;
   font-weight: 600;
-  text-align: left;
+  text-align: center;
   padding: 10px 12px;
   border-bottom: 1px solid #e5e7eb;
+}
+
+/* Product column stays left-aligned */
+.table th:nth-child(2) {
+  text-align: left;
 }
 
 .table td {
@@ -77,6 +82,12 @@
   color: #525252;
   border-bottom: 1px solid #f3f4f6;
   vertical-align: middle;
+  text-align: center;
+}
+
+/* Product column stays left-aligned */
+.table td:nth-child(2) {
+  text-align: left;
 }
 
 .table tbody tr:last-child td {

@@ -213,9 +213,13 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
           trend = 'up';
         }
 
-        // Get first image URL
+        // Get primary image URL (or first image)
         const images = Array.isArray(p.images) ? p.images : [];
-        const imageUrl = images.length > 0 ? (typeof images[0] === 'string' ? images[0] : (images[0] as Record<string, unknown>)?.url as string || null) : null;
+        const primaryImg = images.find((img: Record<string, unknown>) => img.is_primary);
+        const firstImg = primaryImg || images[0];
+        const imageUrl = firstImg
+          ? (typeof firstImg === 'string' ? firstImg : (firstImg as Record<string, unknown>)?.image as string || null)
+          : null;
 
         // Category name
         const cat = p.product_categories as { name?: string } | null;
