@@ -133,7 +133,7 @@ async function buildAnalyticsSnapshot(
     // 5. orders (successful) – current period
     supabase
       .from('orders')
-      .select('id, total_amount, buyer_id, created_at')
+      .select('id, total_amount, user_id, created_at')
       .eq('seller_id', sellerProfileId)
       .in('status', [...SUCCESS_STATUSES])
       .gte('created_at', startISO)
@@ -177,16 +177,16 @@ async function buildAnalyticsSnapshot(
 
     // 9. ratings — current period (last 90 days)
     supabase
-      .from('reviews')
-      .select('rating')
-      .eq('seller_id', sellerProfileId)
+      .from('product_reviews')
+      .select('rating, products!inner(seller_id)')
+      .eq('products.seller_id', sellerProfileId)
       .gte('created_at', new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()),
 
     // 10. ratings — previous period (90-180 days ago)
     supabase
-      .from('reviews')
-      .select('rating')
-      .eq('seller_id', sellerProfileId)
+      .from('product_reviews')
+      .select('rating, products!inner(seller_id)')
+      .eq('products.seller_id', sellerProfileId)
       .gte('created_at', new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString())
       .lt('created_at', new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString()),
 
@@ -204,7 +204,7 @@ async function buildAnalyticsSnapshot(
     // 12. ALL orders (all-time) for customer segmentation (RFM)
     supabase
       .from('orders')
-      .select('id, buyer_id, created_at')
+      .select('id, user_id, created_at')
       .eq('seller_id', sellerProfileId)
       .in('status', [...SUCCESS_STATUSES])
       .limit(10000),
@@ -229,7 +229,7 @@ async function buildAnalyticsSnapshot(
   const avgTicket = salesCount > 0 ? salesRevenue / salesCount : 0;
 
   // Repeat customers
-  const buyerIds = orders.map((o) => o.buyer_id).filter(Boolean);
+  const buyerIds = orders.map((o) => o.user_id).filter(Boolean);
   const buyerFreq: Record<string, number> = {};
   buyerIds.forEach((id) => { buyerFreq[id] = (buyerFreq[id] || 0) + 1; });
   const repeatCustomersCount = Object.values(buyerFreq).filter((c) => c > 1).length;
@@ -265,10 +265,10 @@ async function buildAnalyticsSnapshot(
   const allOrders = allOrdersRes.data ?? [];
   const customerMap: Record<string, { count: number; lastPurchase: string }> = {};
   allOrders.forEach((o) => {
-    if (!o.buyer_id) return;
-    const existing = customerMap[o.buyer_id];
+    if (!o.user_id) return;
+    const existing = customerMap[o.user_id];
     if (!existing) {
-      customerMap[o.buyer_id] = { count: 1, lastPurchase: o.created_at };
+      customerMap[o.user_id] = { count: 1, lastPurchase: o.created_at };
     } else {
       existing.count++;
       if (o.created_at > existing.lastPurchase) existing.lastPurchase = o.created_at;
