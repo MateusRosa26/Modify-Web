@@ -206,48 +206,115 @@
   margin: 0 0 12px;
 }
 
-/* Device Grid */
-.deviceGrid {
+/* Visitors in header */
+.visitorsHeader {
   display: flex;
-  gap: 48px;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #737373;
+  margin-top: 4px;
+}
+
+.vhStat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vhDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.vhNum {
+  font-weight: 700;
+  color: #525252;
+}
+
+.vhPct {
+  color: #a3a3a3;
+}
+
+.vhSep {
+  color: #d4d4d4;
+}
+
+/* Device Bars */
+.deviceBars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.deviceBarRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.deviceBarIcon {
+  flex: 0 0 24px;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 8px 0;
 }
 
-.deviceItem {
-  text-align: center;
+.deviceBarName {
+  flex: 0 0 60px;
+  font-size: 12px;
+  color: #525252;
 }
 
-.deviceValue {
-  font-size: 24px;
+.deviceBarTrack {
+  flex: 1;
+  height: 8px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.deviceBarFill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.deviceBarPct {
+  flex: 0 0 36px;
+  font-size: 13px;
   font-weight: 700;
   color: #171717;
-  display: block;
-  margin-top: 6px;
-}
-
-.deviceLabel {
-  font-size: 11px;
-  color: #a3a3a3;
-  display: block;
+  text-align: right;
 }
 
 /* Traffic Rows */
 .trafficRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
+.trafficIcon {
+  flex: 0 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a3a3a3;
+}
+
 .trafficLabel {
-  flex: 0 0 80px;
+  flex: 0 0 90px;
   font-size: 12px;
   color: #525252;
 }
 
 .trafficBarBg {
-  width: 55%;
+  flex: 1;
   height: 8px;
   background: #f3f4f6;
   border-radius: 4px;
@@ -262,8 +329,9 @@
 .trafficPct {
   font-size: 12px;
   font-weight: 600;
-  width: 40px;
+  width: 36px;
   text-align: right;
+  color: #171717;
 }
 
 /* ============================================
@@ -348,14 +416,6 @@
 
   .miniKpiGrid {
     grid-template-columns: 1fr;
-  }
-
-  .deviceGrid {
-    gap: 24px;
-  }
-
-  .deviceValue {
-    font-size: 20px;
   }
 
   .trafficLabel {

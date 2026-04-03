@@ -16,7 +16,11 @@ import {
   FiMonitor,
   FiTablet,
   FiRefreshCw,
+  FiLink,
+  FiSearch,
+  FiGlobe,
 } from 'react-icons/fi';
+import { RiInstagramLine } from 'react-icons/ri';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { useDashboardKpis } from '@hooks/dashboard/use-dashboard-kpis';
@@ -65,6 +69,17 @@ const SECTIONS = [
   { id: 'operacional', label: 'Operacional' },
   { id: 'cupons', label: 'Cupons' },
 ];
+
+const TRAFFIC_ICONS: Record<string, React.ReactNode> = {
+  instagram: <RiInstagramLine size={14} />,
+  'busca modify': <FiSearch size={14} />,
+  direto: <FiLink size={14} />,
+  google: <FiGlobe size={14} />,
+};
+
+function getTrafficIcon(source: string): React.ReactNode {
+  return TRAFFIC_ICONS[source.toLowerCase()] || <FiGlobe size={14} />;
+}
 
 export function SellerAnalyticsPro() {
   const [period, setPeriod] = useState<DashboardPeriod>('30d');
@@ -480,48 +495,75 @@ export function SellerAnalyticsPro() {
           emptyIcon={<FiClock />}
           emptyTitle="Sem dados de comportamento"
           emptyText="Dados aparecerão conforme sua loja recebe visitas"
+          headerRight={
+            behavior.data?.hasVisitorData ? (
+              <div className={s.visitorsHeader}>
+                <span className={s.vhStat}>
+                  <span className={s.vhDot} style={{ background: '#e6a57e' }} />
+                  Novos <span className={s.vhNum}>{behavior.data.visitorData.newVisitors.toLocaleString('pt-BR')}</span>
+                  <span className={s.vhPct}>({behavior.data.visitorData.newPct.toFixed(0)}%)</span>
+                </span>
+                <span className={s.vhSep}>|</span>
+                <span className={s.vhStat}>
+                  <span className={s.vhDot} style={{ background: '#7FBFE6' }} />
+                  Recorrentes <span className={s.vhNum}>{behavior.data.visitorData.returning.toLocaleString('pt-BR')}</span>
+                  <span className={s.vhPct}>({behavior.data.visitorData.returningPct.toFixed(0)}%)</span>
+                </span>
+              </div>
+            ) : undefined
+          }
         >
           {behavior.data && (
             <>
               <PeakDaysChart peakDays={behavior.data.peakDays} />
 
-              {/* Dispositivos — só renderiza se houver dados de tracking */}
+              {/* Dispositivos */}
               {behavior.data.hasDeviceData && (
                 <div className={s.behaviorSubsection}>
                   <h3 className={s.subsectionTitle}>Dispositivos</h3>
-                  <div className={s.deviceGrid}>
-                    <div className={s.deviceItem}>
-                      <FiSmartphone size={28} color="#c28358" aria-hidden="true" />
-                      <span className={s.deviceValue}>{behavior.data.deviceData.mobile.toFixed(0)}%</span>
-                      <span className={s.deviceLabel}>Mobile</span>
+                  <div className={s.deviceBars}>
+                    <div className={s.deviceBarRow}>
+                      <span className={s.deviceBarIcon}><FiSmartphone size={20} color="#c28358" /></span>
+                      <span className={s.deviceBarName}>Mobile</span>
+                      <div className={s.deviceBarTrack}>
+                        <div className={s.deviceBarFill} style={{ width: `${behavior.data.deviceData.mobile.toFixed(0)}%`, background: '#e6a57e' }} />
+                      </div>
+                      <span className={s.deviceBarPct}>{behavior.data.deviceData.mobile.toFixed(0)}%</span>
                     </div>
-                    <div className={s.deviceItem}>
-                      <FiMonitor size={28} color="#a67245" aria-hidden="true" />
-                      <span className={s.deviceValue}>{behavior.data.deviceData.desktop.toFixed(0)}%</span>
-                      <span className={s.deviceLabel}>Desktop</span>
+                    <div className={s.deviceBarRow}>
+                      <span className={s.deviceBarIcon}><FiMonitor size={20} color="#a67245" /></span>
+                      <span className={s.deviceBarName}>Desktop</span>
+                      <div className={s.deviceBarTrack}>
+                        <div className={s.deviceBarFill} style={{ width: `${behavior.data.deviceData.desktop.toFixed(0)}%`, background: '#c28358' }} />
+                      </div>
+                      <span className={s.deviceBarPct}>{behavior.data.deviceData.desktop.toFixed(0)}%</span>
                     </div>
-                    <div className={s.deviceItem}>
-                      <FiTablet size={28} color="#d4b59e" aria-hidden="true" />
-                      <span className={s.deviceValue}>{behavior.data.deviceData.tablet.toFixed(0)}%</span>
-                      <span className={s.deviceLabel}>Tablet</span>
+                    <div className={s.deviceBarRow}>
+                      <span className={s.deviceBarIcon}><FiTablet size={20} color="#d4b59e" /></span>
+                      <span className={s.deviceBarName}>Tablet</span>
+                      <div className={s.deviceBarTrack}>
+                        <div className={s.deviceBarFill} style={{ width: `${behavior.data.deviceData.tablet.toFixed(0)}%`, background: '#d4b59e' }} />
+                      </div>
+                      <span className={s.deviceBarPct}>{behavior.data.deviceData.tablet.toFixed(0)}%</span>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Origem do Tráfego — só renderiza se houver dados de tracking */}
+              {/* Origem do Tráfego */}
               {behavior.data.hasTrafficData && (
                 <div className={s.behaviorSubsection}>
                   <h3 className={s.subsectionTitle}>Origem do Tráfego</h3>
                   {behavior.data.trafficData.map((source, i) => (
                     <div key={source.source} className={s.trafficRow}>
+                      <span className={s.trafficIcon}>{getTrafficIcon(source.source)}</span>
                       <span className={s.trafficLabel}>{source.source}</span>
                       <div className={s.trafficBarBg}>
                         <div
                           className={s.trafficBarFill}
                           style={{
                             width: `${source.percentage}%`,
-                            background: `linear-gradient(90deg, ${['#e6a57e', '#c28358', '#a67245', '#8a6132', '#d4b59e'][i % 5]}, ${['#e6a57e60', '#c2835860', '#a6724560', '#8a613260', '#d4b59e60'][i % 5]})`,
+                            background: `rgba(230, 165, 126, ${Math.max(0.2, 1 - i * 0.2)})`,
                           }}
                         />
                       </div>
