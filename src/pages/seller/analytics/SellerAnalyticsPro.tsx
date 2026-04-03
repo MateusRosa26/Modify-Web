@@ -140,7 +140,7 @@ export function SellerAnalyticsPro() {
   const funnelReal = useDashboardFunnel(period);
 
   // Hooks — lazy sections (disabled in demo mode)
-  const insightsReal = useDashboardInsights(period);
+  const insightsReal = useDashboardInsights(period, !isDemo && loadedSections.has('insights'));
   const productsReal = useDashboardProducts(period, !isDemo && loadedSections.has('produtos'));
   const customersReal = useDashboardCustomers(period, !isDemo && loadedSections.has('clientes'));
   const behaviorReal = useDashboardBehavior(period, !isDemo && loadedSections.has('comportamento'));
@@ -209,7 +209,7 @@ export function SellerAnalyticsPro() {
     );
 
     // Only observe lazy sections
-    const lazySectionIds = ['produtos', 'clientes', 'comportamento', 'operacional', 'cupons'];
+    const lazySectionIds = ['insights', 'produtos', 'clientes', 'comportamento', 'operacional', 'cupons'];
     lazySectionIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) lazyObserver.observe(el);

@@ -514,7 +514,7 @@ async function maybeGenerateInsights(
 
 // ─── hook ──────────────────────────────────────────────────────────
 
-export function useDashboardInsights(period: DashboardPeriod) {
+export function useDashboardInsights(period: DashboardPeriod, enabled = true) {
   const { sellerId, sellerProfileId } = useSellerId();
 
   const query = useQuery({
@@ -557,7 +557,7 @@ export function useDashboardInsights(period: DashboardPeriod) {
         createdAt: row.created_at,
       }));
     },
-    enabled: !!sellerId,
+    enabled: enabled && !!sellerId,
     staleTime: 5 * 60 * 1000,
   });
 
