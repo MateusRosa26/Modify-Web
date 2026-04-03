@@ -5,6 +5,14 @@
 
 .header {
   margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.headerRight {
+  flex-shrink: 0;
+  margin-left: 16px;
 }
 
 .title {

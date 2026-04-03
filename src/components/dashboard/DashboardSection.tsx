@@ -15,6 +15,7 @@ interface DashboardSectionProps {
   emptyIcon?: React.ReactNode;
   emptyTitle?: string;
   emptyText?: string;
+  headerRight?: React.ReactNode;
 }
 
 export function DashboardSection({
@@ -30,6 +31,7 @@ export function DashboardSection({
   emptyIcon,
   emptyTitle,
   emptyText,
+  headerRight,
 }: DashboardSectionProps) {
   return (
     <section id={id} className={styles.section}>
@@ -45,6 +47,7 @@ export function DashboardSection({
           </h2>
           {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         </div>
+        {headerRight && <div className={styles.headerRight}>{headerRight}</div>}
       </div>
 
       {isLoading ? (
