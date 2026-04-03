@@ -211,7 +211,7 @@ const allInsights: DashboardInsight[] = [
 
   // ── SEGMENTAÇÃO (2) ──
   { id: 'i-12', type: 'critical', title: 'Clientes Fiéis Estão Sumindo', description: 'Clientes que compravam frequentemente não voltam há mais de 3 meses. Crie um cupom especial de "sentimos sua falta" com 15-20% de desconto para recuperá-los.', category: 'segmentation', actionUrl: '/vendedor/cupons', triggerText: 'Clientes em risco: 8 (+35%)', createdAt: new Date().toISOString() },
-  { id: 'i-13', type: 'positive', title: 'Você Tem uma Base Fiel', description: '42% dos seus clientes voltam para comprar de novo! Crie cupons exclusivos para clientes recorrentes e dê a eles acesso antecipado a lançamentos.', category: 'segmentation', actionUrl: '/vendedor/cupons', triggerText: '13 clientes recorrentes/fiéis de 31 total', createdAt: new Date().toISOString() },
+  { id: 'i-13', type: 'positive', title: 'Você Tem uma Base Fiel', description: '42% dos seus clientes voltam para comprar de novo! Crie campanhas com cupons exclusivos para manter esses clientes engajados.', category: 'segmentation', actionUrl: '/vendedor/cupons', triggerText: '13 clientes recorrentes/fiéis de 31 total', createdAt: new Date().toISOString() },
 
   // ── TEMPORAL (2) ──
   { id: 'i-14', type: 'positive', title: 'Bem-vinda à Modify!', description: 'Suas primeiras visitas chegaram! Garanta uma boa primeira impressão: verifique se as fotos estão em alta qualidade, os preços corretos e o guia de medidas preenchido.', category: 'temporal', actionUrl: '/vendedor/produtos', triggerText: 'Primeiras visitas registradas', createdAt: new Date().toISOString() },
@@ -413,7 +413,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (5 / totalCustomers) * 100,
     color: '#86c7a0',
     justification: 'Compra frequentemente, seus melhores clientes',
-    suggestedAction: 'Dar acesso VIP a lançamentos',
+    suggestedAction: 'Criar cupom exclusivo de 10%',
   },
   {
     key: 'distant_new',
@@ -431,7 +431,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (2 / totalCustomers) * 100,
     color: '#e2b97e',
     justification: 'Era recorrente, não compra há 4-9 meses',
-    suggestedAction: 'Enviar novidades + 15% off',
+    suggestedAction: 'Enviar campanha com 15% off',
   },
   {
     key: 'distant_loyal',
@@ -449,7 +449,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (1 / totalCustomers) * 100,
     color: '#e2b97e',
     justification: 'Comprou 1 vez há 9+ meses, difícil reativar',
-    suggestedAction: 'Campanha de reativação',
+    suggestedAction: 'Enviar campanha com 15% off',
   },
   {
     key: 'very_distant_recurring',
@@ -467,7 +467,7 @@ const demoCustomerSegments: CustomerSegment[] = [
     percentage: (2 / totalCustomers) * 100,
     color: '#d4897a',
     justification: 'Era fiel, sumiu há 9+ meses. Ação urgente.',
-    suggestedAction: 'Oferta exclusiva personalizada',
+    suggestedAction: 'Enviar campanha com 20% off',
   },
 ];
 

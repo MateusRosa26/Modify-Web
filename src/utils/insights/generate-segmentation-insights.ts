@@ -34,7 +34,7 @@ export function generateSegmentationInsights(data: SegmentationInsightData): Ins
         id: 'loyal_base_strong',
         type: 'positive',
         title: 'Você Tem uma Base Fiel',
-        description: `${loyalPct.toFixed(0)}% dos seus clientes voltam para comprar de novo! Crie cupons exclusivos para clientes recorrentes e dê a eles acesso antecipado a lançamentos.`,
+        description: `${loyalPct.toFixed(0)}% dos seus clientes voltam para comprar de novo! Crie campanhas com cupons exclusivos para manter esses clientes engajados.`,
         trigger: `${data.loyalAndRecurringCount} clientes recorrentes/fiéis de ${data.totalCustomers} total`,
         category: 'segmentation',
         created_at: now,

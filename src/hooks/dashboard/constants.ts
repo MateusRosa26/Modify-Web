@@ -89,7 +89,7 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
       name: 'Fiel',
       color: '#86c7a0',
       justification: 'Compra frequentemente, seus melhores clientes',
-      suggestedAction: 'Dar acesso VIP a lançamentos',
+      suggestedAction: 'Criar cupom exclusivo de 10%',
     },
   },
   distant: {
@@ -103,7 +103,7 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
       name: 'Esfriando',
       color: '#e2b97e',
       justification: 'Era recorrente, não compra há 4-9 meses',
-      suggestedAction: 'Enviar novidades + 15% off',
+      suggestedAction: 'Enviar campanha com 15% off',
     },
     loyal: {
       name: 'Em Risco',
@@ -117,7 +117,7 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
       name: 'Perdido',
       color: '#e2b97e',
       justification: 'Comprou 1 vez há 9+ meses, difícil reativar',
-      suggestedAction: 'Campanha de reativação',
+      suggestedAction: 'Enviar campanha com 15% off',
     },
     recurring: {
       name: 'Dormente',
@@ -129,7 +129,7 @@ export const SEGMENT_MAP: Record<RecencyLevel, Record<FrequencyLevel, SegmentInf
       name: 'Precisa Resgatar',
       color: '#d4897a',
       justification: 'Era fiel, sumiu há 9+ meses. Ação urgente.',
-      suggestedAction: 'Oferta exclusiva personalizada',
+      suggestedAction: 'Enviar campanha com 20% off',
     },
   },
 };
@@ -252,7 +252,7 @@ export function countByDay(items: { created_at: string }[]): TimeSeriesPoint[] {
 export const SEGMENT_CAMPAIGN_PRESETS: Record<string, Omit<CampaignPreset, 'sourceType' | 'sourceKey' | 'targetSegmentKeys'>> = {
   recent_new:             { codePrefixSuggestion: 'BEMVINDA',   discountType: 'percentage',    discountValue: 10, validityDays: 15 },
   recent_recurring:       { codePrefixSuggestion: 'FRETE',      discountType: 'free_shipping', discountValue: 0,  validityDays: 20 },
-  recent_loyal:           { codePrefixSuggestion: 'VIP',        discountType: 'percentage',    discountValue: 10, validityDays: 30 },
+  recent_loyal:           { codePrefixSuggestion: 'FIEL',       discountType: 'percentage',    discountValue: 10, validityDays: 30 },
   distant_new:            { codePrefixSuggestion: 'VOLTAAQUI',  discountType: 'percentage',    discountValue: 10, validityDays: 20 },
   distant_recurring:      { codePrefixSuggestion: 'SENTIMOS',   discountType: 'percentage',    discountValue: 15, validityDays: 30 },
   distant_loyal:          { codePrefixSuggestion: 'RESGATA',    discountType: 'percentage',    discountValue: 20, validityDays: 30 },
