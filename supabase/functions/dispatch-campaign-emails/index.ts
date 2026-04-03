@@ -5,6 +5,7 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const APP_URL = Deno.env.get('APP_URL') || 'https://www.modifybr.com.br';
 
 const BATCH_SIZE = 10;
+const MAX_DISPATCH_ITERATIONS = 50;
 
 // ---------------------------------------------------------------------------
 // Helpers HTML (inline — mesmo padrão das outras edge functions de email)
@@ -207,7 +208,45 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ success: false, error: 'campaign_id required' }), { status: 400, headers: getCorsHeaders() });
     }
 
-    // 1. Fetch campaign
+    // 1. Auth check BEFORE fetching campaign data
+    const internalSecret = req.headers.get('X-Internal-Secret');
+    const isInternalCall = internalSecret === SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!isInternalCall) {
+      const authHeader = req.headers.get('Authorization');
+      if (!authHeader) {
+        return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: getCorsHeaders() });
+      }
+
+      const token = authHeader.replace('Bearer ', '');
+      const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+      if (authError || !user) {
+        return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: getCorsHeaders() });
+      }
+
+      // Verify caller owns this campaign before exposing any data
+      const { data: callerSellerProfile } = await supabase
+        .from('seller_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (!callerSellerProfile) {
+        return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), { status: 403, headers: getCorsHeaders() });
+      }
+
+      const { data: campaignOwnership } = await supabase
+        .from('coupon_campaigns')
+        .select('seller_id')
+        .eq('id', campaign_id)
+        .single();
+
+      if (!campaignOwnership || campaignOwnership.seller_id !== callerSellerProfile.id) {
+        return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), { status: 403, headers: getCorsHeaders() });
+      }
+    }
+
+    // 2. Fetch campaign (auth already validated)
     const { data: campaign, error: campaignErr } = await supabase
       .from('coupon_campaigns')
       .select('*')
@@ -218,29 +257,7 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ success: false, error: 'Campaign not found' }), { status: 404, headers: getCorsHeaders() });
     }
 
-    // 1b. Verify caller owns this campaign
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: getCorsHeaders() });
-    }
-
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-      return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: getCorsHeaders() });
-    }
-
-    const { data: callerSellerProfile } = await supabase
-      .from('seller_profiles')
-      .select('id')
-      .eq('user_id', user.id)
-      .single();
-
-    if (!callerSellerProfile || callerSellerProfile.id !== campaign.seller_id) {
-      return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), { status: 403, headers: getCorsHeaders() });
-    }
-
-    // 2. Fetch seller brand name
+    // 3. Fetch seller brand name
     const { data: sellerProfile } = await supabase
       .from('seller_profiles')
       .select('brand_name, user_id')
@@ -249,7 +266,7 @@ Deno.serve(async (req: Request) => {
 
     const brandName = sellerProfile?.brand_name || 'Loja';
 
-    // 3. Fetch pending codes (batch)
+    // 4. Fetch pending codes (batch)
     const { data: pendingCodes, error: codesErr } = await supabase
       .from('coupon_codes')
       .select('id, code, customer_id')
@@ -261,7 +278,36 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ success: false, error: 'Failed to fetch codes' }), { status: 500, headers: getCorsHeaders() });
     }
 
-    // 4. If no pending codes, mark campaign completed
+    // 4b. Max iteration guard — prevent infinite self-invocation loops
+    const { count: totalCodes } = await supabase
+      .from('coupon_codes')
+      .select('id', { count: 'exact', head: true })
+      .eq('campaign_id', campaign_id);
+
+    const { count: pendingCount } = await supabase
+      .from('coupon_codes')
+      .select('id', { count: 'exact', head: true })
+      .eq('campaign_id', campaign_id)
+      .eq('status', 'pending');
+
+    const currentIteration = Math.floor(((totalCodes || 0) - (pendingCount || 0)) / BATCH_SIZE);
+    if (currentIteration >= MAX_DISPATCH_ITERATIONS) {
+      console.error(`[dispatch] max iterations (${MAX_DISPATCH_ITERATIONS}) reached for campaign ${campaign_id}`);
+      await supabase
+        .from('coupon_campaigns')
+        .update({ dispatch_status: 'completed' })
+        .eq('id', campaign_id);
+
+      return new Response(JSON.stringify({
+        success: true,
+        sent: 0,
+        failed: 0,
+        remaining: pendingCount || 0,
+        warning: 'Max dispatch iterations reached',
+      }), { status: 200, headers: getCorsHeaders() });
+    }
+
+    // 5. If no pending codes, mark campaign completed
     if (!pendingCodes || pendingCodes.length === 0) {
       await supabase
         .from('coupon_campaigns')
@@ -271,13 +317,13 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ success: true, sent: 0, failed: 0, remaining: 0 }), { status: 200, headers: getCorsHeaders() });
     }
 
-    // 5. Update campaign to dispatching
+    // 6. Update campaign to dispatching
     await supabase
       .from('coupon_campaigns')
       .update({ dispatch_status: 'dispatching' })
       .eq('id', campaign_id);
 
-    // 6. Process batch
+    // 7. Process batch
     const descontoTexto = formatDescontoTexto(campaign.discount_type, campaign.discount_value);
     const condicoesTexto = formatCondicoes(campaign.valid_until, campaign.min_purchase_amount);
     const mensagemTipo = getMensagemTipo(campaign.source_type, campaign.target_segment_keys || []);
@@ -340,7 +386,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // 7. Check remaining and self-invoke if needed
+    // 8. Check remaining and self-invoke if needed
     const { count: remaining } = await supabase
       .from('coupon_codes')
       .select('id', { count: 'exact', head: true })
@@ -348,8 +394,14 @@ Deno.serve(async (req: Request) => {
       .eq('status', 'pending');
 
     if (remaining && remaining > 0) {
-      supabase.functions.invoke('dispatch-campaign-emails', {
-        body: { campaign_id },
+      fetch(`${SUPABASE_URL}/functions/v1/dispatch-campaign-emails`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+          'X-Internal-Secret': SUPABASE_SERVICE_ROLE_KEY,
+        },
+        body: JSON.stringify({ campaign_id }),
       }).catch((err: unknown) => {
         console.error('[dispatch] self-invoke failed:', err);
       });
