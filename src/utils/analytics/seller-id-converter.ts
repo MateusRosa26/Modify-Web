@@ -39,26 +39,8 @@ export async function convertSellerIdForAnalytics(sellerProfileId: string): Prom
       return null;
     }
 
-    // Verificar se o user_id existe na tabela users e é um vendedor
-    const { data: sellerUser, error: userError } = await supabase
-      .from('users')
-      .select('id, user_type')
-      .eq('id', sellerProfile.user_id)
-      .maybeSingle();
-      
-    if (userError) {
-      failedConversions.add(sellerProfileId);
-      conversionCache.set(sellerProfileId, null);
-      return null;
-    }
-    
-    if (!sellerUser || sellerUser.user_type !== 'SELLER') {
-      failedConversions.add(sellerProfileId);
-      conversionCache.set(sellerProfileId, null);
-      return null;
-    }
-
-    // Retornar o user_id correto para analytics e cachear
+    // seller_profiles.user_id is the auth uid — no need to verify against
+    // the users table (which anonymous visitors can't read due to RLS)
     conversionCache.set(sellerProfileId, sellerProfile.user_id);
     return sellerProfile.user_id;
     

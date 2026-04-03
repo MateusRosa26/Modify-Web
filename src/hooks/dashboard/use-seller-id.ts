@@ -31,7 +31,7 @@ export function useSellerId(): UseSellerIdResult {
         .from('products')
         .select('id', { count: 'exact', head: true })
         .eq('seller_id', data.id)
-        .eq('status', 'active');
+        .eq('status', 'ACTIVE');
 
       return {
         id: data.id as string,
