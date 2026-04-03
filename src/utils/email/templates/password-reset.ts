@@ -40,7 +40,7 @@ export function passwordResetTemplate(data: PasswordResetEmailData): EmailTempla
   });
 
   return {
-    subject: 'Recuperação de senha — Modify',
+    subject: 'Redefina sua senha — Modify',
     html,
     text: `Recuperação de senha — Modify
 
