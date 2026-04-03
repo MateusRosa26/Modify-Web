@@ -26,7 +26,7 @@ export function useSellerCampaigns() {
   const queryClient = useQueryClient();
 
   const { data: sellerProfileId } = useQuery({
-    queryKey: ['seller-profile-id', user?.id],
+    queryKey: ['seller-profile-id-simple', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
       const { data } = await supabase
@@ -37,6 +37,7 @@ export function useSellerCampaigns() {
       return data?.id ?? null;
     },
     enabled: !!user?.id,
+    staleTime: Infinity,
   });
 
   const campaignsQuery = useQuery({
