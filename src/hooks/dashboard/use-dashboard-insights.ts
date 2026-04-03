@@ -206,7 +206,8 @@ async function buildAnalyticsSnapshot(
       .from('orders')
       .select('id, buyer_id, created_at')
       .eq('seller_id', sellerProfileId)
-      .in('status', [...SUCCESS_STATUSES]),
+      .in('status', [...SUCCESS_STATUSES])
+      .limit(10000),
 
     // 13. wishlist counts per product
     supabase
