@@ -18,12 +18,13 @@ function interpolateColor(ratio: number): string {
 export function PeakDaysChart({ peakDays }: PeakDaysChartProps) {
   const maxCount = Math.max(...peakDays.map((d) => d.count), 1);
   const avgCount = peakDays.reduce((sum, d) => sum + d.count, 0) / (peakDays.length || 1);
+  const peakCount = peakDays.filter((d) => d.count === maxCount).length;
 
   return (
     <div className={styles.grid}>
       {peakDays.map((day) => {
         const ratio = day.count / maxCount;
-        const isMax = day.count === maxCount && maxCount > 0;
+        const isMax = day.count === maxCount && maxCount > 0 && peakCount === 1;
         const diffPct = avgCount > 0 ? ((day.count - avgCount) / avgCount) * 100 : 0;
         const sign = diffPct >= 0 ? '+' : '';
 

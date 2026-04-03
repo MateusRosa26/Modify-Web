@@ -21,9 +21,13 @@ export function initAnalytics(): void {
   getSessionId();
 
   // 2. Detect first visit (persistent visitor ID in localStorage)
-  if (!localStorage.getItem(VISITOR_KEY)) {
-    localStorage.setItem(VISITOR_KEY, crypto.randomUUID());
-    isFirstVisit = true;
+  try {
+    if (!localStorage.getItem(VISITOR_KEY)) {
+      localStorage.setItem(VISITOR_KEY, crypto.randomUUID());
+      isFirstVisit = true;
+    }
+  } catch {
+    // Private browsing or restricted context — skip visitor tracking
   }
 
   // 3. Capture UTM params from URL
