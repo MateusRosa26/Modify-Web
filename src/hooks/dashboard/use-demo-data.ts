@@ -527,6 +527,8 @@ const demoBehavior: DashboardBehavior = {
     { source: 'Direto', percentage: 18 },
     { source: 'Google', percentage: 12 },
   ],
+  hasVisitorData: true,
+  visitorData: { newVisitors: 847, returning: 475, newPct: 64, returningPct: 36 },
 };
 
 // ── Operations ──────────────────────────────────────────────────────
