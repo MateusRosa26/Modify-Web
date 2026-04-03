@@ -6,6 +6,9 @@ import { captureUtmParams, getUtmData } from './utm';
 import { getDeviceInfo, type DeviceInfo } from './device';
 import { startFlushTimer } from './event-queue';
 
+const VISITOR_KEY = 'modify_visitor_id';
+let isFirstVisit = false;
+
 let initialized = false;
 let cachedDeviceInfo: DeviceInfo | null = null;
 
@@ -16,13 +19,19 @@ export function initAnalytics(): void {
   // 1. Generate/recover session ID
   getSessionId();
 
-  // 2. Capture UTM params from URL
+  // 2. Detect first visit (persistent visitor ID in localStorage)
+  if (!localStorage.getItem(VISITOR_KEY)) {
+    localStorage.setItem(VISITOR_KEY, crypto.randomUUID());
+    isFirstVisit = true;
+  }
+
+  // 3. Capture UTM params from URL
   captureUtmParams();
 
-  // 3. Detect device info (cache it)
+  // 4. Detect device info (cache it)
   cachedDeviceInfo = getDeviceInfo();
 
-  // 4. Start flush timer for event queue
+  // 5. Start flush timer for event queue
   startFlushTimer();
 }
 
@@ -38,6 +47,7 @@ export function getAnalyticsEnrichment(): Record<string, unknown> {
     os: device.os,
     screen_size: device.screen_size,
     referrer: typeof document !== 'undefined' ? document.referrer : undefined,
+    is_first_visit: isFirstVisit,
     ...utm,
   };
 }
