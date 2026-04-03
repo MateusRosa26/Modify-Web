@@ -25,6 +25,8 @@ export interface DashboardKpis {
   avgTicketChange: number;
   avgTicketSeries: TimeSeriesPoint[];
   // Secondary KPIs
+  impressions: number;
+  impressionsChange: number;
   storeViews: number;
   storeViewsChange: number;
   productViews: number;
@@ -96,6 +98,8 @@ export function useDashboardKpis(period: DashboardPeriod) {
       const [
         currentOrders,
         prevOrders,
+        currentImpressions,
+        prevImpressions,
         currentStoreViews,
         prevStoreViews,
         currentProductViews,
@@ -106,6 +110,8 @@ export function useDashboardKpis(period: DashboardPeriod) {
       ] = await Promise.all([
         fetchOrderData(sellerProfileId, start, end),
         fetchOrderData(sellerProfileId, prevStart, prevEnd),
+        fetchEventCount(sellerId, 'product_impression', start, end),
+        fetchEventCount(sellerId, 'product_impression', prevStart, prevEnd),
         fetchEventCount(sellerId, 'store_view', start, end),
         fetchEventCount(sellerId, 'store_view', prevStart, prevEnd),
         fetchEventCount(sellerId, 'product_view', start, end),
@@ -118,6 +124,7 @@ export function useDashboardKpis(period: DashboardPeriod) {
       // Current period calculations
       const revenue = currentOrders.reduce((sum, o) => sum + parseFloat(o.total_amount || '0'), 0);
       const sales = currentOrders.length;
+      const impressions = currentImpressions.length;
       const storeViews = currentStoreViews.length;
       const productViews = currentProductViews.length;
       const cartAdds = currentCartAdds.length;
@@ -128,6 +135,7 @@ export function useDashboardKpis(period: DashboardPeriod) {
       // Previous period calculations
       const prevRevenue = prevOrders.reduce((sum, o) => sum + parseFloat(o.total_amount || '0'), 0);
       const prevSales = prevOrders.length;
+      const prevImpressionsCount = prevImpressions.length;
       const prevStoreViewsCount = prevStoreViews.length;
       const prevProductViewsCount = prevProductViews.length;
       const prevCartAddsCount = prevCartAdds.length;
@@ -180,6 +188,8 @@ export function useDashboardKpis(period: DashboardPeriod) {
         avgTicket,
         avgTicketChange: calcChange(avgTicket, prevAvgTicket),
         avgTicketSeries,
+        impressions,
+        impressionsChange: calcChange(impressions, prevImpressionsCount),
         storeViews,
         storeViewsChange: calcChange(storeViews, prevStoreViewsCount),
         productViews,

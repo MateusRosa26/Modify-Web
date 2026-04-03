@@ -75,6 +75,7 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
           className={styles.select}
           value={categoryFilter}
           onChange={(e) => { setCategoryFilter(e.target.value); setPage(0); }}
+          aria-label="Filtrar por categoria"
         >
           <option value="">Todas as categorias</option>
           {categories.map((c) => (
@@ -88,12 +89,14 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
             placeholder="Buscar produto..."
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
+            aria-label="Buscar produto"
           />
         </div>
         <select
           className={styles.select}
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as 'revenue' | 'sales' | 'views' | 'conversionRate')}
+          aria-label="Ordenar por"
         >
           <option value="revenue">Mais receita</option>
           <option value="sales">Mais vendidos</option>
@@ -109,6 +112,7 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
             <tr>
               <th scope="col">#</th>
               <th scope="col">Produto</th>
+              <th scope="col">Impr.</th>
               <th scope="col">Views</th>
               <th scope="col">Carrinho</th>
               <th scope="col">Vendas</th>
@@ -127,13 +131,14 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
                   <td>
                     <div className={styles.productCell}>
                       {p.imageUrl ? (
-                        <img src={p.imageUrl} alt="" className={styles.thumb} />
+                        <img src={p.imageUrl} alt={p.name} className={styles.thumb} />
                       ) : (
                         <div className={styles.thumbFallback}><FiLayers size={20} /></div>
                       )}
                       <span className={styles.productName}>{p.name}</span>
                     </div>
                   </td>
+                  <td>{p.impressions.toLocaleString('pt-BR')}</td>
                   <td>{p.views.toLocaleString('pt-BR')}</td>
                   <td>{p.cartAdds.toLocaleString('pt-BR')}</td>
                   <td>{p.sales.toLocaleString('pt-BR')}</td>
@@ -144,7 +149,7 @@ export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) 
               );
             })}
             {paged.length === 0 && (
-              <tr><td colSpan={8} className={styles.emptyRow}>Nenhum produto encontrado</td></tr>
+              <tr><td colSpan={9} className={styles.emptyRow}>Nenhum produto encontrado</td></tr>
             )}
           </tbody>
         </table>

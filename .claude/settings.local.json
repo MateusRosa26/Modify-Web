@@ -120,7 +120,8 @@
       "Read(//c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web/**)",
       "mcp__supabase__list_edge_functions",
       "mcp__supabase__get_edge_function",
-      "Bash(git -C \"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\" log --all --oneline)"
+      "Bash(git -C \"/c/Users/Administrator/Documents/Modify/Programacao/Modify Web/Modify-Web\" log --all --oneline)",
+      "Bash(rm:*)"
     ],
     "deny": [
       "Bash(rm -rf:*)",

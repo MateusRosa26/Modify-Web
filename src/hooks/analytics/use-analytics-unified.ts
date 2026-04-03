@@ -15,10 +15,6 @@
 import { useAuthSupabase } from '../auth/use-auth-supabase';
 import { useAnalytics } from './use-analytics';
 import { useAnalyticsConsent } from './use-analytics-consent';
-import { useAnalyticsRetry } from './use-analytics-retry';
-import { useConnectivity } from './use-connectivity';
-import { useAnalyticsCleanup } from './use-analytics-cleanup';
-import { useDeviceTrackingContext } from './use-device-tracking-context';
 
 // Re-exportar tipos do useAnalytics para compatibilidade
 export type {
@@ -57,32 +53,6 @@ export interface UnifiedAnalyticsState {
   
   // Reset de erro
   resetError: () => void;
-  
-  // Funcionalidades da Fase 8.2 (Retry e Persistência)
-  pendingEventsCount: number;
-  isRetrying: boolean;
-  retryError: string | null;
-  lastRetryTime: string | null;
-  
-  // Funcionalidades de Conectividade
-  isConnected: boolean;
-  isInternetReachable: boolean;
-  connectionType: string | null;
-  connectionStable: boolean;
-  
-  // Funcionalidades de Limpeza
-  isCleaning: boolean;
-  lastCleanup: string | null;
-  nextCleanup: string | null;
-  cleanupResult: any;
-  
-  // Funcionalidades de Cross-Device Tracking
-  deviceFingerprint: string | null;
-  isDeviceTracking: boolean;
-  correlatedDevices: any[];
-  mergeResult: any;
-  isMerging: boolean;
-  correlationStrength: number;
 }
 
 export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
@@ -91,10 +61,6 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
   // SEMPRE chamar todos os hooks na mesma ordem (regra dos hooks do React)
   const analytics = useAnalytics();
   const consentAnalytics = useAnalyticsConsent();
-  const retry = useAnalyticsRetry();
-  const connectivity = useConnectivity();
-  const cleanup = useAnalyticsCleanup();
-  const deviceTracking = useDeviceTrackingContext();
   
   // Se usuário está logado, usar sistema existente (useAnalytics)
   if (user) {
@@ -126,33 +92,7 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
       // Métodos de consentimento (não aplicáveis para usuários logados)
       requestConsent: undefined,
       clearConsent: undefined,
-      retryPendingEvents: undefined,
-      
-      // Funcionalidades da Fase 8.2
-      pendingEventsCount: retry.getPendingCount(),
-      isRetrying: retry.isRetrying,
-      retryError: retry.retryError,
-      lastRetryTime: retry.lastRetryTime,
-      
-      // Funcionalidades de Conectividade
-      isConnected: connectivity.isConnected,
-      isInternetReachable: connectivity.isInternetReachable,
-      connectionType: connectivity.type,
-      connectionStable: connectivity.connectionStable,
-      
-      // Funcionalidades de Limpeza
-      isCleaning: cleanup.isCleaning,
-      lastCleanup: cleanup.lastCleanup,
-      nextCleanup: cleanup.nextCleanup,
-      cleanupResult: cleanup.cleanupResult,
-      
-      // Funcionalidades de Cross-Device Tracking
-      deviceFingerprint: deviceTracking.deviceFingerprint?.fingerprint || null,
-      isDeviceTracking: deviceTracking.isTracking,
-      correlatedDevices: deviceTracking.correlatedDevices,
-      mergeResult: deviceTracking.mergeResult,
-      isMerging: deviceTracking.isMerging,
-      correlationStrength: deviceTracking.correlationStrength
+      retryPendingEvents: undefined
     };
   }
   
@@ -248,32 +188,6 @@ export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
     // Métodos de consentimento
     requestConsent: consentAnalytics.requestConsent,
     clearConsent: consentAnalytics.clearConsent,
-    retryPendingEvents: consentAnalytics.retryPendingEvents,
-    
-    // Funcionalidades da Fase 8.2
-    pendingEventsCount: retry.getPendingCount(),
-    isRetrying: retry.isRetrying,
-    retryError: retry.retryError,
-    lastRetryTime: retry.lastRetryTime,
-    
-    // Funcionalidades de Conectividade
-    isConnected: connectivity.isConnected,
-    isInternetReachable: connectivity.isInternetReachable,
-    connectionType: connectivity.type,
-    connectionStable: connectivity.connectionStable,
-    
-    // Funcionalidades de Limpeza
-    isCleaning: cleanup.isCleaning,
-    lastCleanup: cleanup.lastCleanup,
-    nextCleanup: cleanup.nextCleanup,
-    cleanupResult: cleanup.cleanupResult,
-    
-    // Funcionalidades de Cross-Device Tracking
-    deviceFingerprint: deviceTracking.deviceFingerprint?.fingerprint || null,
-    isDeviceTracking: deviceTracking.isTracking,
-    correlatedDevices: deviceTracking.correlatedDevices,
-    mergeResult: deviceTracking.mergeResult,
-    isMerging: deviceTracking.isMerging,
-    correlationStrength: deviceTracking.correlationStrength
+    retryPendingEvents: consentAnalytics.retryPendingEvents
   };
 };

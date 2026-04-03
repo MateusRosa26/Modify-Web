@@ -106,8 +106,9 @@ export function useDashboardOperations(period: DashboardPeriod, enabled = true) 
         // Unique piece product IDs to exclude from stock alerts
         supabase
           .from('product_exclusivity')
-          .select('product_id')
-          .eq('exclusivity_type', 'unique_piece'),
+          .select('product_id, products!inner(seller_id)')
+          .eq('exclusivity_type', 'unique_piece')
+          .eq('products.seller_id', sellerProfileId),
         // Sales by product in period (for stock alert context)
         supabase
           .from('orders')

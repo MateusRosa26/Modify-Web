@@ -346,7 +346,7 @@
 /* Small mobile */
 @media (max-width: 480px) {
   .table {
-    min-width: 520px;
+    min-width: 460px;
   }
 
   .table th {

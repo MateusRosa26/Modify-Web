@@ -18,6 +18,7 @@ import {
   FiRefreshCw,
   FiLink,
   FiSearch,
+  FiGrid,
   FiGlobe,
 } from 'react-icons/fi';
 import { RiInstagramLine } from 'react-icons/ri';
@@ -118,7 +119,7 @@ export function SellerAnalyticsPro() {
   const searchParams = new URLSearchParams(window.location.search);
   const isDemo = searchParams.has('demo');
   const showAllInsights = searchParams.get('insights') === 'all';
-  const demo = useDemoData(chartTab);
+  const demo = useDemoData(chartTab, period);
 
   // Lazy loading — track which sections have entered the viewport
   const [loadedSections, setLoadedSections] = useState(new Set<string>());
@@ -375,6 +376,13 @@ export function SellerAnalyticsPro() {
 
           {/* Secondary KPIs */}
           <div className={`${s.kpiGrid} ${s.kpiGridSecondary}`}>
+            <KpiCard
+              icon={<FiGrid />}
+              label="Impressões"
+              value={formatNumber(kpiData?.impressions)}
+              trend={kpiData ? { value: kpiData.impressionsChange } : undefined}
+              tooltip="Vezes que seus produtos apareceram na tela de alguém"
+            />
             <KpiCard
               icon={<FiEye />}
               label="Visitas à Loja"

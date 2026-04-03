@@ -1,9 +1,9 @@
 // Analytics initialization — call once on app startup
-// Captures session, UTM, device info, starts event queue
+// Captures session, UTM source, device type, starts event queue
 
 import { getSessionId } from './session';
-import { captureUtmParams, getUtmData } from './utm';
-import { getDeviceInfo, type DeviceInfo } from './device';
+import { captureUtmParams, getUtmSource } from './utm';
+import { getDeviceType, type DeviceType } from './device';
 import { startFlushTimer } from './event-queue';
 
 const VISITOR_KEY = 'modify_visitor_id';
@@ -11,7 +11,7 @@ const VISITOR_KEY = 'modify_visitor_id';
 let isFirstVisit = false;
 
 let initialized = false;
-let cachedDeviceInfo: DeviceInfo | null = null;
+let cachedDeviceType: DeviceType | null = null;
 
 export function initAnalytics(): void {
   if (initialized) return;
@@ -30,11 +30,11 @@ export function initAnalytics(): void {
     // Private browsing or restricted context — skip visitor tracking
   }
 
-  // 3. Capture UTM params from URL
+  // 3. Capture UTM source from URL
   captureUtmParams();
 
-  // 4. Detect device info (cache it)
-  cachedDeviceInfo = getDeviceInfo();
+  // 4. Detect device type (cache it)
+  cachedDeviceType = getDeviceType();
 
   // 5. Start flush timer for event queue
   startFlushTimer();
@@ -42,17 +42,13 @@ export function initAnalytics(): void {
 
 // Get enrichment data to inject into every analytics event
 export function getAnalyticsEnrichment(): Record<string, unknown> {
-  const device = cachedDeviceInfo || getDeviceInfo();
-  const utm = getUtmData();
+  const utmSource = getUtmSource();
 
   return {
     session_id: getSessionId(),
-    device_type: device.device_type,
-    browser: device.browser,
-    os: device.os,
-    screen_size: device.screen_size,
-    referrer: typeof document !== 'undefined' ? document.referrer : undefined,
+    device_type: cachedDeviceType || getDeviceType(),
     is_first_visit: isFirstVisit,
-    ...utm,
+    referrer: typeof document !== 'undefined' ? document.referrer : undefined,
+    ...(utmSource ? { utm_source: utmSource } : {}),
   };
 }

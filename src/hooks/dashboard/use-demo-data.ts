@@ -1,4 +1,5 @@
-import type { TimeSeriesPoint } from './constants';
+import { useMemo } from 'react';
+import type { DashboardPeriod, TimeSeriesPoint } from './constants';
 import type { DashboardKpis } from './use-dashboard-kpis';
 import type { ChartData } from './use-dashboard-chart';
 import type { DashboardFunnel, FunnelStage, FunnelRate } from './use-dashboard-funnel';
@@ -9,6 +10,8 @@ import type { DashboardBehavior, PeakDay } from './use-dashboard-behavior';
 import type { DashboardOperations, StockAlert } from './use-dashboard-operations';
 import type { DashboardCoupons, CouponData } from './use-dashboard-coupons';
 import { FUNNEL_COLORS, getBenchmarkLevel } from './constants';
+
+const PERIOD_DAYS: Record<DashboardPeriod, number> = { '7d': 7, '30d': 30, '60d': 60, '90d': 90 };
 
 // ─── helpers ────────────────────────────────────────────────────────
 
@@ -64,6 +67,8 @@ const demoKpis: DashboardKpis = {
   avgTicket: 528,
   avgTicketChange: 3.4,
   avgTicketSeries: buildSparkline(DATES_30, 528, 0.2, 0.005),
+  impressions: 11900,
+  impressionsChange: 22.5,
   storeViews: 1842,
   storeViewsChange: 15.3,
   productViews: 3210,
@@ -231,6 +236,7 @@ const demoProductRows: ProductRow[] = [
     id: 'demo-prod-1',
     name: 'Vestido Midi Floral',
     imageUrl: null,
+    impressions: 3120,
     views: 842,
     cartAdds: 68,
     sales: 14,
@@ -243,6 +249,7 @@ const demoProductRows: ProductRow[] = [
     id: 'demo-prod-2',
     name: 'Blusa Cropped Tricot',
     imageUrl: null,
+    impressions: 2340,
     views: 623,
     cartAdds: 52,
     sales: 11,
@@ -255,6 +262,7 @@ const demoProductRows: ProductRow[] = [
     id: 'demo-prod-3',
     name: 'Calça Wide Leg Linho',
     imageUrl: null,
+    impressions: 1890,
     views: 518,
     cartAdds: 41,
     sales: 8,
@@ -267,6 +275,7 @@ const demoProductRows: ProductRow[] = [
     id: 'demo-prod-4',
     name: 'Saia Midi Plissada',
     imageUrl: null,
+    impressions: 1520,
     views: 412,
     cartAdds: 35,
     sales: 5,
@@ -279,6 +288,7 @@ const demoProductRows: ProductRow[] = [
     id: 'demo-prod-5',
     name: 'Conjunto Alfaiataria',
     imageUrl: null,
+    impressions: 1410,
     views: 387,
     cartAdds: 28,
     sales: 4,
@@ -291,6 +301,7 @@ const demoProductRows: ProductRow[] = [
     id: 'demo-prod-6',
     name: 'Blazer Oversized',
     imageUrl: null,
+    impressions: 1080,
     views: 298,
     cartAdds: 22,
     sales: 3,
@@ -303,6 +314,7 @@ const demoProductRows: ProductRow[] = [
     id: 'demo-prod-7',
     name: 'Cardigan Alongado',
     imageUrl: null,
+    impressions: 890,
     views: 245,
     cartAdds: 18,
     sales: 1,
@@ -315,6 +327,7 @@ const demoProductRows: ProductRow[] = [
     id: 'demo-prod-8',
     name: 'Macacão Utilitário',
     imageUrl: null,
+    impressions: 650,
     views: 178,
     cartAdds: 12,
     sales: 1,
@@ -612,9 +625,22 @@ export interface DemoData {
   coupons: { data: DashboardCoupons; isLoading: false; isError: false };
 }
 
-export function useDemoData(chartTab: string = 'revenue'): DemoData {
+export function useDemoData(chartTab: string = 'revenue', period: DashboardPeriod = '30d'): DemoData {
   const showAllInsights = new URLSearchParams(window.location.search).get('insights') === 'all';
-  const chartData = demoChartByTab[chartTab] || demoChartByTab.revenue;
+
+  const chartData = useMemo(() => {
+    const days = PERIOD_DAYS[period];
+    const dates = generateDates(days);
+    const builders: Record<string, () => ChartData> = {
+      revenue: () => ({ currentSeries: buildRevenueChart(dates), previousSeries: [] }),
+      sales: () => ({ currentSeries: buildSparkline(dates, 1.6, 0.6), previousSeries: [] }),
+      visits: () => ({ currentSeries: buildSparkline(dates, 61, 0.4), previousSeries: [] }),
+      product_views: () => ({ currentSeries: buildSparkline(dates, 107, 0.5), previousSeries: [] }),
+      cart_adds: () => ({ currentSeries: buildSparkline(dates, 9.5, 0.5), previousSeries: [] }),
+      conversion: () => ({ currentSeries: buildSparkline(dates, 2.8, 0.3, 0.01), previousSeries: [] }),
+    };
+    return (builders[chartTab] || builders.revenue)();
+  }, [chartTab, period]);
 
   return {
     kpis: { data: demoKpis, isLoading: false as const, isError: false as const },

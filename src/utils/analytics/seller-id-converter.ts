@@ -28,10 +28,6 @@ export async function convertSellerIdForAnalytics(sellerProfileId: string): Prom
       .maybeSingle();
       
     if (profileError) {
-      // Não logar erros comuns de RLS/permissão para evitar spam no console
-      if (profileError.code !== 'PGRST116' && profileError.code !== '406') {
-        console.warn(`⚠️ Erro ao buscar seller_profile para seller_id ${sellerProfileId}:`, profileError.message);
-      }
       failedConversions.add(sellerProfileId);
       conversionCache.set(sellerProfileId, null);
       return null;
@@ -51,9 +47,6 @@ export async function convertSellerIdForAnalytics(sellerProfileId: string): Prom
       .maybeSingle();
       
     if (userError) {
-      if (userError.code !== 'PGRST116' && userError.code !== '406') {
-        console.warn(`⚠️ Erro ao buscar user para user_id ${sellerProfile.user_id}:`, userError.message);
-      }
       failedConversions.add(sellerProfileId);
       conversionCache.set(sellerProfileId, null);
       return null;
@@ -65,16 +58,13 @@ export async function convertSellerIdForAnalytics(sellerProfileId: string): Prom
       return null;
     }
 
-    // ✅ Retornar o user_id correto para analytics e cachear
+    // Retornar o user_id correto para analytics e cachear
     conversionCache.set(sellerProfileId, sellerProfile.user_id);
     return sellerProfile.user_id;
     
-  } catch (error) {
+  } catch {
     failedConversions.add(sellerProfileId);
     conversionCache.set(sellerProfileId, null);
-    if (error instanceof Error && !error.message.includes('PGRST116') && !error.message.includes('406')) {
-      console.warn(`⚠️ Erro inesperado ao converter seller ID ${sellerProfileId}:`, error);
-    }
     return null;
   }
 }

@@ -11,6 +11,7 @@ export interface ProductRow {
   id: string;
   name: string;
   imageUrl: string | null;
+  impressions: number;
   views: number;
   cartAdds: number;
   sales: number;
@@ -93,19 +94,34 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
           .eq('is_active', true),
       ]);
 
-      // Cart adds per product (uses sellerId for analytics_events)
-      const { data: cartAddEvents } = await supabase
-        .from('analytics_events')
-        .select('product_id')
-        .eq('seller_id', sellerId)
-        .eq('event_type', 'cart_add')
-        .gte('created_at', start)
-        .lte('created_at', end);
+      // Cart adds and impressions per product (uses sellerId for analytics_events)
+      const [cartAddEventsRes, impressionEventsRes] = await Promise.all([
+        supabase
+          .from('analytics_events')
+          .select('product_id')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'cart_add')
+          .gte('created_at', start)
+          .lte('created_at', end),
+        supabase
+          .from('analytics_events')
+          .select('product_id')
+          .eq('seller_id', sellerId)
+          .eq('event_type', 'product_impression')
+          .gte('created_at', start)
+          .lte('created_at', end),
+      ]);
 
       const cartAddsByProduct: Record<string, number> = {};
-      (cartAddEvents || []).forEach((e) => {
+      (cartAddEventsRes.data || []).forEach((e) => {
         const pid = e.product_id;
         if (pid) cartAddsByProduct[pid] = (cartAddsByProduct[pid] || 0) + 1;
+      });
+
+      const impressionsByProduct: Record<string, number> = {};
+      (impressionEventsRes.data || []).forEach((e) => {
+        const pid = e.product_id;
+        if (pid) impressionsByProduct[pid] = (impressionsByProduct[pid] || 0) + 1;
       });
 
       const products = productsRes.data || [];
@@ -214,6 +230,7 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
           id: p.id,
           name: p.name,
           imageUrl,
+          impressions: impressionsByProduct[p.id] || 0,
           views,
           cartAdds: cartAddsByProduct[p.id] || 0,
           sales: pSales.sales,

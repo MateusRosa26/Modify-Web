@@ -124,7 +124,7 @@ export function filterAndPrioritizeInsights(insights: Insight[]): Insight[] {
     return 0;
   });
   
-  // 5. Limitar a 3 insights (máximo 1 positivo)
+  // 5. Limitar a 5 insights (max 2 positivos)
   const result: Insight[] = [];
   let positiveCount = 0;
   

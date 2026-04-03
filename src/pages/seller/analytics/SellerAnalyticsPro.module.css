@@ -95,6 +95,7 @@
 
 .kpiGridSecondary {
   margin-top: 24px;
+  grid-template-columns: repeat(5, 1fr);
 }
 
 /* Freshness indicator */

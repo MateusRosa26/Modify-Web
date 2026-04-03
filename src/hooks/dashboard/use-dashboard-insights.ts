@@ -117,16 +117,16 @@ async function buildAnalyticsSnapshot(
       .from('analytics_events')
       .select('id', { count: 'exact', head: true })
       .eq('seller_id', sellerId)
-      .eq('event_type', 'add_to_cart')
+      .eq('event_type', 'cart_add')
       .gte('created_at', startISO)
       .lte('created_at', endISO),
 
-    // 4. order_reviews (checkout_started)
+    // 4. order_reviews
     supabase
       .from('analytics_events')
       .select('id', { count: 'exact', head: true })
       .eq('seller_id', sellerId)
-      .eq('event_type', 'checkout_started')
+      .eq('event_type', 'order_review')
       .gte('created_at', startISO)
       .lte('created_at', endISO),
 
@@ -211,8 +211,9 @@ async function buildAnalyticsSnapshot(
     // 13. wishlist counts per product
     supabase
       .from('wishlist_items')
-      .select('item_id')
-      .eq('item_type', 'product'),
+      .select('item_id, products!inner(seller_id)')
+      .eq('item_type', 'product')
+      .eq('products.seller_id', sellerProfileId),
   ]);
 
   const storeViews = storeViewsRes.count ?? 0;
