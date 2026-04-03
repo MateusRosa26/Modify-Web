@@ -173,7 +173,7 @@ export const useValidateCoupon = () => {
     const { data: codeRow, error: codeErr } = await supabase
       .from('coupon_codes')
       .select('id, campaign_id, customer_id, status')
-      .eq('code', code)
+      .eq('code', code.toUpperCase())
       .maybeSingle();
 
     if (codeErr || !codeRow) return null;

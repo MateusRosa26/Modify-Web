@@ -263,7 +263,7 @@ export const useCreateOrder = () => {
 
         if (data.couponSource === 'campaign' && data.couponCodeId && data.campaignId) {
           // Campaign code path
-          const { error: codeUpdateError } = await supabase
+          const { data: updatedCode, error: codeUpdateError } = await supabase
             .from('coupon_codes')
             .update({
               status: 'used',
@@ -271,10 +271,15 @@ export const useCreateOrder = () => {
               order_id: order.id,
               discount_amount: data.discountAmount,
             })
-            .eq('id', data.couponCodeId);
+            .eq('id', data.couponCodeId)
+            .eq('status', 'sent')
+            .select('id')
+            .maybeSingle();
 
           if (codeUpdateError) {
             console.warn('⚠️ Erro ao marcar coupon_code como usado:', codeUpdateError);
+          } else if (!updatedCode) {
+            console.warn('⚠️ Código de campanha já utilizado por outra transação');
           }
 
           const { error: campaignUsageError } = await supabase
