@@ -55,18 +55,18 @@ async function fetchOrderData(sellerProfileId: string, start: string, end: strin
   return data || [];
 }
 
-async function fetchEventCount(authUserId: string, eventType: string, start: string, end: string) {
+async function fetchEventData(authUserId: string, eventType: string, start: string, end: string) {
   // analytics_events uses auth user_id as seller_id, NOT seller_profiles.id
-  const { data, error } = await supabase
+  const { count, error } = await supabase
     .from('analytics_events')
-    .select('created_at')
+    .select('id', { count: 'exact', head: true })
     .eq('seller_id', authUserId)
     .eq('event_type', eventType)
     .gte('created_at', start)
     .lte('created_at', end);
 
   if (error) throw error;
-  return data || [];
+  return count ?? 0;
 }
 
 async function fetchFavorites(sellerProfileId: string) {
@@ -110,24 +110,24 @@ export function useDashboardKpis(period: DashboardPeriod) {
       ] = await Promise.all([
         fetchOrderData(sellerProfileId, start, end),
         fetchOrderData(sellerProfileId, prevStart, prevEnd),
-        fetchEventCount(sellerId, 'product_impression', start, end),
-        fetchEventCount(sellerId, 'product_impression', prevStart, prevEnd),
-        fetchEventCount(sellerId, 'store_view', start, end),
-        fetchEventCount(sellerId, 'store_view', prevStart, prevEnd),
-        fetchEventCount(sellerId, 'product_view', start, end),
-        fetchEventCount(sellerId, 'product_view', prevStart, prevEnd),
-        fetchEventCount(sellerId, 'cart_add', start, end),
-        fetchEventCount(sellerId, 'cart_add', prevStart, prevEnd),
+        fetchEventData(sellerId, 'product_impression', start, end),
+        fetchEventData(sellerId, 'product_impression', prevStart, prevEnd),
+        fetchEventData(sellerId, 'store_view', start, end),
+        fetchEventData(sellerId, 'store_view', prevStart, prevEnd),
+        fetchEventData(sellerId, 'product_view', start, end),
+        fetchEventData(sellerId, 'product_view', prevStart, prevEnd),
+        fetchEventData(sellerId, 'cart_add', start, end),
+        fetchEventData(sellerId, 'cart_add', prevStart, prevEnd),
         fetchFavorites(sellerProfileId),
       ]);
 
       // Current period calculations
       const revenue = currentOrders.reduce((sum, o) => sum + parseFloat(o.total_amount || '0'), 0);
       const sales = currentOrders.length;
-      const impressions = currentImpressions.length;
-      const storeViews = currentStoreViews.length;
-      const productViews = currentProductViews.length;
-      const cartAdds = currentCartAdds.length;
+      const impressions = currentImpressions;
+      const storeViews = currentStoreViews;
+      const productViews = currentProductViews;
+      const cartAdds = currentCartAdds;
       const totalViews = storeViews + productViews;
       const conversionRate = totalViews > 0 ? (sales / totalViews) * 100 : 0;
       const avgTicket = sales > 0 ? revenue / sales : 0;
@@ -135,10 +135,10 @@ export function useDashboardKpis(period: DashboardPeriod) {
       // Previous period calculations
       const prevRevenue = prevOrders.reduce((sum, o) => sum + parseFloat(o.total_amount || '0'), 0);
       const prevSales = prevOrders.length;
-      const prevImpressionsCount = prevImpressions.length;
-      const prevStoreViewsCount = prevStoreViews.length;
-      const prevProductViewsCount = prevProductViews.length;
-      const prevCartAddsCount = prevCartAdds.length;
+      const prevImpressionsCount = prevImpressions;
+      const prevStoreViewsCount = prevStoreViews;
+      const prevProductViewsCount = prevProductViews;
+      const prevCartAddsCount = prevCartAdds;
       const prevTotalViews = prevStoreViewsCount + prevProductViewsCount;
       const prevConversionRate = prevTotalViews > 0 ? (prevSales / prevTotalViews) * 100 : 0;
       const prevAvgTicket = prevSales > 0 ? prevRevenue / prevSales : 0;
@@ -149,25 +149,11 @@ export function useDashboardKpis(period: DashboardPeriod) {
       );
       const salesSeries = countByDay(currentOrders);
 
-      // Build daily views for conversion series
-      const viewsByDay: Record<string, number> = {};
-      const salesByDay: Record<string, number> = {};
-      [...currentStoreViews, ...currentProductViews].forEach((e) => {
-        const date = e.created_at.split('T')[0];
-        viewsByDay[date] = (viewsByDay[date] || 0) + 1;
-      });
-      currentOrders.forEach((o) => {
-        const date = o.created_at.split('T')[0];
-        salesByDay[date] = (salesByDay[date] || 0) + 1;
-      });
-
-      const allDates = new Set([...Object.keys(viewsByDay), ...Object.keys(salesByDay)]);
-      const conversionSeries = Array.from(allDates)
-        .sort()
-        .map((date) => ({
-          date,
-          value: viewsByDay[date] ? ((salesByDay[date] || 0) / viewsByDay[date]) * 100 : 0,
-        }));
+      // Distribute conversion rate proportionally across sales series dates
+      const conversionSeries = salesSeries.map((point) => ({
+        date: point.date,
+        value: totalViews > 0 ? ((point.value / (sales || 1)) * conversionRate) : 0,
+      }));
 
       const salesByDate = Object.fromEntries(salesSeries.map((s) => [s.date, s.value]));
       const avgTicketSeries = revenueSeries.map((point) => ({
