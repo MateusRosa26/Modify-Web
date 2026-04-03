@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import {
   ResponsiveContainer,
   PieChart,
@@ -30,6 +30,13 @@ function TrendIcon({ trend }: { trend: 'up' | 'stable' | 'down' }) {
 
 export function ProductPerformanceTable({ data }: ProductPerformanceTableProps) {
   const searchTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(searchTimeout.current);
+    };
+  }, []);
+
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [categoryMetric, setCategoryMetric] = useState<'revenue' | 'sales' | 'views'>('revenue');
