@@ -1,9 +1,9 @@
 // Função principal para gerar todos os insights
 
-import type { Insight, Period, FunnelRates, CatalogData } from '../../types/insights';
+import type { Insight, Period, CatalogData } from '../../types/insights';
 import type { SellerAnalyticsPro } from '@hooks/analytics/use-seller-analytics-pro';
 import { calculateFunnelRates } from './funnel-rates';
-import { calculatePreviousPeriodRates } from './previous-period';
+
 import { getCatalogData } from './catalog-data';
 import { generateFunnelInsights } from './generate-funnel-insights';
 import { generateCatalogInsights } from './generate-catalog-insights';
@@ -62,8 +62,8 @@ function validateAnalyticsData(analytics: SellerAnalyticsPro): boolean {
  */
 export async function generateInsights(
   analytics: SellerAnalyticsPro,
-  period: Period,
-  sellerId: string
+  _period: Period,
+  _sellerId: string
 ): Promise<Insight[]> {
   try {
     // 1. Validação inicial - evitar processamento desnecessário
@@ -75,27 +75,7 @@ export async function generateInsights(
     // 2. Calcular taxas do funil (síncrono, rápido)
     const rates = calculateFunnelRates(analytics);
     
-    // 3. Calcular taxas do período anterior (assíncrono - pode ser cacheado)
-    // OPTIMIZAÇÃO: Cachear resultado por período para evitar queries repetidas
-    // Se houver erro, usar zeros (não quebrar geração de insights)
-    let previousRates: FunnelRates;
-    try {
-      previousRates = await calculatePreviousPeriodRates(
-        sellerId,
-        period
-      );
-    } catch (error) {
-      console.warn('Erro ao calcular período anterior, usando zeros:', error);
-      previousRates = {
-        store_to_product: 0,
-        product_to_cart: 0,
-        cart_to_review: 0,
-        review_to_sale: 0,
-        total_conversion: 0,
-      };
-    }
-    
-    // 4. Verificar dados de catálogo (assíncrono - pode ser cacheado)
+    // 3. Verificar dados de catálogo (assíncrono - pode ser cacheado)
     // OPTIMIZAÇÃO: Cachear por sellerId, invalidar apenas quando produtos mudarem
     // Se houver erro, continuar sem dados de catálogo (não quebrar geração)
     let catalogData: CatalogData | null = null;
