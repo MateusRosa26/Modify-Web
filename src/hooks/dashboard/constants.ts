@@ -196,7 +196,7 @@ export const FUNNEL_COLORS = [
 ] as const;
 
 // Period in days mapping (internal use)
-const PERIOD_DAYS: Record<DashboardPeriod, number> = {
+export const PERIOD_DAYS: Record<DashboardPeriod, number> = {
   '7d': 7,
   '30d': 30,
   '60d': 60,

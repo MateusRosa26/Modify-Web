@@ -9,9 +9,7 @@ import type { DashboardCustomers, CustomerSegment, HealthGroupData } from './use
 import type { DashboardBehavior, PeakDay } from './use-dashboard-behavior';
 import type { DashboardOperations, StockAlert } from './use-dashboard-operations';
 import type { DashboardCoupons, CouponData, CampaignData } from './use-dashboard-coupons';
-import { FUNNEL_COLORS, getBenchmarkLevel } from './constants';
-
-const PERIOD_DAYS: Record<DashboardPeriod, number> = { '7d': 7, '30d': 30, '60d': 60, '90d': 90 };
+import { PERIOD_DAYS, FUNNEL_COLORS, getBenchmarkLevel } from './constants';
 
 // ─── helpers ────────────────────────────────────────────────────────
 
