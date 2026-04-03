@@ -6,9 +6,9 @@ interface PeakDaysChartProps {
 }
 
 function interpolateColor(ratio: number): string {
-  // From #f3f4f6 (low) to #e6a57e (high)
-  const r1 = 0xf3, g1 = 0xf4, b1 = 0xf6;
-  const r2 = 0xe6, g2 = 0xa5, b2 = 0x7e;
+  // From warm white #fefaf7 to strong peach #c28358
+  const r1 = 0xfe, g1 = 0xfa, b1 = 0xf7;
+  const r2 = 0xc2, g2 = 0x83, b2 = 0x58;
   const r = Math.round(r1 + (r2 - r1) * ratio);
   const g = Math.round(g1 + (g2 - g1) * ratio);
   const b = Math.round(b1 + (b2 - b1) * ratio);
@@ -17,18 +17,29 @@ function interpolateColor(ratio: number): string {
 
 export function PeakDaysChart({ peakDays }: PeakDaysChartProps) {
   const maxCount = Math.max(...peakDays.map((d) => d.count), 1);
+  const avgCount = peakDays.reduce((sum, d) => sum + d.count, 0) / (peakDays.length || 1);
 
   return (
     <div className={styles.grid}>
       {peakDays.map((day) => {
         const ratio = day.count / maxCount;
         const isMax = day.count === maxCount && maxCount > 0;
+        const diffPct = avgCount > 0 ? ((day.count - avgCount) / avgCount) * 100 : 0;
+        const sign = diffPct >= 0 ? '+' : '';
+
         return (
           <div
             key={day.day}
             className={styles.day}
-            style={{ backgroundColor: interpolateColor(ratio) }}
+            style={{
+              backgroundColor: interpolateColor(ratio),
+              boxShadow: isMax ? '0 2px 8px rgba(194, 131, 88, 0.3)' : undefined,
+            }}
           >
+            {isMax && <span className={styles.peakBadge}>Pico</span>}
+            <span className={styles.tooltip}>
+              {day.day}: {day.count.toLocaleString('pt-BR')} visitas ({sign}{diffPct.toFixed(0)}% da média)
+            </span>
             <span className={styles.dayLabel} style={{ color: isMax ? '#fff' : '#525252' }}>
               {day.day}
             </span>
