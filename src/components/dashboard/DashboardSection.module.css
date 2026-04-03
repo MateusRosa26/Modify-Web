@@ -132,6 +132,14 @@
     margin-bottom: 24px;
   }
 
+  .header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .headerRight {
+    margin-left: 0;
+  }
+
   .title {
     font-size: 15px;
   }

@@ -243,6 +243,17 @@
   color: #d4d4d4;
 }
 
+@media (max-width: 768px) {
+  .visitorsHeader {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .vhSep {
+    display: none;
+  }
+}
+
 /* Device Bars */
 .deviceBars {
   display: flex;
@@ -281,6 +292,7 @@
 .deviceBarFill {
   height: 100%;
   border-radius: 4px;
+  transition: width 0.4s ease-out;
 }
 
 .deviceBarPct {
@@ -324,6 +336,7 @@
 .trafficBarFill {
   height: 100%;
   border-radius: 4px;
+  transition: width 0.4s ease-out;
 }
 
 .trafficPct {

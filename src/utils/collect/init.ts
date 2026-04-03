@@ -7,6 +7,7 @@ import { getDeviceInfo, type DeviceInfo } from './device';
 import { startFlushTimer } from './event-queue';
 
 const VISITOR_KEY = 'modify_visitor_id';
+// Stays true for entire first session — the behavior hook deduplicates by session_id
 let isFirstVisit = false;
 
 let initialized = false;
