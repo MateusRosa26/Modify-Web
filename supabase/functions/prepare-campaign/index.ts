@@ -33,23 +33,7 @@ Deno.serve(async (req: Request) => {
     const { createClient } = await import('jsr:@supabase/supabase-js@2');
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    const { campaign_id } = await req.json();
-    if (!campaign_id) {
-      return new Response(JSON.stringify({ success: false, error: 'campaign_id required' }), { status: 400, headers: getCorsHeaders() });
-    }
-
-    // 1. Fetch campaign
-    const { data: campaign, error: campaignErr } = await supabase
-      .from('coupon_campaigns')
-      .select('*')
-      .eq('id', campaign_id)
-      .single();
-
-    if (campaignErr || !campaign) {
-      return new Response(JSON.stringify({ success: false, error: 'Campaign not found' }), { status: 404, headers: getCorsHeaders() });
-    }
-
-    // 1b. Verify caller owns this campaign
+    // 1. Authenticate caller BEFORE any data fetch
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
       return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: getCorsHeaders() });
@@ -67,11 +51,33 @@ Deno.serve(async (req: Request) => {
       .eq('user_id', user.id)
       .single();
 
-    if (!sellerProfile || sellerProfile.id !== campaign.seller_id) {
+    if (!sellerProfile) {
       return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), { status: 403, headers: getCorsHeaders() });
     }
 
-    // 2. Fetch all successful orders for this seller (all-time)
+    // 2. Parse and validate campaign_id
+    const { campaign_id } = await req.json();
+    if (!campaign_id) {
+      return new Response(JSON.stringify({ success: false, error: 'campaign_id required' }), { status: 400, headers: getCorsHeaders() });
+    }
+
+    // 3. Fetch campaign
+    const { data: campaign, error: campaignErr } = await supabase
+      .from('coupon_campaigns')
+      .select('*')
+      .eq('id', campaign_id)
+      .single();
+
+    if (campaignErr || !campaign) {
+      return new Response(JSON.stringify({ success: false, error: 'Campaign not found' }), { status: 404, headers: getCorsHeaders() });
+    }
+
+    // 4. Verify caller owns this campaign
+    if (sellerProfile.id !== campaign.seller_id) {
+      return new Response(JSON.stringify({ success: false, error: 'Forbidden' }), { status: 403, headers: getCorsHeaders() });
+    }
+
+    // 5. Fetch all successful orders for this seller (all-time)
     const { data: orders, error: ordersErr } = await supabase
       .from('orders')
       .select('user_id, created_at')
@@ -83,7 +89,7 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ success: false, error: 'Failed to fetch orders' }), { status: 500, headers: getCorsHeaders() });
     }
 
-    // 3. Build customer map and classify into segments (RFM)
+    // 6. Build customer map and classify into segments (RFM)
     const customers: Record<string, { count: number; lastPurchase: Date }> = {};
     (orders || []).forEach((o: { user_id: string; created_at: string }) => {
       if (!o.user_id) return;
@@ -112,38 +118,33 @@ Deno.serve(async (req: Request) => {
 
     const totalSegment = segmentCustomerIds.length;
 
-    // 4. Filter: marketing_emails opt-in
-    const eligibleIds: string[] = [];
-    for (const userId of segmentCustomerIds) {
-      const { data: profile } = await supabase
-        .from('users')
-        .select('id, marketing_emails')
-        .eq('id', userId)
-        .maybeSingle();
+    // 7. Filter: marketing_emails opt-in (BATCHED)
+    const { data: userProfiles } = await supabase
+      .from('users')
+      .select('id, marketing_emails')
+      .in('id', segmentCustomerIds);
 
-      if (!profile || profile.marketing_emails === false) continue;
-      eligibleIds.push(userId);
-    }
+    const optedInIds = (userProfiles || [])
+      .filter((u: { id: string; marketing_emails: boolean | null }) => u.marketing_emails !== false)
+      .map((u: { id: string }) => u.id);
 
-    // 5. Filter: coupon_email_log (30-day rule)
+    // 8. Filter: coupon_email_log — 30-day rule (BATCHED)
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-    const finalIds: string[] = [];
+    const { data: recentLogs } = await supabase
+      .from('coupon_email_log')
+      .select('customer_id')
+      .in('customer_id', optedInIds)
+      .gte('sent_at', thirtyDaysAgo);
 
-    for (const userId of eligibleIds) {
-      const { data: recentLog } = await supabase
-        .from('coupon_email_log')
-        .select('id')
-        .eq('customer_id', userId)
-        .gte('sent_at', thirtyDaysAgo)
-        .limit(1);
+    const recentlyContactedIds = new Set(
+      (recentLogs || []).map((log: { customer_id: string }) => log.customer_id)
+    );
 
-      if (recentLog && recentLog.length > 0) continue;
-      finalIds.push(userId);
-    }
+    const finalIds = optedInIds.filter((id: string) => !recentlyContactedIds.has(id));
 
     const excluded = totalSegment - finalIds.length;
 
-    // 6. Generate unique codes
+    // 9. Generate unique codes
     const prefix = (campaign.code_prefix as string).toUpperCase();
     const codes: { code: string; customer_id: string }[] = [];
 
@@ -176,7 +177,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // 7. Insert coupon_codes
+    // 10. Insert coupon_codes
     if (codes.length > 0) {
       const rows = codes.map((c) => ({
         campaign_id,
@@ -193,7 +194,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // 8. Update campaign total_codes
+    // 11. Update campaign total_codes
     await supabase
       .from('coupon_campaigns')
       .update({ total_codes: codes.length })
