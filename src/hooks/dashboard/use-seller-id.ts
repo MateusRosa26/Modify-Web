@@ -43,7 +43,7 @@ export function useSellerId(): UseSellerIdResult {
     staleTime: Infinity, // seller ID never changes
   });
 
-  return {
+  const result = {
     sellerId: user?.id ?? null,
     sellerProfileId: data?.id ?? null,
     slug: data?.slug ?? null,
@@ -51,4 +51,17 @@ export function useSellerId(): UseSellerIdResult {
     isLoading,
     error: error as Error | null,
   };
+
+  // Temporary debug — remove after fixing dashboard data issue
+  if (typeof window !== 'undefined') {
+    console.log('[useSellerId]', {
+      sellerId: result.sellerId,
+      sellerProfileId: result.sellerProfileId,
+      isLoading,
+      error: error ? (error as Error).message : null,
+      hasProducts: result.hasProducts,
+    });
+  }
+
+  return result;
 }
