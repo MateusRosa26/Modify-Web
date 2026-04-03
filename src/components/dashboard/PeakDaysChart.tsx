@@ -32,6 +32,9 @@ export function PeakDaysChart({ peakDays }: PeakDaysChartProps) {
           <div
             key={day.day}
             className={styles.day}
+            tabIndex={0}
+            role="group"
+            aria-label={`${day.day}: ${day.count.toLocaleString('pt-BR')} visitas (${sign}${diffPct.toFixed(0)}% da média)`}
             style={{
               backgroundColor: interpolateColor(ratio),
               boxShadow: isMax ? '0 2px 8px rgba(194, 131, 88, 0.3)' : undefined,

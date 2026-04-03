@@ -72,8 +72,14 @@
   border-top-color: #171717;
 }
 
-.day:hover .tooltip {
+.day:hover .tooltip,
+.day:focus-within .tooltip {
   display: block;
+}
+
+.day:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
 }
 
 /* Mobile */
