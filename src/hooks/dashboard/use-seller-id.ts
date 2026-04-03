@@ -19,25 +19,19 @@ export function useSellerId(): UseSellerIdResult {
     queryFn: async () => {
       if (!user?.id) throw new Error('User not authenticated');
 
-      console.log('[useSellerId:queryFn] Querying seller_profiles for user_id:', user.id);
-
       const { data, error } = await supabase
         .from('seller_profiles')
         .select('id, slug')
         .eq('user_id', user.id)
         .single();
 
-      console.log('[useSellerId:queryFn] seller_profiles result:', { data, error: error?.message || null, code: error?.code || null });
-
       if (error) throw error;
 
-      const { count, error: prodError } = await supabase
+      const { count } = await supabase
         .from('products')
         .select('id', { count: 'exact', head: true })
         .eq('seller_id', data.id)
         .eq('status', 'ACTIVE');
-
-      console.log('[useSellerId:queryFn] products count:', count, 'error:', prodError?.message || null);
 
       return {
         id: data.id as string,
@@ -49,7 +43,7 @@ export function useSellerId(): UseSellerIdResult {
     staleTime: Infinity, // seller ID never changes
   });
 
-  const result = {
+  return {
     sellerId: user?.id ?? null,
     sellerProfileId: data?.id ?? null,
     slug: data?.slug ?? null,
@@ -57,17 +51,4 @@ export function useSellerId(): UseSellerIdResult {
     isLoading,
     error: error as Error | null,
   };
-
-  // Temporary debug — remove after fixing dashboard data issue
-  if (typeof window !== 'undefined') {
-    console.log('[useSellerId]', {
-      sellerId: result.sellerId,
-      sellerProfileId: result.sellerProfileId,
-      isLoading,
-      error: error ? (error as Error).message : null,
-      hasProducts: result.hasProducts,
-    });
-  }
-
-  return result;
 }

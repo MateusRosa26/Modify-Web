@@ -93,9 +93,6 @@ export function useDashboardKpis(period: DashboardPeriod) {
       const prevStart = prevStartDate.toISOString();
       const prevEnd = prevEndDate.toISOString();
 
-      // Temporary debug — remove after fixing dashboard data issue
-      console.log('[useDashboardKpis] Fetching with:', { sellerId, sellerProfileId, start, end });
-
       // Parallel fetch all data
       // orders/products use sellerProfileId, analytics_events use sellerId (auth uid)
       const [
@@ -163,11 +160,6 @@ export function useDashboardKpis(period: DashboardPeriod) {
         date: point.date,
         value: salesByDate[point.date] ? point.value / salesByDate[point.date] : 0,
       }));
-
-      // Temporary debug — remove after fixing dashboard data issue
-      console.log('[useDashboardKpis] Results:', {
-        storeViews, productViews, impressions, cartAdds, sales, revenue,
-      });
 
       return {
         revenue,
