@@ -19,19 +19,25 @@ export function useSellerId(): UseSellerIdResult {
     queryFn: async () => {
       if (!user?.id) throw new Error('User not authenticated');
 
+      console.log('[useSellerId:queryFn] Querying seller_profiles for user_id:', user.id);
+
       const { data, error } = await supabase
         .from('seller_profiles')
         .select('id, slug')
         .eq('user_id', user.id)
         .single();
 
+      console.log('[useSellerId:queryFn] seller_profiles result:', { data, error: error?.message || null, code: error?.code || null });
+
       if (error) throw error;
 
-      const { count } = await supabase
+      const { count, error: prodError } = await supabase
         .from('products')
         .select('id', { count: 'exact', head: true })
         .eq('seller_id', data.id)
         .eq('status', 'ACTIVE');
+
+      console.log('[useSellerId:queryFn] products count:', count, 'error:', prodError?.message || null);
 
       return {
         id: data.id as string,
