@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   FiDollarSign,
   FiShoppingCart,
@@ -82,6 +82,15 @@ function getTrafficIcon(source: string): React.ReactNode {
   return TRAFFIC_ICONS[source.toLowerCase()] || <FiGlobe size={14} />;
 }
 
+function formatRelativeTime(date: Date): string {
+  const diffMs = Date.now() - date.getTime();
+  const diffMin = Math.floor(diffMs / 60000);
+  if (diffMin < 1) return 'agora';
+  if (diffMin < 60) return `há ${diffMin} min`;
+  const diffHours = Math.floor(diffMin / 60);
+  return `há ${diffHours}h`;
+}
+
 export function SellerAnalyticsPro() {
   const [period, setPeriod] = useState<DashboardPeriod>('30d');
   const [activeSection, setActiveSection] = useState('visao-geral');
@@ -95,15 +104,17 @@ export function SellerAnalyticsPro() {
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-chart'] });
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-funnel'] });
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-insights'] });
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-products'] });
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-customers'] });
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-behavior'] });
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-operations'] });
-    await queryClient.invalidateQueries({ queryKey: ['dashboard-coupons'] });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard-chart'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard-funnel'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard-insights'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard-products'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard-customers'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard-behavior'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard-operations'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboard-coupons'] }),
+    ]);
     setLastUpdated(new Date());
     setIsRefreshing(false);
   }, [queryClient]);
@@ -116,9 +127,8 @@ export function SellerAnalyticsPro() {
   }, []);
 
   // Demo mode: ?demo in URL, ?demo&insights=all for all insight types
-  const searchParams = new URLSearchParams(window.location.search);
-  const isDemo = searchParams.has('demo');
-  const showAllInsights = searchParams.get('insights') === 'all';
+  const isDemo = useMemo(() => new URLSearchParams(window.location.search).has('demo'), []);
+  const showAllInsights = useMemo(() => new URLSearchParams(window.location.search).get('insights') === 'all', []);
   const demo = useDemoData(chartTab, period);
 
   // Lazy loading — track which sections have entered the viewport
@@ -240,15 +250,6 @@ export function SellerAnalyticsPro() {
       preset: { ...presetData, sourceType: 'segment', sourceKey: segmentKey, targetSegmentKeys: [segmentKey] },
     });
   };
-
-  function formatRelativeTime(date: Date): string {
-    const diffMs = Date.now() - date.getTime();
-    const diffMin = Math.floor(diffMs / 60000);
-    if (diffMin < 1) return 'agora';
-    if (diffMin < 60) return `há ${diffMin} min`;
-    const diffHours = Math.floor(diffMin / 60);
-    return `há ${diffHours}h`;
-  }
 
   const kpiData = kpis.data;
 
