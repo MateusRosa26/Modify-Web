@@ -14,6 +14,8 @@ export { useSellerStoreOptimized } from './use-seller-store-optimized';
 export { useSellerTags } from './use-seller-tags';
 export { useNuvemshopIntegration } from './use-nuvemshop-integration';
 export type { NuvemshopIntegration } from './use-nuvemshop-integration';
+export { useNuvemshopImport } from './use-nuvemshop-import';
+export type { NsProduct, ImportEnrichment, ColorMapping, ImportResult } from './use-nuvemshop-import';
 
 export type { SellerStats, SellerOrder, SellerProduct } from './use-seller-dashboard';
 export type { SellerProfile } from './use-seller-profile';
