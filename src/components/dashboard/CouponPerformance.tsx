@@ -77,7 +77,7 @@ export function CouponPerformance({ coupons, campaigns }: CouponPerformanceProps
       {/* Regular Coupons */}
       {coupons.length > 0 && (
         <div className={styles.section}>
-          {campaigns.length > 0 && <h4 className={styles.sectionTitle}>Cupons Avulsos</h4>}
+          {campaigns.length > 0 && <h4 className={styles.sectionTitle}>Cupons</h4>}
           {coupons.map((coupon) => (
             <div key={coupon.id} className={styles.card}>
               <div className={styles.codeWrapper}>

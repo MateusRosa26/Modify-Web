@@ -50,45 +50,41 @@ function buildRevenueChart(dates: string[]): TimeSeriesPoint[] {
 
 // ─── mock data ──────────────────────────────────────────────────────
 
-const DATES_30 = generateDates(30);
-
-// ── KPIs ────────────────────────────────────────────────────────────
-
-const demoKpis: DashboardKpis = {
-  revenue: 24850,
-  revenueChange: 12.4,
-  revenueSeries: buildSparkline(DATES_30, 828, 0.4),
-  sales: 47,
-  salesChange: 8.7,
-  salesSeries: buildSparkline(DATES_30, 1.6, 0.6),
-  conversionRate: 2.8,
-  conversionChange: 5.2,
-  conversionSeries: buildSparkline(DATES_30, 2.8, 0.3, 0.01),
-  avgTicket: 528,
-  avgTicketChange: 3.4,
-  avgTicketSeries: buildSparkline(DATES_30, 528, 0.2, 0.005),
-  impressions: 11900,
-  impressionsChange: 22.5,
-  storeViews: 1842,
-  storeViewsChange: 15.3,
-  productViews: 3210,
-  productViewsChange: 18.1,
-  cartAdds: 284,
-  cartAddsChange: -2.1,
-  favorites: 892,
-  favoritesChange: 0,
+// Base values for 30d — scale proportionally for other periods
+const KPI_BASE = {
+  revenue: 24850, sales: 47, conversionRate: 2.8, avgTicket: 528,
+  impressions: 11900, storeViews: 1842, productViews: 3210, cartAdds: 284, favorites: 892,
 };
 
-// ── Chart ───────────────────────────────────────────────────────────
-
-const demoChartByTab: Record<string, ChartData> = {
-  revenue: { currentSeries: buildRevenueChart(DATES_30), previousSeries: [] },
-  sales: { currentSeries: buildSparkline(DATES_30, 1.6, 0.6), previousSeries: [] },
-  visits: { currentSeries: buildSparkline(DATES_30, 61, 0.4), previousSeries: [] },
-  product_views: { currentSeries: buildSparkline(DATES_30, 107, 0.5), previousSeries: [] },
-  cart_adds: { currentSeries: buildSparkline(DATES_30, 9.5, 0.5), previousSeries: [] },
-  conversion: { currentSeries: buildSparkline(DATES_30, 2.8, 0.3, 0.01), previousSeries: [] },
-};
+function buildDemoKpis(days: number): DashboardKpis {
+  const scale = days / 30;
+  const dates = generateDates(days);
+  const r = (v: number) => Math.round(v * scale);
+  return {
+    revenue: r(KPI_BASE.revenue),
+    revenueChange: 12.4,
+    revenueSeries: buildSparkline(dates, KPI_BASE.revenue / 30, 0.4),
+    sales: r(KPI_BASE.sales),
+    salesChange: 8.7,
+    salesSeries: buildSparkline(dates, KPI_BASE.sales / 30, 0.6),
+    conversionRate: KPI_BASE.conversionRate,
+    conversionChange: 5.2,
+    conversionSeries: buildSparkline(dates, KPI_BASE.conversionRate, 0.3, 0.01),
+    avgTicket: KPI_BASE.avgTicket,
+    avgTicketChange: 3.4,
+    avgTicketSeries: buildSparkline(dates, KPI_BASE.avgTicket, 0.2, 0.005),
+    impressions: r(KPI_BASE.impressions),
+    impressionsChange: 22.5,
+    storeViews: r(KPI_BASE.storeViews),
+    storeViewsChange: 15.3,
+    productViews: r(KPI_BASE.productViews),
+    productViewsChange: 18.1,
+    cartAdds: r(KPI_BASE.cartAdds),
+    cartAddsChange: -2.1,
+    favorites: KPI_BASE.favorites,
+    favoritesChange: 0,
+  };
+}
 
 // ── Funnel (6 etapas) ──────────────────────────────────────────────
 
@@ -231,11 +227,13 @@ const allInsights: DashboardInsight[] = [
 
 const CATEGORY_COLORS = ['#e6a57e', '#c28358', '#a67245', '#8a6132', '#d4b59e', '#b8927a', '#967256'];
 
+const TARPE_IMG = 'https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/128091f9-bce7-41ba-9c80-4a88ce72194b/products';
+
 const demoProductRows: ProductRow[] = [
   {
     id: 'demo-prod-1',
-    name: 'Vestido Midi Floral',
-    imageUrl: null,
+    name: 'Cherry Blossom White',
+    imageUrl: `${TARPE_IMG}/b06ca346-2b05-4e03-a52a-ec31eeb4f336/1773929841787_fjt99.jpg`,
     impressions: 3120,
     views: 842,
     cartAdds: 68,
@@ -243,12 +241,12 @@ const demoProductRows: ProductRow[] = [
     revenue: 4186,
     conversionRate: 1.66,
     trend: 'up',
-    categoryName: 'Vestidos',
+    categoryName: 'Camisetas e Tops',
   },
   {
     id: 'demo-prod-2',
-    name: 'Blusa Cropped Tricot',
-    imageUrl: null,
+    name: 'Tokyo Thunder',
+    imageUrl: `${TARPE_IMG}/be53f466-7f3f-4832-a9fb-a951e0e30504/1773929533776_m30dih.jpg`,
     impressions: 2340,
     views: 623,
     cartAdds: 52,
@@ -256,12 +254,12 @@ const demoProductRows: ProductRow[] = [
     revenue: 1649,
     conversionRate: 1.77,
     trend: 'up',
-    categoryName: 'Blusas',
+    categoryName: 'Camisetas e Tops',
   },
   {
     id: 'demo-prod-3',
-    name: 'Calça Wide Leg Linho',
-    imageUrl: null,
+    name: 'Short Black Logo',
+    imageUrl: `${TARPE_IMG}/faf52215-11b1-42f3-acbc-5b2e82cb296b/1774025325546_5q2wo8i.jpg`,
     impressions: 1890,
     views: 518,
     cartAdds: 41,
@@ -269,12 +267,12 @@ const demoProductRows: ProductRow[] = [
     revenue: 2392,
     conversionRate: 1.54,
     trend: 'stable',
-    categoryName: 'Calças',
+    categoryName: 'Shorts e Bermudas',
   },
   {
     id: 'demo-prod-4',
-    name: 'Saia Midi Plissada',
-    imageUrl: null,
+    name: 'Cherry Blossom Black',
+    imageUrl: `${TARPE_IMG}/98aa3881-7a24-4836-8f77-989056404147/1773929943086_oaeebj.jpg`,
     impressions: 1520,
     views: 412,
     cartAdds: 35,
@@ -282,12 +280,12 @@ const demoProductRows: ProductRow[] = [
     revenue: 1245,
     conversionRate: 1.21,
     trend: 'stable',
-    categoryName: 'Saias',
+    categoryName: 'Camisetas e Tops',
   },
   {
     id: 'demo-prod-5',
-    name: 'Conjunto Alfaiataria',
-    imageUrl: null,
+    name: 'Touge Blue',
+    imageUrl: `${TARPE_IMG}/364e2b2a-68b8-4b7c-9168-8e5ec9ce9396/1773936780233_5iiku5.jpg`,
     impressions: 1410,
     views: 387,
     cartAdds: 28,
@@ -295,12 +293,12 @@ const demoProductRows: ProductRow[] = [
     revenue: 3196,
     conversionRate: 1.03,
     trend: 'up',
-    categoryName: 'Conjuntos',
+    categoryName: 'Camisetas e Tops',
   },
   {
     id: 'demo-prod-6',
-    name: 'Blazer Oversized',
-    imageUrl: null,
+    name: 'Conturn Red',
+    imageUrl: `${TARPE_IMG}/fe2df892-e1b3-43ed-a2d6-946b47c11cc0/1773929745598_7v17xq.jpg`,
     impressions: 1080,
     views: 298,
     cartAdds: 22,
@@ -308,12 +306,12 @@ const demoProductRows: ProductRow[] = [
     revenue: 1047,
     conversionRate: 1.01,
     trend: 'down',
-    categoryName: 'Blazers',
+    categoryName: 'Camisetas e Tops',
   },
   {
     id: 'demo-prod-7',
-    name: 'Cardigan Alongado',
-    imageUrl: null,
+    name: 'Conturn Black',
+    imageUrl: `${TARPE_IMG}/ca576163-a207-4489-9d9f-9c51a98c219e/1773929823543_d6fcri.jpg`,
     impressions: 890,
     views: 245,
     cartAdds: 18,
@@ -321,12 +319,12 @@ const demoProductRows: ProductRow[] = [
     revenue: 289,
     conversionRate: 0.41,
     trend: 'down',
-    categoryName: 'Blusas',
+    categoryName: 'Camisetas e Tops',
   },
   {
     id: 'demo-prod-8',
-    name: 'Macacão Utilitário',
-    imageUrl: null,
+    name: 'Solar Eclipse',
+    imageUrl: `${TARPE_IMG}/232fe85b-bcfe-4d44-9acc-04b3bc5e1a84/1773929554521_lrco6.jpg`,
     impressions: 650,
     views: 178,
     cartAdds: 12,
@@ -334,52 +332,35 @@ const demoProductRows: ProductRow[] = [
     revenue: 459,
     conversionRate: 0.56,
     trend: 'stable',
-    categoryName: 'Macacões',
+    categoryName: 'Camisetas e Tops',
   },
 ];
 
 const demoProducts: DashboardProducts = {
   products: demoProductRows,
   categoryData: [
-    { name: 'Vestidos', value: 4186, color: CATEGORY_COLORS[0] },
-    { name: 'Conjuntos', value: 3196, color: CATEGORY_COLORS[1] },
-    { name: 'Calças', value: 2392, color: CATEGORY_COLORS[2] },
-    { name: 'Blusas', value: 1938, color: CATEGORY_COLORS[3] },
-    { name: 'Saias', value: 1245, color: CATEGORY_COLORS[4] },
-    { name: 'Blazers', value: 1047, color: CATEGORY_COLORS[5] },
-    { name: 'Macacões', value: 459, color: CATEGORY_COLORS[6] },
+    { name: 'Camisetas e Tops', value: 12016, color: CATEGORY_COLORS[0] },
+    { name: 'Shorts e Bermudas', value: 2392, color: CATEGORY_COLORS[1] },
   ],
   categorySalesData: [
-    { name: 'Vestidos', value: 14, color: CATEGORY_COLORS[0] },
-    { name: 'Blusas', value: 12, color: CATEGORY_COLORS[1] },
-    { name: 'Calças', value: 8, color: CATEGORY_COLORS[2] },
-    { name: 'Saias', value: 5, color: CATEGORY_COLORS[3] },
-    { name: 'Conjuntos', value: 4, color: CATEGORY_COLORS[4] },
-    { name: 'Blazers', value: 3, color: CATEGORY_COLORS[5] },
-    { name: 'Macacões', value: 1, color: CATEGORY_COLORS[6] },
+    { name: 'Camisetas e Tops', value: 38, color: CATEGORY_COLORS[0] },
+    { name: 'Shorts e Bermudas', value: 8, color: CATEGORY_COLORS[1] },
   ],
   categoryViewsData: [
-    { name: 'Vestidos', value: 842, color: CATEGORY_COLORS[0] },
-    { name: 'Blusas', value: 868, color: CATEGORY_COLORS[1] },
-    { name: 'Calças', value: 518, color: CATEGORY_COLORS[2] },
-    { name: 'Saias', value: 412, color: CATEGORY_COLORS[3] },
-    { name: 'Conjuntos', value: 387, color: CATEGORY_COLORS[4] },
-    { name: 'Blazers', value: 298, color: CATEGORY_COLORS[5] },
-    { name: 'Macacões', value: 178, color: CATEGORY_COLORS[6] },
+    { name: 'Camisetas e Tops', value: 2905, color: CATEGORY_COLORS[0] },
+    { name: 'Shorts e Bermudas', value: 518, color: CATEGORY_COLORS[1] },
   ],
   colorData: [
-    { name: 'Preto', value: 18, hex: '#171717' },
-    { name: 'Branco', value: 12, hex: '#fafafa' },
-    { name: 'Bege', value: 8, hex: '#d4b59e' },
-    { name: 'Terracota', value: 5, hex: '#c2410c' },
-    { name: 'Azul Marinho', value: 4, hex: '#1e3a5f' },
+    { name: 'Preto', value: 22, hex: '#171717' },
+    { name: 'Branco', value: 14, hex: '#fafafa' },
+    { name: 'Vermelho', value: 5, hex: '#dc2626' },
+    { name: 'Azul', value: 4, hex: '#2563eb' },
   ],
   sizeData: [
-    { size: 'PP', count: 3 },
-    { size: 'P', count: 12 },
-    { size: 'M', count: 18 },
-    { size: 'G', count: 10 },
-    { size: 'GG', count: 4 },
+    { size: 'P', count: 10 },
+    { size: 'M', count: 19 },
+    { size: 'G', count: 14 },
+    { size: 'GG', count: 3 },
   ],
 };
 
@@ -676,8 +657,10 @@ export function useDemoData(chartTab: string = 'revenue', period: DashboardPerio
     return (builders[chartTab] || builders.revenue)();
   }, [chartTab, period]);
 
+  const kpiData = useMemo(() => buildDemoKpis(PERIOD_DAYS[period]), [period]);
+
   return {
-    kpis: { data: demoKpis, isLoading: false as const, isError: false as const },
+    kpis: { data: kpiData, isLoading: false as const, isError: false as const },
     chart: { data: chartData, isLoading: false as const, isError: false as const },
     funnel: { data: demoFunnel, isLoading: false as const, isError: false as const },
     insights: {
