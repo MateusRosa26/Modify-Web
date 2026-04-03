@@ -18,6 +18,8 @@ export interface DashboardBehavior {
   deviceData: { mobile: number; desktop: number; tablet: number };
   hasTrafficData: boolean;
   trafficData: { source: string; percentage: number }[];
+  hasVisitorData: boolean;
+  visitorData: { newVisitors: number; returning: number; newPct: number; returningPct: number };
 }
 
 const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -51,6 +53,10 @@ export function useDashboardBehavior(period: DashboardPeriod, enabled = true) {
       let hasDeviceData = false;
       const trafficCounts: Record<string, number> = {};
       let hasTrafficData = false;
+      let hasVisitorData = false;
+      let newVisitorCount = 0;
+      let returningVisitorCount = 0;
+      const countedSessions = new Set<string>();
 
       (events || []).forEach((event) => {
         const d = new Date(event.created_at);
@@ -70,6 +76,16 @@ export function useDashboardBehavior(period: DashboardPeriod, enabled = true) {
           hasTrafficData = true;
           const normalized = String(source).toLowerCase();
           trafficCounts[normalized] = (trafficCounts[normalized] || 0) + 1;
+        }
+
+        // Count unique sessions as new or returning
+        const sessionId = eventData?.session_id as string | undefined;
+        const isFirst = eventData?.is_first_visit as boolean | undefined;
+        if (sessionId && isFirst !== undefined && !countedSessions.has(sessionId)) {
+          countedSessions.add(sessionId);
+          hasVisitorData = true;
+          if (isFirst) newVisitorCount++;
+          else returningVisitorCount++;
         }
       });
 
@@ -103,7 +119,15 @@ export function useDashboardBehavior(period: DashboardPeriod, enabled = true) {
           percentage: totalTraffic > 0 ? (count / totalTraffic) * 100 : 0,
         }));
 
-      return { peakDays, hasDeviceData, deviceData, hasTrafficData, trafficData };
+      const totalVisitors = newVisitorCount + returningVisitorCount;
+      const visitorData = {
+        newVisitors: newVisitorCount,
+        returning: returningVisitorCount,
+        newPct: totalVisitors > 0 ? (newVisitorCount / totalVisitors) * 100 : 0,
+        returningPct: totalVisitors > 0 ? (returningVisitorCount / totalVisitors) * 100 : 0,
+      };
+
+      return { peakDays, hasDeviceData, deviceData, hasTrafficData, trafficData, hasVisitorData, visitorData };
     },
     enabled: enabled && !!sellerId,
     staleTime: 5 * 60 * 1000,
