@@ -46,7 +46,7 @@ export function buyerTicketResolvedTemplate(data: BuyerTicketResolvedData): Emai
   });
 
   return {
-    subject: `Ticket #${data.numero_ticket} resolvido`,
+    subject: `Resolvido! Seu ticket #${data.numero_ticket} foi fechado`,
     html,
     text: `Ticket #${data.numero_ticket} resolvido
 
