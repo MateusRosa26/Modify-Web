@@ -558,7 +558,7 @@ export function useDashboardInsights(period: DashboardPeriod, enabled = true) {
       }));
     },
     enabled: enabled && !!sellerId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 15 * 60 * 1000,
   });
 
   const queryClient = useQueryClient();

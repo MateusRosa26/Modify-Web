@@ -191,6 +191,6 @@ export function useDashboardFunnel(period: DashboardPeriod) {
       return { stages, rates, productViewsAll };
     },
     enabled: !!sellerProfileId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 15 * 60 * 1000,
   });
 }

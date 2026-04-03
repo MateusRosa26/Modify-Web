@@ -130,6 +130,6 @@ export function useDashboardBehavior(period: DashboardPeriod, enabled = true) {
       return { peakDays, hasDeviceData, deviceData, hasTrafficData, trafficData, hasVisitorData, visitorData };
     },
     enabled: enabled && !!sellerId,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 15 * 60 * 1000,
   });
 }
