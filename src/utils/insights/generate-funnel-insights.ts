@@ -8,9 +8,6 @@ import { FASHION_BR_BENCHMARKS } from './benchmarks';
  */
 export function generateFunnelInsights(
   rates: FunnelRates,
-  _previousRates?: FunnelRates,
-  _analytics?: unknown,
-  _catalogData?: unknown
 ): Insight[] {
   const insights: Insight[] = [];
   const now = new Date().toISOString();
