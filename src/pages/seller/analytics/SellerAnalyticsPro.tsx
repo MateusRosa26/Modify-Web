@@ -23,6 +23,7 @@ import {
 } from 'react-icons/fi';
 import { RiInstagramLine } from 'react-icons/ri';
 import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { useDashboardKpis } from '@hooks/dashboard/use-dashboard-kpis';
 import { useDashboardChart, type ChartTab } from '@hooks/dashboard/use-dashboard-chart';
@@ -104,6 +105,12 @@ export function SellerAnalyticsPro() {
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
+    // Aggregate today's events before refreshing dashboard
+    const today = new Date().toISOString().split('T')[0];
+    await supabase.rpc('aggregate_daily_metrics', {
+      p_start_date: today,
+      p_end_date: today,
+    });
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] }),
       queryClient.invalidateQueries({ queryKey: ['dashboard-chart'] }),
