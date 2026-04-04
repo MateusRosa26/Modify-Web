@@ -23,7 +23,7 @@ import {
   FiGlobe,
 } from 'react-icons/fi';
 import { RiInstagramLine } from 'react-icons/ri';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { formatCurrency, formatPercentage, formatNumber } from '@utils/formatters';
 import { useDashboardKpis } from '@hooks/dashboard/use-dashboard-kpis';
@@ -279,8 +279,23 @@ export function SellerAnalyticsPro() {
 
   const kpiData = kpis.data;
 
-  const { slug, hasProducts } = useSellerId();
-  const hasSales = (kpiData?.sales ?? 0) > 0;
+  const { slug, hasProducts, sellerProfileId } = useSellerId();
+  const { data: hasAnySales } = useQuery({
+    queryKey: ['seller-has-any-sales', sellerProfileId],
+    queryFn: async () => {
+      if (!sellerProfileId) return false;
+      const { count } = await supabase
+        .from('orders')
+        .select('id', { count: 'exact', head: true })
+        .eq('seller_id', sellerProfileId)
+        .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED', 'DELIVERED', 'COMPLETED'])
+        .limit(1);
+      return (count ?? 0) > 0;
+    },
+    enabled: !!sellerProfileId,
+    staleTime: Infinity,
+  });
+  const hasSales = hasAnySales ?? false;
   const showOnboarding = !isDemo && hasProducts !== null && (!hasProducts || !hasSales);
   const storeUrl = slug ? `https://www.modifybr.com.br/loja/${slug}` : '';
 
