@@ -4,7 +4,6 @@ import { useSellerId } from './use-seller-id';
 import {
   type DashboardPeriod,
   type BenchmarkLevel,
-  SUCCESS_STATUSES,
   FUNNEL_COLORS,
   getBenchmarkLevel,
   getDateRange,
@@ -33,73 +32,45 @@ export interface DashboardFunnel {
 }
 
 export function useDashboardFunnel(period: DashboardPeriod) {
-  const { sellerId, sellerProfileId } = useSellerId();
+  const { sellerProfileId } = useSellerId();
 
   return useQuery({
     queryKey: ['dashboard-funnel', sellerProfileId, period],
     queryFn: async (): Promise<DashboardFunnel> => {
-      if (!sellerProfileId || !sellerId) throw new Error('No seller profile');
+      if (!sellerProfileId) throw new Error('No seller profile');
 
       const { startDate, endDate } = getDateRange(period);
-      const start = startDate.toISOString();
-      const end = endDate.toISOString();
+      const start = startDate.toISOString().split('T')[0];
+      const end = endDate.toISOString().split('T')[0];
 
-      // analytics_events use sellerId (auth uid), orders use sellerProfileId
-      const [storeViewsRes, productViewsRes, productViewsAllRes, cartAddsRes, orderReviewsRes, salesRes] =
-        await Promise.all([
-          supabase
-            .from('analytics_events')
-            .select('id', { count: 'exact', head: true })
-            .eq('seller_id', sellerId)
-            .eq('event_type', 'store_view')
-            .gte('created_at', start)
-            .lte('created_at', end),
-          // Product views originados da loja (para o funil)
-          supabase
-            .from('analytics_events')
-            .select('id', { count: 'exact', head: true })
-            .eq('seller_id', sellerId)
-            .eq('event_type', 'product_view')
-            .eq('event_data->>source', 'store')
-            .gte('created_at', start)
-            .lte('created_at', end),
-          // Product views totais (todas as origens, para KPI)
-          supabase
-            .from('analytics_events')
-            .select('id', { count: 'exact', head: true })
-            .eq('seller_id', sellerId)
-            .eq('event_type', 'product_view')
-            .gte('created_at', start)
-            .lte('created_at', end),
-          supabase
-            .from('analytics_events')
-            .select('id', { count: 'exact', head: true })
-            .eq('seller_id', sellerId)
-            .eq('event_type', 'cart_add')
-            .gte('created_at', start)
-            .lte('created_at', end),
-          supabase
-            .from('analytics_events')
-            .select('id', { count: 'exact', head: true })
-            .eq('seller_id', sellerId)
-            .eq('event_type', 'order_review')
-            .gte('created_at', start)
-            .lte('created_at', end),
-          supabase
-            .from('orders')
-            .select('id', { count: 'exact', head: true })
-            .eq('seller_id', sellerProfileId)
-            .in('status', [...SUCCESS_STATUSES])
-            .gte('created_at', start)
-            .lte('created_at', end),
-        ]);
+      const { data, error } = await supabase
+        .from('analytics_daily_metrics')
+        .select('store_views, product_views, product_impressions, cart_adds, order_reviews, sales_count')
+        .eq('seller_id', sellerProfileId)
+        .gte('date', start)
+        .lte('date', end);
 
-      const storeViews = storeViewsRes.count || 0;
-      const productViews = productViewsRes.count || 0; // só os que vieram da loja
-      const productViewsAll = productViewsAllRes.count || 0; // todas as origens
-      const cartAdds = cartAddsRes.count || 0;
-      const orderReviews = orderReviewsRes.count || 0;
-      const sales = salesRes.count || 0;
+      if (error) throw error;
+
+      // Sum all daily values
+      let storeViews = 0;
+      let productViews = 0;
+      let productImpressions = 0;
+      let cartAdds = 0;
+      let orderReviews = 0;
+      let sales = 0;
+
+      (data || []).forEach((row) => {
+        storeViews += row.store_views || 0;
+        productViews += row.product_views || 0;
+        productImpressions += row.product_impressions || 0;
+        cartAdds += row.cart_adds || 0;
+        orderReviews += row.order_reviews || 0;
+        sales += row.sales_count || 0;
+      });
+
+      // productViewsAll = product_impressions (all sources, equivalent to old productViewsAll)
+      const productViewsAll = productImpressions;
 
       const maxValue = Math.max(productViewsAll, storeViews, 1); // largest stage = 100%
 
