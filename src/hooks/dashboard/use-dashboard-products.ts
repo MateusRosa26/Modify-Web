@@ -65,7 +65,7 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
         // All seller products
         supabase
           .from('products')
-          .select('id, name, images, category_id, product_categories(name)')
+          .select('id, name, images, category_id, product_categories!category_id(name)')
           .eq('seller_id', sellerProfileId)
           .eq('status', 'ACTIVE'),
         // Current period orders with items (for color/size/category sales)
