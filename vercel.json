@@ -65,8 +65,16 @@
       "destination": "/assets/$1"
     },
     {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "crons": [{
+    "path": "/api/cron/generate-insights",
+    "schedule": "0 4 * * 1"
+  }]
 }
