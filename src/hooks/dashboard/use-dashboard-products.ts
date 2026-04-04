@@ -65,7 +65,7 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
         // All seller products
         supabase
           .from('products')
-          .select('id, name, images, category_id')
+          .select('id, name, category_id, product_images(image, is_primary)')
           .eq('seller_id', sellerProfileId)
           .eq('status', 'ACTIVE'),
         // Current period orders with items (for color/size/category sales)
@@ -188,12 +188,9 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
         }
 
         // Get primary image URL (or first image)
-        const images = Array.isArray(p.images) ? p.images : [];
-        const primaryImg = images.find((img: Record<string, unknown>) => img.is_primary);
-        const firstImg = primaryImg || images[0];
-        const imageUrl = firstImg
-          ? (typeof firstImg === 'string' ? firstImg : (firstImg as Record<string, unknown>)?.image as string || null)
-          : null;
+        const images = Array.isArray(p.product_images) ? p.product_images : [];
+        const primaryImg = images.find((img: { image: string; is_primary?: boolean }) => img.is_primary);
+        const imageUrl = (primaryImg || images[0])?.image || null;
 
         // Category name
         const categoryName = p.category_id ? categoryMap.get(p.category_id) ?? null : null;
