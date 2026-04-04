@@ -3,7 +3,6 @@ import { useAuth } from '@contexts/AuthContext';
 import { supabase } from '@lib/supabase';
 
 interface UseSellerIdResult {
-  sellerId: string | null;        // auth user id
   sellerProfileId: string | null; // seller_profiles.id
   slug: string | null;
   hasProducts: boolean | null;
@@ -44,7 +43,6 @@ export function useSellerId(): UseSellerIdResult {
   });
 
   return {
-    sellerId: user?.id ?? null,
     sellerProfileId: data?.id ?? null,
     slug: data?.slug ?? null,
     hasProducts: data?.hasProducts ?? null,
