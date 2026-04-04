@@ -89,7 +89,9 @@ function formatRelativeTime(date: Date): string {
   if (diffMin < 1) return 'agora';
   if (diffMin < 60) return `há ${diffMin} min`;
   const diffHours = Math.floor(diffMin / 60);
-  return `há ${diffHours}h`;
+  if (diffHours < 24) return `há ${diffHours}h`;
+  const diffDays = Math.floor(diffHours / 24);
+  return `há ${diffDays}d`;
 }
 
 export function SellerAnalyticsPro() {
@@ -100,8 +102,23 @@ export function SellerAnalyticsPro() {
   const [campaignModal, setCampaignModal] = useState<{ open: boolean; preset: CampaignPreset | null }>({ open: false, preset: null });
 
   const queryClient = useQueryClient();
-  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Fetch real last aggregation time from job log
+  useEffect(() => {
+    supabase
+      .from('analytics_job_log')
+      .select('ran_at')
+      .eq('job_name', 'aggregate_daily_metrics')
+      .eq('status', 'success')
+      .order('ran_at', { ascending: false })
+      .limit(1)
+      .single()
+      .then(({ data }) => {
+        if (data?.ran_at) setLastUpdated(new Date(data.ran_at));
+      });
+  }, []);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -276,7 +293,7 @@ export function SellerAnalyticsPro() {
         <div className={s.headerControls}>
           <div className={s.freshness}>
             <span className={s.freshnessText}>
-              Atualizado {formatRelativeTime(lastUpdated)}
+              Atualizado {lastUpdated ? formatRelativeTime(lastUpdated) : '...'}
             </span>
             <button
               type="button"
