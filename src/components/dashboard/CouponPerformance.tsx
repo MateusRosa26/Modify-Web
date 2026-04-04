@@ -44,10 +44,6 @@ export function CouponPerformance({ coupons, campaigns }: CouponPerformanceProps
             const StatusIcon = status.icon;
             return (
               <div key={campaign.id} className={styles.card}>
-                <span className={`${styles.badge} ${styles[`badge_${campaign.dispatchStatus}`]}`}>
-                  <StatusIcon size={10} />
-                  {status.label}
-                </span>
                 <div className={styles.cardBody}>
                   <div className={styles.codeWrapper}>
                     <span className={styles.code}>{campaign.codePrefix}</span>
@@ -55,6 +51,10 @@ export function CouponPerformance({ coupons, campaigns }: CouponPerformanceProps
                   <div className={styles.info}>
                     <div className={styles.infoMain}>
                       {formatDiscountLabel(campaign.discountType, campaign.discountValue)}
+                      <span className={`${styles.badge} ${styles[`badge_${campaign.dispatchStatus}`]}`}>
+                        <StatusIcon size={10} />
+                        {status.label}
+                      </span>
                     </div>
                     <div className={styles.stats}>
                       {formatDate(campaign.validUntil)} | {campaign.usedCodes}/{campaign.totalCodes} cupons usados
