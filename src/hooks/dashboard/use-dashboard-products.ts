@@ -59,11 +59,9 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
       // ISO timestamps for orders table (uses timestamptz)
       const start = startDate.toISOString();
       const end = endDate.toISOString();
-      const prevStart = prevStartDate.toISOString();
-      const prevEnd = prevEndDate.toISOString();
 
       // Fetch all data in parallel
-      const [productsRes, currentOrdersRes, _prevOrdersRes, currentMetricsRes, prevMetricsRes, colorsRes] = await Promise.all([
+      const [productsRes, currentOrdersRes, currentMetricsRes, prevMetricsRes, colorsRes] = await Promise.all([
         // All seller products
         supabase
           .from('products')
@@ -78,14 +76,6 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
           .in('status', [...SUCCESS_STATUSES])
           .gte('created_at', start)
           .lte('created_at', end),
-        // Previous period orders for category/color/size trend (not needed for product trend — metrics handles that)
-        supabase
-          .from('orders')
-          .select('id, order_items(product_id, quantity)')
-          .eq('seller_id', sellerProfileId)
-          .in('status', [...SUCCESS_STATUSES])
-          .gte('created_at', prevStart)
-          .lte('created_at', prevEnd),
         // Current period product metrics
         supabase
           .from('analytics_product_metrics')

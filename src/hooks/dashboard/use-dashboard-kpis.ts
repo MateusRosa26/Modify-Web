@@ -113,14 +113,12 @@ export function useDashboardKpis(period: DashboardPeriod) {
 
       // Aggregate current period
       const cur = aggregateRows(currentRows);
-      const totalViews = cur.storeViews + cur.productViews;
-      const conversionRate = totalViews > 0 ? (cur.sales / totalViews) * 100 : 0;
+      const conversionRate = cur.storeViews > 0 ? (cur.sales / cur.storeViews) * 100 : 0;
       const avgTicket = cur.sales > 0 ? cur.revenue / cur.sales : 0;
 
       // Aggregate previous period
       const prev = aggregateRows(prevRows);
-      const prevTotalViews = prev.storeViews + prev.productViews;
-      const prevConversionRate = prevTotalViews > 0 ? (prev.sales / prevTotalViews) * 100 : 0;
+      const prevConversionRate = prev.storeViews > 0 ? (prev.sales / prev.storeViews) * 100 : 0;
       const prevAvgTicket = prev.sales > 0 ? prev.revenue / prev.sales : 0;
 
       // Build time series for sparklines
