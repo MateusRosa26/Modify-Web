@@ -68,7 +68,6 @@ export function CouponPerformance({ coupons, campaigns }: CouponPerformanceProps
                 </div>
                 <div className={styles.perf}>
                   <span className={styles.perfValue}>{formatCurrency(campaign.revenue)}</span>
-                  <span className={styles.perfLabel}>receita</span>
                 </div>
               </div>
             );
