@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   FiDollarSign,
   FiShoppingCart,
@@ -151,8 +152,9 @@ export function SellerAnalyticsPro() {
   }, []);
 
   // Demo mode: ?demo in URL, ?demo&insights=all for all insight types
-  const isDemo = useMemo(() => new URLSearchParams(window.location.search).has('demo'), []);
-  const showAllInsights = useMemo(() => new URLSearchParams(window.location.search).get('insights') === 'all', []);
+  const [searchParams] = useSearchParams();
+  const isDemo = searchParams.has('demo');
+  const showAllInsights = searchParams.get('insights') === 'all';
   const demo = useDemoData(chartTab, period);
 
   // Lazy loading — track which sections have entered the viewport
