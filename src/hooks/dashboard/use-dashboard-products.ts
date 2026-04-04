@@ -61,11 +61,11 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
       const end = endDate.toISOString();
 
       // Fetch all data in parallel
-      const [productsRes, currentOrdersRes, currentMetricsRes, prevMetricsRes, colorsRes] = await Promise.all([
+      const [productsRes, currentOrdersRes, currentMetricsRes, prevMetricsRes, colorsRes, categoriesRes] = await Promise.all([
         // All seller products
         supabase
           .from('products')
-          .select('id, name, images, category_id, product_categories:category_id(name)')
+          .select('id, name, images, category_id')
           .eq('seller_id', sellerProfileId)
           .eq('status', 'ACTIVE'),
         // Current period orders with items (for color/size/category sales)
@@ -95,11 +95,16 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
           .from('standard_colors')
           .select('name, hex_code')
           .eq('is_active', true),
+        // Product categories (separate query to avoid PostgREST join issues with RLS)
+        supabase
+          .from('product_categories')
+          .select('id, name'),
       ]);
 
       const products = productsRes.data || [];
       const currentOrders = currentOrdersRes.data || [];
       const standardColors = colorsRes.data || [];
+      const categoryMap = new Map((categoriesRes.data || []).map(c => [c.id, c.name]));
 
       // Aggregate current metrics by product
       const metricsByProduct: Record<string, { impressions: number; views: number; cartAdds: number; sales: number; revenue: number }> = {};
@@ -129,8 +134,8 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
       // Build product-to-category map for order item lookups
       const productCategoryMap: Record<string, string> = {};
       products.forEach((p) => {
-        const cat = p.product_categories as { name?: string } | null;
-        if (cat?.name) productCategoryMap[p.id] = cat.name;
+        const catName = p.category_id ? categoryMap.get(p.category_id) : null;
+        if (catName) productCategoryMap[p.id] = catName;
       });
 
       // Aggregate color, size, and category sales from order items
@@ -191,8 +196,7 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
           : null;
 
         // Category name
-        const cat = p.product_categories as { name?: string } | null;
-        const categoryName = cat?.name ?? null;
+        const categoryName = p.category_id ? categoryMap.get(p.category_id) ?? null : null;
 
         // Aggregate category revenue
         if (categoryName && m.revenue > 0) {
