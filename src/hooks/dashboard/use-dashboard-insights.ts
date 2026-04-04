@@ -14,7 +14,7 @@ export interface DashboardInsight {
   createdAt: string;
 }
 
-export function useDashboardInsights(period: DashboardPeriod, enabled = true) {
+export function useDashboardInsights(_period: DashboardPeriod, enabled = true) {
   const { sellerProfileId } = useSellerId();
   const queryClient = useQueryClient();
 

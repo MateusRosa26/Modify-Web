@@ -35,16 +35,6 @@ function aggregateWeekly(daily: TimeSeriesPoint[]): TimeSeriesPoint[] {
     .map(([date, value]) => ({ date, value }));
 }
 
-// Column mapping for each chart tab
-const TAB_COLUMN_MAP: Record<ChartTab, string[]> = {
-  revenue: ['sales_revenue'],
-  sales: ['sales_count'],
-  visits: ['store_views', 'product_views'],
-  product_views: ['product_views'],
-  cart_adds: ['cart_adds'],
-  conversion: ['conversion_rate'],
-};
-
 interface DailyMetricRow {
   date: string;
   store_views: number;

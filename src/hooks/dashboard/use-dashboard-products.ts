@@ -63,7 +63,7 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
       const prevEnd = prevEndDate.toISOString();
 
       // Fetch all data in parallel
-      const [productsRes, currentOrdersRes, prevOrdersRes, currentMetricsRes, prevMetricsRes, colorsRes] = await Promise.all([
+      const [productsRes, currentOrdersRes, _prevOrdersRes, currentMetricsRes, prevMetricsRes, colorsRes] = await Promise.all([
         // All seller products
         supabase
           .from('products')
