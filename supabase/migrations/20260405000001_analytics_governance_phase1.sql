@@ -20,6 +20,20 @@ CREATE TABLE _backup_product_metrics_ids AS
 SELECT id, seller_id as original_auth_uid FROM analytics_product_metrics;
 
 -- ============================================================
+-- STEP 1b: Drop existing FK constraints that reference users table
+-- These block the ID migration because the new seller_profiles.id
+-- values don't exist in users table
+-- ============================================================
+ALTER TABLE analytics_events
+  DROP CONSTRAINT IF EXISTS analytics_events_seller_id_fkey;
+
+ALTER TABLE analytics_daily_metrics
+  DROP CONSTRAINT IF EXISTS analytics_daily_metrics_seller_id_fkey;
+
+ALTER TABLE analytics_product_metrics
+  DROP CONSTRAINT IF EXISTS analytics_product_metrics_seller_id_fkey;
+
+-- ============================================================
 -- STEP 2: Migrate seller_id from auth.users.id → seller_profiles.id
 -- Uses positive JOIN: only rows where seller_id matches a user_id get updated
 -- If seller_id is already a seller_profiles.id, no match → row unchanged
