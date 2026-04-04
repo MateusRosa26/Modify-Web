@@ -98,7 +98,7 @@ function formatRelativeTime(date: Date): string {
 export function SellerAnalyticsPro() {
   const [period, setPeriod] = useState<DashboardPeriod>('30d');
   const [activeSection, setActiveSection] = useState('visao-geral');
-  const [chartTab, setChartTab] = useState<ChartTab>('revenue');
+  const [chartTab, setChartTab] = useState<ChartTab>('product_views');
   const [compareEnabled, setCompareEnabled] = useState(false);
   const [campaignModal, setCampaignModal] = useState<{ open: boolean; preset: CampaignPreset | null }>({ open: false, preset: null });
 

@@ -19,11 +19,11 @@ interface ChartTooltipProps {
 }
 
 const TABS = [
-  { key: 'revenue', label: 'Receita' },
-  { key: 'sales', label: 'Vendas' },
-  { key: 'visits', label: 'Visitas' },
   { key: 'product_views', label: 'Visualizações' },
+  { key: 'visits', label: 'Visitas' },
   { key: 'conversion', label: 'Conversão' },
+  { key: 'sales', label: 'Vendas' },
+  { key: 'revenue', label: 'Receita' },
 ] as const;
 
 interface DashboardChartProps {
