@@ -43,6 +43,7 @@
 
 .codeWrapper {
   flex-shrink: 0;
+  width: 120px;
   text-align: center;
 }
 
@@ -189,6 +190,10 @@
 
   .cardBody {
     gap: 10px;
+  }
+
+  .codeWrapper {
+    width: 100px;
   }
 
   .code {
