@@ -50,7 +50,7 @@ export function useDashboardCoupons(_period: DashboardPeriod, enabled = true) {
       const [couponsRes, campaignsRes] = await Promise.all([
         supabase
           .from('coupons')
-          .select('id, code, discount_type, discount_value, current_uses, usage_limit, valid_until')
+          .select('id, code, discount_type, discount_value, current_uses, max_uses, valid_until')
           .eq('seller_id', sellerProfileId)
           .eq('is_active', true),
         supabase
@@ -102,7 +102,7 @@ export function useDashboardCoupons(_period: DashboardPeriod, enabled = true) {
             discountType: coupon.discount_type,
             discountValue: coupon.discount_value,
             currentUses: coupon.current_uses || 0,
-            usageLimit: coupon.usage_limit,
+            usageLimit: coupon.max_uses,
             validUntil: coupon.valid_until,
             revenue,
             totalDiscount,

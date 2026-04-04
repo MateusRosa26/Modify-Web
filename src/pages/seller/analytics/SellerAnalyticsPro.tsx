@@ -376,7 +376,7 @@ export function SellerAnalyticsPro() {
               trend={kpiData ? { value: kpiData.conversionChange } : undefined}
               sparklineData={kpiData?.conversionSeries}
               sparklineColor="#a67245"
-              tooltip="Pedidos ÷ (visitas à loja + visitas a produtos) × 100"
+              tooltip="Pedidos ÷ visitas à loja × 100"
             />
             <KpiCard
               icon={<FiTag />}
