@@ -44,25 +44,27 @@ export function CouponPerformance({ coupons, campaigns }: CouponPerformanceProps
             const StatusIcon = status.icon;
             return (
               <div key={campaign.id} className={styles.card}>
-                <div className={styles.codeWrapper}>
-                  <span className={styles.code}>{campaign.codePrefix}</span>
-                </div>
-                <div className={styles.info}>
-                  <div className={styles.infoMain}>
-                    {formatDiscountLabel(campaign.discountType, campaign.discountValue)}
-                    <span className={`${styles.badge} ${styles[`badge_${campaign.dispatchStatus}`]}`}>
-                      <StatusIcon size={10} />
-                      {status.label}
-                    </span>
+                <span className={`${styles.badge} ${styles[`badge_${campaign.dispatchStatus}`]}`}>
+                  <StatusIcon size={10} />
+                  {status.label}
+                </span>
+                <div className={styles.cardBody}>
+                  <div className={styles.codeWrapper}>
+                    <span className={styles.code}>{campaign.codePrefix}</span>
                   </div>
-                  <div className={styles.stats}>
-                    {formatDate(campaign.validUntil)} | {campaign.usedCodes}/{campaign.totalCodes} cupons usados
-                  </div>
-                  {(campaign.revenue > 0 || campaign.totalDiscount > 0) && (
-                    <div className={styles.roi}>
-                      Desconto dado: {formatCurrency(campaign.totalDiscount)} | ROI: {campaign.roi.toFixed(1)}x
+                  <div className={styles.info}>
+                    <div className={styles.infoMain}>
+                      {formatDiscountLabel(campaign.discountType, campaign.discountValue)}
                     </div>
-                  )}
+                    <div className={styles.stats}>
+                      {formatDate(campaign.validUntil)} | {campaign.usedCodes}/{campaign.totalCodes} cupons usados
+                    </div>
+                    {(campaign.revenue > 0 || campaign.totalDiscount > 0) && (
+                      <div className={styles.roi}>
+                        Desconto dado: {formatCurrency(campaign.totalDiscount)} | ROI: {campaign.roi.toFixed(1)}x
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div className={styles.perf}>
                   <span className={styles.perfValue}>{formatCurrency(campaign.revenue)}</span>
@@ -80,18 +82,20 @@ export function CouponPerformance({ coupons, campaigns }: CouponPerformanceProps
           {campaigns.length > 0 && <h4 className={styles.sectionTitle}>Cupons</h4>}
           {coupons.map((coupon) => (
             <div key={coupon.id} className={styles.card}>
-              <div className={styles.codeWrapper}>
-                <span className={styles.code}>{coupon.code}</span>
-              </div>
-              <div className={styles.info}>
-                <div className={styles.infoMain}>
-                  {formatDiscountLabel(coupon.discountType, coupon.discountValue)}
+              <div className={styles.cardBody}>
+                <div className={styles.codeWrapper}>
+                  <span className={styles.code}>{coupon.code}</span>
                 </div>
-                <div className={styles.stats}>
-                  {formatDate(coupon.validUntil)} | {coupon.currentUses}/{coupon.usageLimit ?? '∞'} usos
-                </div>
-                <div className={styles.roi}>
-                  Desconto dado: {formatCurrency(coupon.totalDiscount)} | ROI: {coupon.roi.toFixed(1)}x | Ticket médio: {formatCurrency(coupon.avgTicket)}
+                <div className={styles.info}>
+                  <div className={styles.infoMain}>
+                    {formatDiscountLabel(coupon.discountType, coupon.discountValue)}
+                  </div>
+                  <div className={styles.stats}>
+                    {formatDate(coupon.validUntil)} | {coupon.currentUses}/{coupon.usageLimit ?? '∞'} usos
+                  </div>
+                  <div className={styles.roi}>
+                    Desconto dado: {formatCurrency(coupon.totalDiscount)} | ROI: {coupon.roi.toFixed(1)}x | Ticket médio: {formatCurrency(coupon.avgTicket)}
+                  </div>
                 </div>
               </div>
               <div className={styles.perf}>

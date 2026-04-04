@@ -22,9 +22,7 @@
   border-radius: 10px;
   padding: 16px;
   border: 1px solid #e5e7eb;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  position: relative;
   margin-bottom: 10px;
   transition: all 0.2s;
 }
@@ -37,9 +35,14 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
+.cardBody {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .codeWrapper {
   flex-shrink: 0;
-  width: 120px;
   text-align: center;
 }
 
@@ -57,6 +60,7 @@
 
 .info {
   flex: 1;
+  min-width: 0;
 }
 
 .infoMain {
@@ -80,8 +84,8 @@
   margin-top: 4px;
 }
 
+/* Performance (revenue) — inline on desktop */
 .perf {
-  margin-left: auto;
   text-align: right;
   flex-shrink: 0;
 }
@@ -90,12 +94,13 @@
   font-size: 16px;
   font-weight: 700;
   color: #171717;
-  display: block;
+  white-space: nowrap;
 }
 
 .perfLabel {
   font-size: 11px;
   color: #a3a3a3;
+  margin-left: 4px;
 }
 
 /* Status badges */
@@ -130,24 +135,49 @@
   color: #dc2626;
 }
 
-/* Mobile */
-@media (max-width: 768px) {
+/* Desktop: badge inline, perf beside info */
+@media (min-width: 769px) {
   .card {
-    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    gap: 14px;
   }
 
-  .codeWrapper {
-    width: auto;
+  .cardBody {
+    flex: 1;
+  }
+
+  .badge {
+    position: static;
   }
 
   .perf {
     margin-left: auto;
-    width: auto;
-    text-align: right;
   }
 
   .perfValue {
-    white-space: nowrap;
+    display: block;
+  }
+
+  .perfLabel {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+
+  .perf {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f3f4f6;
+    text-align: right;
   }
 }
 
@@ -155,11 +185,10 @@
 @media (max-width: 480px) {
   .card {
     padding: 12px;
-    gap: 10px;
   }
 
-  .codeWrapper {
-    width: 100px;
+  .cardBody {
+    gap: 10px;
   }
 
   .code {
@@ -169,7 +198,6 @@
 
   .infoMain {
     font-size: 12px;
-    flex-wrap: wrap;
   }
 
   .stats {
