@@ -6,7 +6,6 @@
 
 import { useEffect, useRef } from 'react';
 import { useAnalyticsUnified } from './use-analytics-unified';
-import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
 
 // Set global para evitar impressões duplicadas na mesma sessão
 const trackedImpressions = new Set<string>();
@@ -64,14 +63,11 @@ export function useProductImpression(productId: string, sellerProfileId: string 
         const entry = entries[0];
         if (entry.isIntersecting) {
           // Esperar 500ms visível antes de contar como impressão
-          timeoutId = setTimeout(async () => {
+          timeoutId = setTimeout(() => {
             if (trackedImpressions.has(productId)) return;
             trackedImpressions.add(productId);
 
-            const userId = await convertSellerIdForAnalytics(sellerProfileId);
-            if (userId) {
-              queueImpression(productId, userId);
-            }
+            queueImpression(productId, sellerProfileId);
 
             observer.disconnect();
           }, 500);
