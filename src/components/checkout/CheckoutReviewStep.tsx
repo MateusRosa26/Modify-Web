@@ -64,18 +64,10 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
                 .maybeSingle();
 
               if (!error && product?.seller_id) {
-                const { data: sellerProfile, error: sellerError } = await supabase
-                  .from('seller_profiles')
-                  .select('user_id')
-                  .eq('id', product.seller_id)
-                  .maybeSingle();
-
-                if (!sellerError && sellerProfile) {
-                  sellerId = sellerProfile.user_id;
-                }
+                sellerId = product.seller_id; // já é seller_profiles.id
               }
             } catch (error) {
-              console.warn('⚠️ Erro ao buscar seller_id para order_review:', error);
+              console.warn('Erro ao buscar seller_id para order_review:', error);
             }
           }
 
