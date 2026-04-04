@@ -55,13 +55,13 @@ export function useDashboardOperations(period: DashboardPeriod, enabled = true) 
         uniquePiecesRes,
         periodSalesRes,
       ] = await Promise.all([
-        // Average rating
+        // Average rating (from products table)
         supabase
-          .from('analytics_daily_metrics')
-          .select('customer_rating')
+          .from('products')
+          .select('average_rating')
           .eq('seller_id', sellerProfileId)
-          .gte('date', ratingStart.toISOString().split('T')[0])
-          .not('customer_rating', 'is', null),
+          .eq('status', 'ACTIVE')
+          .gt('average_rating', 0),
         // Total orders in period (for rate calculation)
         supabase
           .from('orders')
@@ -119,11 +119,10 @@ export function useDashboardOperations(period: DashboardPeriod, enabled = true) 
           .lte('created_at', end),
       ]);
 
-      // Average rating
-      const ratings = ratingRes.data || [];
-      const validRatings = ratings.filter((r) => r.customer_rating != null);
-      const avgRating = validRatings.length > 0
-        ? validRatings.reduce((sum, r) => sum + (r.customer_rating || 0), 0) / validRatings.length
+      // Average rating (across all active products with reviews)
+      const ratedProducts = ratingRes.data || [];
+      const avgRating = ratedProducts.length > 0
+        ? ratedProducts.reduce((sum, r) => sum + (r.average_rating || 0), 0) / ratedProducts.length
         : 0;
 
       // Cancel/refund rates

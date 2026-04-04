@@ -102,12 +102,8 @@ const CheckoutPageV2Content: React.FC = () => {
             .eq('id', firstItem.productId)
             .single();
           if (product?.seller_id) {
-            const { data: sp } = await supabase
-              .from('seller_profiles')
-              .select('user_id')
-              .eq('id', product.seller_id)
-              .single();
-            sellerId = sp?.user_id ?? null;
+            // product.seller_id já é seller_profiles.id (FK direta)
+            sellerId = product.seller_id;
           }
           trackEvent({ event_type: 'checkout_start', seller_id: sellerId || undefined,
             event_data: { cart_value: totalPrice, items_count: totalItems } });

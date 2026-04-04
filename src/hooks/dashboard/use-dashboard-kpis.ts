@@ -133,11 +133,11 @@ export function useDashboardKpis(period: DashboardPeriod) {
       }));
 
       const conversionSeries: TimeSeriesPoint[] = currentRows.map((r) => {
-        const rowViews = (r.store_views ?? 0) + (r.product_views ?? 0);
+        const rowStoreViews = r.store_views ?? 0;
         const rowSales = r.sales_count ?? 0;
         return {
           date: r.date,
-          value: rowViews > 0 ? (rowSales / rowViews) * 100 : 0,
+          value: rowStoreViews > 0 ? (rowSales / rowStoreViews) * 100 : 0,
         };
       });
 

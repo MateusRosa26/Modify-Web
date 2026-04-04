@@ -151,9 +151,9 @@ export function useDashboardCustomers(period: DashboardPeriod, enabled = true) {
         .reduce((sum, c) => sum + c.totalRevenue, 0);
       const loyalRevenuePercentage = totalRevenue > 0 ? (loyalRevenue / totalRevenue) * 100 : 0;
 
-      // Cart abandonment
+      // Cart abandonment (by unique session_id)
       const uniqueCarts = new Set(
-        cartEvents.map((e) => (e.event_data as Record<string, unknown> | null)?.user_id).filter(Boolean)
+        cartEvents.map((e) => (e.event_data as Record<string, unknown> | null)?.session_id).filter(Boolean)
       ).size;
       const periodSales = periodOrders.length;
       const abandoned = Math.max(0, uniqueCarts - periodSales);

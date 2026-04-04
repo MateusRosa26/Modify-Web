@@ -93,15 +93,8 @@ const CheckoutPageContent: React.FC = () => {
               .maybeSingle();
 
             if (!error && product?.seller_id) {
-              const { data: sellerProfile, error: sellerError } = await supabase
-                .from('seller_profiles')
-                .select('user_id')
-                .eq('id', product.seller_id)
-                .maybeSingle();
-
-              if (!sellerError && sellerProfile) {
-                sellerId = sellerProfile.user_id;
-              }
+              // product.seller_id já é seller_profiles.id (FK direta)
+              sellerId = product.seller_id;
             }
           } catch (error) {
             console.warn('⚠️ Erro ao buscar seller_id para checkout_start:', error);
