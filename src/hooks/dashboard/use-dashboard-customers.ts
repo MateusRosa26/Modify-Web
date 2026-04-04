@@ -45,12 +45,12 @@ export interface DashboardCustomers {
 }
 
 export function useDashboardCustomers(period: DashboardPeriod, enabled = true) {
-  const { sellerId, sellerProfileId } = useSellerId();
+  const { sellerProfileId } = useSellerId();
 
   return useQuery({
     queryKey: ['dashboard-customers', sellerProfileId, period],
     queryFn: async (): Promise<DashboardCustomers> => {
-      if (!sellerProfileId || !sellerId) throw new Error('No seller profile');
+      if (!sellerProfileId) throw new Error('No seller profile');
 
       const { startDate, endDate } = getDateRange(period);
       const start = startDate.toISOString();
@@ -72,11 +72,11 @@ export function useDashboardCustomers(period: DashboardPeriod, enabled = true) {
           .in('status', [...SUCCESS_STATUSES])
           .gte('created_at', start)
           .lte('created_at', end),
-        // Cart events for abandonment (uses sellerId - auth uid)
+        // Cart events for abandonment
         supabase
           .from('analytics_events')
           .select('event_data')
-          .eq('seller_id', sellerId)
+          .eq('seller_id', sellerProfileId)
           .eq('event_type', 'cart_add')
           .gte('created_at', start)
           .lte('created_at', end),

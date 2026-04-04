@@ -66,10 +66,6 @@ vi.mock('@hooks/analytics/use-can-track-meta-pixel', () => ({
   useCanTrackMetaPixel: () => false,
 }));
 
-vi.mock('@utils/analytics/seller-id-converter', () => ({
-  convertSellerIdForAnalytics: vi.fn(),
-}));
-
 vi.mock('@utils/meta-pixel', () => ({
   trackMetaPixelEvent: vi.fn(),
 }));

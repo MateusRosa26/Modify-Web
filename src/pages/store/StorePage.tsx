@@ -331,7 +331,7 @@ export const StorePage: React.FC = () => {
     if (store && store.id && !hasTrackedView.current) {
       const trackView = async () => {
         try {
-          const sellerId = store.user_id || store.id;
+          const sellerId = store.id;
 
           await trackStoreView(sellerId, {
             store_name: store.brand_name || 'Loja',

@@ -29,12 +29,12 @@ export interface DashboardOperations {
 }
 
 export function useDashboardOperations(period: DashboardPeriod, enabled = true) {
-  const { sellerId, sellerProfileId } = useSellerId();
+  const { sellerProfileId } = useSellerId();
 
   return useQuery({
     queryKey: ['dashboard-operations', sellerProfileId, period],
     queryFn: async (): Promise<DashboardOperations> => {
-      if (!sellerProfileId || !sellerId) throw new Error('No seller profile');
+      if (!sellerProfileId) throw new Error('No seller profile');
 
       const { startDate, endDate } = getDateRange(period);
       const start = startDate.toISOString();
@@ -55,11 +55,11 @@ export function useDashboardOperations(period: DashboardPeriod, enabled = true) 
         uniquePiecesRes,
         periodSalesRes,
       ] = await Promise.all([
-        // Average rating (uses sellerId for analytics_daily_metrics)
+        // Average rating
         supabase
           .from('analytics_daily_metrics')
           .select('customer_rating')
-          .eq('seller_id', sellerId)
+          .eq('seller_id', sellerProfileId)
           .gte('date', ratingStart.toISOString().split('T')[0])
           .not('customer_rating', 'is', null),
         // Total orders in period (for rate calculation)

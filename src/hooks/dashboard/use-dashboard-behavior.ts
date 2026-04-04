@@ -25,68 +25,38 @@ export interface DashboardBehavior {
 const DAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export function useDashboardBehavior(period: DashboardPeriod, enabled = true) {
-  const { sellerId } = useSellerId();
+  const { sellerProfileId } = useSellerId();
 
   return useQuery({
-    queryKey: ['dashboard-behavior', sellerId, period],
+    queryKey: ['dashboard-behavior', sellerProfileId, period],
     queryFn: async (): Promise<DashboardBehavior> => {
-      if (!sellerId) throw new Error('No seller');
+      if (!sellerProfileId) throw new Error('No seller profile');
 
       const { startDate, endDate } = getDateRange(period);
-      const start = startDate.toISOString();
-      const end = endDate.toISOString();
+      const start = startDate.toISOString().split('T')[0];
+      const end = endDate.toISOString().split('T')[0];
 
-      // Fetch events for day-of-week aggregation
-      const { data: events, error } = await supabase
-        .from('analytics_events')
-        .select('created_at, event_data')
-        .eq('seller_id', sellerId)
-        .in('event_type', ['store_view', 'product_view'])
-        .gte('created_at', start)
-        .lte('created_at', end);
+      const { data, error } = await supabase
+        .from('analytics_daily_metrics')
+        .select('date, sessions_total, sessions_new, sessions_returning, device_mobile, device_desktop, device_tablet, store_views, product_views')
+        .eq('seller_id', sellerProfileId)
+        .gte('date', start)
+        .lte('date', end);
 
       if (error) throw error;
 
-      // Aggregate by day of week (client-side)
+      const rows = data || [];
+
+      // ─── Peak Days ───────────────────────────────────────────────
+      // Group by day-of-week (Sun=0 .. Sat=6), sum sessions_total (fallback to store_views + product_views)
       const dayCounts: number[] = [0, 0, 0, 0, 0, 0, 0]; // Sun-Sat
-      const deviceCounts = { mobile: 0, desktop: 0, tablet: 0 };
-      let hasDeviceData = false;
-      const trafficCounts: Record<string, number> = {};
-      let hasTrafficData = false;
-      let hasVisitorData = false;
-      let newVisitorCount = 0;
-      let returningVisitorCount = 0;
-      const countedSessions = new Set<string>();
 
-      (events || []).forEach((event) => {
-        const d = new Date(event.created_at);
-        dayCounts[d.getDay()]++;
-
-        const eventData = event.event_data as Record<string, unknown> | null;
-        if (eventData?.device_type) {
-          hasDeviceData = true;
-          const dt = eventData.device_type as string;
-          if (dt === 'mobile') deviceCounts.mobile++;
-          else if (dt === 'tablet') deviceCounts.tablet++;
-          else deviceCounts.desktop++;
-        }
-
-        const source = eventData?.utm_source || eventData?.referrer;
-        if (source) {
-          hasTrafficData = true;
-          const normalized = String(source).toLowerCase();
-          trafficCounts[normalized] = (trafficCounts[normalized] || 0) + 1;
-        }
-
-        // Count unique sessions as new or returning
-        const sessionId = eventData?.session_id as string | undefined;
-        const isFirst = eventData?.is_first_visit as boolean | undefined;
-        if (sessionId && isFirst !== undefined && !countedSessions.has(sessionId)) {
-          countedSessions.add(sessionId);
-          hasVisitorData = true;
-          if (isFirst) newVisitorCount++;
-          else returningVisitorCount++;
-        }
+      rows.forEach((row) => {
+        const d = new Date(row.date + 'T00:00:00');
+        const dayOfWeek = d.getDay();
+        const sessionVal = row.sessions_total || 0;
+        const fallbackVal = (row.store_views || 0) + (row.product_views || 0);
+        dayCounts[dayOfWeek] += sessionVal > 0 ? sessionVal : fallbackVal;
       });
 
       // Reorder to Mon-Sun (shift Sunday to end)
@@ -99,37 +69,52 @@ export function useDashboardBehavior(period: DashboardPeriod, enabled = true) {
         count: reordered[i],
       }));
 
-      // Device percentages
-      const totalDevices = deviceCounts.mobile + deviceCounts.desktop + deviceCounts.tablet;
-      const deviceData = totalDevices > 0
+      // ─── Device Data ─────────────────────────────────────────────
+      let mobile = 0;
+      let desktop = 0;
+      let tablet = 0;
+
+      rows.forEach((row) => {
+        mobile += row.device_mobile || 0;
+        desktop += row.device_desktop || 0;
+        tablet += row.device_tablet || 0;
+      });
+
+      const totalDevices = mobile + desktop + tablet;
+      const hasDeviceData = totalDevices > 0;
+      const deviceData = hasDeviceData
         ? {
-            mobile: (deviceCounts.mobile / totalDevices) * 100,
-            desktop: (deviceCounts.desktop / totalDevices) * 100,
-            tablet: (deviceCounts.tablet / totalDevices) * 100,
+            mobile: (mobile / totalDevices) * 100,
+            desktop: (desktop / totalDevices) * 100,
+            tablet: (tablet / totalDevices) * 100,
           }
         : { mobile: 0, desktop: 0, tablet: 0 };
 
-      // Traffic sources
-      const totalTraffic = Object.values(trafficCounts).reduce((a, b) => a + b, 0);
-      const trafficData = Object.entries(trafficCounts)
-        .sort(([, a], [, b]) => b - a)
-        .slice(0, 5)
-        .map(([source, count]) => ({
-          source: source.charAt(0).toUpperCase() + source.slice(1),
-          percentage: totalTraffic > 0 ? (count / totalTraffic) * 100 : 0,
-        }));
+      // ─── Traffic Data (deferred — not available in daily_metrics) ─
+      const hasTrafficData = false;
+      const trafficData: { source: string; percentage: number }[] = [];
 
-      const totalVisitors = newVisitorCount + returningVisitorCount;
+      // ─── Visitor Data ────────────────────────────────────────────
+      let sessionsNew = 0;
+      let sessionsReturning = 0;
+
+      rows.forEach((row) => {
+        sessionsNew += row.sessions_new || 0;
+        sessionsReturning += row.sessions_returning || 0;
+      });
+
+      const totalVisitors = sessionsNew + sessionsReturning;
+      const hasVisitorData = totalVisitors > 0;
       const visitorData = {
-        newVisitors: newVisitorCount,
-        returning: returningVisitorCount,
-        newPct: totalVisitors > 0 ? (newVisitorCount / totalVisitors) * 100 : 0,
-        returningPct: totalVisitors > 0 ? (returningVisitorCount / totalVisitors) * 100 : 0,
+        newVisitors: sessionsNew,
+        returning: sessionsReturning,
+        newPct: totalVisitors > 0 ? (sessionsNew / totalVisitors) * 100 : 0,
+        returningPct: totalVisitors > 0 ? (sessionsReturning / totalVisitors) * 100 : 0,
       };
 
       return { peakDays, hasDeviceData, deviceData, hasTrafficData, trafficData, hasVisitorData, visitorData };
     },
-    enabled: enabled && !!sellerId,
+    enabled: enabled && !!sellerProfileId,
     staleTime: 15 * 60 * 1000,
   });
 }

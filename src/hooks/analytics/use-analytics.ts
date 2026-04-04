@@ -149,35 +149,15 @@ export const useAnalytics = () => {
           throw new Error("Usuário não autenticado");
         }
 
-        // Verificar tipo de usuário
-        const { data: profile } = await supabase
-          .from("users")
-          .select("user_type")
-          .eq("id", user.id)
-          .single();
-
-        if (!profile || !['CLIENT', 'SELLER'].includes(profile.user_type)) {
-          throw new Error("Apenas clientes e vendedores podem rastrear eventos");
-        }
-
         // Validar event_type
         if (!VALID_EVENT_TYPES.includes(eventData.event_type)) {
           throw new Error(`Tipo de evento inválido: ${eventData.event_type}`);
         }
 
-        // Determinar seller_id para analytics
-        let sellerIdForAnalytics: string;
-        
-        if (profile.user_type === 'CLIENT') {
-          // Cliente rastreia evento, precisa do seller_id
-          if (!eventData.seller_id) {
-            throw new Error("seller_id é obrigatório para clientes");
-          }
-          
-          sellerIdForAnalytics = eventData.seller_id;
-        } else {
-          // Vendedor rastreia próprio evento
-          sellerIdForAnalytics = user.id;
+        // seller_id vem direto do caller (já é seller_profiles.id)
+        const sellerIdForAnalytics = eventData.seller_id;
+        if (!sellerIdForAnalytics) {
+          throw new Error("seller_id é obrigatório");
         }
 
         // Validar product_id se fornecido
@@ -206,7 +186,6 @@ export const useAnalytics = () => {
           event_data: {
             ...eventData.event_data,
             ...enrichment,
-            user_type: profile.user_type,
             product_price: eventData.product_price || null,
             order_value: eventData.order_value || null,
             quantity: eventData.quantity || 1
@@ -283,7 +262,7 @@ export const useAnalytics = () => {
       return trackEvent.mutate({
         event_type: 'product_view',
         product_id: productId,
-        seller_id: sellerId, // Já é user_id
+        seller_id: sellerId,
         event_data: {
           ...additionalData
         }

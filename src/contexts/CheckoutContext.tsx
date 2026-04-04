@@ -67,26 +67,14 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .eq('id', firstItem.productId)
         .maybeSingle();
 
-      if (error || !product || !product.seller_id) {
-        console.warn('⚠️ Produto não encontrado para buscar seller_id:', firstItem.productId);
+      if (error || !product?.seller_id) {
+        console.warn('Produto não encontrado para buscar seller_id:', firstItem.productId);
         return null;
       }
 
-      // Buscar user_id do seller_profile
-      const { data: sellerProfile, error: sellerError } = await supabase
-        .from('seller_profiles')
-        .select('user_id')
-        .eq('id', product.seller_id)
-        .maybeSingle();
-
-      if (sellerError || !sellerProfile) {
-        console.warn('⚠️ Seller profile não encontrado:', product.seller_id);
-        return null;
-      }
-
-      return sellerProfile.user_id;
+      return product.seller_id; // já é seller_profiles.id
     } catch (error) {
-      console.warn('⚠️ Erro ao buscar seller_id do carrinho:', error);
+      console.warn('Erro ao buscar seller_id do carrinho:', error);
       return null;
     }
   }, [checkoutItems]);

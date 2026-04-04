@@ -4,10 +4,7 @@ import { useSellerId } from './use-seller-id';
 import {
   type DashboardPeriod,
   type TimeSeriesPoint,
-  SUCCESS_STATUSES,
   getDateRange,
-  groupByDay,
-  countByDay,
 } from './constants';
 
 export type ChartTab = 'revenue' | 'sales' | 'visits' | 'product_views' | 'cart_adds' | 'conversion';
@@ -38,143 +35,88 @@ function aggregateWeekly(daily: TimeSeriesPoint[]): TimeSeriesPoint[] {
     .map(([date, value]) => ({ date, value }));
 }
 
-async function fetchSeriesForTab(
+// Column mapping for each chart tab
+const TAB_COLUMN_MAP: Record<ChartTab, string[]> = {
+  revenue: ['sales_revenue'],
+  sales: ['sales_count'],
+  visits: ['store_views', 'product_views'],
+  product_views: ['product_views'],
+  cart_adds: ['cart_adds'],
+  conversion: ['conversion_rate'],
+};
+
+interface DailyMetricRow {
+  date: string;
+  store_views: number;
+  product_views: number;
+  cart_adds: number;
+  sales_count: number;
+  sales_revenue: number;
+  conversion_rate: number;
+}
+
+function mapRowToValue(row: DailyMetricRow, tab: ChartTab): number {
+  switch (tab) {
+    case 'revenue':
+      return row.sales_revenue || 0;
+    case 'sales':
+      return row.sales_count || 0;
+    case 'visits':
+      return (row.store_views || 0) + (row.product_views || 0);
+    case 'product_views':
+      return row.product_views || 0;
+    case 'cart_adds':
+      return row.cart_adds || 0;
+    case 'conversion':
+      return row.conversion_rate || 0;
+    default:
+      return 0;
+  }
+}
+
+async function fetchSeries(
   sellerProfileId: string,
-  authUserId: string,
   tab: ChartTab,
-  start: string,
-  end: string
+  startStr: string,
+  endStr: string
 ): Promise<TimeSeriesPoint[]> {
-  // orders use sellerProfileId, analytics_events use authUserId
-  if (tab === 'revenue') {
-    const { data, error } = await supabase
-      .from('orders')
-      .select('total_amount, created_at')
-      .eq('seller_id', sellerProfileId)
-      .in('status', [...SUCCESS_STATUSES])
-      .gte('created_at', start)
-      .lte('created_at', end)
-      .order('created_at', { ascending: true });
-    if (error) throw error;
-    return groupByDay((data || []).map((o) => ({ created_at: o.created_at, value: parseFloat(o.total_amount || '0') })));
-  }
+  const { data, error } = await supabase
+    .from('analytics_daily_metrics')
+    .select('date, store_views, product_views, cart_adds, sales_count, sales_revenue, conversion_rate')
+    .eq('seller_id', sellerProfileId)
+    .gte('date', startStr)
+    .lte('date', endStr)
+    .order('date', { ascending: true });
 
-  if (tab === 'sales') {
-    const { data, error } = await supabase
-      .from('orders')
-      .select('created_at')
-      .eq('seller_id', sellerProfileId)
-      .in('status', [...SUCCESS_STATUSES])
-      .gte('created_at', start)
-      .lte('created_at', end)
-      .order('created_at', { ascending: true });
-    if (error) throw error;
-    return countByDay(data || []);
-  }
+  if (error) throw error;
 
-  if (tab === 'visits') {
-    const { data, error } = await supabase
-      .from('analytics_events')
-      .select('created_at')
-      .eq('seller_id', authUserId)
-      .in('event_type', ['store_view', 'product_view'])
-      .gte('created_at', start)
-      .lte('created_at', end)
-      .order('created_at', { ascending: true });
-    if (error) throw error;
-    return countByDay(data || []);
-  }
-
-  if (tab === 'product_views') {
-    const { data, error } = await supabase
-      .from('analytics_events')
-      .select('created_at')
-      .eq('seller_id', authUserId)
-      .eq('event_type', 'product_view')
-      .gte('created_at', start)
-      .lte('created_at', end)
-      .order('created_at', { ascending: true });
-    if (error) throw error;
-    return countByDay(data || []);
-  }
-
-  if (tab === 'cart_adds') {
-    const { data, error } = await supabase
-      .from('analytics_events')
-      .select('created_at')
-      .eq('seller_id', authUserId)
-      .eq('event_type', 'cart_add')
-      .gte('created_at', start)
-      .lte('created_at', end)
-      .order('created_at', { ascending: true });
-    if (error) throw error;
-    return countByDay(data || []);
-  }
-
-  // conversion: derived from sales / visits per day
-  const [ordersRes, eventsRes] = await Promise.all([
-    supabase
-      .from('orders')
-      .select('created_at')
-      .eq('seller_id', sellerProfileId)
-      .in('status', [...SUCCESS_STATUSES])
-      .gte('created_at', start)
-      .lte('created_at', end),
-    supabase
-      .from('analytics_events')
-      .select('created_at')
-      .eq('seller_id', authUserId)
-      .in('event_type', ['store_view', 'product_view'])
-      .gte('created_at', start)
-      .lte('created_at', end),
-  ]);
-
-  if (ordersRes.error) throw ordersRes.error;
-  if (eventsRes.error) throw eventsRes.error;
-
-  const salesByDay: Record<string, number> = {};
-  const viewsByDay: Record<string, number> = {};
-
-  (ordersRes.data || []).forEach((o) => {
-    const d = o.created_at.split('T')[0];
-    salesByDay[d] = (salesByDay[d] || 0) + 1;
-  });
-  (eventsRes.data || []).forEach((e) => {
-    const d = e.created_at.split('T')[0];
-    viewsByDay[d] = (viewsByDay[d] || 0) + 1;
-  });
-
-  const allDates = new Set([...Object.keys(salesByDay), ...Object.keys(viewsByDay)]);
-  return Array.from(allDates)
-    .sort()
-    .map((date) => ({
-      date,
-      value: viewsByDay[date] ? ((salesByDay[date] || 0) / viewsByDay[date]) * 100 : 0,
-    }));
+  return (data || []).map((row) => ({
+    date: row.date,
+    value: mapRowToValue(row as DailyMetricRow, tab),
+  }));
 }
 
 export function useDashboardChart(period: DashboardPeriod, tab: ChartTab, compareEnabled: boolean) {
-  const { sellerId, sellerProfileId } = useSellerId();
+  const { sellerProfileId } = useSellerId();
 
   return useQuery({
     queryKey: ['dashboard-chart', sellerProfileId, period, tab, compareEnabled],
     queryFn: async (): Promise<ChartData> => {
-      if (!sellerProfileId || !sellerId) throw new Error('No seller profile');
+      if (!sellerProfileId) throw new Error('No seller profile');
 
       const { startDate, endDate, prevStartDate, prevEndDate } = getDateRange(period);
-      const start = startDate.toISOString();
-      const end = endDate.toISOString();
+      const start = startDate.toISOString().split('T')[0];
+      const end = endDate.toISOString().split('T')[0];
 
-      let currentSeries = await fetchSeriesForTab(sellerProfileId, sellerId, tab, start, end);
+      let currentSeries = await fetchSeries(sellerProfileId, tab, start, end);
 
       let previousSeries: TimeSeriesPoint[] = [];
       if (compareEnabled) {
-        previousSeries = await fetchSeriesForTab(
+        previousSeries = await fetchSeries(
           sellerProfileId,
-          sellerId,
           tab,
-          prevStartDate.toISOString(),
-          prevEndDate.toISOString()
+          prevStartDate.toISOString().split('T')[0],
+          prevEndDate.toISOString().split('T')[0]
         );
       }
 

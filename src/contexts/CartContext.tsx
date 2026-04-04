@@ -89,36 +89,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Função helper para buscar seller_id do produto (não bloqueia o fluxo)
   const getSellerIdFromProduct = useCallback(async (productId: string): Promise<string | null> => {
-    try {
-      // Buscar seller_id do produto
-      const { data: product, error } = await supabase
-        .from('products')
-        .select('seller_id')
-        .eq('id', productId)
-        .maybeSingle();
+    const { data: product, error } = await supabase
+      .from('products')
+      .select('seller_id')
+      .eq('id', productId)
+      .maybeSingle();
 
-      if (error || !product || !product.seller_id) {
-        console.warn('⚠️ Produto não encontrado para analytics:', productId);
-        return null;
-      }
-
-      // Buscar o user_id do seller_profile
-      const { data: sellerProfile, error: sellerError } = await supabase
-        .from('seller_profiles')
-        .select('user_id')
-        .eq('id', product.seller_id)
-        .maybeSingle();
-
-      if (sellerError || !sellerProfile) {
-        console.warn('⚠️ Seller profile não encontrado para analytics:', product.seller_id);
-        return null;
-      }
-
-      return sellerProfile.user_id;
-    } catch (error) {
-      console.warn('⚠️ Erro ao buscar seller_id para analytics:', error);
+    if (error || !product?.seller_id) {
+      console.warn('Produto não encontrado para analytics:', productId);
       return null;
     }
+
+    return product.seller_id; // já é seller_profiles.id
   }, []);
 
   // Função helper para trackear cart_add (não bloqueia o fluxo)
