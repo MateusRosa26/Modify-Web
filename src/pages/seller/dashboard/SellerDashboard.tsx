@@ -362,6 +362,7 @@ export const SellerDashboard: React.FC = () => {
         route: '/vendedor/pedidos?status=DISPUTED',
         details: disputedOrders.slice(0, 3).map((o: any) => ({
           id: o.id,
+          image: o.first_product_image,
           label: `Pedido #${o.order_number}`,
           meta: o.customer_name ? `${o.customer_name} · ${formatCurrency(o.total_amount)}` : formatCurrency(o.total_amount),
         })),
@@ -408,6 +409,7 @@ export const SellerDashboard: React.FC = () => {
         route: '/vendedor/pedidos',
         details: notShippedOrders.slice(0, 3).map((o: any) => ({
           id: o.id,
+          image: o.first_product_image,
           label: `Pedido #${o.order_number}`,
           meta: o.customer_name ? `${o.customer_name} · ${formatCurrency(o.total_amount)}` : formatCurrency(o.total_amount),
         })),
@@ -424,6 +426,7 @@ export const SellerDashboard: React.FC = () => {
         route: '/vendedor/pedidos?status=LABEL_EXPIRED',
         details: expiredLabelOrders.slice(0, 3).map((o: any) => ({
           id: o.id,
+          image: o.first_product_image,
           label: `Pedido #${o.order_number}`,
           meta: o.customer_name ? `${o.customer_name} · ${formatCurrency(o.total_amount)}` : formatCurrency(o.total_amount),
         })),
@@ -442,6 +445,7 @@ export const SellerDashboard: React.FC = () => {
           const o = (orders || []).find((ord: any) => ord.id === orderId);
           return {
             id: orderId,
+            image: o?.first_product_image,
             label: o ? `Pedido #${o.order_number}` : 'Pedido',
             meta: o ? (o.customer_name ? `${o.customer_name} · ${formatCurrency(o.total_amount)}` : formatCurrency(o.total_amount)) : undefined,
           };
