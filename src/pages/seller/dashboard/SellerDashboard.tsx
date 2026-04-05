@@ -1,25 +1,19 @@
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerAnalyticsAdapter } from '@hooks/analytics/use-seller-analytics-adapter';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { OrderCard } from '@components/orders/OrderCard';
-import { formatCurrency, formatPercentage, formatNumber, stripHtml } from '@utils/formatters';
+import { formatCurrency, formatNumber } from '@utils/formatters';
 import {
-  FiPackage,
-  FiShoppingCart,
-  FiShoppingBag,
-  FiClock,
-  FiTrendingUp,
-  FiEye,
-  FiPlus,
-  FiTag,
-  FiStar,
-  FiHome,
-  FiBox,
-  FiHeart,
   FiDollarSign,
+  FiShoppingBag,
+  FiStar,
+  FiTruck,
+  FiBox,
+  FiChevronRight,
+  FiPlus,
+  FiPackage,
 } from 'react-icons/fi';
-import { RiShirtLine } from 'react-icons/ri';
 import s from './SellerDashboard.module.css';
 
 const statusLabels: Record<string, string> = {
@@ -37,26 +31,114 @@ const statusLabels: Record<string, string> = {
   DISPUTED: 'Em Disputa',
 };
 
-type StatsPeriod = '7d' | '30d' | '60d';
+// --- Trend Arrow SVG ---
+const TrendArrow: React.FC<{ direction: 'up' | 'down' }> = ({ direction }) => (
+  <svg
+    width="12"
+    height="12"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {direction === 'up' ? (
+      <polyline points="18 15 12 9 6 15" />
+    ) : (
+      <polyline points="6 9 12 15 18 9" />
+    )}
+  </svg>
+);
 
+// --- KPI Card ---
+interface KpiCardProps {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  trend?: { value: number; isPercentage: boolean };
+  subtitle?: string;
+  previous?: string;
+  current?: string;
+}
+
+const KpiCard: React.FC<KpiCardProps> = ({
+  icon,
+  label,
+  value,
+  trend,
+  subtitle,
+  previous,
+  current,
+}) => {
+  const trendClass = trend
+    ? trend.value > 0
+      ? s['kpi-trend--up']
+      : trend.value < 0
+        ? s['kpi-trend--down']
+        : s['kpi-trend--neutral']
+    : '';
+
+  return (
+    <div className={s['kpi-card']}>
+      <div className={s['kpi-icon']}>{icon}</div>
+      <h3 className={s['kpi-label']}>{label}</h3>
+      <p className={s['kpi-value']}>{value}</p>
+
+      {trend && trend.value !== 0 ? (
+        <div className={`${s['kpi-trend']} ${trendClass}`}>
+          <TrendArrow direction={trend.value > 0 ? 'up' : 'down'} />
+          {trend.isPercentage
+            ? `${Math.abs(trend.value).toFixed(0)}%`
+            : Math.abs(trend.value).toFixed(1)}
+        </div>
+      ) : trend && trend.value === 0 ? (
+        <div className={`${s['kpi-trend']} ${s['kpi-trend--neutral']}`}>—</div>
+      ) : null}
+
+      {subtitle && <div className={s['kpi-subtitle']}>{subtitle}</div>}
+
+      {previous && current && (
+        <div className={s['kpi-transition']}>
+          <span className={s['kpi-transition-prev']}>{previous}</span>
+          <span className={s['kpi-transition-arrow']}>→</span>
+          <span className={s['kpi-transition-curr']}>{current}</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// --- Main Component ---
 export const SellerDashboard: React.FC = () => {
   const navigate = useNavigate();
-  const [period, setPeriod] = useState<StatsPeriod>('30d');
 
   const {
     stats,
+    periodComparison,
     recentOrders,
-    top5Products,
+    products,
     isLoading,
     error,
-  } = useSellerAnalyticsAdapter(period);
+  } = useSellerAnalyticsAdapter('30d');
+
+  // Derive low-stock products
+  const lowStockCount = useMemo(() => {
+    if (!products?.length) return 0;
+    return products.filter((p: any) => {
+      const qty = Number((p as any).stock_quantity ?? (p as any).total_stock ?? 0);
+      return qty > 0 && qty < 5;
+    }).length;
+  }, [products]);
+
+  const hasAlerts = (stats?.pendingOrders ?? 0) > 0 || lowStockCount > 0;
+  const alertCount = (((stats?.pendingOrders ?? 0) > 0 ? 1 : 0) + (lowStockCount > 0 ? 1 : 0));
 
   if (isLoading) {
     return (
       <div className={s['dashboard-loading']}>
         <div className="loading-spinner"></div>
-        <h2>Carregando dashboard...</h2>
-        {error && <p className="error-message">Erro: {error.message}</p>}
+        <h2>Carregando...</h2>
       </div>
     );
   }
@@ -64,213 +146,159 @@ export const SellerDashboard: React.FC = () => {
   if (error) {
     return (
       <div className={s['dashboard-error']}>
-        <h2>Erro ao carregar dashboard</h2>
+        <h2>Erro ao carregar</h2>
         <p>{error.message}</p>
       </div>
     );
   }
 
+  const growth = periodComparison?.growthPct;
+  const prev = periodComparison?.previous;
+  const curr = periodComparison?.current;
+
   return (
     <div className={s['seller-dashboard']}>
-      {/* Dashboard Header */}
-      <div className={s['dashboard-header-simple']}>
-        <div className={s['dashboard-header-left']}>
-          <div className={s['dashboard-title-wrapper']}>
-            <h1>Início</h1>
-          </div>
-        </div>
-        <div className={s['dashboard-header-actions']}>
-          <div className={s['period-selector']}>
-            <span className={s['period-label']}>Período:</span>
-            <button
-              type="button"
-              className={`${s['period-btn']} ${period === '7d' ? s['active'] : ''}`}
-              onClick={() => setPeriod('7d')}
-            >
-              7 dias
-            </button>
-            <button
-              type="button"
-              className={`${s['period-btn']} ${period === '30d' ? s['active'] : ''}`}
-              onClick={() => setPeriod('30d')}
-            >
-              30 dias
-            </button>
-            <button
-              type="button"
-              className={`${s['period-btn']} ${period === '60d' ? s['active'] : ''}`}
-              onClick={() => setPeriod('60d')}
-            >
-              60 dias
-            </button>
-          </div>
-          <button
-            type="button"
-            className={s['btn-new-product']}
-            onClick={() => navigate('/vendedor/produtos/novo')}
-          >
-            <FiPlus size={20} />
-            Novo Produto
-          </button>
-        </div>
+      {/* Header */}
+      <div className={s['dashboard-header']}>
+        <h1>Início</h1>
+        <button
+          type="button"
+          className={s['btn-new-product']}
+          onClick={() => navigate('/vendedor/produtos/novo')}
+        >
+          <FiPlus size={18} />
+          Novo Produto
+        </button>
       </div>
 
-      {/* Estatísticas do período */}
-      <div className={s['stats-section']}>
-        <div className={s['stats-section-inner']}>
-          <div className={`${s['stats-grid']} ${s['stats-grid-two-rows']}`}>
-          {/* Card 1: Receita total */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiDollarSign className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Receita total</h3>
-              <p className={s['stat-value']}>{formatCurrency(stats?.totalSales)}</p>
-            </div>
-          </div>
-          {/* Card 2: Vendas */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiShoppingBag className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Vendas</h3>
-              <p className={s['stat-value']}>{formatNumber(stats?.totalOrders ?? 0)}</p>
-            </div>
-          </div>
-          {/* Card 3: Taxa de Conversão */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiTrendingUp className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Taxa de Conversão</h3>
-              <p className={s['stat-value']}>{formatPercentage(stats?.conversion)}</p>
-            </div>
-          </div>
-          {/* Card 4: Ticket Médio */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiTag className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Ticket Médio</h3>
-              <p className={s['stat-value']}>{formatCurrency(stats?.averageTicket)}</p>
-            </div>
-          </div>
-          {/* Card 5: Avaliação */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiStar className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Avaliação</h3>
-              <p className={s['stat-value']}>{stats?.rating != null ? stats.rating.toFixed(1) : '—'}</p>
-            </div>
-          </div>
-          {/* Card 6: Favoritos */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiHeart className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Favoritos</h3>
-              <p className={s['stat-value']}>{formatNumber(stats?.totalFavorites ?? 0)}</p>
-            </div>
-          </div>
-          {/* Card 7: Visitas à Loja */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiHome className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Visitas à Loja</h3>
-              <p className={s['stat-value']}>{formatNumber(stats?.storeViews ?? 0)}</p>
-            </div>
-          </div>
-          {/* Card 8: Visitas a produtos */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiEye className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Visitas a produtos</h3>
-              <p className={s['stat-value']}>{formatNumber(stats?.productViews ?? 0)}</p>
-            </div>
-          </div>
-          {/* Card 9: Itens no Carrinho */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiShoppingCart className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Itens no Carrinho</h3>
-              <p className={s['stat-value']}>{formatNumber(stats?.cartAdds ?? 0)}</p>
-            </div>
-          </div>
-          {/* Card 10: Produtos Ativos */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <RiShirtLine className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Produtos Ativos</h3>
-              <p className={s['stat-value']}>{formatNumber(stats?.activeProducts ?? 0)}</p>
-            </div>
-          </div>
-          {/* Card 11: Estoque Total */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiBox className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Estoque Total</h3>
-              <p className={s['stat-value']}>{formatNumber(stats?.totalStock ?? 0)}</p>
-            </div>
-          </div>
-          {/* Card 12: Aguardando Envio */}
-          <div className={s['stat-card']}>
-            <div className={s['stat-icon']}>
-              <FiClock className={s['stat-icon-react']} />
-            </div>
-            <div className={s['stat-content']}>
-              <h3>Aguardando Envio</h3>
-              <p className={s['stat-value']}>{formatNumber(stats?.pendingOrders ?? 0)}</p>
-            </div>
-          </div>
-        </div>
-        </div>
+      {/* KPIs */}
+      <div className={s['kpi-grid']}>
+        <KpiCard
+          icon={<FiDollarSign size={24} />}
+          label="Receita"
+          value={formatCurrency(stats?.totalSales ?? 0)}
+          trend={{ value: growth?.salesRevenue ?? 0, isPercentage: true }}
+          previous={formatCurrency(prev?.salesRevenue ?? 0)}
+          current={formatCurrency(curr?.salesRevenue ?? 0)}
+        />
+        <KpiCard
+          icon={<FiShoppingBag size={24} />}
+          label="Vendas"
+          value={formatNumber(stats?.totalOrders ?? 0)}
+          trend={{ value: growth?.salesCount ?? 0, isPercentage: true }}
+          previous={String(prev?.salesCount ?? 0)}
+          current={String(curr?.salesCount ?? 0)}
+        />
+        <KpiCard
+          icon={<FiStar size={24} />}
+          label="Avaliação"
+          value={stats?.rating != null && stats.rating > 0 ? stats.rating.toFixed(1) : '—'}
+          trend={
+            stats?.rating != null && stats.rating > 0
+              ? { value: growth?.rating ?? 0, isPercentage: false }
+              : undefined
+          }
+          previous={
+            prev?.rating != null && prev.rating > 0
+              ? prev.rating.toFixed(1)
+              : undefined
+          }
+          current={
+            curr?.rating != null && curr.rating > 0
+              ? curr.rating.toFixed(1)
+              : undefined
+          }
+        />
+        <KpiCard
+          icon={<FiTruck size={24} />}
+          label="Pedidos Pendentes"
+          value={formatNumber(stats?.pendingOrders ?? 0)}
+          subtitle="aguardando envio"
+        />
       </div>
 
-      {/* Atalho: Pedidos para enviar */}
-      {stats?.pendingOrders != null && stats.pendingOrders > 0 && (
-        <div className={s['dashboard-actions']}>
-          <button
-            type="button"
-            className={s['btn-actions-link']}
-            onClick={() => navigate('/vendedor/pedidos?status=READY_TO_SHIP')}
-          >
-            {stats.pendingOrders} pedido(s) aguardando envio →
-          </button>
-        </div>
-      )}
+      {/* Content: Alerts + Orders */}
+      <div
+        className={`${s['content-grid']} ${!hasAlerts ? s['content-grid--full'] : ''}`}
+      >
+        {/* Ações Pendentes */}
+        {hasAlerts && (
+          <div className={s['section-card']}>
+            <div className={s['section-header']}>
+              <h3>Ações Pendentes</h3>
+              <span className={s['section-header-badge']}>{alertCount}</span>
+            </div>
+            <div className={s['alert-list']}>
+              {(stats?.pendingOrders ?? 0) > 0 && (
+                <div
+                  className={`${s['alert-item']} ${s['alert-item--orders']}`}
+                  onClick={() => navigate('/vendedor/pedidos?status=READY_TO_SHIP')}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate('/vendedor/pedidos?status=READY_TO_SHIP');
+                    }
+                  }}
+                >
+                  <FiTruck
+                    size={18}
+                    className={`${s['alert-icon']} ${s['alert-icon--orders']}`}
+                  />
+                  <div className={s['alert-content']}>
+                    <div className={s['alert-title']}>
+                      {stats!.pendingOrders} pedido{stats!.pendingOrders > 1 ? 's' : ''} aguardando
+                      envio
+                    </div>
+                    <div className={s['alert-subtitle']}>Preparar e despachar</div>
+                  </div>
+                  <FiChevronRight size={16} className={s['alert-chevron']} />
+                </div>
+              )}
+              {lowStockCount > 0 && (
+                <div
+                  className={`${s['alert-item']} ${s['alert-item--stock']}`}
+                  onClick={() => navigate('/vendedor/produtos')}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate('/vendedor/produtos');
+                    }
+                  }}
+                >
+                  <FiBox
+                    size={18}
+                    className={`${s['alert-icon']} ${s['alert-icon--stock']}`}
+                  />
+                  <div className={s['alert-content']}>
+                    <div className={s['alert-title']}>
+                      {lowStockCount} produto{lowStockCount > 1 ? 's' : ''} com estoque baixo
+                    </div>
+                    <div className={s['alert-subtitle']}>Menos de 5 unidades</div>
+                  </div>
+                  <FiChevronRight size={16} className={s['alert-chevron']} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
-      {/* Content Grid */}
-      <div className={s['dashboard-content']}>
-        {/* Recent Orders */}
-        <div className={s['content-card']}>
-          <div className={s['card-header']}>
+        {/* Pedidos Recentes */}
+        <div className={s['section-card']}>
+          <div className={s['section-header']}>
             <h3>Pedidos Recentes</h3>
             <button
               type="button"
-              className="btn-link"
+              className={s['section-header-link']}
               onClick={() => navigate('/vendedor/pedidos')}
             >
-              Ver todos
+              Ver todos →
             </button>
           </div>
-          <div className={s['card-content']}>
+          <div className={s['section-body']}>
             {recentOrders && recentOrders.length > 0 ? (
               <div className={s['orders-list']}>
                 {recentOrders.map((order) => (
@@ -283,116 +311,12 @@ export const SellerDashboard: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className={s['empty-state-block']}>
+              <div className={s['empty-state']}>
                 <FiPackage className={s['empty-state-icon']} size={40} />
                 <p className={s['empty-state-title']}>Ainda não há pedidos</p>
-                <p className={s['empty-state-text']}>Os pedidos aparecerão aqui quando os clientes comprarem.</p>
-                <button
-                  type="button"
-                  className={s['btn-empty-state']}
-                  onClick={() => navigate('/vendedor/pedidos')}
-                >
-                  Ver pedidos
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Top 5 Produtos com insights (layout ProductCard) */}
-        <div className={`${s['content-card']} ${s['dashboard-top5']}`}>
-          <div className={s['card-header']}>
-            <h3>Top 5 Produtos</h3>
-            <button
-              type="button"
-              className="btn-link"
-              onClick={() => navigate('/vendedor/produtos')}
-            >
-              Gerenciar
-            </button>
-          </div>
-          <div className={s['card-content']}>
-            {top5Products && top5Products.length > 0 ? (
-              <div className={`${s['products-list']} ${s['dashboard-top5-list']}`}>
-                {top5Products.map((product: any) => {
-                  const images = product.images ?? [];
-                  const mainImage = images.find((img: any) => img.is_primary) || images[0];
-                  const hasDiscount = product.sale_price != null && product.sale_price > 0 && product.sale_price < (product.price ?? 0);
-                  const displayPrice = hasDiscount ? product.sale_price : (product.price ?? 0);
-                  const handleCardClick = () => navigate('/vendedor/produtos');
-                  const handleKeyDown = (e: React.KeyboardEvent) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleCardClick();
-                    }
-                  };
-                  const stockAlertClass = product.stockStatus === 'out_of_stock' ? s['product-card--out-of-stock'] : product.stockStatus === 'low_stock' ? s['product-card--low-stock'] : '';
-                  return (
-                    <div
-                      key={product.id}
-                      className={`${s['product-card']}${stockAlertClass ? ` ${stockAlertClass}` : ''}`}
-                      role="button"
-                      tabIndex={0}
-                      onClick={handleCardClick}
-                      onKeyDown={handleKeyDown}
-                    >
-                      <div className={s['product-image-wrapper']}>
-                        <div className={s['product-image']}>
-                          {mainImage?.image ? (
-                            <img
-                              src={mainImage.image}
-                              alt={mainImage.alt_text || stripHtml(product.name)}
-                            />
-                          ) : (
-                            <div className={s['no-image']}>
-                              <FiBox size={32} style={{ opacity: 0.3 }} />
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <div className={s['product-info']}>
-                        <h4 className={s['product-name']}>{stripHtml(product.name)}</h4>
-                        <div className={s['product-stats']}>
-                          <span className={s['views-count']}>
-                            <FiEye size={14} />
-                            {formatNumber(product._views ?? product.viewsThisMonth ?? 0)}
-                          </span>
-                          <span className={s['sales-count']}>
-                            <FiShoppingBag size={14} />
-                            {formatNumber(product._sales ?? product.salesThisMonth ?? 0)} vendas
-                          </span>
-                          <span className={s['product-price-inline']}>
-                            {formatCurrency(displayPrice)}
-                          </span>
-                          <span className={s['favorites-count']}>
-                            <FiHeart size={14} />
-                            {product.totalFavorites ?? 0}
-                          </span>
-                          <span className={s['cart-additions-count']}>
-                            <FiShoppingCart size={14} />
-                            {product.cartAdditionsThisMonth ?? 0}
-                          </span>
-                          <span className={`${s['stock-status']} ${s[product.stockStatus || 'in_stock'] || ''}`}>
-                            {product.stockStatus === 'out_of_stock' ? 'Sem estoque' :
-                             product.stockStatus === 'low_stock' ? 'Estoque baixo' :
-                             'Em estoque'}
-                          </span>
-                        </div>
-                      </div>
-                      <div className={s['product-price-badge-column']}>
-                        <span className={s['revenue-count']}>
-                          {formatCurrency(product._revenue ?? 0)} vendido
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className={s['empty-state-block']}>
-                <FiShoppingBag className={s['empty-state-icon']} size={40} />
-                <p className={s['empty-state-title']}>Nenhum produto cadastrado</p>
-                <p className={s['empty-state-text']}>Cadastre produtos para ver o Top 5 com desempenho no período.</p>
+                <p className={s['empty-state-text']}>
+                  Os pedidos aparecerão aqui quando os clientes comprarem.
+                </p>
                 <button
                   type="button"
                   className={s['btn-empty-state']}
