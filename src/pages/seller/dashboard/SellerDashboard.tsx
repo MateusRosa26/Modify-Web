@@ -25,6 +25,7 @@ import {
   FiAlertTriangle,
   FiTag,
   FiEdit3,
+  FiShoppingCart,
   FiClock,
   FiImage,
   FiAlignLeft,
@@ -300,22 +301,27 @@ export const SellerDashboard: React.FC = () => {
     staleTime: 300_000,
   });
 
-  // Configuração: perfil da loja incompleto
-  const { data: storeProfileComplete } = useQuery({
-    queryKey: ['seller-profile-complete', user?.id],
+  // Configuração: perfil da loja incompleto + carrinho abandonado
+  const { data: profileChecks } = useQuery({
+    queryKey: ['seller-profile-checks', user?.id],
     queryFn: async () => {
-      if (!user?.id) return true;
+      if (!user?.id) return { profileComplete: true, cartRecoveryEnabled: true };
       const { data } = await supabase
         .from('seller_profiles')
-        .select('brand_name, bio, profile_image')
+        .select('brand_name, bio, profile_image, abandoned_cart_coupon_enabled')
         .eq('user_id', user.id)
         .single();
-      if (!data) return true;
-      return !!(data.brand_name?.trim() && data.bio?.trim() && data.profile_image?.trim());
+      if (!data) return { profileComplete: true, cartRecoveryEnabled: true };
+      return {
+        profileComplete: !!(data.brand_name?.trim() && data.bio?.trim() && data.profile_image?.trim()),
+        cartRecoveryEnabled: !!data.abandoned_cart_coupon_enabled,
+      };
     },
     enabled: !!user?.id,
     staleTime: 300_000,
   });
+  const storeProfileComplete = profileChecks?.profileComplete ?? true;
+  const cartRecoveryEnabled = profileChecks?.cartRecoveryEnabled ?? true;
 
   // --- Dismiss state ---
   const [dismissed, setDismissedState] = useState<DismissedMap>(() =>
@@ -549,6 +555,18 @@ export const SellerDashboard: React.FC = () => {
       });
     }
 
+    if (!cartRecoveryEnabled) {
+      list.push({
+        key: 'cart-recovery', count: 1, priority: 10,
+        icon: <FiShoppingCart size={18} />,
+        iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
+        title: 'Recuperação de carrinho abandonado inativa',
+        subtitle: 'Ativar para recuperar vendas perdidas',
+        route: '/vendedor/cupons',
+        details: [],
+      });
+    }
+
     if (storeProfileComplete === false) {
       list.push({
         key: 'incomplete-profile', count: 1, priority: 14,
@@ -567,7 +585,7 @@ export const SellerDashboard: React.FC = () => {
   }, [disputedOrders, hasShippingAddress, outOfStockItems, notShippedOrders,
       expiredLabelOrders, ordersWithoutInvoice, orders, lowStockItems,
       lowRatingReviews, expiringCoupons, noImageProducts,
-      noDescriptionProducts, draftProductItems,
+      noDescriptionProducts, draftProductItems, cartRecoveryEnabled,
       storeProfileComplete]);
 
   // Filter out dismissed, then limit to 4
