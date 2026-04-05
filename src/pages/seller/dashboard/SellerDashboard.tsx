@@ -183,10 +183,14 @@ export const SellerDashboard: React.FC = () => {
       const { data: sp } = await supabase
         .from('seller_profiles').select('id').eq('user_id', user.id).single();
       if (!sp) return [];
+      // Só alertar pedidos com mais de 1 dia (não alarmar com pedidos recém-chegados)
+      const oneDayAgo = new Date();
+      oneDayAgo.setDate(oneDayAgo.getDate() - 1);
       const { data: shippableOrders } = await supabase
         .from('orders').select('id')
         .eq('seller_id', sp.id)
-        .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP']);
+        .in('status', ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP'])
+        .lt('created_at', oneDayAgo.toISOString());
       if (!shippableOrders?.length) return [];
       const { data: invoices } = await supabase
         .from('order_invoices').select('order_id')
@@ -403,8 +407,8 @@ export const SellerDashboard: React.FC = () => {
         key: 'not-shipped', count: notShippedOrders.length, priority: 4,
         icon: <FiClock size={18} />,
         iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
-        title: `${notShippedOrders.length} pedido${notShippedOrders.length > 1 ? 's' : ''} sem postar há 2+ dias`,
-        subtitle: 'Preparar e despachar',
+        title: `${notShippedOrders.length} pedido${notShippedOrders.length > 1 ? 's' : ''} sem postagem há mais de 2 dias`,
+        subtitle: 'Embalar e postar nos Correios',
         route: '/vendedor/pedidos',
         details: notShippedOrders.slice(0, 3).map((o: any) => ({
           id: o.id,
@@ -420,8 +424,10 @@ export const SellerDashboard: React.FC = () => {
         key: 'expired-labels', count: expiredLabelOrders.length, priority: 5,
         icon: <FiFileText size={18} />,
         iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
-        title: `${expiredLabelOrders.length} etiqueta${expiredLabelOrders.length > 1 ? 's' : ''} expirada${expiredLabelOrders.length > 1 ? 's' : ''}`,
-        subtitle: 'Gerar nova etiqueta',
+        title: expiredLabelOrders.length === 1
+          ? '1 etiqueta de envio expirada'
+          : `${expiredLabelOrders.length} etiquetas de envio expiradas`,
+        subtitle: 'Solicitar nova etiqueta',
         route: '/vendedor/pedidos?status=LABEL_EXPIRED',
         details: expiredLabelOrders.slice(0, 3).map((o: any) => ({
           id: o.id,
@@ -437,8 +443,8 @@ export const SellerDashboard: React.FC = () => {
         key: 'missing-invoice', count: ordersWithoutInvoice.length, priority: 6,
         icon: <FiFileText size={18} />,
         iconClass: s['alert-icon--orders'], itemClass: s['alert-item--orders'],
-        title: `${ordersWithoutInvoice.length} pedido${ordersWithoutInvoice.length > 1 ? 's' : ''} sem NF-e`,
-        subtitle: 'Anexar antes do envio',
+        title: `${ordersWithoutInvoice.length} pedido${ordersWithoutInvoice.length > 1 ? 's' : ''} sem nota fiscal`,
+        subtitle: 'Anexar NF-e antes de postar',
         route: '/vendedor/pedidos',
         details: ordersWithoutInvoice.slice(0, 3).map((orderId: string) => {
           const o = (orders || []).find((ord: any) => ord.id === orderId);
@@ -452,8 +458,8 @@ export const SellerDashboard: React.FC = () => {
       });
     }
 
-    // P3 — Atenção (ambar) — estoque baixo só aparece se NÃO tem sem estoque
-    if (lowStockItems.length > 0 && outOfStockItems.length === 0) {
+    // P3 — Atenção (ambar)
+    if (lowStockItems.length > 0) {
       list.push({
         key: 'low-stock', count: lowStockItems.length, priority: 7,
         icon: <FiBox size={18} />,
@@ -475,8 +481,10 @@ export const SellerDashboard: React.FC = () => {
         key: 'low-ratings', count: lowRatingReviews.length, priority: 8,
         icon: <FiStar size={18} />,
         iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
-        title: `${lowRatingReviews.length} avaliação${lowRatingReviews.length > 1 ? 'ões' : ''} baixa${lowRatingReviews.length > 1 ? 's' : ''} recente${lowRatingReviews.length > 1 ? 's' : ''}`,
-        subtitle: 'Últimos 7 dias',
+        title: lowRatingReviews.length === 1
+          ? '1 avaliação baixa recente'
+          : `${lowRatingReviews.length} avaliações baixas recentes`,
+        subtitle: 'Nos últimos 7 dias',
         route: '/vendedor/avaliacoes',
         details: lowRatingReviews.slice(0, 3).map((r: any) => ({
           id: r.id,
@@ -492,8 +500,10 @@ export const SellerDashboard: React.FC = () => {
         key: 'expiring-coupons', count: expiringCoupons.length, priority: 9,
         icon: <FiTag size={18} />,
         iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
-        title: `${expiringCoupons.length} cupom${expiringCoupons.length > 1 ? 'ns' : ''} expirando em breve`,
-        subtitle: 'Nos próximos 5 dias',
+        title: expiringCoupons.length === 1
+          ? '1 cupom expira em breve'
+          : `${expiringCoupons.length} cupons expiram em breve`,
+        subtitle: 'Vence nos próximos 5 dias',
         route: '/vendedor/cupons',
         details: expiringCoupons.slice(0, 3).map((c: any) => ({
           id: c.id,
@@ -503,31 +513,30 @@ export const SellerDashboard: React.FC = () => {
       });
     }
 
-    // P4 — Melhoria (azul)
+    // P4 — Melhoria (azul/ambar)
     if (noImageProducts.length > 0) {
       list.push({
-        key: 'no-image', count: noImageProducts.length, priority: 10,
+        key: 'no-image', count: noImageProducts.length, priority: 11,
         icon: <FiImage size={18} />,
         iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
-        title: `${noImageProducts.length} produto${noImageProducts.length > 1 ? 's' : ''} sem imagem`,
-        subtitle: 'Adicionar foto para melhorar vendas',
+        title: `${noImageProducts.length} produto${noImageProducts.length > 1 ? 's' : ''} sem foto`,
+        subtitle: 'Produtos com foto vendem mais',
         route: '/vendedor/produtos',
         details: noImageProducts.slice(0, 3).map((p: any) => ({
           id: p.id,
-          image: getProductImage(p),
           label: getProductName(p),
-          meta: 'Sem imagem',
+          meta: p.status === 'ACTIVE' ? 'Ativo · sem foto' : p.status,
         })),
       });
     }
 
     if (noDescriptionProducts.length > 0) {
       list.push({
-        key: 'no-description', count: noDescriptionProducts.length, priority: 11,
+        key: 'no-description', count: noDescriptionProducts.length, priority: 12,
         icon: <FiAlignLeft size={18} />,
         iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
         title: `${noDescriptionProducts.length} produto${noDescriptionProducts.length > 1 ? 's' : ''} sem descrição`,
-        subtitle: 'Descrição ajuda na conversão',
+        subtitle: 'Descrição melhora a conversão e o SEO',
         route: '/vendedor/produtos',
         details: noDescriptionProducts.slice(0, 3).map((p: any) => ({
           id: p.id,
@@ -540,7 +549,7 @@ export const SellerDashboard: React.FC = () => {
 
     if (draftProductItems.length > 0) {
       list.push({
-        key: 'draft-products', count: draftProductItems.length, priority: 12,
+        key: 'draft-products', count: draftProductItems.length, priority: 13,
         icon: <FiEdit3 size={18} />,
         iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
         title: `${draftProductItems.length} produto${draftProductItems.length > 1 ? 's' : ''} em rascunho`,
@@ -560,8 +569,8 @@ export const SellerDashboard: React.FC = () => {
         key: 'cart-recovery', count: 1, priority: 10,
         icon: <FiShoppingCart size={18} />,
         iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
-        title: 'Recuperação de carrinho abandonado inativa',
-        subtitle: 'Ativar para recuperar vendas perdidas',
+        title: 'Recuperação de carrinho abandonado desativada',
+        subtitle: 'Ative e recupere vendas automaticamente',
         route: '/vendedor/cupons',
         details: [],
       });
@@ -569,11 +578,11 @@ export const SellerDashboard: React.FC = () => {
 
     if (storeProfileComplete === false) {
       list.push({
-        key: 'incomplete-profile', count: 1, priority: 14,
+        key: 'incomplete-profile', count: 1, priority: 15,
         icon: <FiUser size={18} />,
         iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
-        title: 'Perfil da loja incompleto',
-        subtitle: 'Adicionar nome, bio e foto',
+        title: 'Complete o perfil da sua loja',
+        subtitle: 'Falta nome, bio ou foto de perfil',
         route: '/vendedor/configuracoes-da-loja',
         details: [],
       });
