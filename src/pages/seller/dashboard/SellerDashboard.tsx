@@ -478,7 +478,21 @@ export const SellerDashboard: React.FC = () => {
           <div className={s['section-card']}>
             <div className={s['section-header']}>
               <h3>Ações Pendentes</h3>
-              <span className={s['section-header-badge']}>{visibleAlerts.length}</span>
+              <div className={s['section-header-actions']}>
+                <button
+                  type="button"
+                  className={s['section-header-link']}
+                  onClick={() => {
+                    const updated = { ...dismissed };
+                    visibleAlerts.forEach(a => { updated[a.key] = { count: a.count, at: Date.now() }; });
+                    setDismissedState(updated);
+                    setDismissed(user?.id ?? '', updated);
+                  }}
+                >
+                  Limpar todas
+                </button>
+                <span className={s['section-header-badge']}>{visibleAlerts.length}</span>
+              </div>
             </div>
             <div className={s['alert-list']}>
               {visibleAlerts.map((alert) => (

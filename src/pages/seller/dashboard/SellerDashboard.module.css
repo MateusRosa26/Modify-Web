@@ -190,6 +190,12 @@
   margin: 0;
 }
 
+.section-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .section-header-badge {
   background: rgba(230, 165, 126, 0.15);
   color: #c4845c;
