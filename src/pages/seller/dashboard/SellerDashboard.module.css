@@ -289,6 +289,51 @@
   flex-shrink: 0;
 }
 
+/* Alert variant colors */
+.alert-item--warning {
+  border-left: 3px solid #b45309;
+}
+
+.alert-item--danger {
+  border-left: 3px solid #dc2626;
+}
+
+.alert-item--info {
+  border-left: 3px solid #7FBFE6;
+}
+
+.alert-icon--warning {
+  color: #b45309;
+}
+
+.alert-icon--danger {
+  color: #dc2626;
+}
+
+.alert-icon--info {
+  color: #7FBFE6;
+}
+
+/* Dismiss button */
+.alert-dismiss {
+  background: none;
+  border: none;
+  color: #cbd5e0;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.alert-dismiss:hover {
+  color: #718096;
+  background: rgba(0, 0, 0, 0.04);
+}
+
 /* === Orders Section === */
 .orders-list {
   display: flex;
