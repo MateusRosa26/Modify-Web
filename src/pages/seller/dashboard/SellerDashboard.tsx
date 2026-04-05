@@ -253,14 +253,14 @@ export const SellerDashboard: React.FC = () => {
     }).length;
   }, [reviews]);
 
-  // Pedidos parados: PAYMENT_CONFIRMED ou READY_TO_SHIP há mais de 2 dias
-  const staleOrdersCount = useMemo(() => {
+  // Pedidos sem postar há mais de 2 dias (pagos mas não enviados)
+  const notShippedCount = useMemo(() => {
     if (!orders?.length) return 0;
     const twoDaysAgo = new Date();
     twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+    const preShipStatuses = ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'LABEL_GENERATED'];
     return orders.filter((o: any) =>
-      (o.status === 'PAYMENT_CONFIRMED' || o.status === 'READY_TO_SHIP') &&
-      new Date(o.created_at) < twoDaysAgo
+      preShipStatuses.includes(o.status) && new Date(o.created_at) < twoDaysAgo
     ).length;
   }, [orders]);
 
@@ -367,13 +367,13 @@ export const SellerDashboard: React.FC = () => {
     }
 
     // P2 — Ação necessária (peach/ambar)
-    if (staleOrdersCount > 0) {
+    if (notShippedCount > 0) {
       list.push({
-        key: 'stale-orders', count: staleOrdersCount, priority: 4,
+        key: 'not-shipped', count: notShippedCount, priority: 4,
         icon: <FiClock size={18} />,
         iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
-        title: `${staleOrdersCount} pedido${staleOrdersCount > 1 ? 's' : ''} parado${staleOrdersCount > 1 ? 's' : ''} há mais de 2 dias`,
-        subtitle: 'Processar ou enviar',
+        title: `${notShippedCount} pedido${notShippedCount > 1 ? 's' : ''} sem postar há 2+ dias`,
+        subtitle: 'Preparar e despachar',
         route: '/vendedor/pedidos',
       });
     }
@@ -493,7 +493,7 @@ export const SellerDashboard: React.FC = () => {
     // Sort by priority
     list.sort((a, b) => a.priority - b.priority);
     return list;
-  }, [disputedOrdersCount, hasShippingAddress, outOfStockCount, staleOrdersCount,
+  }, [disputedOrdersCount, hasShippingAddress, outOfStockCount, notShippedCount,
       expiredLabelCount, ordersWithoutInvoiceCount, lowStockCount,
       lowRatingReviewsCount, expiringCouponsCount, noImageCount,
       noDescriptionCount, draftProductsCount, pendingCampaignsCount,
