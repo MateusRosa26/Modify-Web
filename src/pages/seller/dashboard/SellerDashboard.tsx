@@ -587,7 +587,7 @@ export const SellerDashboard: React.FC = () => {
       </div>
 
       {/* Content: Alerts + Orders */}
-      <div className={`${s['content-grid']} ${!hasAlerts ? s['content-grid--full'] : ''}`}>
+      <div className={s['content-grid']}>
         {/* Ações Pendentes */}
         {hasAlerts && (
           <div className={s['section-card']}>

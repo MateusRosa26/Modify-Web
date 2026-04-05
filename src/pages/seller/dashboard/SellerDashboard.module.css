@@ -151,16 +151,11 @@
   font-weight: 600;
 }
 
-/* === Content Grid (Alerts + Orders) === */
+/* === Content Stack (Alerts + Orders) === */
 .content-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 24px;
-  align-items: start;
-}
-
-.content-grid--full {
-  grid-template-columns: 1fr;
 }
 
 /* === Section Card (shared by Alerts and Orders) === */
