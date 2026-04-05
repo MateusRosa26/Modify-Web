@@ -7,7 +7,6 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { OrderCard } from '@components/orders/OrderCard';
 import { useSellerCoupons } from '@hooks/seller/use-seller-coupons';
-import { useSellerCampaigns } from '@hooks/seller/use-seller-campaigns';
 import { useSellerDashboardReviews } from '@hooks/seller/use-seller-dashboard-reviews';
 import { formatCurrency, formatNumber, stripHtml } from '@utils/formatters';
 import {
@@ -25,7 +24,6 @@ import {
   FiFileText,
   FiAlertTriangle,
   FiTag,
-  FiSend,
   FiEdit3,
   FiClock,
   FiImage,
@@ -174,7 +172,6 @@ export const SellerDashboard: React.FC = () => {
 
   // External hooks for alerts
   const { coupons } = useSellerCoupons();
-  const { campaigns } = useSellerCampaigns();
   const { reviews } = useSellerDashboardReviews();
 
   // Query: orders without invoices (shippable statuses)
@@ -244,10 +241,6 @@ export const SellerDashboard: React.FC = () => {
     });
   }, [coupons]);
 
-  const pendingCampaigns = useMemo(() => {
-    if (!campaigns?.length) return [];
-    return campaigns.filter((c: any) => c.dispatch_status === 'pending' && c.is_active);
-  }, [campaigns]);
 
   const lowRatingReviews = useMemo(() => {
     if (!reviews?.length) return [];
@@ -556,22 +549,6 @@ export const SellerDashboard: React.FC = () => {
       });
     }
 
-    if (pendingCampaigns.length > 0) {
-      list.push({
-        key: 'pending-campaigns', count: pendingCampaigns.length, priority: 13,
-        icon: <FiSend size={18} />,
-        iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
-        title: `${pendingCampaigns.length} campanha${pendingCampaigns.length > 1 ? 's' : ''} pronta${pendingCampaigns.length > 1 ? 's' : ''} para enviar`,
-        subtitle: 'Disparar para clientes',
-        route: '/vendedor/cupons',
-        details: pendingCampaigns.slice(0, 3).map((c: any) => ({
-          id: c.id,
-          label: c.code_prefix,
-          meta: `${c.total_codes} códigos gerados`,
-        })),
-      });
-    }
-
     if (storeProfileComplete === false) {
       list.push({
         key: 'incomplete-profile', count: 1, priority: 14,
@@ -590,7 +567,7 @@ export const SellerDashboard: React.FC = () => {
   }, [disputedOrders, hasShippingAddress, outOfStockItems, notShippedOrders,
       expiredLabelOrders, ordersWithoutInvoice, orders, lowStockItems,
       lowRatingReviews, expiringCoupons, noImageProducts,
-      noDescriptionProducts, draftProductItems, pendingCampaigns,
+      noDescriptionProducts, draftProductItems,
       storeProfileComplete]);
 
   // Filter out dismissed, then limit to 4
