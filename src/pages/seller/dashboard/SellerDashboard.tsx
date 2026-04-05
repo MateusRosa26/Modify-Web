@@ -19,6 +19,8 @@ import {
   FiChevronRight,
   FiPlus,
   FiPackage,
+  FiEye,
+  FiTrendingUp,
   FiX,
   FiFileText,
   FiAlertTriangle,
@@ -551,12 +553,20 @@ export const SellerDashboard: React.FC = () => {
       {/* KPIs */}
       <div className={s['kpi-grid']}>
         <KpiCard
-          icon={<FiDollarSign size={24} />}
-          label="Receita"
-          value={formatCurrency(stats?.totalSales ?? 0)}
-          trend={{ value: growth?.salesRevenue ?? 0, isPercentage: true }}
-          previous={formatCurrency(prev?.salesRevenue ?? 0)}
-          current={formatCurrency(curr?.salesRevenue ?? 0)}
+          icon={<FiEye size={24} />}
+          label="Visitas"
+          value={formatNumber(stats?.visits ?? 0)}
+          trend={{ value: growth?.productViews ?? 0, isPercentage: true }}
+          previous={formatNumber((prev?.productViews ?? 0) + (prev?.storeViews ?? 0))}
+          current={formatNumber((curr?.productViews ?? 0) + (curr?.storeViews ?? 0))}
+        />
+        <KpiCard
+          icon={<FiTrendingUp size={24} />}
+          label="Conversão"
+          value={`${(stats?.conversion ?? 0).toFixed(1)}%`}
+          trend={{ value: growth?.conversion ?? 0, isPercentage: false }}
+          previous={`${(prev?.conversion ?? 0).toFixed(1)}%`}
+          current={`${(curr?.conversion ?? 0).toFixed(1)}%`}
         />
         <KpiCard
           icon={<FiShoppingBag size={24} />}
@@ -565,6 +575,14 @@ export const SellerDashboard: React.FC = () => {
           trend={{ value: growth?.salesCount ?? 0, isPercentage: true }}
           previous={String(prev?.salesCount ?? 0)}
           current={String(curr?.salesCount ?? 0)}
+        />
+        <KpiCard
+          icon={<FiDollarSign size={24} />}
+          label="Receita"
+          value={formatCurrency(stats?.totalSales ?? 0)}
+          trend={{ value: growth?.salesRevenue ?? 0, isPercentage: true }}
+          previous={formatCurrency(prev?.salesRevenue ?? 0)}
+          current={formatCurrency(curr?.salesRevenue ?? 0)}
         />
         <KpiCard
           icon={<FiStar size={24} />}
