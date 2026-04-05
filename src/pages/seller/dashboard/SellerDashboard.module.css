@@ -286,7 +286,7 @@
 }
 
 .alert-chevron {
-  color: #cbd5e0;
+  color: #94a3b8;
   flex-shrink: 0;
 }
 
@@ -337,7 +337,7 @@
 .alert-dismiss {
   background: none;
   border: none;
-  color: #cbd5e0;
+  color: #94a3b8;
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
