@@ -253,14 +253,14 @@ export const SellerDashboard: React.FC = () => {
     }).length;
   }, [reviews]);
 
-  // Pedidos parados: PAYMENT_CONFIRMED ou READY_TO_SHIP há mais de 3 dias
+  // Pedidos parados: PAYMENT_CONFIRMED ou READY_TO_SHIP há mais de 2 dias
   const staleOrdersCount = useMemo(() => {
     if (!orders?.length) return 0;
-    const threeDaysAgo = new Date();
-    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    const twoDaysAgo = new Date();
+    twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
     return orders.filter((o: any) =>
       (o.status === 'PAYMENT_CONFIRMED' || o.status === 'READY_TO_SHIP') &&
-      new Date(o.created_at) < threeDaysAgo
+      new Date(o.created_at) < twoDaysAgo
     ).length;
   }, [orders]);
 
@@ -372,7 +372,7 @@ export const SellerDashboard: React.FC = () => {
         key: 'stale-orders', count: staleOrdersCount, priority: 4,
         icon: <FiClock size={18} />,
         iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
-        title: `${staleOrdersCount} pedido${staleOrdersCount > 1 ? 's' : ''} parado${staleOrdersCount > 1 ? 's' : ''} há mais de 3 dias`,
+        title: `${staleOrdersCount} pedido${staleOrdersCount > 1 ? 's' : ''} parado${staleOrdersCount > 1 ? 's' : ''} há mais de 2 dias`,
         subtitle: 'Processar ou enviar',
         route: '/vendedor/pedidos',
       });
