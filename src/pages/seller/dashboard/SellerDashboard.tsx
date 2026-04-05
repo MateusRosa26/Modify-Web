@@ -126,7 +126,7 @@ export const SellerDashboard: React.FC = () => {
   const lowStockCount = useMemo(() => {
     if (!products?.length) return 0;
     return products.filter((p: any) => {
-      const qty = Number((p as any).stock_quantity ?? (p as any).total_stock ?? 0);
+      const qty = Number(p.stock_quantity ?? p.total_stock ?? 0);
       return qty > 0 && qty < 5;
     }).length;
   }, [products]);
@@ -248,7 +248,7 @@ export const SellerDashboard: React.FC = () => {
                   />
                   <div className={s['alert-content']}>
                     <div className={s['alert-title']}>
-                      {stats!.pendingOrders} pedido{stats!.pendingOrders > 1 ? 's' : ''} aguardando
+                      {stats?.pendingOrders ?? 0} pedido{(stats?.pendingOrders ?? 0) > 1 ? 's' : ''} aguardando
                       envio
                     </div>
                     <div className={s['alert-subtitle']}>Preparar e despachar</div>
