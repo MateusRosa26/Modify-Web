@@ -25,6 +25,11 @@ import {
   FiTag,
   FiSend,
   FiEdit3,
+  FiClock,
+  FiImage,
+  FiAlignLeft,
+  FiMapPin,
+  FiUser,
 } from 'react-icons/fi';
 import s from './SellerDashboard.module.css';
 
@@ -247,6 +252,79 @@ export const SellerDashboard: React.FC = () => {
     }).length;
   }, [reviews]);
 
+  // Pedidos parados: PAYMENT_CONFIRMED há mais de 3 dias
+  const staleConfirmedCount = useMemo(() => {
+    if (!orders?.length) return 0;
+    const threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    return orders.filter((o: any) =>
+      o.status === 'PAYMENT_CONFIRMED' && new Date(o.created_at) < threeDaysAgo
+    ).length;
+  }, [orders]);
+
+  // Pedidos enviados há mais de 15 dias sem entrega
+  const staleShippedCount = useMemo(() => {
+    if (!orders?.length) return 0;
+    const fifteenDaysAgo = new Date();
+    fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
+    return orders.filter((o: any) =>
+      o.status === 'SHIPPED' && new Date(o.created_at) < fifteenDaysAgo
+    ).length;
+  }, [orders]);
+
+  // Produtos ativos sem imagem
+  const noImageCount = useMemo(() => {
+    if (!products?.length) return 0;
+    return products.filter((p: any) => {
+      if (p.status !== 'ACTIVE') return false;
+      const imgs = p.images ?? p.product_images ?? [];
+      return imgs.length === 0;
+    }).length;
+  }, [products]);
+
+  // Produtos ativos sem descrição
+  const noDescriptionCount = useMemo(() => {
+    if (!products?.length) return 0;
+    return products.filter((p: any) => {
+      if (p.status !== 'ACTIVE') return false;
+      const desc = p.description ?? '';
+      return desc.trim().length === 0;
+    }).length;
+  }, [products]);
+
+  // Configuração: endereço de envio ausente
+  const { data: hasShippingAddress } = useQuery({
+    queryKey: ['seller-has-address', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return true;
+      const { data: sp } = await supabase
+        .from('seller_profiles').select('id').eq('user_id', user.id).single();
+      if (!sp) return true;
+      const { data } = await supabase
+        .from('seller_addresses').select('id').eq('seller_id', sp.id).limit(1);
+      return (data?.length ?? 0) > 0;
+    },
+    enabled: !!user?.id,
+    staleTime: 300_000,
+  });
+
+  // Configuração: perfil da loja incompleto
+  const { data: storeProfileComplete } = useQuery({
+    queryKey: ['seller-profile-complete', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return true;
+      const { data } = await supabase
+        .from('seller_profiles')
+        .select('brand_name, bio, profile_image')
+        .eq('user_id', user.id)
+        .single();
+      if (!data) return true;
+      return !!(data.brand_name?.trim() && data.bio?.trim() && data.profile_image?.trim());
+    },
+    enabled: !!user?.id,
+    staleTime: 300_000,
+  });
+
   // --- Dismiss state ---
   const [dismissed, setDismissedState] = useState<DismissedMap>(() =>
     getDismissed(user?.id ?? '')
@@ -383,10 +461,87 @@ export const SellerDashboard: React.FC = () => {
       });
     }
 
+    // --- Pedidos travados ---
+    if (staleConfirmedCount > 0) {
+      list.push({
+        key: 'stale-confirmed', count: staleConfirmedCount,
+        icon: <FiClock size={18} />,
+        iconClass: s['alert-icon--warning'],
+        itemClass: s['alert-item--warning'],
+        title: `${staleConfirmedCount} pedido${staleConfirmedCount > 1 ? 's' : ''} parado${staleConfirmedCount > 1 ? 's' : ''} há mais de 3 dias`,
+        subtitle: 'Pagamento confirmado, aguardando ação',
+        route: '/vendedor/pedidos?status=PAYMENT_CONFIRMED',
+      });
+    }
+
+    if (staleShippedCount > 0) {
+      list.push({
+        key: 'stale-shipped', count: staleShippedCount,
+        icon: <FiClock size={18} />,
+        iconClass: s['alert-icon--warning'],
+        itemClass: s['alert-item--warning'],
+        title: `${staleShippedCount} pedido${staleShippedCount > 1 ? 's' : ''} sem entrega há 15+ dias`,
+        subtitle: 'Verificar status do envio',
+        route: '/vendedor/pedidos?status=SHIPPED',
+      });
+    }
+
+    // --- Saúde do catálogo ---
+    if (noImageCount > 0) {
+      list.push({
+        key: 'no-image', count: noImageCount,
+        icon: <FiImage size={18} />,
+        iconClass: s['alert-icon--warning'],
+        itemClass: s['alert-item--warning'],
+        title: `${noImageCount} produto${noImageCount > 1 ? 's' : ''} sem imagem`,
+        subtitle: 'Adicionar foto para melhorar vendas',
+        route: '/vendedor/produtos',
+      });
+    }
+
+    if (noDescriptionCount > 0) {
+      list.push({
+        key: 'no-description', count: noDescriptionCount,
+        icon: <FiAlignLeft size={18} />,
+        iconClass: s['alert-icon--info'],
+        itemClass: s['alert-item--info'],
+        title: `${noDescriptionCount} produto${noDescriptionCount > 1 ? 's' : ''} sem descrição`,
+        subtitle: 'Descrição ajuda na conversão',
+        route: '/vendedor/produtos',
+      });
+    }
+
+    // --- Configuração ---
+    if (hasShippingAddress === false) {
+      list.push({
+        key: 'no-shipping-address', count: 1,
+        icon: <FiMapPin size={18} />,
+        iconClass: s['alert-icon--danger'],
+        itemClass: s['alert-item--danger'],
+        title: 'Endereço de envio não configurado',
+        subtitle: 'Necessário para gerar etiquetas',
+        route: '/vendedor/dados-pessoais',
+      });
+    }
+
+    if (storeProfileComplete === false) {
+      list.push({
+        key: 'incomplete-profile', count: 1,
+        icon: <FiUser size={18} />,
+        iconClass: s['alert-icon--info'],
+        itemClass: s['alert-item--info'],
+        title: 'Perfil da loja incompleto',
+        subtitle: 'Adicionar nome, bio e foto',
+        route: '/vendedor/configuracoes-da-loja',
+      });
+    }
+
     return list;
   }, [stats, disputedOrdersCount, expiredLabelCount, ordersWithoutInvoiceCount,
       outOfStockCount, lowStockCount, draftProductsCount, expiringCouponsCount,
-      pendingCampaignsCount, lowRatingReviewsCount]);
+      pendingCampaignsCount, lowRatingReviewsCount, staleConfirmedCount,
+      staleShippedCount, noImageCount, noDescriptionCount, hasShippingAddress,
+      storeProfileComplete]);
 
   // Filter out dismissed alerts
   const visibleAlerts = useMemo(() =>
