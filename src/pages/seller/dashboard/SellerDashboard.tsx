@@ -259,13 +259,13 @@ export const SellerDashboard: React.FC = () => {
               {lowStockCount > 0 && (
                 <div
                   className={`${s['alert-item']} ${s['alert-item--stock']}`}
-                  onClick={() => navigate('/vendedor/produtos')}
+                  onClick={() => navigate('/vendedor/estoque')}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      navigate('/vendedor/produtos');
+                      navigate('/vendedor/estoque');
                     }
                   }}
                 >
