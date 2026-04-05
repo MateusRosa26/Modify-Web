@@ -143,6 +143,7 @@ const KpiCard: React.FC<KpiCardProps> = ({
 interface AlertDef {
   key: string;
   count: number;
+  priority: number; // lower = more urgent
   icon: React.ReactNode;
   iconClass: string;
   itemClass: string;
@@ -252,13 +253,14 @@ export const SellerDashboard: React.FC = () => {
     }).length;
   }, [reviews]);
 
-  // Pedidos parados: PAYMENT_CONFIRMED há mais de 3 dias
-  const staleConfirmedCount = useMemo(() => {
+  // Pedidos parados: PAYMENT_CONFIRMED ou READY_TO_SHIP há mais de 3 dias
+  const staleOrdersCount = useMemo(() => {
     if (!orders?.length) return 0;
     const threeDaysAgo = new Date();
     threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
     return orders.filter((o: any) =>
-      o.status === 'PAYMENT_CONFIRMED' && new Date(o.created_at) < threeDaysAgo
+      (o.status === 'PAYMENT_CONFIRMED' || o.status === 'READY_TO_SHIP') &&
+      new Date(o.created_at) < threeDaysAgo
     ).length;
   }, [orders]);
 
@@ -330,37 +332,57 @@ export const SellerDashboard: React.FC = () => {
   const allAlerts: AlertDef[] = useMemo(() => {
     const list: AlertDef[] = [];
 
-    if ((stats?.pendingOrders ?? 0) > 0) {
-      const count = stats?.pendingOrders ?? 0;
-      list.push({
-        key: 'pending-orders', count,
-        icon: <FiTruck size={18} />,
-        iconClass: s['alert-icon--orders'],
-        itemClass: s['alert-item--orders'],
-        title: `${count} pedido${count > 1 ? 's' : ''} aguardando envio`,
-        subtitle: 'Preparar e despachar',
-        route: '/vendedor/pedidos?status=READY_TO_SHIP',
-      });
-    }
-
+    // P1 — Urgente (vermelho)
     if (disputedOrdersCount > 0) {
       list.push({
-        key: 'disputed-orders', count: disputedOrdersCount,
+        key: 'disputed-orders', count: disputedOrdersCount, priority: 1,
         icon: <FiAlertTriangle size={18} />,
-        iconClass: s['alert-icon--danger'],
-        itemClass: s['alert-item--danger'],
+        iconClass: s['alert-icon--danger'], itemClass: s['alert-item--danger'],
         title: `${disputedOrdersCount} pedido${disputedOrdersCount > 1 ? 's' : ''} em disputa`,
         subtitle: 'Responder com evidências',
         route: '/vendedor/pedidos?status=DISPUTED',
       });
     }
 
+    if (hasShippingAddress === false) {
+      list.push({
+        key: 'no-shipping-address', count: 1, priority: 2,
+        icon: <FiMapPin size={18} />,
+        iconClass: s['alert-icon--danger'], itemClass: s['alert-item--danger'],
+        title: 'Endereço de envio não configurado',
+        subtitle: 'Necessário para gerar etiquetas',
+        route: '/vendedor/dados-pessoais',
+      });
+    }
+
+    if (outOfStockCount > 0) {
+      list.push({
+        key: 'out-of-stock', count: outOfStockCount, priority: 3,
+        icon: <FiBox size={18} />,
+        iconClass: s['alert-icon--danger'], itemClass: s['alert-item--danger'],
+        title: `${outOfStockCount} produto${outOfStockCount > 1 ? 's' : ''} sem estoque`,
+        subtitle: 'Reabastecer ou desativar',
+        route: '/vendedor/estoque',
+      });
+    }
+
+    // P2 — Ação necessária (peach/ambar)
+    if (staleOrdersCount > 0) {
+      list.push({
+        key: 'stale-orders', count: staleOrdersCount, priority: 4,
+        icon: <FiClock size={18} />,
+        iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
+        title: `${staleOrdersCount} pedido${staleOrdersCount > 1 ? 's' : ''} parado${staleOrdersCount > 1 ? 's' : ''} há mais de 3 dias`,
+        subtitle: 'Processar ou enviar',
+        route: '/vendedor/pedidos',
+      });
+    }
+
     if (expiredLabelCount > 0) {
       list.push({
-        key: 'expired-labels', count: expiredLabelCount,
+        key: 'expired-labels', count: expiredLabelCount, priority: 5,
         icon: <FiFileText size={18} />,
-        iconClass: s['alert-icon--warning'],
-        itemClass: s['alert-item--warning'],
+        iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
         title: `${expiredLabelCount} etiqueta${expiredLabelCount > 1 ? 's' : ''} expirada${expiredLabelCount > 1 ? 's' : ''}`,
         subtitle: 'Gerar nova etiqueta',
         route: '/vendedor/pedidos?status=LABEL_EXPIRED',
@@ -369,108 +391,55 @@ export const SellerDashboard: React.FC = () => {
 
     if (ordersWithoutInvoiceCount > 0) {
       list.push({
-        key: 'missing-invoice', count: ordersWithoutInvoiceCount,
+        key: 'missing-invoice', count: ordersWithoutInvoiceCount, priority: 6,
         icon: <FiFileText size={18} />,
-        iconClass: s['alert-icon--orders'],
-        itemClass: s['alert-item--orders'],
+        iconClass: s['alert-icon--orders'], itemClass: s['alert-item--orders'],
         title: `${ordersWithoutInvoiceCount} pedido${ordersWithoutInvoiceCount > 1 ? 's' : ''} sem NF-e`,
         subtitle: 'Anexar antes do envio',
         route: '/vendedor/pedidos',
       });
     }
 
-    if (outOfStockCount > 0) {
+    // P3 — Atenção (ambar) — estoque baixo só aparece se NÃO tem sem estoque
+    if (lowStockCount > 0 && outOfStockCount === 0) {
       list.push({
-        key: 'out-of-stock', count: outOfStockCount,
+        key: 'low-stock', count: lowStockCount, priority: 7,
         icon: <FiBox size={18} />,
-        iconClass: s['alert-icon--danger'],
-        itemClass: s['alert-item--danger'],
-        title: `${outOfStockCount} produto${outOfStockCount > 1 ? 's' : ''} sem estoque`,
-        subtitle: 'Reabastecer ou desativar',
-        route: '/vendedor/estoque',
-      });
-    }
-
-    if (lowStockCount > 0) {
-      list.push({
-        key: 'low-stock', count: lowStockCount,
-        icon: <FiBox size={18} />,
-        iconClass: s['alert-icon--stock'],
-        itemClass: s['alert-item--stock'],
+        iconClass: s['alert-icon--stock'], itemClass: s['alert-item--stock'],
         title: `${lowStockCount} produto${lowStockCount > 1 ? 's' : ''} com estoque baixo`,
         subtitle: 'Menos de 5 unidades',
         route: '/vendedor/estoque',
       });
     }
 
-    if (draftProductsCount > 0) {
-      list.push({
-        key: 'draft-products', count: draftProductsCount,
-        icon: <FiEdit3 size={18} />,
-        iconClass: s['alert-icon--info'],
-        itemClass: s['alert-item--info'],
-        title: `${draftProductsCount} produto${draftProductsCount > 1 ? 's' : ''} em rascunho`,
-        subtitle: 'Completar e publicar',
-        route: '/vendedor/produtos',
-      });
-    }
-
-    if (expiringCouponsCount > 0) {
-      list.push({
-        key: 'expiring-coupons', count: expiringCouponsCount,
-        icon: <FiTag size={18} />,
-        iconClass: s['alert-icon--warning'],
-        itemClass: s['alert-item--warning'],
-        title: `${expiringCouponsCount} cupom${expiringCouponsCount > 1 ? 'ns' : ''} expirando em breve`,
-        subtitle: 'Nos próximos 5 dias',
-        route: '/vendedor/cupons',
-      });
-    }
-
-    if (pendingCampaignsCount > 0) {
-      list.push({
-        key: 'pending-campaigns', count: pendingCampaignsCount,
-        icon: <FiSend size={18} />,
-        iconClass: s['alert-icon--info'],
-        itemClass: s['alert-item--info'],
-        title: `${pendingCampaignsCount} campanha${pendingCampaignsCount > 1 ? 's' : ''} pronta${pendingCampaignsCount > 1 ? 's' : ''} para enviar`,
-        subtitle: 'Disparar para clientes',
-        route: '/vendedor/cupons',
-      });
-    }
-
     if (lowRatingReviewsCount > 0) {
       list.push({
-        key: 'low-ratings', count: lowRatingReviewsCount,
+        key: 'low-ratings', count: lowRatingReviewsCount, priority: 8,
         icon: <FiStar size={18} />,
-        iconClass: s['alert-icon--warning'],
-        itemClass: s['alert-item--warning'],
+        iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
         title: `${lowRatingReviewsCount} avaliação${lowRatingReviewsCount > 1 ? 'ões' : ''} baixa${lowRatingReviewsCount > 1 ? 's' : ''} recente${lowRatingReviewsCount > 1 ? 's' : ''}`,
         subtitle: 'Últimos 7 dias',
         route: '/vendedor/avaliacoes',
       });
     }
 
-    // --- Pedidos travados ---
-    if (staleConfirmedCount > 0) {
+    if (expiringCouponsCount > 0) {
       list.push({
-        key: 'stale-confirmed', count: staleConfirmedCount,
-        icon: <FiClock size={18} />,
-        iconClass: s['alert-icon--warning'],
-        itemClass: s['alert-item--warning'],
-        title: `${staleConfirmedCount} pedido${staleConfirmedCount > 1 ? 's' : ''} parado${staleConfirmedCount > 1 ? 's' : ''} há mais de 3 dias`,
-        subtitle: 'Pagamento confirmado, aguardando ação',
-        route: '/vendedor/pedidos?status=PAYMENT_CONFIRMED',
+        key: 'expiring-coupons', count: expiringCouponsCount, priority: 9,
+        icon: <FiTag size={18} />,
+        iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
+        title: `${expiringCouponsCount} cupom${expiringCouponsCount > 1 ? 'ns' : ''} expirando em breve`,
+        subtitle: 'Nos próximos 5 dias',
+        route: '/vendedor/cupons',
       });
     }
 
-    // --- Saúde do catálogo ---
+    // P4 — Melhoria (azul)
     if (noImageCount > 0) {
       list.push({
-        key: 'no-image', count: noImageCount,
+        key: 'no-image', count: noImageCount, priority: 10,
         icon: <FiImage size={18} />,
-        iconClass: s['alert-icon--warning'],
-        itemClass: s['alert-item--warning'],
+        iconClass: s['alert-icon--warning'], itemClass: s['alert-item--warning'],
         title: `${noImageCount} produto${noImageCount > 1 ? 's' : ''} sem imagem`,
         subtitle: 'Adicionar foto para melhorar vendas',
         route: '/vendedor/produtos',
@@ -479,55 +448,68 @@ export const SellerDashboard: React.FC = () => {
 
     if (noDescriptionCount > 0) {
       list.push({
-        key: 'no-description', count: noDescriptionCount,
+        key: 'no-description', count: noDescriptionCount, priority: 11,
         icon: <FiAlignLeft size={18} />,
-        iconClass: s['alert-icon--info'],
-        itemClass: s['alert-item--info'],
+        iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
         title: `${noDescriptionCount} produto${noDescriptionCount > 1 ? 's' : ''} sem descrição`,
         subtitle: 'Descrição ajuda na conversão',
         route: '/vendedor/produtos',
       });
     }
 
-    // --- Configuração ---
-    if (hasShippingAddress === false) {
+    if (draftProductsCount > 0) {
       list.push({
-        key: 'no-shipping-address', count: 1,
-        icon: <FiMapPin size={18} />,
-        iconClass: s['alert-icon--danger'],
-        itemClass: s['alert-item--danger'],
-        title: 'Endereço de envio não configurado',
-        subtitle: 'Necessário para gerar etiquetas',
-        route: '/vendedor/dados-pessoais',
+        key: 'draft-products', count: draftProductsCount, priority: 12,
+        icon: <FiEdit3 size={18} />,
+        iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
+        title: `${draftProductsCount} produto${draftProductsCount > 1 ? 's' : ''} em rascunho`,
+        subtitle: 'Completar e publicar',
+        route: '/vendedor/produtos',
+      });
+    }
+
+    if (pendingCampaignsCount > 0) {
+      list.push({
+        key: 'pending-campaigns', count: pendingCampaignsCount, priority: 13,
+        icon: <FiSend size={18} />,
+        iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
+        title: `${pendingCampaignsCount} campanha${pendingCampaignsCount > 1 ? 's' : ''} pronta${pendingCampaignsCount > 1 ? 's' : ''} para enviar`,
+        subtitle: 'Disparar para clientes',
+        route: '/vendedor/cupons',
       });
     }
 
     if (storeProfileComplete === false) {
       list.push({
-        key: 'incomplete-profile', count: 1,
+        key: 'incomplete-profile', count: 1, priority: 14,
         icon: <FiUser size={18} />,
-        iconClass: s['alert-icon--info'],
-        itemClass: s['alert-item--info'],
+        iconClass: s['alert-icon--info'], itemClass: s['alert-item--info'],
         title: 'Perfil da loja incompleto',
         subtitle: 'Adicionar nome, bio e foto',
         route: '/vendedor/configuracoes-da-loja',
       });
     }
 
+    // Sort by priority
+    list.sort((a, b) => a.priority - b.priority);
     return list;
-  }, [stats, disputedOrdersCount, expiredLabelCount, ordersWithoutInvoiceCount,
-      outOfStockCount, lowStockCount, draftProductsCount, expiringCouponsCount,
-      pendingCampaignsCount, lowRatingReviewsCount, staleConfirmedCount,
-      noImageCount, noDescriptionCount, hasShippingAddress,
+  }, [disputedOrdersCount, hasShippingAddress, outOfStockCount, staleOrdersCount,
+      expiredLabelCount, ordersWithoutInvoiceCount, lowStockCount,
+      lowRatingReviewsCount, expiringCouponsCount, noImageCount,
+      noDescriptionCount, draftProductsCount, pendingCampaignsCount,
       storeProfileComplete]);
 
-  // Filter out dismissed alerts
-  const visibleAlerts = useMemo(() =>
+  // Filter out dismissed, then limit to 4
+  const MAX_VISIBLE = 4;
+  const nonDismissedAlerts = useMemo(() =>
     allAlerts.filter(a => !isDismissed(dismissed, a.key, a.count)),
     [allAlerts, dismissed]
   );
-
+  const visibleAlerts = nonDismissedAlerts.slice(0, MAX_VISIBLE);
+  const hiddenCount = nonDismissedAlerts.length - visibleAlerts.length;
   const hasAlerts = visibleAlerts.length > 0;
+  const [showAllAlerts, setShowAllAlerts] = useState(false);
+  const displayedAlerts = showAllAlerts ? nonDismissedAlerts : visibleAlerts;
 
   if (isLoading) {
     return (
@@ -617,18 +599,18 @@ export const SellerDashboard: React.FC = () => {
                   className={s['section-header-link']}
                   onClick={() => {
                     const updated = { ...dismissed };
-                    visibleAlerts.forEach(a => { updated[a.key] = { count: a.count, at: Date.now() }; });
+                    nonDismissedAlerts.forEach(a => { updated[a.key] = { count: a.count, at: Date.now() }; });
                     setDismissedState(updated);
                     setDismissed(user?.id ?? '', updated);
                   }}
                 >
                   Limpar todas
                 </button>
-                <span className={s['section-header-badge']}>{visibleAlerts.length}</span>
+                <span className={s['section-header-badge']}>{nonDismissedAlerts.length}</span>
               </div>
             </div>
             <div className={s['alert-list']}>
-              {visibleAlerts.map((alert) => (
+              {displayedAlerts.map((alert) => (
                 <div
                   key={alert.key}
                   className={`${s['alert-item']} ${alert.itemClass}`}
@@ -663,6 +645,24 @@ export const SellerDashboard: React.FC = () => {
                   <FiChevronRight size={16} className={s['alert-chevron']} />
                 </div>
               ))}
+              {hiddenCount > 0 && !showAllAlerts && (
+                <button
+                  type="button"
+                  className={s['alert-show-more']}
+                  onClick={() => setShowAllAlerts(true)}
+                >
+                  Ver todas ({hiddenCount} restante{hiddenCount > 1 ? 's' : ''})
+                </button>
+              )}
+              {showAllAlerts && nonDismissedAlerts.length > MAX_VISIBLE && (
+                <button
+                  type="button"
+                  className={s['alert-show-more']}
+                  onClick={() => setShowAllAlerts(false)}
+                >
+                  Mostrar menos
+                </button>
+              )}
             </div>
           </div>
         )}

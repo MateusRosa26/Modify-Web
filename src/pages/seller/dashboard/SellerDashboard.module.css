@@ -295,6 +295,24 @@
   flex-shrink: 0;
 }
 
+.alert-show-more {
+  background: none;
+  border: none;
+  color: #718096;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 20px;
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+  transition: color 0.2s;
+  border-top: 1px solid #f5f5f5;
+}
+
+.alert-show-more:hover {
+  color: #e6a57e;
+}
+
 /* Alert variant colors */
 .alert-item--warning {
   border-left: 3px solid #b45309;
