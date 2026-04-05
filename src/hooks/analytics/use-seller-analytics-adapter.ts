@@ -538,6 +538,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     periodComparison, // Comparativo período anterior → atual (equivalente à página de insights)
     recentOrders, // Dados reais - últimos 5 pedidos (otimizado)
     products: products || [], // Dados reais dos produtos
+    orders: orders || [], // Todos os pedidos do vendedor
     top5Products, // Top 5 com insights (views, vendas, receita no período)
     
     // Estados de carregamento
