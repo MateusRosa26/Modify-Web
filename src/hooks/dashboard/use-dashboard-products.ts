@@ -62,12 +62,12 @@ export function useDashboardProducts(period: DashboardPeriod, enabled = true) {
 
       // Fetch all data in parallel
       const [productsRes, currentOrdersRes, currentMetricsRes, prevMetricsRes, colorsRes, categoriesRes] = await Promise.all([
-        // All seller products
+        // All seller products (includes inactive/sold out for historical performance)
         supabase
           .from('products')
-          .select('id, name, category_id, product_images(image, is_primary)')
+          .select('id, name, category_id, status, product_images(image, is_primary)')
           .eq('seller_id', sellerProfileId)
-          .eq('status', 'ACTIVE'),
+          .in('status', ['ACTIVE', 'DISCONTINUED', 'SOLD_OUT']),
         // Current period orders with items (for color/size/category sales)
         supabase
           .from('orders')

@@ -473,6 +473,23 @@ export function SellerAnalyticsPro() {
           )}
         </DashboardSection>
 
+        {/* Produtos */}
+        <DashboardSection
+          id="produtos"
+          title="Performance de Produtos"
+          subtitle="Ranking e análise detalhada dos seus produtos"
+          isLoading={products.isLoading}
+          error={products.isError}
+          isEmpty={!products.data?.products.length}
+          emptyIcon={<FiPackage />}
+          emptyTitle="Sem dados de produtos"
+          emptyText="Dados aparecerão quando você tiver produtos ativos com atividade"
+        >
+          {products.data && (
+            <ProductPerformanceTable data={products.data} />
+          )}
+        </DashboardSection>
+
         {/* Insights */}
         <DashboardSection
           id="insights"
@@ -496,23 +513,6 @@ export function SellerAnalyticsPro() {
                 />
               ))}
             </div>
-          )}
-        </DashboardSection>
-
-        {/* Produtos */}
-        <DashboardSection
-          id="produtos"
-          title="Performance de Produtos"
-          subtitle="Ranking e análise detalhada dos seus produtos"
-          isLoading={products.isLoading}
-          error={products.isError}
-          isEmpty={!products.data?.products.length}
-          emptyIcon={<FiPackage />}
-          emptyTitle="Sem dados de produtos"
-          emptyText="Dados aparecerão quando você tiver produtos ativos com atividade"
-        >
-          {products.data && (
-            <ProductPerformanceTable data={products.data} />
           )}
         </DashboardSection>
 

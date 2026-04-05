@@ -55,12 +55,12 @@ export function useDashboardOperations(period: DashboardPeriod, enabled = true) 
         uniquePiecesRes,
         periodSalesRes,
       ] = await Promise.all([
-        // Average rating (from products table)
+        // Average rating (from products table — includes inactive/sold out)
         supabase
           .from('products')
           .select('average_rating')
           .eq('seller_id', sellerProfileId)
-          .eq('status', 'ACTIVE')
+          .in('status', ['ACTIVE', 'DISCONTINUED', 'SOLD_OUT'])
           .gt('average_rating', 0),
         // Total orders in period (for rate calculation)
         supabase
@@ -91,12 +91,12 @@ export function useDashboardOperations(period: DashboardPeriod, enabled = true) 
           .select('id', { count: 'exact', head: true })
           .eq('seller_id', sellerProfileId)
           .eq('status', 'ACTIVE'),
-        // Total stock
+        // Total stock (ACTIVE + DISCONTINUED + SOLD_OUT — matches inventory page)
         supabase
           .from('product_inventory')
-          .select('quantity, product_id, products!inner(seller_id, name, status, price)')
+          .select('quantity, product_id, products!inner(seller_id, name, status, price, sale_price)')
           .eq('products.seller_id', sellerProfileId)
-          .eq('products.status', 'ACTIVE'),
+          .in('products.status', ['ACTIVE', 'DISCONTINUED', 'SOLD_OUT']),
         // Awaiting shipment
         supabase
           .from('orders')
@@ -137,8 +137,9 @@ export function useDashboardOperations(period: DashboardPeriod, enabled = true) 
       const totalStock = inventoryItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
 
       const stockValue = inventoryItems.reduce((sum, item) => {
-        const prod = item.products as unknown as { seller_id: string; name: string; status: string; price: number };
-        return sum + (item.quantity || 0) * (Number(prod?.price) || 0);
+        const prod = item.products as unknown as { seller_id: string; name: string; status: string; price: number; sale_price: number | null };
+        const effectivePrice = (prod?.sale_price && prod.sale_price > 0) ? prod.sale_price : (prod?.price || 0);
+        return sum + (item.quantity || 0) * Number(effectivePrice);
       }, 0);
 
       // Unique piece product IDs to exclude from stock alerts
