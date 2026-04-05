@@ -119,14 +119,22 @@ Transformar a página de Início em um **centro de operações + resumo executiv
 
 ### Dados
 - Pedidos pendentes: já disponível em `stats.pendingOrders` e `orders.filter(o => o.status === 'READY_TO_SHIP')`
-- Estoque baixo: derivar de `products.filter(p => p.stock_quantity > 0 && p.stock_quantity < 5)`
+- Estoque baixo: derivar de `products.filter(p => { const qty = Number(p.stock_quantity ?? p.total_stock ?? 0); return qty > 0 && qty < 5; })` — usar mesma lógica defensiva do hook (`stock_quantity ?? total_stock`)
 
 ---
 
 ## Seção 3: Pedidos Recentes
 
 ### Componente
-Reutilizar o componente `OrderCard` (`src/components/orders/OrderCard.tsx`) sem modificações. Ele já inclui:
+Reutilizar o componente `OrderCard` (`src/components/orders/OrderCard.tsx`) sem modificações. O cast `as SellerOrder` já é feito na página atual (linha 279).
+
+**Limitação conhecida:** o hook `useSellerAnalyticsAdapter` não retorna `has_label_purchased` nem `customer.email` nos `recentOrders`. Isso significa que:
+- "Solicitar Etiqueta" pode aparecer mesmo quando etiqueta já foi comprada (impacto baixo — botão gera erro tratado)
+- Email de NF-e não é enviado após anexar (impacto médio — NF-e é anexada mas email não sai)
+
+Essa limitação já existe na página atual. Resolver requer enriquecer a query de `recentOrdersWithItems` no hook — fica como melhoria futura, fora deste escopo.
+
+O OrderCard já inclui:
 - Header: número do pedido + data relativa
 - Body: lista de produtos + badge de status
 - Footer: valor total + ações condicionais:
@@ -175,7 +183,7 @@ Os campos não usados (`top5Products`, etc.) são simplesmente ignorados.
 
 ### Empty states
 - **Sem pedidos:** Empty state com ícone + "Nenhum pedido ainda" + botão "Cadastrar primeiro produto"
-- **Sem alertas:** Esconder a seção de ações pendentes (Pedidos Recentes ocupa largura total)
+- **Sem alertas:** Esconder a seção de ações pendentes. Pedidos Recentes ocupa largura total — aplicar classe condicional no grid container: `grid-template-columns: 1fr` quando não há alertas, `1fr 1fr` quando há
 - **Vendedor novo (sem vendas):** KPIs mostram zeros, sem tendência
 
 ---
