@@ -783,7 +783,11 @@ export const SellerDashboard: React.FC = () => {
                                 className={s['alert-detail-image']}
                               />
                             )}
-                            {!detail.image && <div className={s['alert-detail-placeholder']} />}
+                            {!detail.image && (
+                              <div className={s['alert-detail-placeholder']}>
+                                <FiPackage size={16} />
+                              </div>
+                            )}
                             <div className={s['alert-detail-text']}>
                               <span className={s['alert-detail-label']}>{detail.label}</span>
                               {detail.meta && <span className={s['alert-detail-meta']}>{detail.meta}</span>}

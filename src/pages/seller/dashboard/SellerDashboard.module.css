@@ -326,8 +326,12 @@
   width: 36px;
   height: 36px;
   border-radius: 6px;
-  background: #e2e8f0;
+  background: #f1f5f9;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
 }
 
 .alert-detail-text {
