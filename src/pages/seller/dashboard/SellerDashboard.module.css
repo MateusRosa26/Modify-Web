@@ -245,15 +245,17 @@
 }
 
 .alert-item:hover {
-  background: #fafbfc;
+  background: rgba(0, 0, 0, 0.03);
 }
 
 .alert-item--orders {
-  border-left: 3px solid #e6a57e;
+  border-left: 4px solid #e6a57e;
+  background: rgba(230, 165, 126, 0.04);
 }
 
 .alert-item--stock {
-  border-left: 3px solid #b45309;
+  border-left: 4px solid #b45309;
+  background: rgba(180, 83, 9, 0.04);
 }
 
 .alert-icon {
@@ -310,15 +312,18 @@
 
 /* Alert variant colors */
 .alert-item--warning {
-  border-left: 3px solid #b45309;
+  border-left: 4px solid #b45309;
+  background: rgba(180, 83, 9, 0.04);
 }
 
 .alert-item--danger {
-  border-left: 3px solid #dc2626;
+  border-left: 4px solid #dc2626;
+  background: rgba(220, 38, 38, 0.04);
 }
 
 .alert-item--info {
-  border-left: 3px solid #7FBFE6;
+  border-left: 4px solid #7FBFE6;
+  background: rgba(127, 191, 230, 0.06);
 }
 
 .alert-icon--warning {
