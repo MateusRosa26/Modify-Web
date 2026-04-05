@@ -262,16 +262,6 @@ export const SellerDashboard: React.FC = () => {
     ).length;
   }, [orders]);
 
-  // Pedidos enviados há mais de 15 dias sem entrega
-  const staleShippedCount = useMemo(() => {
-    if (!orders?.length) return 0;
-    const fifteenDaysAgo = new Date();
-    fifteenDaysAgo.setDate(fifteenDaysAgo.getDate() - 15);
-    return orders.filter((o: any) =>
-      o.status === 'SHIPPED' && new Date(o.created_at) < fifteenDaysAgo
-    ).length;
-  }, [orders]);
-
   // Produtos ativos sem imagem
   const noImageCount = useMemo(() => {
     if (!products?.length) return 0;
@@ -474,18 +464,6 @@ export const SellerDashboard: React.FC = () => {
       });
     }
 
-    if (staleShippedCount > 0) {
-      list.push({
-        key: 'stale-shipped', count: staleShippedCount,
-        icon: <FiClock size={18} />,
-        iconClass: s['alert-icon--warning'],
-        itemClass: s['alert-item--warning'],
-        title: `${staleShippedCount} pedido${staleShippedCount > 1 ? 's' : ''} sem entrega há 15+ dias`,
-        subtitle: 'Verificar status do envio',
-        route: '/vendedor/pedidos?status=SHIPPED',
-      });
-    }
-
     // --- Saúde do catálogo ---
     if (noImageCount > 0) {
       list.push({
@@ -540,7 +518,7 @@ export const SellerDashboard: React.FC = () => {
   }, [stats, disputedOrdersCount, expiredLabelCount, ordersWithoutInvoiceCount,
       outOfStockCount, lowStockCount, draftProductsCount, expiringCouponsCount,
       pendingCampaignsCount, lowRatingReviewsCount, staleConfirmedCount,
-      staleShippedCount, noImageCount, noDescriptionCount, hasShippingAddress,
+      noImageCount, noDescriptionCount, hasShippingAddress,
       storeProfileComplete]);
 
   // Filter out dismissed alerts
