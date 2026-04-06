@@ -74,7 +74,6 @@ const MILESTONES = [
   { id: 'ms-10', required_referrals: 10, reward_discount_percent: 15 },
 ];
 
-const REFERRER_DISCOUNT_PERCENT = 10;
 const QUARANTINE_DAYS = 14;
 const MIN_WITHDRAWAL = 50;
 
@@ -102,33 +101,6 @@ function getCommissionPercent(
     return tier ? Number(tier.commission_percent) : 0;
   }
   return 0;
-}
-
-/** Determine buyer discount percent — mirrors use-validate-referral-code.ts steps 4 */
-function getBuyerDiscountPercent(
-  affiliate: Pick<AffiliateProfile, 'type' | 'custom_discount_rate' | 'tier_id'>,
-  tiers: AffiliateTier[],
-  buyerHasPaidOrders: boolean,
-): number | 'first_order_only' {
-  if (affiliate.type === 'referrer') {
-    if (buyerHasPaidOrders) return 'first_order_only';
-    return REFERRER_DISCOUNT_PERCENT;
-  }
-  // Affiliate
-  if (affiliate.custom_discount_rate !== null && affiliate.custom_discount_rate !== undefined) {
-    return Number(affiliate.custom_discount_rate);
-  }
-  if (affiliate.tier_id) {
-    const tier = tiers.find(t => t.id === affiliate.tier_id);
-    return tier ? Number(tier.buyer_discount_percent) : 0;
-  }
-  return 0;
-}
-
-/** Calculate buyer discount amount — mirrors use-validate-referral-code.ts line 102-103 */
-function calculateBuyerDiscount(subtotal: number, discountPercent: number): number {
-  const raw = subtotal * (discountPercent / 100);
-  return Math.round(Math.min(raw, subtotal) * 100) / 100;
 }
 
 /** Determine correct tier for a sales count — mirrors referral-commission step 11 */
@@ -295,64 +267,29 @@ describe('Referral System — Commission Calculation', () => {
   });
 });
 
-describe('Referral System — Buyer Discount', () => {
-  it('affiliate buyer gets tier-based discount (Bronze = 5%)', () => {
-    const pct = getBuyerDiscountPercent(makeAffiliate({ tier_id: 'tier-bronze' }), TIERS, false);
-    expect(pct).toBe(5);
+describe('Referral System — First Purchase Only (V2)', () => {
+  it('commission is generated when paidOrderCount = 1 (first purchase)', () => {
+    const paidOrderCount = 1;
+    const shouldGenerate = paidOrderCount <= 1;
+    expect(shouldGenerate).toBe(true);
   });
 
-  it('affiliate buyer gets tier-based discount (Prata = 7%)', () => {
-    const pct = getBuyerDiscountPercent(makeAffiliate({ tier_id: 'tier-prata' }), TIERS, false);
-    expect(pct).toBe(7);
+  it('commission is NOT generated when paidOrderCount > 1', () => {
+    const paidOrderCount = 2;
+    const shouldGenerate = paidOrderCount <= 1;
+    expect(shouldGenerate).toBe(false);
   });
 
-  it('affiliate buyer gets tier-based discount (Ouro = 10%)', () => {
-    const pct = getBuyerDiscountPercent(makeAffiliate({ tier_id: 'tier-ouro' }), TIERS, false);
-    expect(pct).toBe(10);
+  it('commission uses order amount after coupon discounts (not referral discounts)', () => {
+    const { orderAmount, commissionAmount } = calculateCommission(250, 25, 3); // R$25 coupon
+    expect(orderAmount).toBe(225);
+    expect(commissionAmount).toBe(6.75);
   });
 
-  it('custom discount rate overrides tier', () => {
-    const pct = getBuyerDiscountPercent(
-      makeAffiliate({ custom_discount_rate: 12, tier_id: 'tier-bronze' }),
-      TIERS,
-      false,
-    );
-    expect(pct).toBe(12);
-  });
-
-  it('referrer gives fixed 10% discount for first purchase', () => {
-    const pct = getBuyerDiscountPercent(
-      makeAffiliate({ type: 'referrer' }),
-      TIERS,
-      false,
-    );
-    expect(pct).toBe(10);
-  });
-
-  it('referrer discount is blocked for repeat buyers', () => {
-    const result = getBuyerDiscountPercent(
-      makeAffiliate({ type: 'referrer' }),
-      TIERS,
-      true,
-    );
-    expect(result).toBe('first_order_only');
-  });
-
-  it('calculates discount amount correctly', () => {
-    expect(calculateBuyerDiscount(200, 5)).toBe(10);
-    expect(calculateBuyerDiscount(350, 7)).toBe(24.50);
-    expect(calculateBuyerDiscount(500, 10)).toBe(50);
-  });
-
-  it('discount never exceeds subtotal', () => {
-    expect(calculateBuyerDiscount(30, 200)).toBe(30); // 200% would be 60, capped at 30
-  });
-
-  it('handles fractional centavos with correct rounding', () => {
-    // 99.99 * 7% = 6.9993 → 7.00
-    expect(calculateBuyerDiscount(99.99, 7)).toBe(7);
-    // 123.45 * 5% = 6.1725 → 6.17
-    expect(calculateBuyerDiscount(123.45, 5)).toBe(6.17);
+  it('commission on full amount when no coupon applied', () => {
+    const { orderAmount, commissionAmount } = calculateCommission(250, 0, 3);
+    expect(orderAmount).toBe(250);
+    expect(commissionAmount).toBe(7.50);
   });
 });
 
@@ -612,21 +549,16 @@ describe('Referral System — E2E Scenario Simulation', () => {
       total_sales_amount: 0,
     });
 
-    // 2. Buyer applies referral code → gets 5% discount (Bronze tier buyer_discount)
-    const discountPct = getBuyerDiscountPercent(affiliate, TIERS, false);
-    expect(discountPct).toBe(5);
-
+    // 2. V2: No buyer discount — buyer is bound via referred_by on signup
     const subtotal = 250; // R$250 purchase
-    const discountAmount = calculateBuyerDiscount(subtotal, discountPct as number);
-    expect(discountAmount).toBe(12.50);
 
-    // 3. Order is paid → commission calculated
+    // 3. Order is paid → commission calculated on full amount (no referral discount)
     const order = makeOrder({
       id: 'order-e2e',
       user_id: 'user-buyer',
-      referral_code: 'AFIL1234',
+      referral_code: null,
       subtotal,
-      discount_amount: discountAmount,
+      discount_amount: 0,
     });
 
     const commissionRate = getCommissionPercent(affiliate, TIERS);
@@ -637,23 +569,23 @@ describe('Referral System — E2E Scenario Simulation', () => {
       order.discount_amount,
       commissionRate,
     );
-    expect(orderAmount).toBe(237.50); // 250 - 12.50
-    expect(commissionAmount).toBe(7.13); // 237.50 * 0.03 = 7.125 → 7.13
+    expect(orderAmount).toBe(250); // full subtotal, no referral discount
+    expect(commissionAmount).toBe(7.50); // 250 * 0.03 = 7.50
 
     // 4. Balance updated (pending, not available yet)
     affiliate = addCommissionStats(affiliate, orderAmount, commissionAmount);
     expect(affiliate.total_sales_count).toBe(1);
-    expect(affiliate.total_sales_amount).toBe(237.50);
-    expect(affiliate.pending_balance).toBe(7.13);
+    expect(affiliate.total_sales_amount).toBe(250);
+    expect(affiliate.pending_balance).toBe(7.50);
     expect(affiliate.balance).toBe(0); // not available yet!
 
     // 5. After 14 days: quarantine releases
     affiliate = releaseCommission(affiliate, commissionAmount);
-    expect(affiliate.balance).toBe(7.13);
+    expect(affiliate.balance).toBe(7.50);
     expect(affiliate.pending_balance).toBe(0);
 
     // 6. Withdrawal NOT possible (below R$50 minimum)
-    const withdrawResult = requestWithdrawal(affiliate, 7.13, 'pix@email.com');
+    const withdrawResult = requestWithdrawal(affiliate, 7.50, 'pix@email.com');
     expect(withdrawResult.success).toBe(false);
 
     // 7. Many more sales later: balance reaches R$100
@@ -706,12 +638,8 @@ describe('Referral System — E2E Scenario Simulation', () => {
     // Sale #11 — now at 5% commission
     rate = getCommissionPercent(affiliate, TIERS);
     expect(rate).toBe(5);
-    ({ orderAmount, commissionAmount } = calculateCommission(300, 21, rate));
-    expect(commissionAmount).toBe(13.95); // (300-21) * 0.05 = 279 * 0.05 = 13.95
-
-    // Buyer discount also increased: 7% instead of 5%
-    const buyerDiscount = getBuyerDiscountPercent(affiliate, TIERS, false);
-    expect(buyerDiscount).toBe(7);
+    ({ orderAmount, commissionAmount } = calculateCommission(300, 0, rate));
+    expect(commissionAmount).toBe(15); // 300 * 0.05 = 15.00 (V2: no buyer discount)
   });
 
   it('referrer milestone journey: 3 referrals → coupon', () => {

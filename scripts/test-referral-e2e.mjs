@@ -5,12 +5,13 @@
  * Flow:
  * 1. Ensure test users exist (afiliado, buyer, seller)
  * 2. Create/verify affiliate profile + referral code
- * 3. Create a test order with referral_code applied
+ * 3. Create a test order (V2: buyer bound via referred_by, not referral_code)
  * 4. Call the referral-commission edge function
  * 5. Verify: commission created, balances updated, tier correct
  * 6. Simulate quarantine release (via cron logic)
  * 7. Verify: balance moved from pending → available
- * 8. Clean up all test data
+ * 8. Test second purchase generates no commission (V2: first-purchase only)
+ * 9. Clean up all test data
  */
 
 import { createClient } from '@supabase/supabase-js';
@@ -31,11 +32,13 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 const TEST_PREFIX = '__TEST_REF__';
 const AFFILIATE_EMAIL = 'afiliado-test@modify.com';
 const BUYER_EMAIL = 'buyer-test@modify.com';
+const BUYER2_EMAIL = 'buyer2-test@modify.com';
 const REFERRAL_CODE = 'TESTREF01';
 const TEST_PASSWORD = 'Test12345!';
 
 let affiliateUserId = null;
 let buyerUserId = null;
+let buyer2UserId = null;
 let affiliateProfileId = null;
 let referralCodeId = null;
 let testOrderId = null;
@@ -142,7 +145,7 @@ async function insertTestOrder(fields) {
       ...fields,
       total_amount: fields.total_amount ?? (fields.subtotal - (fields.discount_amount || 0)),
     })
-    .select('id, subtotal, discount_amount, referral_code, payment_status')
+    .select('id, subtotal, discount_amount, payment_status')
     .single();
   if (error) throw new Error(`Failed to create order: ${error.message}`);
   return data;
@@ -259,27 +262,31 @@ async function setupAffiliate() {
 // ═══════════════════════════════════════════════════════════
 
 async function createTestOrder() {
-  section('STEP 2: Create Test Order with Referral Code');
+  section('STEP 2: Create Test Order (V2: account binding)');
 
   // Clean up any previous test orders
   await supabase.from('orders').delete().eq('order_number', `${TEST_PREFIX}001`);
 
+  // V2: Bind buyer to affiliate via referred_by (instead of referral_code on order)
+  await supabase
+    .from('users')
+    .update({ referred_by: affiliateProfileId })
+    .eq('id', buyerUserId);
+  info('Bound buyer to affiliate via referred_by');
+
   const subtotal = 250.00;
-  const discountAmount = 12.50; // 5% buyer discount (Bronze tier)
 
   const order = await insertTestOrder({
     user_id: buyerUserId,
     order_number: `${TEST_PREFIX}001`,
-    referral_code: REFERRAL_CODE,
     subtotal,
-    discount_amount: discountAmount,
+    discount_amount: 0, // V2: no referral discount
   });
   testOrderId = order.id;
 
-  assert(order.referral_code === REFERRAL_CODE, `Order has referral_code = ${REFERRAL_CODE}`);
   assert(order.payment_status === 'PAID', 'Order payment_status is PAID');
   assertApprox(Number(order.subtotal), 250, 'Order subtotal is R$250');
-  assertApprox(Number(order.discount_amount), 12.50, 'Order discount is R$12.50 (5% of 250)');
+  assertApprox(Number(order.discount_amount), 0, 'Order discount is R$0 (V2: no referral discount)');
   info(`Created test order: ${testOrderId}`);
 }
 
@@ -312,9 +319,8 @@ async function callCommissionEdgeFunction() {
   assert(result.success === true, 'Edge function reports success');
   assert(!result.skipped, 'Commission was NOT skipped');
 
-  // Expected: orderAmount = 250 - 12.50 = 237.50
-  // Commission (Bronze 3%) = 237.50 * 0.03 = 7.125 → 7.13
-  assertApprox(result.commission_amount, 7.13, 'Commission amount is R$7.13 (3% of 237.50)');
+  // V2: orderAmount = 250 (no referral discount), Commission (Bronze 3%) = 250 * 0.03 = 7.50
+  assertApprox(result.commission_amount, 7.50, 'Commission amount is R$7.50 (3% of 250)');
   assert(result.commission_percent === 3, 'Commission rate is 3% (Bronze)');
   assert(result.affiliate_id === affiliateProfileId, 'Commission assigned to correct affiliate');
 }
@@ -337,9 +343,9 @@ async function verifyCommission() {
 
   assert(commission.affiliate_id === affiliateProfileId, 'Commission linked to correct affiliate');
   assert(commission.order_id === testOrderId, 'Commission linked to correct order');
-  assertApprox(Number(commission.order_amount), 237.50, 'Commission order_amount is R$237.50');
+  assertApprox(Number(commission.order_amount), 250, 'Commission order_amount is R$250');
   assert(Number(commission.commission_percent) === 3, 'Commission rate stored is 3%');
-  assertApprox(Number(commission.commission_amount), 7.13, 'Commission amount stored is R$7.13');
+  assertApprox(Number(commission.commission_amount), 7.50, 'Commission amount stored is R$7.50');
   assert(commission.status === 'pending', 'Commission status is pending (quarantine)');
 
   const quarantineDate = new Date(commission.quarantine_until);
@@ -363,9 +369,9 @@ async function verifyBalances() {
     .single();
 
   assertApprox(Number(profile.balance), 0, 'Available balance is still R$0 (in quarantine)');
-  assertApprox(Number(profile.pending_balance), 7.13, 'Pending balance is R$7.13');
+  assertApprox(Number(profile.pending_balance), 7.50, 'Pending balance is R$7.50');
   assert(profile.total_sales_count === 1, 'Total sales count incremented to 1');
-  assertApprox(Number(profile.total_sales_amount), 237.50, 'Total sales amount is R$237.50');
+  assertApprox(Number(profile.total_sales_amount), 250, 'Total sales amount is R$250');
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -400,7 +406,7 @@ async function testIdempotency() {
     .eq('id', affiliateProfileId)
     .single();
 
-  assertApprox(Number(profile.pending_balance), 7.13, 'Pending balance NOT doubled (still R$7.13)');
+  assertApprox(Number(profile.pending_balance), 7.50, 'Pending balance NOT doubled (still R$7.50)');
   assert(profile.total_sales_count === 1, 'Sales count NOT doubled (still 1)');
 }
 
@@ -411,11 +417,15 @@ async function testIdempotency() {
 async function testSelfPurchase() {
   section('STEP 7: Test Self-Purchase Protection');
 
-  // Create an order where buyer = affiliate
+  // V2: Bind affiliate user to themselves via referred_by, then create order
+  await supabase
+    .from('users')
+    .update({ referred_by: affiliateProfileId })
+    .eq('id', affiliateUserId);
+
   const selfOrder = await insertTestOrder({
     user_id: affiliateUserId, // same as affiliate!
     order_number: `${TEST_PREFIX}SELF`,
-    referral_code: REFERRAL_CODE,
     subtotal: 100,
   });
 
@@ -444,6 +454,7 @@ async function testSelfPurchase() {
 
   // Cleanup
   await supabase.from('orders').delete().eq('id', selfOrder.id);
+  await supabase.from('users').update({ referred_by: null }).eq('id', affiliateUserId);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -495,7 +506,7 @@ async function testQuarantineRelease() {
     .eq('id', affiliateProfileId)
     .single();
 
-  assertApprox(Number(profile.balance), 7.13, 'Available balance is now R$7.13');
+  assertApprox(Number(profile.balance), 7.50, 'Available balance is now R$7.50');
   assertApprox(Number(profile.pending_balance), 0, 'Pending balance is now R$0');
 }
 
@@ -506,13 +517,18 @@ async function testQuarantineRelease() {
 async function testRefundCancellation() {
   section('STEP 9: Test Refund Cancellation');
 
-  // Create another order + commission
+  // V2: Use a fresh buyer (buyer2) so this is their first purchase
+  await supabase
+    .from('users')
+    .update({ referred_by: affiliateProfileId })
+    .eq('id', buyer2UserId);
+  info('Bound buyer2 to affiliate via referred_by');
+
   const refundOrder = await insertTestOrder({
-    user_id: buyerUserId,
+    user_id: buyer2UserId,
     order_number: `${TEST_PREFIX}REFUND`,
-    referral_code: REFERRAL_CODE,
     subtotal: 200,
-    discount_amount: 10,
+    discount_amount: 0,
   });
 
   // Call commission edge function for this order
@@ -650,20 +666,26 @@ async function testWithdrawalRPC() {
   }
 
   // Reset balance
-  await supabase.from('affiliate_profiles').update({ balance: 7.13 }).eq('id', affiliateProfileId);
+  await supabase.from('affiliate_profiles').update({ balance: 7.50 }).eq('id', affiliateProfileId);
 }
 
 // ═══════════════════════════════════════════════════════════
 //  STEP 11: Test order without referral code (no commission)
 // ═══════════════════════════════════════════════════════════
 
-async function testNoReferralCode() {
-  section('STEP 11: Order Without Referral Code');
+async function testNoReferredBy() {
+  section('STEP 11: Buyer Without referred_by (V2)');
+
+  // Clear referred_by on buyer to simulate unbound buyer
+  await supabase
+    .from('users')
+    .update({ referred_by: null })
+    .eq('id', buyerUserId);
+  info('Cleared referred_by on buyer');
 
   const plainOrder = await insertTestOrder({
     user_id: buyerUserId,
     order_number: `${TEST_PREFIX}NOREF`,
-    referral_code: null,
     subtotal: 300,
   });
 
@@ -676,16 +698,62 @@ async function testNoReferralCode() {
   const result = await response.json();
 
   assert(result.success === true, 'Returns success');
-  assert(result.skipped === true, 'Skipped (no referral code)');
+  assert(result.skipped === true, 'Skipped (buyer has no referred_by)');
 
   // No commission created
   const { count } = await supabase
     .from('affiliate_commissions')
     .select('id', { count: 'exact', head: true })
     .eq('order_id', plainOrder.id);
-  assert(count === 0, 'No commission for order without referral code');
+  assert(count === 0, 'No commission for buyer without referred_by');
 
   await supabase.from('orders').delete().eq('id', plainOrder.id);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  STEP 12: Test second purchase does NOT generate commission (V2)
+// ═══════════════════════════════════════════════════════════
+
+async function testSecondPurchaseNoCommission() {
+  section('STEP 12: Second Purchase — No Commission (V2 first-purchase only)');
+
+  // Re-bind buyer to affiliate
+  await supabase
+    .from('users')
+    .update({ referred_by: affiliateProfileId })
+    .eq('id', buyerUserId);
+  info('Re-bound buyer to affiliate via referred_by');
+
+  const secondOrder = await insertTestOrder({
+    user_id: buyerUserId,
+    order_number: `${TEST_PREFIX}SECOND`,
+    subtotal: 400,
+    discount_amount: 0,
+  });
+
+  const url = `${SUPABASE_URL}/functions/v1/referral-commission`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SERVICE_ROLE_KEY}` },
+    body: JSON.stringify({ orderId: secondOrder.id, orderNumber: `${TEST_PREFIX}SECOND` }),
+  });
+  const result = await response.json();
+
+  assert(result.success === true, 'Returns success');
+  assert(result.skipped === true, 'Skipped (not first purchase)');
+  assert(
+    result.reason === 'not_first_purchase' || result.reason === 'already_purchased',
+    `Reason: ${result.reason}`
+  );
+
+  // No commission created
+  const { count } = await supabase
+    .from('affiliate_commissions')
+    .select('id', { count: 'exact', head: true })
+    .eq('order_id', secondOrder.id);
+  assert(count === 0, 'No commission for second purchase');
+
+  await supabase.from('orders').delete().eq('id', secondOrder.id);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -726,6 +794,10 @@ async function cleanup() {
     await supabase.from('users').delete().eq('id', buyerUserId);
     await supabase.auth.admin.deleteUser(buyerUserId);
   }
+  if (buyer2UserId) {
+    await supabase.from('users').delete().eq('id', buyer2UserId);
+    await supabase.auth.admin.deleteUser(buyer2UserId);
+  }
 
   info('All test data cleaned up');
 }
@@ -742,8 +814,10 @@ async function main() {
     section('STEP 0: Setup Test Users');
     affiliateUserId = await ensureUser(AFFILIATE_EMAIL, 'Afiliado Teste');
     buyerUserId = await ensureUser(BUYER_EMAIL, 'Buyer Teste');
+    buyer2UserId = await ensureUser(BUYER2_EMAIL, 'Buyer2 Teste');
     await ensureUsersTableRow(affiliateUserId, 'Afiliado Teste', AFFILIATE_EMAIL);
     await ensureUsersTableRow(buyerUserId, 'Buyer Teste', BUYER_EMAIL);
+    await ensureUsersTableRow(buyer2UserId, 'Buyer2 Teste', BUYER2_EMAIL);
 
     await setupAffiliate();
     await createTestOrder();
@@ -755,7 +829,8 @@ async function main() {
     await testQuarantineRelease();
     await testRefundCancellation();
     await testWithdrawalRPC();
-    await testNoReferralCode();
+    await testNoReferredBy();
+    await testSecondPurchaseNoCommission();
 
   } catch (err) {
     fail(`FATAL ERROR: ${err.message}`);
