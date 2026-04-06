@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FiChevronLeft } from 'react-icons/fi';
 import { UserSignupForm } from '@components/auth/UserSignupForm/UserSignupForm';
 import { usePageSEO } from '@hooks/seo';
+import { getSavedReferralCode } from '@hooks/referral/use-referral-tracking';
 import { PageHelmet } from '@components/seo';
 import s from './SignupPage.module.css';
 
@@ -10,6 +11,7 @@ export const UserSignupPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isAffiliate = searchParams.get('affiliate') === 'true';
+  const savedReferralCode = getSavedReferralCode();
 
   // SEO Meta Tags
   const seoData = usePageSEO({
@@ -61,6 +63,7 @@ export const UserSignupPage: React.FC = () => {
               onSuccess={handleSignupSuccess}
               onError={handleError}
               isAffiliate={isAffiliate}
+              referralCode={savedReferralCode || undefined}
             />
           </div>
 

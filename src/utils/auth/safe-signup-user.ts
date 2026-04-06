@@ -24,6 +24,7 @@ export interface UserSignupData {
   state: string;
   cep: string;
   isAffiliate?: boolean;
+  referralCode?: string;
 }
 
 export interface SafeUserSignupResult {
@@ -62,6 +63,7 @@ export async function safeCreateUserClient(
           cep: data.cep,
           appUrl: typeof window !== 'undefined' ? window.location.origin : (import.meta.env?.VITE_APP_URL || 'http://localhost:8000'),
           isAffiliate: data.isAffiliate || false,
+          referralCode: data.referralCode || '',
         },
       }
     );
