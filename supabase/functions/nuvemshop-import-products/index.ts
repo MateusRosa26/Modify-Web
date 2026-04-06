@@ -80,6 +80,15 @@ interface ColorMapping {
   hex: string;
 }
 
+interface QualitySelection {
+  fabricId: string | null;
+  finishingIds: string[];
+  performanceIds: string[];
+  constructionIds: string[];
+  grammageWeight?: number;
+  grammageUnit?: string;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
@@ -152,6 +161,7 @@ Deno.serve(async (req) => {
     const enrichment: Enrichment = body.enrichment;
     const colorMappings: Record<string, ColorMapping> = body.color_mappings || {};
     const sizeMappings: Record<string, string> = body.size_mappings || {};
+    const qualitySelection: QualitySelection | null = body.quality_selection || null;
 
     if (!products.length || !enrichment) {
       await resetImportStatus(supabaseAdmin, integrationData.id, "idle");
@@ -167,7 +177,7 @@ Deno.serve(async (req) => {
       try {
         const result = await importSingleProduct(
           supabaseAdmin, seller.id, integrationData.id,
-          product, enrichment, colorMappings, sizeMappings,
+          product, enrichment, colorMappings, sizeMappings, qualitySelection,
         );
 
         if (result.status === "ACTIVE") {
@@ -226,6 +236,7 @@ async function importSingleProduct(
   enrichment: Enrichment,
   colorMappings: Record<string, ColorMapping>,
   sizeMappings: Record<string, string>,
+  qualitySelection: QualitySelection | null,
 ): Promise<{ productId: string; status: string; reason?: string }> {
 
   let status = "ACTIVE";
@@ -413,5 +424,155 @@ async function importSingleProduct(
     throw new Error(`Erro ao salvar produto: ${rpcError.message}`);
   }
 
+  // Insert quality data (non-blocking)
+  if (qualitySelection?.fabricId) {
+    try {
+      const qualityLevelId = await calculateQualityLevel(admin, qualitySelection);
+
+      const finPts = Math.min(
+        qualitySelection.finishingIds.length > 0
+          ? await sumPoints(admin, "quality_finishing", qualitySelection.finishingIds)
+          : 0,
+        2.0,
+      );
+      const perfPts = Math.min(
+        qualitySelection.performanceIds.length > 0
+          ? await sumPoints(admin, "quality_performance", qualitySelection.performanceIds)
+          : 0,
+        2.0,
+      );
+      const constPts = Math.min(
+        qualitySelection.constructionIds.length > 0
+          ? await sumPoints(admin, "quality_construction", qualitySelection.constructionIds)
+          : 0,
+        3.0,
+      );
+      const grammagePts = qualitySelection.grammageWeight ? 1.0 : 0;
+      const totalPts = finPts + perfPts + constPts + grammagePts;
+
+      const { data: pqData, error: pqError } = await admin
+        .from("product_quality")
+        .insert({
+          product_id: productId,
+          fabric_id: qualitySelection.fabricId,
+          quality_level_id: qualityLevelId,
+          finishing_points: finPts,
+          performance_points: perfPts,
+          construction_points: constPts,
+          grammage_points: grammagePts,
+          total_points: totalPts,
+          grammage_weight: qualitySelection.grammageWeight || null,
+          grammage_unit: qualitySelection.grammageUnit || null,
+        })
+        .select("id")
+        .single();
+
+      if (pqError) throw pqError;
+
+      const pqId = pqData.id;
+
+      // Insert junction table rows in parallel
+      const junctionInserts: Promise<unknown>[] = [];
+
+      if (qualitySelection.finishingIds.length > 0) {
+        junctionInserts.push(
+          admin.from("product_quality_finishing").insert(
+            qualitySelection.finishingIds.map((fid) => ({
+              product_quality_id: pqId,
+              finishing_id: fid,
+            })),
+          ),
+        );
+      }
+
+      if (qualitySelection.performanceIds.length > 0) {
+        junctionInserts.push(
+          admin.from("product_quality_performance").insert(
+            qualitySelection.performanceIds.map((pid) => ({
+              product_quality_id: pqId,
+              performance_id: pid,
+            })),
+          ),
+        );
+      }
+
+      if (qualitySelection.constructionIds.length > 0) {
+        junctionInserts.push(
+          admin.from("product_quality_construction").insert(
+            qualitySelection.constructionIds.map((cid) => ({
+              product_quality_id: pqId,
+              construction_id: cid,
+            })),
+          ),
+        );
+      }
+
+      await Promise.all(junctionInserts);
+      console.log(`Quality data saved for product ${productId}`);
+    } catch (qualityErr) {
+      console.error(`Quality insertion failed for product ${productId}:`, qualityErr);
+    }
+  }
+
   return { productId: productId as string, status, reason: draftReason };
+}
+
+async function sumPoints(
+  admin: ReturnType<typeof createClient>,
+  table: "quality_finishing" | "quality_performance" | "quality_construction",
+  ids: string[],
+): Promise<number> {
+  if (ids.length === 0) return 0;
+  const { data } = await admin.from(table).select("points").in("id", ids);
+  if (!data) return 0;
+  return data.reduce((sum, row) => sum + (parseFloat(String(row.points)) || 0), 0);
+}
+
+async function calculateQualityLevel(
+  admin: ReturnType<typeof createClient>,
+  qs: QualitySelection,
+): Promise<string> {
+  const LEVEL_ORDER = ["basico", "qualidade", "premium", "alta_qualidade", "luxo"];
+
+  const { data: fabric } = await admin
+    .from("fabric_matrix")
+    .select("quality_level_id")
+    .eq("id", qs.fabricId!)
+    .single();
+
+  if (!fabric) throw new Error("Fabric not found");
+
+  const { data: baseLevel } = await admin
+    .from("quality_levels")
+    .select("id, name")
+    .eq("id", fabric.quality_level_id)
+    .single();
+
+  if (!baseLevel) throw new Error("Quality level not found");
+
+  const finPts = Math.min(qs.finishingIds.length > 0 ? await sumPoints(admin, "quality_finishing", qs.finishingIds) : 0, 2.0);
+  const perfPts = Math.min(qs.performanceIds.length > 0 ? await sumPoints(admin, "quality_performance", qs.performanceIds) : 0, 2.0);
+  const constPts = Math.min(qs.constructionIds.length > 0 ? await sumPoints(admin, "quality_construction", qs.constructionIds) : 0, 3.0);
+  const totalPts = finPts + perfPts + constPts;
+
+  const baseIndex = Math.max(LEVEL_ORDER.indexOf(baseLevel.name), 0);
+  let deltaLevels = 0;
+  const qualityContribution = constPts + perfPts;
+
+  if (totalPts >= 6 && constPts >= 3) {
+    deltaLevels = 2;
+  } else if (totalPts >= 4 && qualityContribution >= 2) {
+    deltaLevels = 1;
+  }
+
+  const targetIndex = Math.min(baseIndex + deltaLevels, LEVEL_ORDER.length - 1);
+  const targetName = LEVEL_ORDER[targetIndex];
+
+  const { data: finalLevel } = await admin
+    .from("quality_levels")
+    .select("id")
+    .eq("name", targetName)
+    .single();
+
+  return finalLevel?.id || fabric.quality_level_id;
 }

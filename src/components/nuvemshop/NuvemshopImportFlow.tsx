@@ -11,6 +11,21 @@ import { useProductColors } from '@hooks/product/use-product-colors';
 import { useAuth } from '@contexts/AuthContext';
 import './NuvemshopImportFlow.css';
 
+import { useQualitySystem } from '@hooks/quality/useQualitySystem';
+import type { QualityParameter } from '@/types/product/quality-system.types';
+import { groupFabricsByType, getFabricTypeCategory, FABRIC_TYPE_ORDER } from '@utils/fabric-type-mapping';
+
+// Quality section icons
+import SelecaoTecidoIcon from '@assets/Icons/Qualidade/Novilho.svg?url';
+import AcabamentoIcon from '@assets/Icons/Qualidade/Acabamento.svg?url';
+import PerformanceIcon from '@assets/Icons/Qualidade/Performance.svg?url';
+import ConfeccaoIcon from '@assets/Icons/Qualidade/thread and needle.svg?url';
+import BalancaIcon from '@assets/Icons/Qualidade/Balanca.svg?url';
+import TecidoNaturalVegetalIcon from '@assets/Icons/Qualidade/Tecido Natural vegetal.svg?url';
+import TecidoNaturalAnimalIcon from '@assets/Icons/Qualidade/tecido natural animal.svg?url';
+import CeluloseRegeneradaIcon from '@assets/Icons/Qualidade/Celulose regenerada.svg?url';
+import MaterialSinteticoIcon from '@assets/Icons/Qualidade/Material Sintetico.svg?url';
+
 interface Props {
   onClose: () => void;
 }
@@ -42,7 +57,7 @@ const SIZE_NORMALIZATIONS: Record<string, string> = {
   'extra extra grande': 'XG', 'xxl': 'XG', '2xl': 'XG',
 };
 
-type Step = 'loading' | 'select' | 'enrich' | 'review' | 'importing';
+type Step = 'loading' | 'select' | 'enrich' | 'review' | 'quality' | 'importing';
 
 export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
   const { user } = useAuth();
@@ -64,12 +79,34 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
   const [colorMappings, setColorMappings] = useState<Record<string, ColorMapping>>({});
   const [sizeMappings, setSizeMappings] = useState<Record<string, string>>({});
 
+  // Quality state
+  const [showAllFabrics, setShowAllFabrics] = useState(false);
+  const [showAllSections, setShowAllSections] = useState<Record<string, boolean>>({
+    finishing: false,
+    performance: false,
+    construction: false,
+  });
+
   // Hooks for categories and colors
   const { data: categories } = useProductCategories(gender || null);
   const { data: subcategories } = useProductSubcategories(categoryId || undefined);
   const { colorsData } = useProductColors(user?.id);
 
   const availableColors = useMemo(() => colorsData?.availableColors || [], [colorsData]);
+
+  // Resolve subcategoryName from subcategoryId for the quality system
+  const subcategoryName = useMemo(() => {
+    if (!subcategoryId || !subcategories) return null;
+    const sub = (subcategories as Array<{ id: string; name: string }>).find(s => s.id === subcategoryId);
+    return sub?.name || null;
+  }, [subcategoryId, subcategories]);
+
+  // Quality system hook
+  const qualitySystem = useQualitySystem({
+    categoryId: categoryId || null,
+    subcategoryName,
+    initialSelection: null,
+  });
 
   // Step 1: Load products on mount
   useEffect(() => {
@@ -194,11 +231,20 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
       category_id: categoryId,
       subcategory_id: subcategoryId,
     };
-    await importProducts(selectedProducts, enrichment, colorMappings, sizeMappings);
+    const finalQuality = hasQualitySelection ? qualitySystem.selection : null;
+    await importProducts(selectedProducts, enrichment, colorMappings, sizeMappings, finalQuality);
   };
 
   const canAdvanceFromEnrich = gender && categoryId && subcategoryId;
   const canAdvanceFromReview = unmatchedColors.length === 0 && unmatchedSizes.length === 0;
+
+  // Quality: determine if any selection was made
+  const hasQualitySelection = qualitySystem.selection.fabricId !== null ||
+    qualitySystem.selection.finishingIds.length > 0 ||
+    qualitySystem.selection.performanceIds.length > 0 ||
+    qualitySystem.selection.constructionIds.length > 0;
+
+  const qualityCalculation = qualitySystem.calculateQualityPoints();
 
   // ---- RENDER ----
 
@@ -459,9 +505,276 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
             <button
               className="ns-import-btn ns-import-btn--primary"
               disabled={!canAdvanceFromReview}
+              onClick={() => setStep('quality')}
+            >
+              Continuar
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Quality step helper: render a parameter section (finishing/performance/construction)
+  const renderParamSection = (
+    type: 'finishing' | 'performance' | 'construction',
+    title: string,
+    icon: string,
+  ) => {
+    const qData = qualitySystem.qualitySystemData;
+    if (!qData) return null;
+
+    const shortlistKey = `category${type.charAt(0).toUpperCase() + type.slice(1)}Shortlist` as
+      'categoryFinishingShortlist' | 'categoryPerformanceShortlist' | 'categoryConstructionShortlist';
+    const shortlist: QualityParameter[] = (qData[shortlistKey] as QualityParameter[]) || [];
+    const allOptions: QualityParameter[] = qData[type] || [];
+    const showingAll = showAllSections[type] || false;
+    const options = showingAll ? allOptions : (shortlist.length > 0 ? shortlist : allOptions);
+
+    const selectionKey = `${type}Ids` as 'finishingIds' | 'performanceIds' | 'constructionIds';
+    const selectedIds = qualitySystem.selection[selectionKey];
+
+    const toggleParam = (paramId: string) => {
+      const isSelected = selectedIds.includes(paramId);
+      const newIds = isSelected
+        ? selectedIds.filter(id => id !== paramId)
+        : [...selectedIds, paramId];
+
+      // Validate for performance mutual exclusion
+      if (type === 'performance' && !isSelected) {
+        const validation = qualitySystem.validatePerformanceSelection(newIds);
+        if (!validation.isValid) return; // Block selection
+      }
+
+      qualitySystem.setSelection(prev => ({
+        ...prev,
+        [selectionKey]: newIds,
+      }));
+    };
+
+    return (
+      <div className="ns-quality-section">
+        <div className="ns-quality-section-header">
+          <img src={icon} alt="" className="ns-quality-section-icon" />
+          <h3>{title}</h3>
+        </div>
+        {shortlist.length > 0 && allOptions.length > shortlist.length && (
+          <button
+            className="ns-quality-toggle-btn"
+            onClick={() => setShowAllSections(prev => ({ ...prev, [type]: !showingAll }))}
+          >
+            {showingAll ? 'Mostrar recomendados' : `Mostrar todos (${allOptions.length})`}
+          </button>
+        )}
+        <div className="ns-quality-checkboxes">
+          {options.map(param => (
+            <label key={param.id} className={`ns-quality-checkbox ${selectedIds.includes(param.id) ? 'ns-quality-checkbox--active' : ''}`}>
+              <input
+                type="checkbox"
+                checked={selectedIds.includes(param.id)}
+                onChange={() => toggleParam(param.id)}
+              />
+              <div className="ns-quality-checkbox-content">
+                <span className="ns-quality-checkbox-name">{param.display_name}</span>
+                {param.description && (
+                  <span className="ns-quality-checkbox-desc">{param.description}</span>
+                )}
+                <span className="ns-quality-checkbox-points">+{param.points} pt{param.points !== 1 ? 's' : ''}</span>
+              </div>
+            </label>
+          ))}
+        </div>
+        {type === 'performance' && (() => {
+          const validation = qualitySystem.validatePerformanceSelection(selectedIds);
+          return !validation.isValid ? (
+            <p className="ns-quality-validation-error">{validation.error}</p>
+          ) : null;
+        })()}
+      </div>
+    );
+  };
+
+  // Fabric type icon helper
+  const getFabricTypeIcon = (fabricTypeCategory: string): string => {
+    switch (fabricTypeCategory) {
+      case 'Natural - Vegetal': return TecidoNaturalVegetalIcon;
+      case 'Natural - Animal': return TecidoNaturalAnimalIcon;
+      case 'Celulose Regenerada': return CeluloseRegeneradaIcon;
+      case 'Sintéticos': return MaterialSinteticoIcon;
+      default: return TecidoNaturalVegetalIcon;
+    }
+  };
+
+  if (step === 'quality') {
+    const qData = qualitySystem.qualitySystemData;
+    const grammageRule = qualitySystem.getGrammageRuleBySubcategory(subcategoryName);
+    const selectedFabric = qualitySystem.selection.fabricId
+      ? qualitySystem.getFabricById(qualitySystem.selection.fabricId)
+      : null;
+
+    // Fabric options: shortlist or all
+    const fabricShortlist = qData?.categoryFabricShortlist || [];
+    const allFabrics = qData?.fabrics || [];
+    const fabricOptions = showAllFabrics ? allFabrics : (fabricShortlist.length > 0 ? fabricShortlist : allFabrics);
+    const groupedFabrics = groupFabricsByType(fabricOptions);
+
+    return (
+      <div className="ns-import-overlay">
+        <div className="ns-import-modal ns-import-modal--wide">
+          <div className="ns-import-header">
+            <h2>Qualidade dos Produtos</h2>
+            <button className="ns-import-close" onClick={onClose}>&times;</button>
+          </div>
+          <div className="ns-import-body">
+            <p className="ns-import-subtext">
+              Defina a qualidade para os {selected.size} produto{selected.size !== 1 ? 's' : ''} selecionados. Este passo e opcional.
+            </p>
+
+            {qualitySystem.isLoading ? (
+              <div className="ns-import-center">
+                <div className="ns-import-spinner" />
+                <p>Carregando dados de qualidade...</p>
+              </div>
+            ) : (
+              <>
+                {/* Fabric selection */}
+                <div className="ns-quality-section">
+                  <div className="ns-quality-section-header">
+                    <img src={SelecaoTecidoIcon} alt="" className="ns-quality-section-icon" />
+                    <h3>Selecao do Tecido</h3>
+                  </div>
+                  {fabricShortlist.length > 0 && allFabrics.length > fabricShortlist.length && (
+                    <button
+                      className="ns-quality-toggle-btn"
+                      onClick={() => setShowAllFabrics(!showAllFabrics)}
+                    >
+                      {showAllFabrics ? 'Mostrar recomendados' : `Mostrar todos (${allFabrics.length})`}
+                    </button>
+                  )}
+                  <select
+                    className="ns-import-select ns-quality-fabric-select"
+                    value={qualitySystem.selection.fabricId || ''}
+                    onChange={(e) => {
+                      qualitySystem.setSelection(prev => ({
+                        ...prev,
+                        fabricId: e.target.value || null,
+                      }));
+                    }}
+                  >
+                    <option value="">Selecione um tecido...</option>
+                    {FABRIC_TYPE_ORDER.map(typeCategory => {
+                      const fabrics = groupedFabrics[typeCategory];
+                      if (!fabrics || fabrics.length === 0) return null;
+                      return (
+                        <optgroup key={typeCategory} label={typeCategory}>
+                          {fabrics.map(fabric => (
+                            <option key={fabric.id} value={fabric.id}>
+                              {fabric.display_name} — {fabric.quality_level_name || ''}
+                            </option>
+                          ))}
+                        </optgroup>
+                      );
+                    })}
+                  </select>
+
+                  {selectedFabric && (
+                    <div className="ns-quality-fabric-info">
+                      <img
+                        src={getFabricTypeIcon(getFabricTypeCategory(selectedFabric))}
+                        alt=""
+                        className="ns-quality-fabric-type-icon"
+                      />
+                      <div>
+                        <strong>{selectedFabric.display_name}</strong>
+                        {selectedFabric.description && <p>{selectedFabric.description}</p>}
+                        <span className="ns-quality-fabric-level">
+                          Nivel base: {selectedFabric.quality_level_name}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Finishing */}
+                {renderParamSection('finishing', 'Acabamento', AcabamentoIcon)}
+
+                {/* Performance */}
+                {renderParamSection('performance', 'Performance', PerformanceIcon)}
+
+                {/* Construction */}
+                {renderParamSection('construction', 'Confeccao', ConfeccaoIcon)}
+
+                {/* Grammage */}
+                {grammageRule && (
+                  <div className="ns-quality-section">
+                    <div className="ns-quality-section-header">
+                      <img src={BalancaIcon} alt="" className="ns-quality-section-icon" />
+                      <h3>Gramatura</h3>
+                    </div>
+                    <p className="ns-quality-grammage-hint">
+                      {grammageRule.display_name} — minimo {grammageRule.min_weight} {grammageRule.weight_unit} para +{grammageRule.points} pt
+                    </p>
+                    <div className="ns-quality-grammage-inputs">
+                      <input
+                        type="number"
+                        className="ns-import-input ns-quality-grammage-weight"
+                        placeholder="Peso"
+                        min={0}
+                        value={qualitySystem.selection.grammageWeight ?? ''}
+                        onChange={(e) => {
+                          const val = e.target.value ? parseFloat(e.target.value) : undefined;
+                          qualitySystem.setSelection(prev => ({
+                            ...prev,
+                            grammageWeight: val,
+                          }));
+                        }}
+                      />
+                      <select
+                        className="ns-import-select ns-quality-grammage-unit"
+                        value={qualitySystem.selection.grammageUnit || 'GSM'}
+                        onChange={(e) => {
+                          qualitySystem.setSelection(prev => ({
+                            ...prev,
+                            grammageUnit: e.target.value as 'GSM' | 'OZ',
+                          }));
+                        }}
+                      >
+                        <option value="GSM">GSM</option>
+                        <option value="OZ">OZ</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
+                {/* Quality level result */}
+                {qualityCalculation && (
+                  <div className="ns-quality-result">
+                    <div className="ns-quality-result-level">
+                      <span className="ns-quality-result-label">Nivel de qualidade:</span>
+                      <strong className="ns-quality-result-value">{qualityCalculation.finalLevelName}</strong>
+                    </div>
+                    <div className="ns-quality-result-points">
+                      <span>Pontos totais: {qualityCalculation.totalPoints.toFixed(1)}</span>
+                      {qualityCalculation.baseLevelName !== qualityCalculation.finalLevelName && (
+                        <span className="ns-quality-result-upgrade">
+                          (base: {qualityCalculation.baseLevelName})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          <div className="ns-import-footer">
+            <button className="ns-import-btn ns-import-btn--outline" onClick={() => setStep('review')}>Voltar</button>
+            <button
+              className="ns-import-btn ns-import-btn--primary"
               onClick={handleImport}
             >
-              Importar {selected.size} produto{selected.size !== 1 ? 's' : ''}
+              {hasQualitySelection
+                ? `Importar ${selected.size} produto${selected.size !== 1 ? 's' : ''}`
+                : 'Pular'}
             </button>
           </div>
         </div>
