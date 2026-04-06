@@ -15,8 +15,6 @@ export interface CreateOrderData {
   discountAmount: number;
   couponSubsidyType?: 'seller' | 'platform' | null;
   customerNotes?: string;
-  referralCode?: string | null;
-  referralAffiliateId?: string | null;
 }
 
 export interface CreatedOrder {
@@ -108,12 +106,10 @@ export const useCreateOrder = () => {
           total_amount: totalAmount,
           billing_address_id: data.shippingAddressId,
           coupon_code: data.couponCode || null,
-          referral_code: data.referralCode || null,
+          referral_code: null,
           coupon_discount_amount: data.couponCode ? (data.discountAmount || 0) : 0,
           seller_subsidy: isSellerCoupon ? data.discountAmount : 0,
-          platform_subsidy: data.referralCode
-            ? data.discountAmount
-            : (isSellerCoupon ? 0 : (data.discountAmount || 0)),
+          platform_subsidy: isSellerCoupon ? 0 : (data.discountAmount || 0),
           customer_notes: data.customerNotes || null,
           order_date: now,
           created_at: now,
@@ -260,7 +256,7 @@ export const useCreateOrder = () => {
       }
 
       // 6. Aplicar cupom (se houver)
-      if (data.couponCode && !data.referralCode && data.discountAmount > 0) {
+      if (data.couponCode && data.discountAmount > 0) {
         console.log('🎟️ Aplicando cupom...');
         
         // Buscar coupon_id
@@ -295,15 +291,6 @@ export const useCreateOrder = () => {
           } else {
             console.log('✅ Cupom aplicado com sucesso');
           }
-        }
-      }
-
-      // 7. Clear saved referral from localStorage (commission is handled by payment webhook)
-      if (data.referralCode) {
-        try {
-          localStorage.removeItem('modify_referral');
-        } catch {
-          // localStorage blocked
         }
       }
 

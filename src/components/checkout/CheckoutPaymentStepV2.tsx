@@ -201,8 +201,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         discountAmount: state.discountAmount,
         couponSubsidyType: state.couponSubsidyType,
         customerNotes,
-        referralCode: state.referralCode,
-        referralAffiliateId: state.referralAffiliateId,
       });
       setCreatedOrderId(order.id);
       setCreatedOrderNumber(order.order_number);

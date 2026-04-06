@@ -5,8 +5,6 @@ import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useValidateCoupon } from '@hooks/checkout/useValidateCoupon';
 import { PENDING_COUPON_KEY } from '@components/coupons/CouponCard';
-import { useValidateReferralCode } from '@hooks/referral/use-validate-referral-code';
-import { getSavedReferralCode } from '@hooks/referral/use-referral-tracking';
 import { formatCurrency } from '@utils/formatters';
 import { ROUTES } from '@constants/routes';
 import s from './CheckoutSummaryPanel.module.css';
@@ -17,9 +15,8 @@ interface CheckoutSummaryPanelProps {
 
 export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode }) => {
   const { checkoutItems, checkoutTotalPrice } = useCart();
-  const { state, applyCoupon, removeCoupon, applyReferral, removeReferral } = useCheckoutContext();
+  const { state, applyCoupon, removeCoupon } = useCheckoutContext();
   const { validateCoupon } = useValidateCoupon();
-  const { validateReferralCode } = useValidateReferralCode();
 
   const [isOpen, setIsOpen] = useState(false);
   const [couponExpanded, setCouponExpanded] = useState(false);
@@ -43,31 +40,20 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
     setCouponError(null);
 
     try {
-      // Try as coupon first
       const result = await validateCoupon(trimmed, checkoutItems);
       applyCoupon(trimmed, result.discountAmount, result.subsidyType);
       setCouponInput('');
       setCouponExpanded(false);
-      return;
-    } catch {
-      // Not a valid coupon — try as referral code
-    }
-
-    try {
-      const refResult = await validateReferralCode(trimmed, checkoutTotalPrice);
-      applyReferral(trimmed, refResult.discountAmount, refResult.affiliateId);
-      setCouponInput('');
-      setCouponExpanded(false);
     } catch (err) {
-      setCouponError(err instanceof Error ? err.message : 'Código inválido');
+      setCouponError(err instanceof Error ? err.message : 'Cupom inválido');
     } finally {
       setCouponLoading(false);
     }
-  }, [validateCoupon, validateReferralCode, checkoutItems, checkoutTotalPrice, applyCoupon, applyReferral]);
+  }, [validateCoupon, checkoutItems, applyCoupon]);
 
-  // Auto-apply pending coupon or saved referral code from localStorage
+  // Auto-apply pending coupon from localStorage
   useEffect(() => {
-    if (state.couponCode || state.referralCode || hasAutoApplied.current) return;
+    if (state.couponCode || hasAutoApplied.current) return;
     try {
       const pending = localStorage.getItem(PENDING_COUPON_KEY);
       if (pending) {
@@ -75,18 +61,11 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
         hasAutoApplied.current = true;
         setCouponLoading(true);
         handleApplyCode(pending).finally(() => setCouponLoading(false));
-        return;
-      }
-      const savedRef = getSavedReferralCode();
-      if (savedRef) {
-        hasAutoApplied.current = true;
-        setCouponInput(savedRef);
-        setCouponExpanded(true);
       }
     } catch {
       // localStorage blocked
     }
-  }, [state.couponCode, state.referralCode, handleApplyCode]);
+  }, [state.couponCode, handleApplyCode]);
 
   const itemsList = (
     <ul className={s['items-list']}>
@@ -111,8 +90,6 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
     </ul>
   );
 
-  const appliedCode = state.couponCode || state.referralCode;
-
   const totalsBlock = (
     <div className={s['totals']}>
       <div className={s['totals-row']}>
@@ -134,23 +111,14 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
 
       {state.discountAmount > 0 && (
         <div className={`${s['totals-row']} ${s['discount-row']}`}>
-          <span>Desconto{appliedCode ? ` (${appliedCode})` : ''}</span>
+          <span>Desconto{state.couponCode ? ` (${state.couponCode})` : ''}</span>
           <span>-{formatCurrency(state.discountAmount)}</span>
         </div>
       )}
     </div>
   );
 
-  const isCodeApplied = !!(state.couponCode || state.referralCode);
-  const appliedLabel = state.referralCode ? 'Código de indicação aplicado' : undefined;
-
-  const handleRemoveCode = () => {
-    if (state.referralCode) {
-      removeReferral();
-    } else {
-      removeCoupon();
-    }
-  };
+  const isCodeApplied = !!state.couponCode;
 
   const couponBlock = (
     <div className={s['coupon-area']}>
@@ -158,13 +126,13 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
         <div className={s['coupon-applied']}>
           <div className={s['coupon-applied-info']}>
             <span className={s['coupon-applied-code']}>
-              {appliedLabel ? `${appliedLabel} — ` : ''}{appliedCode}
+              {state.couponCode}
             </span>
             <span className={s['coupon-applied-discount']}>
               -{formatCurrency(state.discountAmount)}
             </span>
           </div>
-          <button className={s['coupon-remove-btn']} onClick={handleRemoveCode}>
+          <button className={s['coupon-remove-btn']} onClick={removeCoupon}>
             Remover
           </button>
         </div>
@@ -175,7 +143,7 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
               className={s['coupon-trigger']}
               onClick={() => setCouponExpanded(true)}
             >
-              Tem cupom ou código de indicação?
+              Tem cupom de desconto?
             </button>
           )}
           {couponExpanded && (
@@ -183,7 +151,7 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
               <input
                 type="text"
                 className={s['coupon-input']}
-                placeholder="Código do cupom ou indicação"
+                placeholder="Código do cupom"
                 value={couponInput}
                 onChange={(e) => {
                   setCouponInput(e.target.value);
