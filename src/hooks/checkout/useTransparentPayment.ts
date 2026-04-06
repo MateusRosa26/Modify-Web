@@ -321,6 +321,7 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
         payment_method_id: method.id,
         installments,
         payer_email: payerEmail,
+        payer_cpf: cardInputs.cpf.replace(/\D/g, ''),
       };
       // Só incluir issuer_id se existir — MP rejeita null explícito (422)
       if (method.issuer?.id) {

@@ -204,8 +204,12 @@ Deno.serve(async (req) => {
       paymentPayload.payment_method_id = payment_method_id;
       paymentPayload.issuer_id = issuer_id;
       paymentPayload.installments = 1; // débito não suporta parcelamento
-      paymentPayload.three_d_secure_mode = "optional";
+      paymentPayload.three_d_secure_mode = "mandatory";
       paymentPayload.binary_mode = false;
+      // MP exige payer.identification para débito no Brasil
+      if (payer_cpf) {
+        paymentPayload.payer.identification = { type: "CPF", number: payer_cpf.replace(/\D/g, "") };
+      }
     } else if (payment_type === "pix") {
       paymentPayload.payment_method_id = "pix";
       paymentPayload.payer.identification = { type: "CPF", number: payer_cpf!.replace(/\D/g, "") };
