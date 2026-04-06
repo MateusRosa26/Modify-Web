@@ -103,7 +103,7 @@ export function useAffiliateProfile() {
 
   // Signup mutation
   const signupMutation = useMutation({
-    mutationFn: async ({ pixKey }: { pixKey: string }) => {
+    mutationFn: async ({ pixKey }: { pixKey?: string } = {}) => {
       if (!user) throw new Error('Usuário não autenticado');
 
       // Get user name for code generation
@@ -130,7 +130,7 @@ export function useAffiliateProfile() {
           type: 'affiliate',
           status: 'pending',
           tier_id: initialTier?.id || null,
-          pix_key: pixKey,
+          pix_key: pixKey || null,
           referral_code: code,
         })
         .select()
