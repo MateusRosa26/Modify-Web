@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FiChevronLeft } from 'react-icons/fi';
 import { UserSignupForm } from '@components/auth/UserSignupForm/UserSignupForm';
 import { usePageSEO } from '@hooks/seo';
@@ -8,6 +8,8 @@ import s from './SignupPage.module.css';
 
 export const UserSignupPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isAffiliate = searchParams.get('affiliate') === 'true';
 
   // SEO Meta Tags
   const seoData = usePageSEO({
@@ -18,6 +20,9 @@ export const UserSignupPage: React.FC = () => {
   });
 
   const handleSignupSuccess = () => {
+    if (isAffiliate) {
+      localStorage.setItem('affiliate_signup', 'true');
+    }
     navigate('/user/verify-email', { replace: true });
   };
 
@@ -45,10 +50,17 @@ export const UserSignupPage: React.FC = () => {
             <p className={s['signup-subtitle']}>Marketplace de Moda Único</p>
           </div>
 
+          {isAffiliate && (
+            <div style={{ margin: '0 1.5rem 1rem', padding: '0.75rem 1rem', background: '#fef3c7', borderRadius: 8, fontSize: '0.875rem', color: '#92400e' }}>
+              Apos criar sua conta, seu pedido de afiliado sera enviado para analise automaticamente.
+            </div>
+          )}
+
           <div className={s['signup-body']}>
             <UserSignupForm
               onSuccess={handleSignupSuccess}
               onError={handleError}
+              isAffiliate={isAffiliate}
             />
           </div>
 

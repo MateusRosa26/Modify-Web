@@ -17,6 +17,7 @@ const USER_VERIFY_EMAIL_KEY = 'user_verify_email';
 interface UserSignupFormProps {
   onSuccess?: () => void;
   onError?: (error: string) => void;
+  isAffiliate?: boolean;
 }
 
 interface FormData {
@@ -43,7 +44,7 @@ interface FormData {
   acceptedPrivacy: boolean;
 }
 
-export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onError }) => {
+export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onError, isAffiliate }) => {
   const [formData, setFormData] = useState<FormData>({
     email: '',
     password: '',
@@ -339,6 +340,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         city: formData.city,
         state: formData.state,
         cep: cleanCEP,
+        isAffiliate: isAffiliate || false,
       };
 
       const result = await safeCreateUserClient(signupData);
