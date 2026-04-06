@@ -247,7 +247,6 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                 <tr>
                   <th className={thClass}>Nome</th>
                   <th className={thClass}>Comissão %</th>
-                  <th className={thClass}>Desconto Comprador %</th>
                   <th className={thClass}>Vendas Mínimas</th>
                   <th className={thClass}>Ordem</th>
                   <th className={`${thClass} text-right`}>Ações</th>
@@ -256,7 +255,7 @@ export const AdminAffiliateTiersPage: React.FC = () => {
               <tbody className="divide-y divide-gray-100">
                 {tiersLoading && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-sm text-gray-400">
+                    <td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-400">
                       Carregando...
                     </td>
                   </tr>
@@ -264,7 +263,7 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
                 {!tiersLoading && tiers.length === 0 && !creatingTier && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-6 text-center text-sm text-gray-400">
+                    <td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-400">
                       Nenhum tier cadastrado.
                     </td>
                   </tr>
@@ -292,18 +291,6 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                             value={tierDraft.commission_percent}
                             onChange={(e) =>
                               setTierDraft((d) => ({ ...d, commission_percent: Number(e.target.value) }))
-                            }
-                          />
-                        </td>
-                        <td className={tdClass}>
-                          <input
-                            type="number"
-                            min={0}
-                            step={0.1}
-                            className={inputClass}
-                            value={tierDraft.buyer_discount_percent}
-                            onChange={(e) =>
-                              setTierDraft((d) => ({ ...d, buyer_discount_percent: Number(e.target.value) }))
                             }
                           />
                         </td>
@@ -355,7 +342,6 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                     <tr key={tier.id} className="hover:bg-gray-50">
                       <td className={tdClass}>{tier.name}</td>
                       <td className={tdClass}>{tier.commission_percent}%</td>
-                      <td className={tdClass}>{tier.buyer_discount_percent}%</td>
                       <td className={tdClass}>{tier.min_sales_count}</td>
                       <td className={tdClass}>{tier.sort_order}</td>
                       <td className={`${tdClass} text-right`}>
@@ -392,18 +378,6 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                         value={tierDraft.commission_percent}
                         onChange={(e) =>
                           setTierDraft((d) => ({ ...d, commission_percent: Number(e.target.value) }))
-                        }
-                      />
-                    </td>
-                    <td className={tdClass}>
-                      <input
-                        type="number"
-                        min={0}
-                        step={0.1}
-                        className={inputClass}
-                        value={tierDraft.buyer_discount_percent}
-                        onChange={(e) =>
-                          setTierDraft((d) => ({ ...d, buyer_discount_percent: Number(e.target.value) }))
                         }
                       />
                     </td>

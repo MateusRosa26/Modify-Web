@@ -194,7 +194,10 @@ export const AffiliateDashboardPage: React.FC = () => {
             </button>
           </div>
         </div>
-        <p className="mt-3 text-xs text-gray-400">
+        <p className="mt-3 text-xs text-gray-500">
+          Compartilhe seu link. Quando alguem se cadastrar e fizer a primeira compra, voce ganha comissao!
+        </p>
+        <p className="mt-1 text-xs text-gray-400">
           Codigo: <span className="font-mono font-medium text-gray-600">{referralCode}</span>
         </p>
       </div>
