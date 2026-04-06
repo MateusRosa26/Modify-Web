@@ -15,9 +15,9 @@ const TIMELINE_STEPS = [
   { key: 'PAYMENT_CONFIRMED', label: 'Pagamento Confirmado', icon: FiCreditCard },
   { key: 'IN_PRODUCTION', label: 'Em Preparação', icon: FiPackage },
   { key: 'READY_TO_SHIP', label: 'Pronto para Envio', icon: FiPackage },
-  { key: 'SHIPPED', label: 'Enviado', icon: FiTruck },
+  { key: 'SHIPPED', label: 'A Caminho', icon: FiTruck },
   { key: 'DELIVERED', label: 'Entregue', icon: FiHome },
-  { key: 'COMPLETED', label: 'Concluído', icon: FiStar },
+  { key: 'COMPLETED', label: 'Finalizado', icon: FiStar },
 ] as const;
 
 const SPECIAL_STATUSES: Record<string, string> = {
@@ -149,11 +149,11 @@ export const UserOrderDetail: React.FC = () => {
     const statusMap: Record<string, string> = {
       'PENDING_PAYMENT': 'Aguardando Pagamento',
       'PAYMENT_CONFIRMED': 'Pagamento Confirmado',
-      'IN_PRODUCTION': 'Em Produção',
+      'IN_PRODUCTION': 'Em Preparação',
       'READY_TO_SHIP': 'Pronto para Envio',
-      'SHIPPED': 'Enviado',
+      'SHIPPED': 'A Caminho',
       'DELIVERED': 'Entregue',
-      'COMPLETED': 'Concluído',
+      'COMPLETED': 'Finalizado',
       'CANCELLED': 'Cancelado',
       'REFUNDED': 'Reembolsado',
       'DISPUTED': 'Em Disputa',
@@ -166,7 +166,7 @@ export const UserOrderDetail: React.FC = () => {
     const statusClassMap: Record<string, string> = {
       'PENDING_PAYMENT': 'status-processing',
       'PAYMENT_CONFIRMED': 'status-confirmed',
-      'IN_PRODUCTION': 'status-processing',
+      'IN_PRODUCTION': 'status-production',
       'READY_TO_SHIP': 'status-ready',
       'SHIPPED': 'status-shipped',
       'DELIVERED': 'status-delivered',
