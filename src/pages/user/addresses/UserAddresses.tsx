@@ -38,17 +38,6 @@ export const UserAddresses: React.FC = () => {
     }
   };
 
-  const formatAddress = (address: any) => {
-    const parts = [
-      address.street_address,
-      address.address_line_2,
-      address.city,
-      `${address.state} - ${address.postal_code}`,
-      address.country,
-    ].filter(Boolean);
-    return parts.join(', ');
-  };
-
   if (isLoading) {
     return (
       <div className={s['user-addresses']}>
@@ -70,10 +59,80 @@ export const UserAddresses: React.FC = () => {
   return (
     <div className={s['user-addresses']}>
       <h1>Meus Endereços</h1>
-      {addresses.length > 0 && (
-        <div className={s['page-actions']}>
+
+      {addresses.length > 0 ? (
+        <div className={s['addresses-card']}>
+          <div className="section-header">
+            <div className={s['section-header-left']}>
+              <FiMapPin size={28} className={s['section-icon']} />
+              <h2 className="section-title">Endereços Salvos</h2>
+            </div>
+            <button
+              className={s['btn-add-address']}
+              onClick={() => navigate('/minha-conta/enderecos/novo')}
+            >
+              <FiPlus size={18} />
+              Adicionar
+            </button>
+          </div>
+
+          <div className={s['addresses-list']}>
+            {sortedAddresses.map((address) => (
+              <div key={address.id} className={s['address-item']}>
+                <div className={s['address-content']}>
+                  <div className={s['address-label-row']}>
+                    <h3 className={s['address-label']}>{address.label || 'Endereço'}</h3>
+                    {address.is_default ? (
+                      <span className={s['default-badge']}>Padrão</span>
+                    ) : (
+                      <button
+                        className={s['btn-set-default']}
+                        onClick={() => handleSetDefault(address.id)}
+                      >
+                        Tornar Padrão
+                      </button>
+                    )}
+                  </div>
+                  <div className={s['address-details']}>
+                    <p className={s['address-line']}>{address.street_address}</p>
+                    {address.address_line_2 && (
+                      <p className={s['address-line']}>{address.address_line_2}</p>
+                    )}
+                    <p className={s['address-line']}>
+                      {address.city}, {address.state} — {address.postal_code}
+                    </p>
+                    {address.recipient_name && (
+                      <p className={s['address-recipient']}>Destinatário: {address.recipient_name}</p>
+                    )}
+                  </div>
+                </div>
+                <div className={s['address-actions']}>
+                  <button
+                    className={s['btn-icon']}
+                    onClick={() => navigate(`/minha-conta/enderecos/editar/${address.id}`)}
+                    title="Editar"
+                  >
+                    <FiEdit2 size={16} />
+                  </button>
+                  <button
+                    className={`${s['btn-icon']} ${s['btn-icon-danger']}`}
+                    onClick={() => handleRequestDelete(address.id)}
+                    title="Excluir"
+                  >
+                    <FiTrash2 size={16} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className={s['empty-card']}>
+          <FiMapPin size={48} className={s['empty-icon']} />
+          <h2 className={s['empty-title']}>Nenhum endereço cadastrado</h2>
+          <p className={s['empty-text']}>Adicione um endereço para facilitar suas compras</p>
           <button
-            className={s['btn-add-address']}
+            className={s['btn-add-first']}
             onClick={() => navigate('/minha-conta/enderecos/novo')}
           >
             <FiPlus size={18} />
@@ -82,88 +141,6 @@ export const UserAddresses: React.FC = () => {
         </div>
       )}
 
-      {/* Addresses List */}
-      {addresses.length > 0 ? (
-        <div className={s['addresses-list']}>
-          {sortedAddresses.map((address) => (
-            <div
-              key={address.id}
-              className={s['address-card']}
-            >
-              <div className={s['address-header']}>
-                <div className={s['address-label-section']}>
-                  <FiMapPin size={20} className={s['address-icon']} />
-                  <div>
-                    <h3 className={s['address-label']}>{address.label || 'Endereço'}</h3>
-                  </div>
-                </div>
-                <div className={s['address-header-right']}>
-                  {address.is_default ? (
-                    <span className={s['default-badge']}>Endereço Padrão</span>
-                  ) : (
-                    <button
-                      className={s['btn-set-default-badge']}
-                      onClick={() => handleSetDefault(address.id)}
-                      title="Tornar Padrão"
-                    >
-                      Tornar Padrão
-                    </button>
-                  )}
-                  <div className={s['address-actions']}>
-                    <button
-                      className={s['btn-icon']}
-                      onClick={() => navigate(`/minha-conta/enderecos/editar/${address.id}`)}
-                      title="Editar"
-                    >
-                      <FiEdit2 size={18} />
-                    </button>
-                    <button
-                      className={`${s['btn-icon']} ${s['btn-icon-danger']}`}
-                      onClick={() => handleRequestDelete(address.id)}
-                      title="Excluir"
-                    >
-                      <FiTrash2 size={18} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div className={s['address-details']}>
-                <p className={s['address-text']}>{formatAddress(address)}</p>
-                {address.recipient_name && (
-                  <p className={s['address-recipient']}>Destinatário: {address.recipient_name}</p>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="empty-state">
-          <FiMapPin size={48} className={s['empty-icon']} />
-          <h2>Nenhum endereço cadastrado</h2>
-          <p>Adicione um endereço para facilitar suas compras</p>
-          <button
-            className="btn-primary"
-            onClick={() => navigate('/minha-conta/enderecos/novo')}
-          >
-            <FiPlus size={20} />
-            Adicionar Endereço
-          </button>
-        </div>
-      )}
-
-      {/* Floating Action Button */}
-      {addresses.length > 0 && (
-        <button
-          className={s.fab}
-          onClick={() => navigate('/minha-conta/enderecos/novo')}
-          title="Adicionar novo endereço"
-        >
-          <FiPlus size={24} />
-        </button>
-      )}
-
-      {/* Modal de confirmação de exclusão de endereço */}
       <AlertModal
         isOpen={addressToDeleteId !== null}
         type="warning"
@@ -178,4 +155,3 @@ export const UserAddresses: React.FC = () => {
     </div>
   );
 };
-
