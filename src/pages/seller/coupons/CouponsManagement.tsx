@@ -2,6 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX, FiShoppingCart } from 'react-icons/fi';
 import { useSellerCoupons, type SellerCoupon, type CreateCouponData } from '@hooks/seller/use-seller-coupons';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
+import { useSellerCampaigns } from '@hooks/seller/use-seller-campaigns';
+import { CampaignCard } from '@components/seller/CampaignCard';
+import { CampaignModal } from '@components/seller/CampaignModal';
+import type { CampaignPreset } from '../../../types/campaign';
 import s from './CouponsManagement.module.css';
 
 type FilterKey = 'all' | 'active' | 'inactive' | 'public' | 'private';
@@ -67,6 +71,11 @@ export const CouponsManagement: React.FC = () => {
       setSelectedCouponId(sellerProfile.abandoned_cart_coupon_id);
     }
   }, [sellerProfile]);
+
+  const [activeTab, setActiveTab] = useState<'cupons' | 'campanhas'>('cupons');
+  const [campaignModalOpen, setCampaignModalOpen] = useState(false);
+  const [campaignPreset, setCampaignPreset] = useState<CampaignPreset | null>(null);
+  const { campaigns, isLoading: campaignsLoading, deleteCampaign, isDeleting } = useSellerCampaigns();
 
   const [filter, setFilter] = useState<FilterKey>('all');
   const [modalOpen, setModalOpen] = useState(false);
@@ -281,66 +290,99 @@ export const CouponsManagement: React.FC = () => {
         )}
       </div>
 
-      <div className={s['coupons-filters']}>
-        {FILTERS.map(f => (
-          <button
-            key={f.key}
-            className={`${s['filter-btn']} ${filter === f.key ? s['active'] : ''}`}
-            onClick={() => setFilter(f.key)}
-          >
-            {f.label}
-          </button>
-        ))}
+      <div className={s.tabs}>
+        <button
+          className={`${s.tab} ${activeTab === 'cupons' ? s.activeTab : ''}`}
+          onClick={() => setActiveTab('cupons')}
+          type="button"
+        >
+          Cupons
+        </button>
+        <button
+          className={`${s.tab} ${activeTab === 'campanhas' ? s.activeTab : ''}`}
+          onClick={() => setActiveTab('campanhas')}
+          type="button"
+        >
+          Campanhas
+        </button>
       </div>
 
-      {filtered.length === 0 ? (
-        <div className={s['coupons-empty']}>
-          <FiTag size={40} color="#e6a57e" />
-          <h3>Nenhum cupom encontrado</h3>
-          <p>Crie seu primeiro cupom para oferecer descontos aos seus clientes.</p>
-        </div>
-      ) : (
-        <div className={s['coupons-grid']}>
-          {filtered.map(coupon => (
-            <div key={coupon.id} className={`${s['coupon-card']} ${!coupon.is_active ? s['inactive'] : ''}`}>
-              <div className={s['coupon-card-top']}>
-                <div className={s['coupon-code']}>{coupon.code}</div>
-                <div className={s['coupon-badges']}>
-                  <span className={`${s['badge']} ${coupon.is_active ? s['badge-active'] : s['badge-inactive']}`}>
-                    {coupon.is_active ? 'Ativo' : 'Inativo'}
-                  </span>
-                  <span className={`${s['badge']} ${coupon.is_public ? s['badge-public'] : s['badge-private']}`}>
-                    {coupon.is_public ? 'Público' : 'Privado'}
-                  </span>
-                </div>
-              </div>
-              <div className={s['coupon-discount']}>{formatDiscount(coupon)}</div>
-              <div className={s['coupon-meta']}>
-                <span>{coupon.current_uses} usos{coupon.max_uses ? ` / máx. ${coupon.max_uses}` : ''}</span>
-                {coupon.min_purchase_amount && (
-                  <span>Mín. R$ {Number(coupon.min_purchase_amount).toFixed(2).replace('.', ',')}</span>
-                )}
-                {coupon.valid_until && (
-                  <span>Válido até {new Date(coupon.valid_until).toLocaleDateString('pt-BR')}</span>
-                )}
-              </div>
-              <div className={s['coupon-actions']}>
-                <button className={s['btn-action']} onClick={() => openEdit(coupon)}>
-                  <FiEdit2 size={13} /> Editar
-                </button>
-                <button className={`${s['btn-action']} ${s['toggle-active']}`} onClick={() => toggleActive(coupon)}>
-                  {coupon.is_active ? 'Desativar' : 'Ativar'}
-                </button>
-                <button className={`${s['btn-action']} ${s['danger']}`} onClick={() => handleDelete(coupon)}>
-                  <FiTrash2 size={13} />
-                </button>
-              </div>
+      {activeTab === 'cupons' && (
+        <>
+          <div className={s['coupons-filters']}>
+            {FILTERS.map(f => (
+              <button
+                key={f.key}
+                className={`${s['filter-btn']} ${filter === f.key ? s['active'] : ''}`}
+                onClick={() => setFilter(f.key)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className={s['coupons-empty']}>
+              <FiTag size={40} color="#e6a57e" />
+              <h3>Nenhum cupom encontrado</h3>
+              <p>Crie seu primeiro cupom para oferecer descontos aos seus clientes.</p>
             </div>
-          ))}
+          ) : (
+            <div className={s['coupons-grid']}>
+              {filtered.map(coupon => (
+                <div key={coupon.id} className={`${s['coupon-card']} ${!coupon.is_active ? s['inactive'] : ''}`}>
+                  <div className={s['coupon-card-top']}>
+                    <div className={s['coupon-code']}>{coupon.code}</div>
+                    <div className={s['coupon-badges']}>
+                      <span className={`${s['badge']} ${coupon.is_active ? s['badge-active'] : s['badge-inactive']}`}>
+                        {coupon.is_active ? 'Ativo' : 'Inativo'}
+                      </span>
+                      <span className={`${s['badge']} ${coupon.is_public ? s['badge-public'] : s['badge-private']}`}>
+                        {coupon.is_public ? 'Público' : 'Privado'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className={s['coupon-discount']}>{formatDiscount(coupon)}</div>
+                  <div className={s['coupon-meta']}>
+                    <span>{coupon.current_uses} usos{coupon.max_uses ? ` / máx. ${coupon.max_uses}` : ''}</span>
+                    {coupon.min_purchase_amount && (
+                      <span>Mín. R$ {Number(coupon.min_purchase_amount).toFixed(2).replace('.', ',')}</span>
+                    )}
+                    {coupon.valid_until && (
+                      <span>Válido até {new Date(coupon.valid_until).toLocaleDateString('pt-BR')}</span>
+                    )}
+                  </div>
+                  <div className={s['coupon-actions']}>
+                    <button className={s['btn-action']} onClick={() => openEdit(coupon)}>
+                      <FiEdit2 size={13} /> Editar
+                    </button>
+                    <button className={`${s['btn-action']} ${s['toggle-active']}`} onClick={() => toggleActive(coupon)}>
+                      {coupon.is_active ? 'Desativar' : 'Ativar'}
+                    </button>
+                    <button className={`${s['btn-action']} ${s['danger']}`} onClick={() => handleDelete(coupon)}>
+                      <FiTrash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {activeTab === 'campanhas' && (
+        <div className={s.campaignList}>
+          {campaignsLoading ? (
+            <p>Carregando...</p>
+          ) : campaigns.length === 0 ? (
+            <p className={s.emptyState}>Nenhuma campanha criada. Crie uma a partir dos insights ou segmentos de clientes no dashboard.</p>
+          ) : (
+            campaigns.map((c) => <CampaignCard key={c.id} campaign={c} onDelete={deleteCampaign} isDeleting={isDeleting} />)
+          )}
         </div>
       )}
 
-      {modalOpen && (
+      {activeTab === 'cupons' && modalOpen && (
         <div className={s['coupon-modal-overlay']} onClick={e => { if (e.target === e.currentTarget) setModalOpen(false); }}>
           <div className={s['coupon-modal']}>
             <div className={s['coupon-modal-header']}>
@@ -513,6 +555,12 @@ export const CouponsManagement: React.FC = () => {
           </div>
         </div>
       )}
+
+      <CampaignModal
+        open={campaignModalOpen}
+        preset={campaignPreset}
+        onClose={() => { setCampaignModalOpen(false); setCampaignPreset(null); }}
+      />
     </div>
   );
 };

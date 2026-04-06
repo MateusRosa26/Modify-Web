@@ -1,7 +1,7 @@
 // Tipos e interfaces para o sistema de Insights
 
 export type InsightType = 'critical' | 'alert' | 'positive';
-export type InsightCategory = 'funnel' | 'catalog' | 'temporal' | 'compound';
+export type InsightCategory = 'funnel' | 'catalog' | 'temporal' | 'compound' | 'segmentation' | 'product' | 'coupon' | 'rating';
 export type Period = '7d' | '30d' | '60d' | '90d';
 
 export interface Insight {
@@ -11,6 +11,7 @@ export interface Insight {
   description: string;            // Texto da recomendação
   trigger: string;               // Gatilho que disparou o insight (para exibição)
   category: InsightCategory;
+  action_url?: string;             // URL para ação direta (ex: página de edição do produto)
   calculated_rate?: number;      // Taxa calculada (opcional, para debug)
   benchmark?: number;            // Benchmark usado (opcional, para debug - NÃO exibir)
   period_comparison?: {          // Comparação temporal (se aplicável)
@@ -69,4 +70,5 @@ export interface CatalogData {
     views: number;
     stock: number;
   }>;
+  newestProductDate: string | null;
 }

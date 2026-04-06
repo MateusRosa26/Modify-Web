@@ -71,7 +71,7 @@ ${rawUrl}
 Se precisar de qualquer ajuda, estamos à disposição.`;
 
   return {
-    subject: `Pedido #${numero_pedido} — atualização`,
+    subject: `Pedido #${numero_pedido} — ${tipo_evento}`,
     html,
     text,
   };

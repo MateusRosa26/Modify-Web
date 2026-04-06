@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@utils/formatters';
 import { buildProductUrl, buildStoreUrl, genderToSlug, slugify } from '@utils/url';
 import { useWishlist } from '@contexts/WishlistContext';
+import { useProductImpression } from '@hooks/analytics/use-product-impression';
 import { FiHeart, FiImage } from 'react-icons/fi';
 import { getColorHexByName, getColorDisplayName } from '@lib/colors';
 import s from './ProductCard.module.css';
@@ -100,6 +101,9 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
   // ID do vendedor para link da loja (seller.id ou seller_id)
   const sellerId = product.seller?.id ?? product.seller_id;
 
+  // Impression tracking — dispara quando o card fica visível na viewport
+  const impressionRef = useProductImpression(product.id, sellerId);
+
   // Cores para exibir: preferir color_swatches (já com hex); senão color_data + getColorHexByName
   const colorSwatches: Array<{ name: string; hexCode: string }> = (() => {
     if (product.color_swatches?.length) return product.color_swatches;
@@ -110,6 +114,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
 
   return (
     <a
+      ref={impressionRef as React.Ref<HTMLAnchorElement>}
       href={productUrl}
       className={s['product-card-marketplace']}
       onClick={handleLinkClick}

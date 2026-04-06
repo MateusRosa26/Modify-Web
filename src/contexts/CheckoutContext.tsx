@@ -12,13 +12,22 @@ export interface CheckoutState {
   couponCode: string | null;
   couponSubsidyType: 'seller' | 'platform' | null;
   discountAmount: number;
+  couponSource: 'coupon' | 'campaign' | null;
+  couponDiscountType: 'percentage' | 'fixed' | 'free_shipping' | null;
+  campaignId: string | null;
+  couponCodeId: string | null;
 }
 
 interface CheckoutContextType {
   state: CheckoutState;
   setAddress: (addressId: string) => void;
   setShipping: (shippingId: string, cost: number, name?: string, estimatedDays?: number) => void;
-  applyCoupon: (code: string, discount: number, subsidyType: 'seller' | 'platform') => void;
+  applyCoupon: (code: string, discount: number, subsidyType: 'seller' | 'platform', extra?: {
+    source?: 'coupon' | 'campaign';
+    discountType?: 'percentage' | 'fixed' | 'free_shipping';
+    campaignId?: string;
+    couponCodeId?: string;
+  }) => void;
   removeCoupon: () => void;
   isStep1Valid: () => boolean;
 }
@@ -35,6 +44,10 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     couponCode: null,
     couponSubsidyType: null,
     discountAmount: 0,
+    couponSource: null,
+    couponDiscountType: null,
+    campaignId: null,
+    couponCodeId: null,
   });
 
   // Hook de analytics unificado
@@ -54,26 +67,14 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         .eq('id', firstItem.productId)
         .maybeSingle();
 
-      if (error || !product || !product.seller_id) {
-        console.warn('⚠️ Produto não encontrado para buscar seller_id:', firstItem.productId);
+      if (error || !product?.seller_id) {
+        console.warn('Produto não encontrado para buscar seller_id:', firstItem.productId);
         return null;
       }
 
-      // Buscar user_id do seller_profile
-      const { data: sellerProfile, error: sellerError } = await supabase
-        .from('seller_profiles')
-        .select('user_id')
-        .eq('id', product.seller_id)
-        .maybeSingle();
-
-      if (sellerError || !sellerProfile) {
-        console.warn('⚠️ Seller profile não encontrado:', product.seller_id);
-        return null;
-      }
-
-      return sellerProfile.user_id;
+      return product.seller_id; // já é seller_profiles.id
     } catch (error) {
-      console.warn('⚠️ Erro ao buscar seller_id do carrinho:', error);
+      console.warn('Erro ao buscar seller_id do carrinho:', error);
       return null;
     }
   }, [checkoutItems]);
@@ -112,6 +113,8 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       selectedShippingName: name ?? null,
       shippingCost: cost,
       shippingEstimatedDays: estimatedDays ?? null,
+      // Se tem cupom free_shipping ativo, atualizar desconto para novo valor do frete
+      discountAmount: prev.couponDiscountType === 'free_shipping' ? cost : prev.discountAmount,
     }));
 
     // Trackear checkout_step (shipping)
@@ -134,13 +137,26 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [trackEvent, totalPrice, totalItems, getSellerIdFromCart]);
 
-  const applyCoupon = useCallback(async (code: string, discount: number, subsidyType: 'seller' | 'platform') => {
-    setState(prev => ({
-      ...prev,
-      couponCode: code,
-      couponSubsidyType: subsidyType,
-      discountAmount: discount,
-    }));
+  const applyCoupon = useCallback(async (code: string, discount: number, subsidyType: 'seller' | 'platform', extra?: {
+    source?: 'coupon' | 'campaign';
+    discountType?: 'percentage' | 'fixed' | 'free_shipping';
+    campaignId?: string;
+    couponCodeId?: string;
+  }) => {
+    setState(prev => {
+      // Para free_shipping, o desconto é igual ao custo do frete (subsidia via preço do produto)
+      const effectiveDiscount = extra?.discountType === 'free_shipping' ? prev.shippingCost : discount;
+      return {
+        ...prev,
+        couponCode: code,
+        couponSubsidyType: subsidyType,
+        discountAmount: effectiveDiscount,
+        couponSource: extra?.source ?? null,
+        couponDiscountType: extra?.discountType ?? null,
+        campaignId: extra?.campaignId ?? null,
+        couponCodeId: extra?.couponCodeId ?? null,
+      };
+    });
 
     // Trackear coupon_applied
     try {
@@ -169,6 +185,10 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       couponCode: null,
       couponSubsidyType: null,
       discountAmount: 0,
+      couponSource: null,
+      couponDiscountType: null,
+      campaignId: null,
+      couponCodeId: null,
     }));
 
     // Trackear coupon_removed

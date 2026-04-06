@@ -202,6 +202,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         .filter((id: any): id is string => id !== undefined && id !== null);
       
       const viewsThisMonth: Record<string, number> = {};
+      const salesThisMonth: Record<string, number> = {};
       const cartAdditionsCount: Record<string, number> = {};
       
       if (productIds.length > 0) {
@@ -213,22 +214,22 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           const startDateStr = startDate.toISOString().split('T')[0];
           const endDateStr = endDate.toISOString().split('T')[0];
 
-          // ===== BUSCAR VIEWS DE analytics_product_metrics (FONTE PRINCIPAL) =====
+          // ===== BUSCAR VIEWS + SALES DE analytics_product_metrics (FONTE PRINCIPAL) =====
           const { data: productMetrics, error: metricsError } = await supabase
             .from('analytics_product_metrics')
-            .select('product_id, views, date')
-            .eq('seller_id', user.id) // seller_id em analytics_product_metrics é user.id
+            .select('product_id, views, sales, date')
+            .eq('seller_id', user.id)
             .in('product_id', productIds)
             .gte('date', startDateStr)
             .lte('date', endDateStr);
 
           if (metricsError) {
-            console.warn('⚠️ Erro ao buscar views do período (analytics_product_metrics):', metricsError);
+            console.warn('⚠️ Erro ao buscar métricas do período (analytics_product_metrics):', metricsError);
           } else if (productMetrics) {
-            // Agregar views por produto (soma de todos os dias do período)
             productMetrics.forEach((metric: any) => {
               if (metric.product_id) {
                 viewsThisMonth[metric.product_id] = (viewsThisMonth[metric.product_id] || 0) + (metric.views || 0);
+                salesThisMonth[metric.product_id] = (salesThisMonth[metric.product_id] || 0) + (metric.sales || 0);
               }
             });
 
@@ -283,44 +284,46 @@ export function useSellerProducts(filters: ProductFilters = {}) {
             }
           }
 
-          // ===== BUSCAR ADIÇÕES AO CARRINHO (analytics_events) =====
-          // IMPORTANTE: Buscar TODOS os eventos de cart_add dos produtos do vendedor
-          // O seller_id em analytics_events é o user.id do VENDEDOR do produto (não do cliente que adicionou)
-          const { data: analyticsData, error: analyticsError } = await supabase
-            .from('analytics_events')
-            .select('product_id, seller_id')
-            .eq('event_type', 'cart_add')
-            .in('product_id', productIds);
+          // ===== BUSCAR ADIÇÕES AO CARRINHO (analytics_product_metrics — mesmo período de 30 dias) =====
+          const { data: cartMetrics, error: cartMetricsError } = await supabase
+            .from('analytics_product_metrics')
+            .select('product_id, cart_adds, date')
+            .eq('seller_id', user.id)
+            .in('product_id', productIds)
+            .gte('date', startDateStr)
+            .lte('date', endDateStr);
 
-          if (analyticsError) {
-            console.warn('⚠️ Erro ao buscar adições ao carrinho (analytics_events):', analyticsError);
-          } else if (analyticsData) {
-            // Filtrar apenas eventos onde o seller_id corresponde ao user.id do vendedor
-            const filteredEvents = analyticsData.filter((event: any) => {
-              return event.seller_id === user.id;
-            });
-
-            // Contar eventos de cart_add por produto (histórico completo)
-            filteredEvents.forEach((event: any) => {
-              if (event.product_id) {
-                cartAdditionsCount[event.product_id] = (cartAdditionsCount[event.product_id] || 0) + 1;
+          if (cartMetricsError) {
+            console.warn('⚠️ Erro ao buscar cart_adds do período (analytics_product_metrics):', cartMetricsError);
+          } else if (cartMetrics) {
+            cartMetrics.forEach((metric: any) => {
+              if (metric.product_id) {
+                cartAdditionsCount[metric.product_id] = (cartAdditionsCount[metric.product_id] || 0) + (metric.cart_adds || 0);
               }
             });
-            
-            // Debug em desenvolvimento
-            if (__DEV__) {
-              console.log('🛒 Adições ao carrinho encontradas (analytics_events):', {
-                totalEvents: analyticsData.length,
-                filteredEvents: filteredEvents.length,
-                productsWithAdditions: Object.keys(cartAdditionsCount).length,
-                counts: cartAdditionsCount,
-                sellerId: user.id
-              });
-            }
-          } else {
-            if (__DEV__) {
-              console.warn('⚠️ Nenhum evento de cart_add encontrado em analytics_events.');
-            }
+          }
+
+          // Complementar com eventos brutos recentes (mesma lógica das views)
+          const { data: cartEvents, error: cartEventsError } = await supabase
+            .from('analytics_events')
+            .select('product_id')
+            .eq('seller_id', user.id)
+            .eq('event_type', 'cart_add')
+            .in('product_id', productIds)
+            .gte('created_at', startDate.toISOString())
+            .lte('created_at', endDate.toISOString());
+
+          if (!cartEventsError && cartEvents) {
+            const rawCartCount: Record<string, number> = {};
+            cartEvents.forEach((event: any) => {
+              if (event.product_id) {
+                rawCartCount[event.product_id] = (rawCartCount[event.product_id] || 0) + 1;
+              }
+            });
+            Object.keys(rawCartCount).forEach(productId => {
+              const aggregated = cartAdditionsCount[productId] || 0;
+              cartAdditionsCount[productId] = Math.max(aggregated, rawCartCount[productId]);
+            });
           }
         } catch (error) {
           console.error('❌ Erro ao processar métricas do período:', error);
@@ -426,7 +429,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           originalPrice,
           currentPrice,
           stockStatus,
-          salesThisMonth: product.sales_count || 0,
+          salesThisMonth: salesThisMonth[product.id] || 0,
           viewsThisMonth: viewsThisMonth[product.id] || 0, // Usar views do período (analytics_product_metrics)
           cartAdditionsThisMonth: cartAdditionsCount[product.id] || 0,
           totalFavorites: product.total_favorites_count || 0,
@@ -466,7 +469,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
 
       const { data: products } = await supabase
         .from('products')
-        .select('price, sale_price, status, sales_count, views_count, total_favorites_count')
+        .select('id, price, sale_price, status, total_favorites_count')
         .eq('seller_id', sellerId);
 
       if (!products) return {
@@ -483,39 +486,45 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       const totalProducts = products.length;
       const activeProducts = products.filter(p => p.status === 'ACTIVE').length;
       const productsWithDiscount = products.filter(p => p.sale_price && p.sale_price < p.price).length;
-      const totalSales = products.reduce((sum, p) => sum + (p.sales_count || 0), 0);
-      const totalViews = products.reduce((sum, p) => sum + (p.views_count || 0), 0);
       const totalFavorites = products.reduce((sum, p) => sum + (p.total_favorites_count || 0), 0);
-      const averagePrice = products.length > 0 
-        ? products.reduce((sum, p) => sum + p.price, 0) / products.length 
+      const averagePrice = products.length > 0
+        ? products.reduce((sum, p) => sum + p.price, 0) / products.length
         : 0;
 
-      // Buscar total de adições ao carrinho
+      // Buscar métricas do período (últimos 30 dias) de analytics_product_metrics
       const productIds = products
         .map((p: any) => p?.id)
         .filter((id: any): id is string => id !== undefined && id !== null);
+
+      let totalSales = 0;
+      let totalViews = 0;
       let totalCartAdditions = 0;
-      
+
       if (productIds.length > 0) {
         try {
-          const { data: analyticsData, error: analyticsError } = await supabase
-            .from('analytics_events')
-            .select('product_id, seller_id')
-            .eq('event_type', 'cart_add')
-            .in('product_id', productIds);
+          const endDate = new Date();
+          const startDate = new Date();
+          startDate.setDate(startDate.getDate() - 30);
+          const startDateStr = startDate.toISOString().split('T')[0];
+          const endDateStr = endDate.toISOString().split('T')[0];
 
-          if (analyticsError) {
-            console.warn('⚠️ Erro ao buscar adições ao carrinho (analytics_events):', analyticsError);
-          } else if (analyticsData) {
-            // Filtrar apenas eventos onde o seller_id corresponde ao user.id do vendedor
-            const filteredEvents = analyticsData.filter((event: any) => {
-              return event.seller_id === user.id;
-            });
+          const { data: metrics, error: metricsError } = await supabase
+            .from('analytics_product_metrics')
+            .select('product_id, views, sales, cart_adds')
+            .eq('seller_id', user.id)
+            .in('product_id', productIds)
+            .gte('date', startDateStr)
+            .lte('date', endDateStr);
 
-            totalCartAdditions = filteredEvents.length;
+          if (metricsError) {
+            console.warn('⚠️ Erro ao buscar métricas do período:', metricsError);
+          } else if (metrics) {
+            totalViews = metrics.reduce((sum, m) => sum + (m.views || 0), 0);
+            totalSales = metrics.reduce((sum, m) => sum + (m.sales || 0), 0);
+            totalCartAdditions = metrics.reduce((sum, m) => sum + (m.cart_adds || 0), 0);
           }
         } catch (error) {
-          console.error('❌ Erro ao processar adições ao carrinho:', error);
+          console.error('❌ Erro ao processar métricas do período:', error);
         }
       }
 

@@ -34,7 +34,7 @@ export const useSellerCoupons = () => {
 
   // Fetch seller_profile for current user
   const { data: sellerProfile } = useQuery({
-    queryKey: ['seller-profile-id', user?.id],
+    queryKey: ['seller-profile-coupons', user?.id],
     enabled: !!user,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -45,6 +45,7 @@ export const useSellerCoupons = () => {
       if (error) throw error;
       return data;
     },
+    staleTime: Infinity,
   });
 
   const sellerId = sellerProfile?.id ?? null;

@@ -118,7 +118,15 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
       if (!sellerId) return [];
       const { data: ordersData, error } = await supabase
         .from('orders')
-        .select('id, order_number, total_amount, status, created_at, user_id')
+        .select(`
+          id, order_number, total_amount, status, created_at, user_id,
+          order_items(
+            product:products(
+              name,
+              product_images(image, is_primary)
+            )
+          )
+        `)
         .eq('seller_id', sellerId)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -134,10 +142,20 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
           nameByUserId[u.id] = [u.first_name, u.last_name].filter(Boolean).join(' ').trim() || 'Cliente';
         });
       }
-      return list.map((o: any) => ({
-        ...o,
-        customer_name: (o.user_id && nameByUserId[o.user_id]) || 'Cliente',
-      }));
+      return list.map((o: any) => {
+        // Extrair thumbnail do primeiro produto do pedido
+        const firstItem = (o.order_items || [])[0];
+        const product = firstItem?.product;
+        const imgs = product?.product_images || [];
+        const primaryImg = imgs.find((i: any) => i.is_primary) || imgs[0];
+        return {
+          ...o,
+          customer_name: (o.user_id && nameByUserId[o.user_id]) || 'Cliente',
+          first_product_name: product?.name?.replace(/<[^>]*>/g, '').trim() || undefined,
+          first_product_image: primaryImg?.image || undefined,
+          order_items: undefined, // não expor o join completo
+        };
+      });
     },
     enabled: !!sellerId
   });
@@ -538,6 +556,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
     periodComparison, // Comparativo período anterior → atual (equivalente à página de insights)
     recentOrders, // Dados reais - últimos 5 pedidos (otimizado)
     products: products || [], // Dados reais dos produtos
+    orders: orders || [], // Todos os pedidos do vendedor
     top5Products, // Top 5 com insights (views, vendas, receita no período)
     
     // Estados de carregamento

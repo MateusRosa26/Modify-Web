@@ -5,6 +5,7 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { supabase } from '@lib/supabase';
+import { getAnalyticsEnrichment } from '@utils/collect/init';
 
 const STORAGE_KEY_CONSENT = 'analytics_consent';
 const STORAGE_KEY_SESSION = 'analytics_session_id';
@@ -16,23 +17,6 @@ const storage = {
 };
 
 const generateSessionId = () => crypto.randomUUID();
-
-const getIPAddress = async (): Promise<string | null> => {
-  try {
-    const res = await fetch('https://api.ipify.org?format=json');
-    const data = await res.json();
-    return data.ip ?? null;
-  } catch {
-    return null;
-  }
-};
-
-const generateAnonymousFingerprint = () =>
-  'anonymous_' + crypto.randomUUID().replace(/-/g, '').substring(0, 13);
-
-const getCurrentFingerprint = () => ({
-  fingerprint: 'web_' + crypto.randomUUID().replace(/-/g, '').substring(0, 13),
-});
 
 export interface AnalyticsConsentState {
   consent: boolean | null;
@@ -109,20 +93,17 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
     async (eventData: any) => {
       if (consent === null) {
         try {
+          const enrichment = getAnalyticsEnrichment();
           const anonymousEventData = {
             seller_id: eventData.seller_id,
             event_type: eventData.event_type,
             product_id: eventData.product_id,
             event_data: {
-              platform: eventData.event_data?.platform ?? null,
-              app_version: eventData.event_data?.app_version ?? null,
+              ...enrichment,
             },
             session_id: null,
-            user_agent: null,
-            ip_address: null,
             consent_given: false,
             consent_timestamp: null,
-            device_fingerprint: generateAnonymousFingerprint(),
           };
           const result = await supabase.from('analytics_events').insert(anonymousEventData);
           if (result.error && result.error.code !== 'PGRST301' && !String(result.error.message).includes('401')) {
@@ -144,17 +125,16 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
         }
 
         if (consent === true) {
-          const ipAddress = await getIPAddress();
-          const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : 'React Native App';
-          const deviceFingerprint = getCurrentFingerprint();
+          const enrichment = getAnalyticsEnrichment();
           const result = await supabase.from('analytics_events').insert({
             ...eventData,
+            event_data: {
+              ...eventData.event_data,
+              ...enrichment,
+            },
             session_id: sessionId,
-            user_agent: userAgent,
-            ip_address: ipAddress,
             consent_given: true,
             consent_timestamp: new Date().toISOString(),
-            device_fingerprint: deviceFingerprint.fingerprint,
           });
           if (result.error && result.error.code !== 'PGRST301' && !String(result.error.message).includes('401')) {
             if (import.meta.env.DEV) console.warn('⚠️ Erro ao inserir evento de analytics:', result.error);
@@ -162,20 +142,17 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
           return result;
         }
 
+        const rejectEnrichment = getAnalyticsEnrichment();
         const anonymousEventData = {
           seller_id: eventData.seller_id,
           event_type: eventData.event_type,
           product_id: eventData.product_id,
           event_data: {
-            platform: eventData.event_data?.platform ?? null,
-            app_version: eventData.event_data?.app_version ?? null,
+            ...rejectEnrichment,
           },
           session_id: null,
-          user_agent: null,
-          ip_address: null,
           consent_given: false,
           consent_timestamp: null,
-          device_fingerprint: generateAnonymousFingerprint(),
         };
         const result = await supabase.from('analytics_events').insert(anonymousEventData);
         if (result.error && result.error.code !== 'PGRST301' && !String(result.error.message).includes('401')) {

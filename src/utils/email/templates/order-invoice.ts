@@ -62,7 +62,7 @@ ${invoiceUrl}
 Em caso de dúvidas, entre em contato com o vendedor ou com nosso suporte.`;
 
   return {
-    subject: `NF-e do pedido #${orderNumber}`,
+    subject: `Sua nota fiscal está pronta — Pedido #${orderNumber}`,
     html,
     text,
   };

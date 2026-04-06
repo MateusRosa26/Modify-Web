@@ -14,6 +14,9 @@ export interface CreateOrderData {
   couponCode?: string | null;
   discountAmount: number;
   couponSubsidyType?: 'seller' | 'platform' | null;
+  couponSource?: 'coupon' | 'campaign' | null;
+  campaignId?: string | null;
+  couponCodeId?: string | null;
   customerNotes?: string;
 }
 
@@ -257,38 +260,79 @@ export const useCreateOrder = () => {
       // 6. Aplicar cupom (se houver)
       if (data.couponCode && data.discountAmount > 0) {
         console.log('🎟️ Aplicando cupom...');
-        
-        // Buscar coupon_id
-        const { data: coupon, error: couponFetchError } = await supabase
-          .from('coupons')
-          .select('id')
-          .eq('code', data.couponCode)
-          .eq('is_active', true)
-          .maybeSingle();
 
-        if (couponFetchError) {
-          console.warn('⚠️ Erro ao buscar cupom:', couponFetchError);
-          // Não falhar o pedido por causa do cupom, apenas logar
-        } else if (coupon) {
-          const { error: couponUsageError } = await supabase
-            .from('coupon_usage')
+        if (data.couponSource === 'campaign' && data.couponCodeId && data.campaignId) {
+          // Campaign code path
+          const { data: updatedCode, error: codeUpdateError } = await supabase
+            .from('coupon_codes')
+            .update({
+              status: 'used',
+              used_at: new Date().toISOString(),
+              order_id: order.id,
+              discount_amount: data.discountAmount,
+            })
+            .eq('id', data.couponCodeId)
+            .eq('status', 'sent')
+            .select('id')
+            .maybeSingle();
+
+          if (codeUpdateError) {
+            console.warn('⚠️ Erro ao marcar coupon_code como usado:', codeUpdateError);
+          } else if (!updatedCode) {
+            console.warn('⚠️ Código de campanha já utilizado por outra transação');
+          }
+
+          const { error: campaignUsageError } = await supabase
+            .from('campaign_usage')
             .insert({
-              coupon_id: coupon.id,
+              coupon_code_id: data.couponCodeId,
+              campaign_id: data.campaignId,
               order_id: order.id,
               user_id: user.id,
-              // original_amount e final_amount referem-se apenas ao subtotal de produtos
               original_amount: data.subtotal,
               discount_amount: data.discountAmount,
               final_amount: data.subtotal - data.discountAmount,
-              status: 'pending',
               used_at: new Date().toISOString(),
             });
 
-          if (couponUsageError) {
-            console.warn('⚠️ Erro ao registrar uso do cupom:', couponUsageError);
-            // Não falhar o pedido por causa do cupom, apenas logar
+          if (campaignUsageError) {
+            console.warn('⚠️ Erro ao registrar uso da campanha:', campaignUsageError);
           } else {
-            console.log('✅ Cupom aplicado com sucesso');
+            console.log('✅ Cupom de campanha aplicado com sucesso');
+          }
+        } else {
+          // Manual coupon path
+          const { data: coupon, error: couponFetchError } = await supabase
+            .from('coupons')
+            .select('id')
+            .eq('code', data.couponCode)
+            .eq('is_active', true)
+            .maybeSingle();
+
+          if (couponFetchError) {
+            console.warn('⚠️ Erro ao buscar cupom:', couponFetchError);
+            // Não falhar o pedido por causa do cupom, apenas logar
+          } else if (coupon) {
+            const { error: couponUsageError } = await supabase
+              .from('coupon_usage')
+              .insert({
+                coupon_id: coupon.id,
+                order_id: order.id,
+                user_id: user.id,
+                // original_amount e final_amount referem-se apenas ao subtotal de produtos
+                original_amount: data.subtotal,
+                discount_amount: data.discountAmount,
+                final_amount: data.subtotal - data.discountAmount,
+                status: 'pending',
+                used_at: new Date().toISOString(),
+              });
+
+            if (couponUsageError) {
+              console.warn('⚠️ Erro ao registrar uso do cupom:', couponUsageError);
+              // Não falhar o pedido por causa do cupom, apenas logar
+            } else {
+              console.log('✅ Cupom aplicado com sucesso');
+            }
           }
         }
       }

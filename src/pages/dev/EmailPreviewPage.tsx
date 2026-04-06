@@ -34,6 +34,10 @@ const TEMPLATE_KEYS = [
   'buyer_pix_pending',
   'buyer_pix_expired',
   'buyer_abandoned_cart',
+  'buyer_segment_coupon_reengajamento',
+  'buyer_segment_coupon_boas_vindas',
+  'buyer_segment_coupon_fidelidade',
+  'buyer_segment_coupon_geral',
 ] as const;
 
 const MOCK_DATA: Record<string, Record<string, unknown>> = {
@@ -221,6 +225,42 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     ],
     recovery_url: 'https://www.modifybr.com.br/?recover=token-exemplo-123',
   },
+  buyer_segment_coupon_reengajamento: {
+    nome_cliente: 'Juliana',
+    nome_marca: 'Atelier Rosa',
+    codigo_cupom: 'VOLTA-K8P2',
+    desconto_texto: '15% de desconto',
+    condicoes_texto: 'Válido até 15/05/2026. Uso único e pessoal',
+    mensagem_tipo: 'reengajamento',
+    loja_url: 'https://www.modifybr.com.br/loja/atelier-rosa',
+  },
+  buyer_segment_coupon_boas_vindas: {
+    nome_cliente: 'Carolina',
+    nome_marca: 'Florescer Store',
+    codigo_cupom: 'BEM-V4N9',
+    desconto_texto: 'R$ 20,00 de desconto',
+    condicoes_texto: 'Válido até 30/04/2026. Compra mínima: R$ 100,00. Uso único e pessoal',
+    mensagem_tipo: 'boas_vindas',
+    loja_url: 'https://www.modifybr.com.br/loja/florescer-store',
+  },
+  buyer_segment_coupon_fidelidade: {
+    nome_cliente: 'Fernanda',
+    nome_marca: 'Maré Alta',
+    codigo_cupom: 'VIP-R7M3',
+    desconto_texto: 'Frete grátis',
+    condicoes_texto: 'Válido até 10/05/2026. Uso único e pessoal',
+    mensagem_tipo: 'fidelidade',
+    loja_url: 'https://www.modifybr.com.br/loja/mare-alta',
+  },
+  buyer_segment_coupon_geral: {
+    nome_cliente: 'Amanda',
+    nome_marca: 'Costura Fina',
+    codigo_cupom: 'PROMO-A5B8',
+    desconto_texto: '10% de desconto',
+    condicoes_texto: 'Válido até 20/05/2026. Compra mínima: R$ 80,00. Uso único e pessoal',
+    mensagem_tipo: 'geral',
+    loja_url: 'https://www.modifybr.com.br/loja/costura-fina',
+  },
 };
 
 const TEMPLATE_LABELS: Record<string, string> = {
@@ -251,6 +291,10 @@ const TEMPLATE_LABELS: Record<string, string> = {
   buyer_pix_pending: '[Pagamento] PIX Pendente',
   buyer_pix_expired: '[Pagamento] PIX Expirado',
   buyer_abandoned_cart: '[Carrinho] Carrinho Abandonado',
+  buyer_segment_coupon_reengajamento: '[Campanha] Cupom Reengajamento',
+  buyer_segment_coupon_boas_vindas: '[Campanha] Cupom Boas-vindas',
+  buyer_segment_coupon_fidelidade: '[Campanha] Cupom Fidelidade',
+  buyer_segment_coupon_geral: '[Campanha] Cupom Geral',
 };
 
 export function EmailPreviewPage() {
@@ -258,7 +302,11 @@ export function EmailPreviewPage() {
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
 
   const preview = useMemo(() => {
-    const fn = templates[selected as keyof typeof templates];
+    // Campaign coupon variants map to the same template
+    const templateKey = selected.startsWith('buyer_segment_coupon_')
+      ? 'buyer_segment_coupon'
+      : selected;
+    const fn = templates[templateKey as keyof typeof templates];
     const data = MOCK_DATA[selected] ?? {};
     if (!fn) return null;
     try {

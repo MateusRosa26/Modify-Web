@@ -17,7 +17,6 @@ import { useWishlist } from '@contexts/WishlistContext';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
-import { convertSellerIdForAnalytics } from '@utils/analytics/seller-id-converter';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
@@ -339,27 +338,16 @@ export const ProductDetailsPage: React.FC = () => {
             return;
           }
 
-          // Converter seller_profile.id para user_id
-          const userId = await convertSellerIdForAnalytics(product.seller_id);
+          // Detectar se veio da loja do vendedor ou de outro lugar do marketplace
+          const referrer = document.referrer;
+          const isFromStore = referrer ? /\/loja\//.test(referrer) : false;
 
-          if (!userId) {
-            return;
-          }
-
-          if (__DEV__) {
-            console.log('📊 [ProductDetailsPage] Tentando trackear product_view:', {
-              product_id: product.id,
-              seller_profile_id: product.seller_id,
-              user_id: userId,
-              product_name: product.name
-            });
-          }
-
-          await trackProductView(product.id, userId, {
+          trackProductView(product.id, product.seller_id, {
             product_name: product.name,
             product_price: product.sale_price || product.price,
             category_id: product.category_id,
-            subcategory_id: product.subcategory_id
+            subcategory_id: product.subcategory_id,
+            source: isFromStore ? 'store' : 'marketplace',
           });
 
           const price = product.sale_price ?? product.price ?? 0;

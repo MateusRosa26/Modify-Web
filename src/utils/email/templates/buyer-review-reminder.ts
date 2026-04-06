@@ -37,7 +37,7 @@ ${infoGrid}
 ${buildCtaButton('Avaliar minha compra', url)}
 `;
 
-  const subject = `${nome_cliente}, avalie sua compra`;
+  const subject = `${nome_cliente}, conte como foi sua compra na ${nome_marca}`;
 
   const html = wrapEmailLayout({
     title: subject,

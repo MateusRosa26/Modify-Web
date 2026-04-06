@@ -64,18 +64,10 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
                 .maybeSingle();
 
               if (!error && product?.seller_id) {
-                const { data: sellerProfile, error: sellerError } = await supabase
-                  .from('seller_profiles')
-                  .select('user_id')
-                  .eq('id', product.seller_id)
-                  .maybeSingle();
-
-                if (!sellerError && sellerProfile) {
-                  sellerId = sellerProfile.user_id;
-                }
+                sellerId = product.seller_id; // já é seller_profiles.id
               }
             } catch (error) {
-              console.warn('⚠️ Erro ao buscar seller_id para order_review:', error);
+              console.warn('Erro ao buscar seller_id para order_review:', error);
             }
           }
 
@@ -116,7 +108,12 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
   const handleCouponApply = async (code: string): Promise<void> => {
     // Valida o cupom no banco e calcula desconto apenas sobre o subtotal de produtos
     const result = await validateCoupon(code, cartItems);
-    applyCoupon(code, result.discountAmount, result.subsidyType);
+    applyCoupon(code, result.discountAmount, result.subsidyType, {
+      source: result.source,
+      discountType: result.discountType,
+      campaignId: result.campaignId,
+      couponCodeId: result.couponCodeId,
+    });
   };
 
   const canContinue = isStep1Valid();

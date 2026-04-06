@@ -46,7 +46,7 @@ export function verificationTemplate(data: VerificationEmailData): EmailTemplate
   });
 
   return {
-    subject: 'Confirme seu cadastro — Modify',
+    subject: 'Confirme seu email para começar — Modify',
     html,
     text: `Verifique seu email — Modify
 

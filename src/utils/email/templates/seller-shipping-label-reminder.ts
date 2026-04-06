@@ -46,7 +46,7 @@ Lembre-se: a meta é que o pedido seja postado em até 48 horas após a compra. 
 Gerar etiqueta: ${rawUrl}`;
 
   return {
-    subject: `Pedido #${numero_pedido}: gere a etiqueta`,
+    subject: `Gere a etiqueta agora — Pedido #${numero_pedido}`,
     html,
     text,
   };

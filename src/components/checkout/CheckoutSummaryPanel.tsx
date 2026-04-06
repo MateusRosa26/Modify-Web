@@ -41,7 +41,12 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
 
     try {
       const result = await validateCoupon(trimmed, checkoutItems);
-      applyCoupon(trimmed, result.discountAmount, result.subsidyType);
+      applyCoupon(trimmed, result.discountAmount, result.subsidyType, {
+        source: result.source,
+        discountType: result.discountType,
+        campaignId: result.campaignId,
+        couponCodeId: result.couponCodeId,
+      });
       setCouponInput('');
       setCouponExpanded(false);
     } catch (err) {
@@ -111,7 +116,7 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
 
       {state.discountAmount > 0 && (
         <div className={`${s['totals-row']} ${s['discount-row']}`}>
-          <span>Desconto{state.couponCode ? ` (${state.couponCode})` : ''}</span>
+          <span>{state.couponDiscountType === 'free_shipping' ? 'Frete Grátis' : 'Desconto'}{state.couponCode ? ` (${state.couponCode})` : ''}</span>
           <span>-{formatCurrency(state.discountAmount)}</span>
         </div>
       )}

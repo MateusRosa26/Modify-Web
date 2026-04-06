@@ -46,33 +46,11 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           return null;
         }
 
-        // Buscar user_id do seller_profile
-        const { data: sellerProfile, error: sellerError } = await supabase
-          .from('seller_profiles')
-          .select('user_id')
-          .eq('id', product.seller_id)
-          .maybeSingle();
-
-        if (sellerError || !sellerProfile) {
-          console.warn('⚠️ Seller profile não encontrado para analytics:', product.seller_id);
-          return null;
-        }
-
-        return sellerProfile.user_id;
+        // product.seller_id já é seller_profiles.id (FK direta)
+        return product.seller_id;
       } else {
-        // Para stores, o itemId já é o seller_profile.id
-        const { data: sellerProfile, error } = await supabase
-          .from('seller_profiles')
-          .select('user_id')
-          .eq('id', itemId)
-          .maybeSingle();
-
-        if (error || !sellerProfile) {
-          console.warn('⚠️ Seller profile não encontrado para analytics (store):', itemId);
-          return null;
-        }
-
-        return sellerProfile.user_id;
+        // Para stores, o itemId já é o seller_profiles.id
+        return itemId;
       }
     } catch (error) {
       console.warn('⚠️ Erro ao buscar seller_id para analytics:', error);

@@ -58,7 +58,7 @@ Postagem: Pendente
 Ir para o pedido: ${rawUrl}`;
 
   return {
-    subject: `Pedido #${numero_pedido} — prazo de envio`,
+    subject: `Poste hoje! Prazo do pedido #${numero_pedido} está acabando`,
     html,
     text,
   };
