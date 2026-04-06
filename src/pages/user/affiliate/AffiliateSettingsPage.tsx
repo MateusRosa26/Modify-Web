@@ -135,6 +135,14 @@ export const AffiliateSettingsPage = () => {
           <p className="text-sm text-gray-500">
             Sua chave PIX é utilizada para receber saques de comissão.
           </p>
+          {!pixKey && (
+            <div style={{ margin: '0 0 1.5rem', padding: '1rem', background: '#fef3c7', border: '2px solid #f59e0b', borderRadius: 8 }}>
+              <p style={{ fontWeight: 600, color: '#92400e', marginBottom: '0.25rem' }}>Chave PIX nao configurada</p>
+              <p style={{ fontSize: '0.875rem', color: '#92400e' }}>
+                Configure sua chave PIX abaixo para poder solicitar saques de suas comissoes.
+              </p>
+            </div>
+          )}
           <div className="flex gap-3 items-start">
             <input
               type="text"
