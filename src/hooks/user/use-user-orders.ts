@@ -30,7 +30,8 @@ export interface UserOrder {
     | "DEBIT_CARD"
     | "PIX"
     | "BANK_TRANSFER"
-    | "ESCROW";
+    | "ESCROW"
+    | "MERCADO_PAGO";
   payment_status:
     | "PENDING"
     | "PAID"
