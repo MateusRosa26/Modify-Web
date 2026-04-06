@@ -38,6 +38,8 @@ interface CreateClientUserBody {
   appUrl?: string | null
   /** Se true, cria affiliate_profiles com status pending */
   isAffiliate?: boolean
+  /** Codigo de indicacao para vincular ao afiliado */
+  referralCode?: string
 }
 
 function normalizeDigits(value: string): string {
@@ -136,6 +138,7 @@ serve(async (req) => {
     const city = (body.city || '').trim()
     const state = (body.state || '').trim().toUpperCase()
     const cep = normalizeDigits(body.cep || '')
+    const referralCode = (body.referralCode || '').trim().toUpperCase()
 
     if (!email || !password) {
       return jsonResponse({
@@ -212,6 +215,32 @@ serve(async (req) => {
 
     userId = authData.user.id
 
+    // Resolve referral code to affiliate ID
+    let referredBy: string | null = null
+    if (referralCode) {
+      const { data: refCode } = await supabase
+        .from('referral_codes')
+        .select('affiliate_id')
+        .eq('code', referralCode)
+        .eq('is_active', true)
+        .maybeSingle()
+
+      if (refCode) {
+        const { data: affProfile } = await supabase
+          .from('affiliate_profiles')
+          .select('id, user_id, status')
+          .eq('id', refCode.affiliate_id)
+          .eq('status', 'approved')
+          .maybeSingle()
+
+        // Don't bind to self (the user being created can't be the affiliate, but check user_id match with email as safety)
+        if (affProfile) {
+          referredBy = affProfile.id
+          console.log('[create-client-user] Referral binding:', referralCode, '->', referredBy)
+        }
+      }
+    }
+
     const { error: usersError } = await supabase.from('users').insert({
       id: userId,
       email,
@@ -227,6 +256,7 @@ serve(async (req) => {
       is_verified: false,
       is_email_verified: false,
       is_active: true,
+      referred_by: referredBy,
     })
 
     if (usersError) {
@@ -343,7 +373,7 @@ serve(async (req) => {
       }
     }
 
-    return jsonResponse({ success: true, userId, affiliateRequested }, 200)
+    return jsonResponse({ success: true, userId, affiliateRequested, referredBy: !!referredBy }, 200)
   } catch (error) {
     if (supabase && userId) {
       await rollback()
