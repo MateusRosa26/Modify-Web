@@ -45,10 +45,10 @@ Deno.serve(async (req: Request) => {
 
     console.log(`[referral-commission] Processing order ${orderId}`);
 
-    // 1. Fetch order
+    // 1. Fetch order (no longer need referral_code)
     const { data: order, error: orderErr } = await supabase
       .from("orders")
-      .select("id, user_id, referral_code, subtotal, discount_amount, order_number")
+      .select("id, user_id, subtotal, discount_amount, order_number")
       .eq("id", orderId)
       .single();
 
@@ -57,37 +57,43 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Order not found" }, 404);
     }
 
-    if (!order.referral_code) {
-      console.log("[referral-commission] No referral_code on order — skipping");
+    // 2. Check if buyer has a referral binding
+    const { data: buyer } = await supabase
+      .from("users")
+      .select("referred_by")
+      .eq("id", order.user_id)
+      .single();
+
+    if (!buyer?.referred_by) {
+      console.log("[referral-commission] Buyer has no referred_by — skipping");
       return jsonResponse({ success: true, skipped: true }, 200);
     }
 
-    // 2. Find referral code
-    const { data: refCode } = await supabase
-      .from("referral_codes")
-      .select("id, affiliate_id")
-      .eq("code", order.referral_code)
-      .eq("is_active", true)
-      .maybeSingle();
+    // 3. Check if this is the buyer's first PAID order
+    const { count: paidOrderCount } = await supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", order.user_id)
+      .eq("payment_status", "PAID");
 
-    if (!refCode) {
-      console.warn("[referral-commission] Referral code not found or inactive:", order.referral_code);
-      return jsonResponse({ success: true, skipped: true, reason: "code_not_found" }, 200);
+    if (paidOrderCount && paidOrderCount > 1) {
+      console.log("[referral-commission] Not first purchase — skipping");
+      return jsonResponse({ success: true, skipped: true, reason: "not_first_purchase" }, 200);
     }
 
-    // 3. Fetch affiliate profile with tier
+    // 4. Fetch affiliate profile directly via referred_by
     const { data: affiliate } = await supabase
       .from("affiliate_profiles")
       .select("id, user_id, type, status, tier_id, custom_commission_rate, total_sales_count, total_sales_amount, pending_balance")
-      .eq("id", refCode.affiliate_id)
+      .eq("id", buyer.referred_by)
       .single();
 
     if (!affiliate || affiliate.status !== "approved") {
-      console.warn("[referral-commission] Affiliate not approved:", refCode.affiliate_id);
+      console.warn("[referral-commission] Affiliate not approved:", buyer.referred_by);
       return jsonResponse({ success: true, skipped: true, reason: "not_approved" }, 200);
     }
 
-    // 4. Block self-commission
+    // 5. Block self-commission
     if (affiliate.user_id === order.user_id) {
       console.log("[referral-commission] Self-purchase blocked");
       return jsonResponse({ success: true, skipped: true, reason: "self_purchase" }, 200);
@@ -166,20 +172,30 @@ Deno.serve(async (req: Request) => {
       p_commission_amount: commissionAmount,
     });
 
-    // 10. Update referral_tracking (only the most recent unconverted visit, not all)
-    const { data: trackingRows } = await supabase
-      .from("referral_tracking")
-      .select("id")
-      .eq("referral_code", order.referral_code)
-      .is("converted_order_id", null)
-      .order("landed_at", { ascending: false })
-      .limit(1);
+    // 10. Update referral_tracking
+    if (affiliate) {
+      const { data: affProfile } = await supabase
+        .from("affiliate_profiles")
+        .select("referral_code")
+        .eq("id", affiliate.id)
+        .single();
 
-    if (trackingRows && trackingRows.length > 0) {
-      await supabase
-        .from("referral_tracking")
-        .update({ converted_order_id: orderId })
-        .eq("id", trackingRows[0].id);
+      if (affProfile?.referral_code) {
+        const { data: trackingRows } = await supabase
+          .from("referral_tracking")
+          .select("id")
+          .eq("referral_code", affProfile.referral_code)
+          .is("converted_order_id", null)
+          .order("landed_at", { ascending: false })
+          .limit(1);
+
+        if (trackingRows && trackingRows.length > 0) {
+          await supabase
+            .from("referral_tracking")
+            .update({ converted_order_id: orderId })
+            .eq("id", trackingRows[0].id);
+        }
+      }
     }
 
     // 11. Check tier promotion (only for affiliates without custom rate)
@@ -346,7 +362,7 @@ Deno.serve(async (req: Request) => {
         const displayOrder = escapeHtml(order.order_number || orderId.substring(0, 8));
         const releaseDate = new Date(quarantineUntil).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-        const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Venda Atribuída</title></head><body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Modify</h1></td></tr><tr><td style="padding:32px;"><h2 style="color:#333;">Nova venda atribuída! 🎉</h2><p style="font-size:16px;color:#333;">Olá, ${nome}! Uma compra foi feita usando seu código e uma comissão foi registrada.</p><div style="background:#f5f5f5;border-radius:8px;padding:20px;margin:24px 0;"><table width="100%" cellpadding="8" cellspacing="0"><tr><td style="color:#666;">Pedido</td><td style="text-align:right;font-weight:600;">#${displayOrder}</td></tr><tr><td style="color:#666;">Valor base</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(orderAmount))}</td></tr><tr><td style="color:#666;">Comissão (${commissionPercent}%)</td><td style="text-align:right;font-weight:700;color:#22c55e;font-size:18px;">${escapeHtml(formatBRL(commissionAmount))}</td></tr><tr><td style="color:#666;">Liberação</td><td style="text-align:right;font-weight:600;">${escapeHtml(releaseDate)}</td></tr><tr><td style="color:#666;">Saldo pendente</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(newPendingBalance))}</td></tr></table></div><div style="text-align:center;margin:24px 0;"><a href="${appUrl}/conta/afiliado" style="display:inline-block;background:#e6a57e;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Ver meu painel</a></div><p style="font-size:13px;color:#999;">A comissão ficará pendente por 14 dias. Após esse período, será liberada para saque.</p></td></tr><tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;"><p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p></td></tr></table></td></tr></table></body></html>`;
+        const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Venda Atribuída</title></head><body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Modify</h1></td></tr><tr><td style="padding:32px;"><h2 style="color:#333;">Nova venda atribuída! 🎉</h2><p style="font-size:16px;color:#333;">Olá, ${nome}! Um indicado seu fez a primeira compra e uma comissão foi registrada.</p><div style="background:#f5f5f5;border-radius:8px;padding:20px;margin:24px 0;"><table width="100%" cellpadding="8" cellspacing="0"><tr><td style="color:#666;">Pedido</td><td style="text-align:right;font-weight:600;">#${displayOrder}</td></tr><tr><td style="color:#666;">Valor base</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(orderAmount))}</td></tr><tr><td style="color:#666;">Comissão (${commissionPercent}%)</td><td style="text-align:right;font-weight:700;color:#22c55e;font-size:18px;">${escapeHtml(formatBRL(commissionAmount))}</td></tr><tr><td style="color:#666;">Liberação</td><td style="text-align:right;font-weight:600;">${escapeHtml(releaseDate)}</td></tr><tr><td style="color:#666;">Saldo pendente</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(newPendingBalance))}</td></tr></table></div><div style="text-align:center;margin:24px 0;"><a href="${appUrl}/conta/afiliado" style="display:inline-block;background:#e6a57e;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Ver meu painel</a></div><p style="font-size:13px;color:#999;">A comissão ficará pendente por 14 dias. Após esse período, será liberada para saque.</p></td></tr><tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;"><p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p></td></tr></table></td></tr></table></body></html>`;
         const text = `Olá, ${userData?.first_name?.split(" ")[0] || "Afiliado"}! Nova venda atribuída! Pedido #${order.order_number || orderId.substring(0, 8)}, comissão de ${formatBRL(commissionAmount)} (${commissionPercent}%). Liberação em ${releaseDate}. Saldo pendente: ${formatBRL(newPendingBalance)}. Acesse: ${appUrl}/conta/afiliado`;
 
         await supabase.functions.invoke("send-email", {
