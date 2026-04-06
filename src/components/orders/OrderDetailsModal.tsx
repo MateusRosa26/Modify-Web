@@ -32,6 +32,29 @@ const getAvailableActions = (order: SellerOrder): OrderAction[] => {
   return actions;
 };
 
+const getPaymentMethodLabel = (method: string): string => {
+  const map: Record<string, string> = {
+    'CREDIT_CARD': 'Cartão de Crédito',
+    'DEBIT_CARD': 'Cartão de Débito',
+    'PIX': 'PIX',
+    'BANK_TRANSFER': 'Transferência Bancária',
+    'ESCROW': 'Escrow',
+    'MERCADO_PAGO': 'Mercado Pago',
+  };
+  return map[method] || method;
+};
+
+const getPaymentStatusLabel = (status: string): string => {
+  const map: Record<string, string> = {
+    'PENDING': 'Pendente',
+    'PAID': 'Pago',
+    'FAILED': 'Falhou',
+    'REFUNDED': 'Reembolsado',
+    'PARTIALLY_REFUNDED': 'Parcialmente Reembolsado',
+  };
+  return map[status] || status;
+};
+
 // Mapear status para classes CSS equivalentes
 const getStatusClass = (status: string): string => {
   const statusMap: Record<string, string> = {
@@ -206,6 +229,14 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                       minute: '2-digit'
                     })}
                   </span>
+                </div>
+                <div className={s['detail-item']}>
+                  <label>Pagamento</label>
+                  <span>{getPaymentMethodLabel(order.payment_method)}</span>
+                </div>
+                <div className={s['detail-item']}>
+                  <label>Status do pagamento</label>
+                  <span>{getPaymentStatusLabel(order.payment_status)}</span>
                 </div>
               </div>
             </div>
