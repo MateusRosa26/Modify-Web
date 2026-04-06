@@ -35,7 +35,7 @@ export const UserNewTicket: React.FC = () => {
   // Formatar número do pedido
   const formatOrderNumber = (orderNumber: string | null, orderId: string) => {
     if (orderNumber) {
-      return orderNumber.length > 8 ? orderNumber.substring(0, 8) : orderNumber;
+      return orderNumber;
     }
     return orderId.substring(0, 8).toUpperCase();
   };

@@ -43,9 +43,9 @@ export const UserOrders: React.FC = () => {
   // Formatar número do pedido
   const formatOrderNumber = (orderNumber: string | null, orderId: string) => {
     if (orderNumber) {
-      return orderNumber.length > 6 ? orderNumber.substring(0, 6) : orderNumber;
+      return orderNumber;
     }
-    return orderId.substring(0, 6);
+    return orderId.substring(0, 8).toUpperCase();
   };
 
   // Formatar data
