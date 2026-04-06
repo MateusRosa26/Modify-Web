@@ -299,6 +299,11 @@ Deno.serve(async (req) => {
       .update({
         mp_payment_id: String(paymentId),
         mp_marketplace_fee: marketplaceFee,
+        payment_method: payment_type === "credit_card" ? "CREDIT_CARD"
+          : payment_type === "debit_card" ? "DEBIT_CARD"
+          : payment_type === "pix" ? "PIX"
+          : payment_type === "boleto" ? "BANK_TRANSFER"
+          : "MERCADO_PAGO",
         payment_status: paymentStatus === "approved" ? "PAID" : paymentStatus === "rejected" ? "FAILED" : "PENDING",
         status: paymentStatus === "approved" ? "PAYMENT_CONFIRMED" : "PENDING_PAYMENT",
         updated_at: new Date().toISOString(),
