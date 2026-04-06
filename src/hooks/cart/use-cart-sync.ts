@@ -143,13 +143,11 @@ export function useCartSync(userId: string | undefined) {
   }, [ensureCart]);
 
   /** Aplica filtros nullable (color_name, size) corretamente: .is(null) para vazio, .eq() para valor */
-  const applyNullableFilters = (
-    query: ReturnType<typeof supabase.from<'shopping_cart_items'>>,
-    item: CartItem
-  ) => {
-    let q = query as unknown as ReturnType<typeof supabase.from<'shopping_cart_items'>>;
-    q = (item.color.name ? q.eq('color_name', item.color.name) : q.is('color_name', null)) as typeof q;
-    q = (item.size ? q.eq('size', item.size) : q.is('size', null)) as typeof q;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const applyNullableFilters = (query: any, item: CartItem) => {
+    let q = query;
+    q = item.color.name ? q.eq('color_name', item.color.name) : q.is('color_name', null);
+    q = item.size ? q.eq('size', item.size) : q.is('size', null);
     return q;
   };
 
