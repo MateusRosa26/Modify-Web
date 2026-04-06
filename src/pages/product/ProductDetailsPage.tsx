@@ -653,7 +653,7 @@ export const ProductDetailsPage: React.FC = () => {
       } | null;
       if (d?.cheapest) {
         const cheapest = {
-          id: String(d.cheapest.id ?? ''),
+          id: String(d.cheapest.id ?? 'cheapest'),
           name: d.cheapest.name ?? 'Entrega econômica',
           price: Number(d.cheapest.price ?? 0),
           delivery_time: Number(d.cheapest.delivery_time ?? 0),
@@ -663,7 +663,7 @@ export const ProductDetailsPage: React.FC = () => {
           Number(d.fastest.price ?? 0) !== cheapest.price ||
           Number(d.fastest.delivery_time ?? 0) !== cheapest.delivery_time
         ) ? {
-          id: String(d.fastest.id ?? ''),
+          id: String(d.fastest.id ?? 'fastest'),
           name: d.fastest.name ?? 'Entrega rápida',
           price: Number(d.fastest.price ?? 0),
           delivery_time: Number(d.fastest.delivery_time ?? 0),
@@ -957,7 +957,6 @@ export const ProductDetailsPage: React.FC = () => {
                     <label
                       key={option.id || idx}
                       className={`shipping-result-option${selectedShippingId === option.id ? ' shipping-result-option--selected' : ''}`}
-                      onClick={() => handleSelectShipping(option)}
                     >
                       <input
                         type="radio"
