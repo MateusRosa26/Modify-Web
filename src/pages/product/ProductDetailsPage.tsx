@@ -15,6 +15,7 @@ import { ROUTES } from '@constants/routes';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
+import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
@@ -284,10 +285,12 @@ export const ProductDetailsPage: React.FC = () => {
   const [shippingLoading, setShippingLoading] = useState(false);
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [shippingResult, setShippingResult] = useState<{
-    cheapest: { name: string; price: number; delivery_time: number; company?: string };
-    fastest?: { name: string; price: number; delivery_time: number; company?: string };
+    cheapest: { id: string; name: string; price: number; delivery_time: number; company?: string };
+    fastest?: { id: string; name: string; price: number; delivery_time: number; company?: string };
   } | null>(null);
+  const [selectedShippingId, setSelectedShippingId] = useState<string | null>(null);
   const { getShippingQuotes } = useMelhorEnvio();
+  const { getSelection, selectShipping } = useShippingSelection();
 
   // Get primary size table - recalcula sempre que as tabelas mudarem
   const primarySizeTable = React.useMemo(() => {
@@ -645,11 +648,12 @@ export const ProductDetailsPage: React.FC = () => {
         return;
       }
       const d = result.data as {
-        cheapest?: { name: string; price: number; delivery_time: number; company?: string };
-        fastest?: { name: string; price: number; delivery_time: number; company?: string };
+        cheapest?: { id?: number; name: string; price: number; delivery_time: number; company?: string };
+        fastest?: { id?: number; name: string; price: number; delivery_time: number; company?: string };
       } | null;
       if (d?.cheapest) {
         const cheapest = {
+          id: String(d.cheapest.id ?? ''),
           name: d.cheapest.name ?? 'Entrega econômica',
           price: Number(d.cheapest.price ?? 0),
           delivery_time: Number(d.cheapest.delivery_time ?? 0),
@@ -659,12 +663,21 @@ export const ProductDetailsPage: React.FC = () => {
           Number(d.fastest.price ?? 0) !== cheapest.price ||
           Number(d.fastest.delivery_time ?? 0) !== cheapest.delivery_time
         ) ? {
+          id: String(d.fastest.id ?? ''),
           name: d.fastest.name ?? 'Entrega rápida',
           price: Number(d.fastest.price ?? 0),
           delivery_time: Number(d.fastest.delivery_time ?? 0),
           company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as unknown as { name?: string })?.name,
         } : undefined;
         setShippingResult({ cheapest, fastest: fastestData });
+        // Auto-select from saved selection if CEP matches
+        const saved = product.seller_id ? getSelection(product.seller_id) : null;
+        if (saved && saved.cep.replace(/\D/g, '') === cepDigits) {
+          const matchId = saved.shippingId === cheapest.id ? cheapest.id : (fastestData?.id === saved.shippingId ? fastestData.id : null);
+          setSelectedShippingId(matchId);
+        } else {
+          setSelectedShippingId(null);
+        }
       } else {
         setShippingError('Nenhuma opção de frete disponível para este CEP.');
       }
@@ -672,6 +685,22 @@ export const ProductDetailsPage: React.FC = () => {
       setShippingError(err instanceof Error ? err.message : 'Erro ao calcular frete.');
     } finally {
       setShippingLoading(false);
+    }
+  };
+
+  const handleSelectShipping = (option: { id: string; name: string; price: number; delivery_time: number; company?: string }) => {
+    setSelectedShippingId(option.id);
+    if (product.seller_id) {
+      selectShipping({
+        sellerId: product.seller_id,
+        source: 'product',
+        shippingId: option.id,
+        cost: option.price,
+        name: option.name,
+        company: option.company ?? '',
+        estimatedDays: option.delivery_time,
+        cep: shippingCep.replace(/\D/g, ''),
+      });
     }
   };
 
@@ -924,26 +953,26 @@ export const ProductDetailsPage: React.FC = () => {
               )}
               {shippingResult && (
                 <div className="shipping-result">
-                  {shippingResult.cheapest.price === 0 ? (
-                    <p className="shipping-free-badge">
-                      ✓ Frete grátis — até {shippingResult.cheapest.delivery_time}{' '}
-                      {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                      {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
-                    </p>
-                  ) : (
-                    <p className="shipping-result-item">
-                      <strong>Econômico:</strong> {formatCurrency(shippingResult.cheapest.price)} — até{' '}
-                      {shippingResult.cheapest.delivery_time}{' '}
-                      {shippingResult.cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                      {shippingResult.cheapest.name && ` (${shippingResult.cheapest.name})`}
-                    </p>
-                  )}
-                  {shippingResult.fastest && (
-                    <p className="shipping-result-item">
-                      <strong>Rápido:</strong> {formatCurrency(shippingResult.fastest.price)} — até {shippingResult.fastest.delivery_time} {shippingResult.fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                      {shippingResult.fastest.name && ` (${shippingResult.fastest.name})`}
-                    </p>
-                  )}
+                  {[shippingResult.cheapest, ...(shippingResult.fastest ? [shippingResult.fastest] : [])].map((option, idx) => (
+                    <label
+                      key={option.id || idx}
+                      className={`shipping-result-option${selectedShippingId === option.id ? ' shipping-result-option--selected' : ''}`}
+                      onClick={() => handleSelectShipping(option)}
+                    >
+                      <input
+                        type="radio"
+                        name="product-shipping"
+                        checked={selectedShippingId === option.id}
+                        onChange={() => handleSelectShipping(option)}
+                      />
+                      <span className="shipping-result-option__info">
+                        <strong>{idx === 0 ? 'Econômico' : 'Rápido'}:</strong>{' '}
+                        {option.price === 0 ? 'Grátis' : formatCurrency(option.price)} — até{' '}
+                        {option.delivery_time} {option.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                        {option.name && ` (${option.name})`}
+                      </span>
+                    </label>
+                  ))}
                 </div>
               )}
             </div>
