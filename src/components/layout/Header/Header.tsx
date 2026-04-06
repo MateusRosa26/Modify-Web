@@ -27,7 +27,7 @@ export const Header: React.FC = () => {
   const { totalItems, setIsCartOpen } = useCart();
   const wishlistCount = useWishlistActiveCount();
   const { user } = useAuth();
-  const { isApproved: isAffiliateApproved } = useAffiliateProfile();
+  const { isApproved: isAffiliateApproved, isPending: isAffiliatePending } = useAffiliateProfile();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -155,7 +155,13 @@ export const Header: React.FC = () => {
   };
 
   const handleNavigateToAffiliate = () => {
-    navigate(isAffiliateApproved ? '/user/affiliate' : '/user/affiliate/signup');
+    if (isAffiliateApproved) {
+      navigate('/user/affiliate');
+    } else if (user) {
+      navigate('/user/affiliate/signup');
+    } else {
+      navigate('/afiliados');
+    }
     setIsProfileDropdownOpen(false);
   };
 
@@ -535,7 +541,7 @@ export const Header: React.FC = () => {
                             </button>
                             <button className={s['dropdown-item']} onClick={handleNavigateToAffiliate}>
                               <FiTag size={18} />
-                              <span>Programa de Afiliados</span>
+                              <span>{isAffiliateApproved ? 'Painel de Afiliado' : isAffiliatePending ? 'Afiliado (em analise)' : 'Programa de Afiliados'}</span>
                             </button>
                           </>
                         )}
@@ -703,7 +709,7 @@ export const Header: React.FC = () => {
                         <FiHelpCircle size={20} /> Ajuda
                       </button>
                       <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAffiliate(); }}>
-                        <FiTag size={20} /> Programa de Afiliados
+                        <FiTag size={20} /> {isAffiliateApproved ? 'Painel de Afiliado' : isAffiliatePending ? 'Afiliado (em analise)' : 'Programa de Afiliados'}
                       </button>
                     </>
                   )}
