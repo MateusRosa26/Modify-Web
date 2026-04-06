@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@contexts/AuthContext';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import type { AffiliateTier } from '@hooks/referral/use-affiliate-profile';
+import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 import { PageHelmet } from '@components/seo';
 import { usePageSEO } from '@hooks/seo';
 
 export const AffiliateLandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isLoading: isLoadingProfile, isApproved, isPending, signup, isSigningUp } = useAffiliateProfile();
+  const [signupSuccess, setSignupSuccess] = useState(false);
+  const [signupError, setSignupError] = useState('');
 
   const seoData = usePageSEO({
     title: 'Programa de Afiliados | Modify',
@@ -30,11 +34,17 @@ export const AffiliateLandingPage: React.FC = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  const handleCTA = () => {
-    if (user) {
-      navigate('/user/affiliate/signup');
-    } else {
-      navigate('/login?redirect=/user/affiliate/signup');
+  const handleCTA = async () => {
+    if (!user) {
+      navigate('/user/signup?affiliate=true');
+      return;
+    }
+    setSignupError('');
+    try {
+      await signup({});
+      setSignupSuccess(true);
+    } catch (err) {
+      setSignupError(err instanceof Error ? err.message : 'Erro ao enviar cadastro');
     }
   };
 
@@ -50,21 +60,26 @@ export const AffiliateLandingPage: React.FC = () => {
         <p style={{ fontSize: '1.125rem', color: '#6b7280', maxWidth: 500, margin: '0 auto 1.5rem' }}>
           Indique produtos de moda independente e ganhe comissoes por cada venda.
         </p>
-        <button
-          onClick={handleCTA}
-          style={{
-            padding: '0.875rem 2rem',
-            background: '#e6a57e',
-            color: 'white',
-            border: 'none',
-            borderRadius: 8,
-            cursor: 'pointer',
-            fontWeight: 600,
-            fontSize: '1rem',
-          }}
-        >
-          Quero ser afiliado
-        </button>
+        {isLoadingProfile ? null : isApproved ? (
+          <div style={{ padding: '1rem', background: '#d1fae5', borderRadius: 8, textAlign: 'center' }}>
+            <p style={{ fontWeight: 500, color: '#065f46', marginBottom: '0.5rem' }}>Voce ja e afiliado!</p>
+            <button onClick={() => navigate('/user/affiliate')} style={{ padding: '0.625rem 1.5rem', background: '#e6a57e', color: 'white', border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600 }}>
+              Acessar painel
+            </button>
+          </div>
+        ) : isPending || signupSuccess ? (
+          <div style={{ padding: '1rem', background: '#fef3c7', borderRadius: 8, textAlign: 'center' }}>
+            <p style={{ fontWeight: 500, color: '#92400e' }}>Seu cadastro esta em analise.</p>
+            <p style={{ fontSize: '0.875rem', color: '#92400e' }}>Voce recebera um email quando for aprovado.</p>
+          </div>
+        ) : (
+          <>
+            <button onClick={handleCTA} disabled={isSigningUp} style={{ padding: '0.875rem 2rem', background: isSigningUp ? '#d1d5db' : '#e6a57e', color: 'white', border: 'none', borderRadius: 8, cursor: isSigningUp ? 'not-allowed' : 'pointer', fontWeight: 600, fontSize: '1rem' }}>
+              {isSigningUp ? 'Enviando...' : 'Quero ser afiliado'}
+            </button>
+            {signupError && <p style={{ color: '#dc2626', fontSize: '0.875rem', marginTop: '0.5rem' }}>{signupError}</p>}
+          </>
+        )}
       </div>
 
       {/* How it works */}
@@ -141,21 +156,11 @@ export const AffiliateLandingPage: React.FC = () => {
 
       {/* Bottom CTA */}
       <div style={{ textAlign: 'center' }}>
-        <button
-          onClick={handleCTA}
-          style={{
-            padding: '0.875rem 2rem',
-            background: '#e6a57e',
-            color: 'white',
-            border: 'none',
-            borderRadius: 8,
-            cursor: 'pointer',
-            fontWeight: 600,
-            fontSize: '1rem',
-          }}
-        >
-          Comecar agora
-        </button>
+        {!isApproved && !isPending && !signupSuccess && (
+          <button onClick={handleCTA} disabled={isSigningUp} style={{ padding: '0.875rem 2rem', background: isSigningUp ? '#d1d5db' : '#e6a57e', color: 'white', border: 'none', borderRadius: 8, cursor: isSigningUp ? 'not-allowed' : 'pointer', fontWeight: 600, fontSize: '1rem' }}>
+            {isSigningUp ? 'Enviando...' : 'Comecar agora'}
+          </button>
+        )}
       </div>
     </div>
     </>
