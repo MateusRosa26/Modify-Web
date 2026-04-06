@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCreateOrder } from '@hooks/checkout/useCreateOrder';
-import { useTransparentPayment, type TransparentPaymentResult, type CardInputs, type InstallmentOption } from '@hooks/checkout/useTransparentPayment';
+import { useTransparentPayment, translateMpError, type TransparentPaymentResult, type CardInputs, type InstallmentOption } from '@hooks/checkout/useTransparentPayment';
 import { InstallmentSelector } from './InstallmentSelector';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
@@ -411,15 +411,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
             </div>
             <h2 className="ct-result__title">Pagamento Recusado</h2>
             <p className="ct-result__desc">
-              {paymentResult.data.status_detail === 'cc_rejected_insufficient_amount'
-                ? 'Saldo insuficiente no cartão. Verifique seu limite ou tente outro cartão.'
-                : paymentResult.data.status_detail === 'cc_rejected_bad_filled_card_number'
-                ? 'Número do cartão inválido. Confira os dados e tente novamente.'
-                : paymentResult.data.status_detail === 'cc_rejected_bad_filled_date'
-                ? 'Data de validade incorreta. Confira os dados e tente novamente.'
-                : paymentResult.data.status_detail === 'cc_rejected_bad_filled_security_code'
-                ? 'CVV incorreto. Confira os dados e tente novamente.'
-                : 'Seu pagamento foi recusado. Verifique os dados ou tente outro cartão.'}
+              {translateMpError(paymentResult.data.status_detail ?? '')}
             </p>
             {cardFailCount >= 2 && (
               <div className="ct-pix-suggestion">
@@ -543,6 +535,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                   setSelectedInstallments(1);
                 }
               }}
+              onFocus={e => { const len = e.target.value.length; e.target.setSelectionRange(len, len); }}
               onBlur={() => validateField('cardNumber', cardNumber)}
               aria-invalid={!!fieldErrors.cardNumber}
               aria-describedby={fieldErrors.cardNumber ? 'ct-card-number-error' : undefined}
@@ -569,6 +562,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                   const digits = e.target.value.replace(/\D/g, '').slice(0, 4);
                   setExpiry(digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits);
                 }}
+                onFocus={e => { const len = e.target.value.length; e.target.setSelectionRange(len, len); }}
                 onBlur={() => validateField('expiry', expiry)}
                 aria-invalid={!!fieldErrors.expiry}
                 aria-describedby={fieldErrors.expiry ? 'ct-expiry-error' : undefined}
@@ -590,6 +584,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                 maxLength={4}
                 value={cvv}
                 onChange={e => setCvv(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                onFocus={e => { const len = e.target.value.length; e.target.setSelectionRange(len, len); }}
                 onBlur={() => validateField('cvv', cvv)}
                 aria-invalid={!!fieldErrors.cvv}
                 aria-describedby={fieldErrors.cvv ? 'ct-cvv-error' : undefined}
@@ -610,6 +605,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               placeholder="Nome como no cartão"
               value={cardholderName}
               onChange={e => setCardholderName(e.target.value.toUpperCase())}
+              onFocus={e => { const len = e.target.value.length; e.target.setSelectionRange(len, len); }}
               onBlur={() => validateField('cardholderName', cardholderName)}
               aria-invalid={!!fieldErrors.cardholderName}
               aria-describedby={fieldErrors.cardholderName ? 'ct-cardholder-name-error' : undefined}
@@ -637,6 +633,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
                             .replace(/(\d{3})(\d{3})/, '$1.$2')
                             .replace(/(\d{3})/, '$1'));
               }}
+              onFocus={e => { const len = e.target.value.length; e.target.setSelectionRange(len, len); }}
               onBlur={() => validateField('cardCpf', cardCpf)}
               aria-invalid={!!fieldErrors.cardCpf}
               aria-describedby={fieldErrors.cardCpf ? 'ct-card-cpf-error' : undefined}
@@ -675,6 +672,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
               placeholder="000.000.000-00"
               value={payerCpf}
               onChange={e => setPayerCpf(e.target.value)}
+              onFocus={e => { const len = e.target.value.length; e.target.setSelectionRange(len, len); }}
               onBlur={() => validateField('payerCpf', payerCpf)}
               aria-invalid={!!fieldErrors.payerCpf}
               aria-describedby={fieldErrors.payerCpf ? 'ct-payer-cpf-pix-error' : undefined}
@@ -708,7 +706,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
       {/* CTA */}
       <button
-        className="ct-payment__cta"
+        className={`ct-payment__cta${isLoading ? ' ct-payment__cta--loading' : ''}`}
         disabled={isLoading || !canPay}
         onClick={activeTab === 'credit_card' ? handleCardPayment : handlePixPayment}
       >

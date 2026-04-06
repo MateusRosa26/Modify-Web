@@ -722,8 +722,8 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         </div>
       </div>
 
-      <button type="submit" disabled={loading} className={s['btn-primary']}>
-        {loading ? 'Criando conta...' : 'Criar Conta'}
+      <button type="submit" disabled={loading} className={`${s['btn-primary']}${loading ? ` ${s['btn-primary--loading']}` : ''}`}>
+        {loading ? <><span className={s['btn-spinner']} />Criando conta...</> : 'Criar Conta'}
       </button>
 
       {/* Modal de Termos de Uso */}

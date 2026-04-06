@@ -142,37 +142,53 @@ export function useCartSync(userId: string | undefined) {
     }
   }, [ensureCart]);
 
+  /** Aplica filtros nullable (color_name, size) corretamente: .is(null) para vazio, .eq() para valor */
+  const applyNullableFilters = (
+    query: ReturnType<typeof supabase.from<'shopping_cart_items'>>,
+    item: CartItem
+  ) => {
+    let q = query as unknown as ReturnType<typeof supabase.from<'shopping_cart_items'>>;
+    q = (item.color.name ? q.eq('color_name', item.color.name) : q.is('color_name', null)) as typeof q;
+    q = (item.size ? q.eq('size', item.size) : q.is('size', null)) as typeof q;
+    return q;
+  };
+
   // Upsert a single item
   const upsertItem = useCallback(async (item: CartItem) => {
     const cartId = await ensureCart();
     if (!cartId) return;
 
     // Delete existing with same product+color+size, then insert
-    await supabase
+    const deleteQuery = supabase
       .from('shopping_cart_items')
       .delete()
       .eq('cart_id', cartId)
-      .eq('product_id', item.productId)
-      .eq('color_name', item.color.name)
-      .eq('size', item.size);
+      .eq('product_id', item.productId);
+    const { error: delError } = await applyNullableFilters(deleteQuery, item);
+    if (delError) console.error('[CartSync] upsertItem delete failed:', delError.message);
 
     await supabase
       .from('shopping_cart_items')
       .insert(cartItemToRow(item, cartId));
   }, [ensureCart]);
 
-  // Remove a single item
+  // Remove a single item (with retry)
   const removeItem = useCallback(async (item: CartItem) => {
     const cartId = await ensureCart();
     if (!cartId) return;
 
-    await supabase
-      .from('shopping_cart_items')
-      .delete()
-      .eq('cart_id', cartId)
-      .eq('product_id', item.productId)
-      .eq('color_name', item.color.name)
-      .eq('size', item.size);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const deleteQuery = supabase
+        .from('shopping_cart_items')
+        .delete()
+        .eq('cart_id', cartId)
+        .eq('product_id', item.productId);
+      const { error } = await applyNullableFilters(deleteQuery, item);
+
+      if (!error) return; // sucesso
+      console.error(`[CartSync] removeItem attempt ${attempt + 1} failed:`, error.message);
+      if (attempt === 0) await new Promise(r => setTimeout(r, 500)); // espera antes de retry
+    }
   }, [ensureCart]);
 
   // Clear all items

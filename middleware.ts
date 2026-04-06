@@ -171,6 +171,15 @@ async function resolveStoreNewUrl(
   };
 }
 
+// Garante que a URL da imagem seja absoluta
+function toAbsoluteImageUrl(url: string, supabaseUrl: string): string {
+  if (!url) return DEFAULT_IMAGE;
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  // Path relativo do Supabase Storage
+  if (url.startsWith('/storage/')) return `${supabaseUrl}${url}`;
+  return `${supabaseUrl}/storage/v1/object/public/${url}`;
+}
+
 // ─── OG handler para crawlers (produto) ─────────────────────────────
 async function handleProductCrawler(
   product: any,
@@ -193,7 +202,7 @@ async function handleProductCrawler(
   const primaryImg = Array.isArray(imgData) ? (imgData[0] ?? null) : null;
 
   if (primaryImg?.image) {
-    imageUrl = primaryImg.image;
+    imageUrl = toAbsoluteImageUrl(primaryImg.image, supabaseUrl);
   } else {
     const imgResp2 = await supabaseFetch(
       supabaseUrl,
@@ -204,7 +213,7 @@ async function handleProductCrawler(
     );
     const imgData2 = await imgResp2.json();
     const anyImg = Array.isArray(imgData2) ? (imgData2[0] ?? null) : null;
-    if (anyImg?.image) imageUrl = anyImg.image;
+    if (anyImg?.image) imageUrl = toAbsoluteImageUrl(anyImg.image, supabaseUrl);
   }
 
   const brandName = product.seller?.brand_name || '';
@@ -286,8 +295,8 @@ export default async function middleware(request: Request): Promise<Response> {
   const hasMatch = oldStoreMatch || oldProductMatch || newProductShortId || newStoreSlug;
   if (!hasMatch) return next();
 
-  const supabaseUrl = process.env.VITE_SUPABASE_URL;
-  const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) return next();
 

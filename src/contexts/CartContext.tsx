@@ -24,7 +24,7 @@ export interface CartItem {
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (item: Omit<CartItem, 'quantity' | 'id'>) => void;
+  addToCart: (item: Omit<CartItem, 'quantity' | 'id'>, options?: { skipDrawer?: boolean }) => void;
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
@@ -40,6 +40,8 @@ interface CartContextType {
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
+
+const MERGE_FLAG_KEY = 'modify_cart_merged';
 
 // Função helper para carregar carrinho do localStorage de forma síncrona
 const loadCartFromStorage = (): CartItem[] => {
@@ -164,18 +166,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [trackEvent, getSellerIdFromProduct]);
 
-  const hasRunMerge = useRef(false);
+  const hasRunMerge = useRef(sessionStorage.getItem(MERGE_FLAG_KEY) === 'true');
 
   // Reset merge flag on logout so re-login triggers merge again
   useEffect(() => {
     if (!user) {
       hasRunMerge.current = false;
+      sessionStorage.removeItem(MERGE_FLAG_KEY);
     }
   }, [user]);
 
   useEffect(() => {
     if (!user || hasRunMerge.current) return;
     hasRunMerge.current = true;
+    sessionStorage.setItem(MERGE_FLAG_KEY, 'true');
 
     const runMerge = async () => {
       try {
@@ -256,7 +260,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [cartItems]);
 
-  const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>) => {
+  const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>, options?: { skipDrawer?: boolean }) => {
     const itemId = `${item.productId}-${item.color.name}-${item.size}`;
     let isNewItem = true;
     let finalQuantity = 1;
@@ -289,7 +293,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       upsertItem({ ...item, id: itemId, quantity: finalQuantity }).catch(console.error);
     }
 
-    setIsCartOpen(true);
+    if (!options?.skipDrawer) {
+      setIsCartOpen(true);
+    }
   }, [trackCartAdd, canTrackMetaPixel, user, upsertItem]);
 
   const removeFromCart = useCallback((itemId: string) => {
