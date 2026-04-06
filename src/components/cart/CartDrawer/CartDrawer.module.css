@@ -64,10 +64,10 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* Container do strip "Vistos Recentemente" — irmão do cart-body, sem overflow restritivo */
+/* Container do strip "Vistos Recentemente" — dentro do cart-body, rola junto com o conteúdo */
 .cart-recently-viewed {
-  flex-shrink: 0;
-  padding: 0 1.5rem 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
   border-top: 1px solid #f0f0f0;
 }
 
@@ -527,6 +527,18 @@
   .btn-checkout {
     padding: 0.875rem;
     font-size: 0.8125rem;
+  }
+}
+
+/* Cards menores no "Vistos Recentemente" dentro do drawer mobile */
+@media (max-width: 480px) {
+  .cart-recently-viewed [class*="recommendation-strip__item"] {
+    flex: 0 0 130px;
+  }
+
+  .cart-recently-viewed [class*="recommendation-strip__skeleton"] {
+    flex: 0 0 130px;
+    height: 180px;
   }
 }
 

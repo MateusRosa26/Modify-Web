@@ -24,7 +24,7 @@ export interface CartItem {
 
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (item: Omit<CartItem, 'quantity' | 'id'>) => void;
+  addToCart: (item: Omit<CartItem, 'quantity' | 'id'>, options?: { skipDrawer?: boolean }) => void;
   removeFromCart: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
@@ -256,7 +256,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [cartItems]);
 
-  const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>) => {
+  const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>, options?: { skipDrawer?: boolean }) => {
     const itemId = `${item.productId}-${item.color.name}-${item.size}`;
     let isNewItem = true;
     let finalQuantity = 1;
@@ -289,7 +289,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       upsertItem({ ...item, id: itemId, quantity: finalQuantity }).catch(console.error);
     }
 
-    setIsCartOpen(true);
+    if (!options?.skipDrawer) {
+      setIsCartOpen(true);
+    }
   }, [trackCartAdd, canTrackMetaPixel, user, upsertItem]);
 
   const removeFromCart = useCallback((itemId: string) => {

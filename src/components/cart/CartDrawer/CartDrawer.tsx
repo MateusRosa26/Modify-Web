@@ -163,7 +163,19 @@ export const CartDrawer: React.FC = () => {
 
         <div className={s['cart-body']}>
           {cartItems.length === 0 ? (
-            <RecentlyViewedEmpty onClose={() => setIsCartOpen(false)} />
+            <>
+              <RecentlyViewedEmpty onClose={() => setIsCartOpen(false)} />
+              {hasViewed && (
+                <div className={s['cart-recently-viewed']}>
+                  <ProductRecommendationStrip
+                    title="Vistos Recentemente"
+                    products={recentlyViewed}
+                    isLoading={isRecentlyViewedLoading}
+                    skeletonCount={4}
+                  />
+                </div>
+              )}
+            </>
           ) : (
             <div className={s['cart-items-list']}>
               {sellerGroups.map(({ sellerName, items }) => {
@@ -252,17 +264,6 @@ export const CartDrawer: React.FC = () => {
             </div>
           )}
         </div>
-
-        {cartItems.length === 0 && hasViewed && (
-          <div className={s['cart-recently-viewed']}>
-            <ProductRecommendationStrip
-              title="Vistos Recentemente"
-              products={recentlyViewed}
-              isLoading={isRecentlyViewedLoading}
-              skeletonCount={4}
-            />
-          </div>
-        )}
 
         {cartItems.length > 0 && (
           <div className={s['cart-footer']}>

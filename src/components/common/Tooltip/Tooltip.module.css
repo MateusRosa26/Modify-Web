@@ -27,6 +27,14 @@
   pointer-events: none;
 }
 
+/* Em dispositivos touch, permite interagir com o balão (scroll, seleção) */
+@media (hover: none) and (pointer: coarse) {
+  .tooltip-bubble {
+    pointer-events: auto;
+  }
+}
+
+
 .tooltip-bubble--top {
   bottom: calc(100% + 8px);
 }

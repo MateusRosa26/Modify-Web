@@ -600,7 +600,7 @@ export const ProductDetailsPage: React.FC = () => {
     setShareMenuOpen(false);
   };
 
-  const handleAddToCart = (): boolean => {
+  const handleAddToCart = (options?: { skipDrawer?: boolean }): boolean => {
     if (!selectedSize) {
       setSizeError(true);
       return false;
@@ -620,7 +620,7 @@ export const ProductDetailsPage: React.FC = () => {
       size: selectedSize,
       sellerName: product.seller?.brand_name || 'Loja Parceira',
       sellerId: product.seller_id || ''
-    });
+    }, options);
     setShowCartToast(true);
     // Tracking de cart_add agora é feito automaticamente pelo CartContext
     return true;
@@ -676,7 +676,7 @@ export const ProductDetailsPage: React.FC = () => {
   };
 
   const handleBuy = () => {
-    const success = handleAddToCart();
+    const success = handleAddToCart({ skipDrawer: true });
     if (success) navigate(ROUTES.CHECKOUT);
   };
 
@@ -959,7 +959,7 @@ export const ProductDetailsPage: React.FC = () => {
               <button className="btn-buy" onClick={handleBuy} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
                 COMPRAR AGORA
               </button>
-              <button className="btn-add-cart" onClick={handleAddToCart} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
+              <button className="btn-add-cart" onClick={() => handleAddToCart()} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
                 {isSeller ? 'INDISPONÍVEL PARA VENDEDORES' : 'ADICIONAR AO CARRINHO'}
               </button>
               <button
@@ -1461,7 +1461,7 @@ export const ProductDetailsPage: React.FC = () => {
         <StickyCTABar
           price={currentPrice}
           originalPrice={hasDiscount ? product.price : undefined}
-          onAddToCart={handleAddToCart}
+          onAddToCart={() => handleAddToCart()}
           disabled={!selectedSize || isSeller}
           disabledMessage={isSeller ? 'Indisponível para vendedores' : !selectedSize ? 'Selecione um tamanho' : undefined}
           productName={product.name}
