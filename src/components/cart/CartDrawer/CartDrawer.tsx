@@ -7,20 +7,25 @@ import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { ROUTES } from '@constants/routes';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
+import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
 import { FreeShippingProgressBar } from '@components/recommendations/FreeShippingProgressBar/FreeShippingProgressBar';
 import { RecentlyViewedEmpty } from '@components/recommendations/RecentlyViewedEmpty/RecentlyViewedEmpty';
 import { useRecentlyViewed } from '@hooks/product/use-recently-viewed';
 import { ProductRecommendationStrip } from '@components/recommendations/ProductRecommendationStrip/ProductRecommendationStrip';
 import s from './CartDrawer.module.css';
 
-function groupCartBySeller(items: CartItem[]): { sellerName: string; items: CartItem[] }[] {
+function groupCartBySeller(items: CartItem[]): { sellerName: string; sellerId: string; items: CartItem[] }[] {
   const map = new Map<string, CartItem[]>();
   for (const item of items) {
     const name = item.sellerName || 'Loja';
     if (!map.has(name)) map.set(name, []);
     map.get(name)!.push(item);
   }
-  return Array.from(map.entries()).map(([sellerName, items]) => ({ sellerName, items }));
+  return Array.from(map.entries()).map(([sellerName, items]) => ({
+    sellerName,
+    sellerId: items[0].sellerId,
+    items,
+  }));
 }
 
 export const CartDrawer: React.FC = () => {
@@ -48,9 +53,11 @@ export const CartDrawer: React.FC = () => {
   const [shippingError, setShippingError] = useState<string | null>(null);
   /** Resultado por loja: a API do Melhor Envio exige um vendedor por cotação, então calculamos por grupo de seller. */
   const [shippingResultBySeller, setShippingResultBySeller] = useState<
-    { sellerName: string; cheapest: { name: string; price: number; delivery_time: number; company?: string }; fastest?: { name: string; price: number; delivery_time: number; company?: string } }[]
+    { sellerName: string; sellerId: string; cheapest: { id: string; name: string; price: number; delivery_time: number; company?: string }; fastest?: { id: string; name: string; price: number; delivery_time: number; company?: string } }[]
   >([]);
   const { getShippingQuotes } = useMelhorEnvio();
+  const { getSelection, selectShipping: saveShippingSelection } = useShippingSelection();
+  const [selectedShippingBySeller, setSelectedShippingBySeller] = useState<Record<string, string>>({});
 
   const handleQuantityFocus = (itemId: string, currentQty: number) => {
     setEditingQuantityId(itemId);
@@ -95,7 +102,7 @@ export const CartDrawer: React.FC = () => {
     try {
       // A API do Melhor Envio exige que todos os produtos sejam do mesmo vendedor. Calculamos uma cotação por loja.
       const results: typeof shippingResultBySeller = [];
-      for (const { sellerName, items } of sellerGroups) {
+      for (const { sellerName, sellerId, items } of sellerGroups) {
         const itemsForQuote = items.map((item) => ({
           product_id: item.productId,
           quantity: item.quantity,
@@ -108,8 +115,8 @@ export const CartDrawer: React.FC = () => {
           return;
         }
         const d = result.data as {
-          cheapest?: { name: string; price: number; delivery_time: number; company?: string };
-          fastest?: { name: string; price: number; delivery_time: number; company?: string };
+          cheapest?: { id?: number; name: string; price: number; delivery_time: number; company?: string };
+          fastest?: { id?: number; name: string; price: number; delivery_time: number; company?: string };
         } | null;
         if (!d?.cheapest) {
           setShippingError(`${sellerName}: Nenhuma opção de frete disponível para este CEP.`);
@@ -117,6 +124,7 @@ export const CartDrawer: React.FC = () => {
           return;
         }
         const cheapest = {
+          id: String(d.cheapest.id ?? ''),
           name: d.cheapest.name ?? 'Entrega econômica',
           price: Number(d.cheapest.price ?? 0),
           delivery_time: Number(d.cheapest.delivery_time ?? 0),
@@ -126,18 +134,48 @@ export const CartDrawer: React.FC = () => {
           Number(d.fastest.price ?? 0) !== cheapest.price ||
           Number(d.fastest.delivery_time ?? 0) !== cheapest.delivery_time
         ) ? {
+          id: String(d.fastest.id ?? ''),
           name: d.fastest.name ?? 'Entrega rápida',
           price: Number(d.fastest.price ?? 0),
           delivery_time: Number(d.fastest.delivery_time ?? 0),
           company: typeof d.fastest.company === 'string' ? d.fastest.company : (d.fastest.company as unknown as { name?: string })?.name,
         } : undefined;
-        results.push({ sellerName, cheapest, fastest: fastestData });
+        results.push({ sellerName, sellerId, cheapest, fastest: fastestData });
       }
       setShippingResultBySeller(results);
+      // Auto-select from saved selections
+      const autoSelected: Record<string, string> = {};
+      for (const r of results) {
+        const saved = getSelection(r.sellerId);
+        if (saved && saved.cep.replace(/\D/g, '') === cepDigits) {
+          if (saved.shippingId === r.cheapest.id) autoSelected[r.sellerId] = r.cheapest.id;
+          else if (r.fastest?.id === saved.shippingId) autoSelected[r.sellerId] = r.fastest.id;
+        }
+      }
+      setSelectedShippingBySeller(autoSelected);
     } catch (err) {
       setShippingError(err instanceof Error ? err.message : 'Erro ao calcular frete.');
     } finally {
       setShippingLoading(false);
+    }
+  };
+
+  const handleSelectCartShipping = (
+    sellerId: string,
+    option: { id: string; name: string; price: number; delivery_time: number; company?: string },
+  ) => {
+    setSelectedShippingBySeller(prev => ({ ...prev, [sellerId]: option.id }));
+    if (sellerId) {
+      saveShippingSelection({
+        sellerId,
+        source: 'cart',
+        shippingId: option.id,
+        cost: option.price,
+        name: option.name,
+        company: option.company ?? '',
+        estimatedDays: option.delivery_time,
+        cep: shippingCep.replace(/\D/g, ''),
+      });
     }
   };
 
@@ -296,17 +334,28 @@ export const CartDrawer: React.FC = () => {
               )}
               {shippingResultBySeller.length > 0 && (
                 <div className={s['cart-drawer-shipping-results']}>
-                  {shippingResultBySeller.map(({ sellerName, cheapest, fastest }) => (
+                  {shippingResultBySeller.map(({ sellerName, sellerId, cheapest, fastest }) => (
                     <div key={sellerName} className={s['cart-drawer-shipping-result']}>
                       <p className={s['cart-drawer-shipping-seller']}>{sellerName}</p>
-                      <p className={s['cart-drawer-shipping-line']}>
-                        <strong>Econômico:</strong> {formatCurrency(cheapest.price)} — até {cheapest.delivery_time} {cheapest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                      </p>
-                      {fastest && (
-                        <p className={s['cart-drawer-shipping-line']}>
-                          <strong>Rápido:</strong> {formatCurrency(fastest.price)} — até {fastest.delivery_time} {fastest.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
-                        </p>
-                      )}
+                      {[cheapest, ...(fastest ? [fastest] : [])].map((option, idx) => (
+                        <label
+                          key={option.id || idx}
+                          className={`${s['cart-drawer-shipping-option']}${selectedShippingBySeller[sellerId] === option.id ? ` ${s['cart-drawer-shipping-option--selected']}` : ''}`}
+                          onClick={() => handleSelectCartShipping(sellerId, option)}
+                        >
+                          <input
+                            type="radio"
+                            name={`cart-shipping-${sellerId}`}
+                            checked={selectedShippingBySeller[sellerId] === option.id}
+                            onChange={() => handleSelectCartShipping(sellerId, option)}
+                          />
+                          <span>
+                            <strong>{idx === 0 ? 'Econômico' : 'Rápido'}:</strong>{' '}
+                            {formatCurrency(option.price)} — até {option.delivery_time}{' '}
+                            {option.delivery_time === 1 ? 'dia útil' : 'dias úteis'}
+                          </span>
+                        </label>
+                      ))}
                     </div>
                   ))}
                 </div>
