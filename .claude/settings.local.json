@@ -78,7 +78,8 @@
       "mcp__supabase__get_project_url",
       "mcp__supabase__get_publishable_keys",
       "Bash(SUPABASE_SERVICE_ROLE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InViYmloc3hveXZrcHJtdGFxaWxlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1MzM5MzM1NywiZXhwIjoyMDY4OTY5MzU3fQ.423yLDD4KxuluCDijQ2asL0gXPpimzaisdW4OxJzea4' node:*)",
-      "Bash(SUPABASE_ACCESS_TOKEN='sbp_f30981240de8f3ef75b597512fb37ac8bd81038b' npx supabase:*)"
+      "Bash(SUPABASE_ACCESS_TOKEN='sbp_f30981240de8f3ef75b597512fb37ac8bd81038b' npx supabase:*)",
+      "Bash(echo \"TSC EXIT: $?\")"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
