@@ -42,7 +42,7 @@
   margin-left: 0;
   margin-right: auto;
   width: 100%;
-  max-width: 75%;
+  max-width: 100%;
 }
 
 .user-support .search-input-wrapper .search-icon {
@@ -57,7 +57,7 @@
 
 .user-support .search-input-wrapper .search-input {
   width: 100%;
-  max-width: 75%;
+  max-width: 100%;
   margin-left: 0;
   margin-right: 0;
   padding: 14px 16px 14px 48px;
