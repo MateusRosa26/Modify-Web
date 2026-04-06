@@ -7,6 +7,9 @@ import { AdminSalesPage } from '@pages/admin/AdminSalesPage';
 import { AdminSellersPage } from '@pages/admin/AdminSellersPage';
 import { AdminUsersPage } from '@pages/admin/AdminUsersPage';
 import { AdminCouponsPage } from '@pages/admin/AdminCouponsPage';
+import { AdminAffiliatesPage } from '@pages/admin/AdminAffiliatesPage';
+import { AdminWithdrawalsPage } from '@pages/admin/AdminWithdrawalsPage';
+import { AdminAffiliateTiersPage } from '@pages/admin/AdminAffiliateTiersPage';
 import { ROUTES } from '@constants/routes';
 
 /**
@@ -70,6 +73,36 @@ export const adminRoutes = (
         <AdminProtectedRoute>
           <AdminLayout>
             <AdminCouponsPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path={ROUTES.ADMIN_AFFILIATES}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminAffiliatesPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path={ROUTES.ADMIN_AFFILIATES_WITHDRAWALS}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminWithdrawalsPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path={ROUTES.ADMIN_AFFILIATES_TIERS}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminAffiliateTiersPage />
           </AdminLayout>
         </AdminProtectedRoute>
       }

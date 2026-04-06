@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ROUTES } from '@constants/routes';
-import { FiHome, FiShoppingBag, FiLogOut, FiPackage, FiUsers, FiUser, FiTag } from 'react-icons/fi';
+import { FiHome, FiShoppingBag, FiLogOut, FiPackage, FiUsers, FiUser, FiTag, FiShare2 } from 'react-icons/fi';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
@@ -93,6 +93,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           >
             <FiTag size={20} />
             <span>Cupons</span>
+          </NavLink>
+          <NavLink
+            to={ROUTES.ADMIN_AFFILIATES}
+            className={({ isActive }) => `${s['admin-sidebar-link']}${isActive ? ` ${s.active}` : ''}`}
+          >
+            <FiShare2 size={20} />
+            <span>Afiliados</span>
           </NavLink>
         </nav>
         <div className={s['admin-sidebar-footer']}>

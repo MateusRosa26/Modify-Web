@@ -11,6 +11,7 @@ import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-logi
 import { useCart } from '@contexts/CartContext';
 import { useWishlistActiveCount } from '@hooks/user/use-wishlist-active-count';
 import { useAuth } from '@hooks/auth';
+import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
   FiUser, FiLogOut, FiBell, FiHeart,
@@ -26,6 +27,7 @@ export const Header: React.FC = () => {
   const { totalItems, setIsCartOpen } = useCart();
   const wishlistCount = useWishlistActiveCount();
   const { user } = useAuth();
+  const { isApproved: isAffiliateApproved } = useAffiliateProfile();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -153,7 +155,7 @@ export const Header: React.FC = () => {
   };
 
   const handleNavigateToAffiliate = () => {
-    navigate('/user/affiliate/signup');
+    navigate(isAffiliateApproved ? '/user/affiliate' : '/user/affiliate/signup');
     setIsProfileDropdownOpen(false);
   };
 

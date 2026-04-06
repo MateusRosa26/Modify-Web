@@ -5,7 +5,7 @@
 -- =====================================================
 
 -- 1. Prevent duplicate tracking rows for same visitor + code
-CREATE UNIQUE INDEX idx_referral_tracking_unique_visit
+CREATE UNIQUE INDEX IF NOT EXISTS idx_referral_tracking_unique_visit
   ON referral_tracking (referral_code, visitor_id);
 
 -- 2. Trigger to prevent owners from modifying sensitive affiliate_profiles columns
@@ -18,7 +18,13 @@ SECURITY DEFINER
 AS $$
 BEGIN
   -- Service role bypasses this trigger (used by edge functions and admin)
-  IF current_setting('role', true) = 'service_role' THEN
+  -- In Supabase, service_role requests have request.jwt.claim.role = 'service_role'
+  -- When no JWT is present (e.g. direct DB access), the setting is empty
+  IF COALESCE(current_setting('request.jwt.claim.role', true), '') = 'service_role' THEN
+    RETURN NEW;
+  END IF;
+  -- Also allow if running outside of a Supabase request context (migrations, direct SQL)
+  IF current_setting('request.jwt.claim.role', true) IS NULL THEN
     RETURN NEW;
   END IF;
 
@@ -51,6 +57,8 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+DROP TRIGGER IF EXISTS trg_protect_affiliate_profile ON affiliate_profiles;
 
 CREATE TRIGGER trg_protect_affiliate_profile
   BEFORE UPDATE ON affiliate_profiles

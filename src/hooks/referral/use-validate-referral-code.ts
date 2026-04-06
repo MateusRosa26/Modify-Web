@@ -105,12 +105,12 @@ export const useValidateReferralCode = () => {
     // 6. Fetch affiliate's first name for display
     const { data: userData } = await supabase
       .from('users')
-      .select('name')
+      .select('first_name')
       .eq('id', affiliate.user_id)
       .maybeSingle();
 
-    const fullName: string = userData?.name ?? '';
-    const affiliateName = fullName.split(' ')[0] || 'Afiliado';
+    const firstName: string = userData?.first_name ?? '';
+    const affiliateName = firstName || 'Afiliado';
 
     return {
       affiliateId: affiliate.id,

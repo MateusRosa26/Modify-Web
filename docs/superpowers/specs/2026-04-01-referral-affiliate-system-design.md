@@ -9,15 +9,16 @@
 
 ## 1. Visão Geral
 
-Três programas de incentivo para a Modify:
+Dois programas de incentivo para a Modify:
 
 | Programa | Quem | Como entra | Incentivo | Código/Link |
 |----------|------|------------|-----------|-------------|
 | **Indicação (Cliente)** | Compradores existentes | Automático na 1ª compra | Metas progressivas → cupons de desconto (uso único) | Código + link |
-| **Afiliado Aberto** | Qualquer pessoa | Cadastro + aprovação manual | Cashback % em tiers progressivos | Código + link |
-| **Influenciador/Parceiro** | Convidado pela Modify | Convite do admin | Cashback % (tier personalizado) | Código + link personalizado |
+| **Afiliado** | Qualquer pessoa | Cadastro + aprovação manual | Cashback % em tiers progressivos (ou comissão personalizada) | Código + link |
 
-Os programas são separados. Cliente tem código de indicação (ganha cupons por metas), afiliado/influenciador tem código de afiliado (ganha cashback %). Uma pessoa pode participar de ambos.
+Os programas são separados. Cliente tem código de indicação (ganha cupons por metas), afiliado tem código de afiliado (ganha cashback %). Uma pessoa pode participar de ambos.
+
+Influencers/parceiros são tratados como afiliados com `custom_commission_rate` — quando preenchido, ignora o tier e usa a comissão personalizada. Código pode ser customizado pelo admin.
 
 ---
 
@@ -41,11 +42,12 @@ Fórmula: `commission_amount = (subtotal - discount_amount) × commission_percen
 - No checkout, pré-preenche o campo de código (se não expirou)
 - Código digitado manualmente no checkout SEMPRE prevalece sobre o cookie
 
-### Cashback (afiliado/influenciador)
+### Cashback (afiliado)
 - Tiers progressivos baseados em quantidade de vendas atribuídas
 - Máximo de 10% (a empresa retém 15% por venda)
 - Valores preliminares: 3% → 5% → 7% (a refinar)
 - Novas vendas usam o tier atual; comissões anteriores mantêm o % original
+- **Comissão personalizada:** se `custom_commission_rate` estiver preenchido no perfil, ignora tiers e usa esse valor fixo (para influencers/parceiros)
 
 ### Programa de indicação (cliente)
 - Benefício bidirecional: indicado ganha desconto na compra, indicador ganha cupom de uso único
@@ -62,13 +64,12 @@ Fórmula: `commission_amount = (subtotal - discount_amount) × commission_percen
 ### Cadastro de afiliado
 - Usa conta Modify existente (não cria conta separada)
 - Ativação dentro da área logada, preenchendo dados adicionais (chave PIX)
-- Aprovação manual pela equipe Modify (afiliado aberto)
-- Influenciador é convidado pelo admin (já entra aprovado)
+- Aprovação manual pela equipe Modify
+- Admin pode setar `custom_commission_rate` e código personalizado para parceiros/influencers
 - Cliente vira referrer automaticamente na 1ª compra
 
 ### Geração de código
-- **Afiliado aberto:** prefixo do primeiro nome + 4 dígitos aleatórios (ex: `MARIA4829`). Segue padrão de `generateCode()` em `use-seller-coupons.ts`.
-- **Influenciador:** código personalizado pelo admin (ex: `NOMEINFLUENCER`)
+- **Afiliado:** prefixo do primeiro nome + 4 dígitos aleatórios (ex: `MARIA4829`). Segue padrão de `generateCode()` em `use-seller-coupons.ts`. Admin pode sobrescrever com código personalizado (ex: `NOMEINFLUENCER`)
 - **Referrer (cliente):** `REF-` + primeiras 4 letras do nome + 4 dígitos (ex: `REF-JOAO1234`)
 - Todos os códigos são uppercase, sem acentos, verificados por unicidade no insert
 
@@ -85,7 +86,6 @@ Níveis de cashback progressivo. Configuração da plataforma.
 |-------|------|-------------|-----------|
 | `id` | UUID | PK, default gen_random_uuid() | |
 | `name` | VARCHAR | NOT NULL | Ex: "Bronze", "Prata", "Ouro" |
-| `type` | VARCHAR | NOT NULL, CHECK IN ('open','influencer') | Tiers separados por tipo |
 | `commission_percent` | NUMERIC(5,2) | NOT NULL, CHECK <= 10 | Ex: 3.00, 5.00, 7.00 |
 | `min_sales_count` | INT | NOT NULL, default 0 | Vendas mínimas para atingir |
 | `sort_order` | INT | NOT NULL | Ordem de exibição |
@@ -98,10 +98,11 @@ Perfil do afiliado. 1:1 com auth.users.
 |-------|------|-------------|-----------|
 | `id` | UUID | PK, default gen_random_uuid() | |
 | `user_id` | UUID | FK → auth.users, UNIQUE, NOT NULL | |
-| `type` | VARCHAR | NOT NULL, CHECK IN ('open','influencer','referrer') | Tipo de programa |
+| `type` | VARCHAR | NOT NULL, CHECK IN ('affiliate','referrer') | Tipo de programa |
 | `status` | VARCHAR | NOT NULL, default 'pending', CHECK IN ('pending','approved','rejected','suspended') | |
 | `tier_id` | UUID | FK → affiliate_tiers, NULL | Tier atual (NULL para referrer) |
-| `pix_key` | TEXT | NULL | Chave PIX (obrigatório para open/influencer) |
+| `custom_commission_rate` | NUMERIC(5,2) | NULL, CHECK <= 15 | Comissão personalizada — quando preenchido, ignora tier. Para influencers/parceiros |
+| `pix_key` | TEXT | NULL | Chave PIX (obrigatório para affiliate) |
 | `referral_code` | VARCHAR(20) | UNIQUE, NOT NULL | Código único |
 | `total_sales_count` | INT | default 0 | Vendas atribuídas |
 | `total_sales_amount` | NUMERIC(10,2) | default 0 | Valor total de vendas |
@@ -227,24 +228,17 @@ CREATE INDEX idx_orders_referral_code ON orders(referral_code) WHERE referral_co
 
 ## 4. Fluxos
 
-### Fluxo A: Cadastro de afiliado aberto
+### Fluxo A: Cadastro de afiliado
 
 1. Visitante acessa `/afiliados` (landing page pública)
 2. Clica "Quero ser afiliado"
    - Logado → redireciona para `/conta/afiliado/cadastro`
    - Não logado → `/entrar?redirect=/conta/afiliado/cadastro`
 3. Preenche formulário: chave PIX
-4. Sistema cria `affiliate_profiles` (type=open, status=pending, tier=inicial, code=auto-gerado)
+4. Sistema cria `affiliate_profiles` (type=affiliate, status=pending, tier=inicial, code=auto-gerado)
 5. Admin recebe email de novo pedido de aprovação
-6. Admin aprova/rejeita no painel
+6. Admin aprova/rejeita no painel (pode setar `custom_commission_rate` e código personalizado para influencers/parceiros)
 7. Afiliado recebe email com resultado
-
-### Fluxo B: Cadastro de influenciador (convite)
-
-1. Admin acessa painel → Afiliados → "Convidar influenciador"
-2. Preenche: email, tier
-3. Sistema cria `affiliate_profiles` (type=influencer, status=approved, code=personalizado)
-4. Email de convite enviado com código e link
 
 ### Fluxo C: Ativação automática do programa de indicação
 
@@ -274,11 +268,11 @@ CREATE INDEX idx_orders_referral_code ON orders(referral_code) WHERE referral_co
    d. Aplica desconto ao comprador
 5. Ao criar pedido:
    a. Salva `referral_code` em `orders`
-   b. Edge function `referral-commission` calcula: `(subtotal - discount_amount) × tier.commission_percent`
+   b. Edge function `referral-commission` calcula: se `custom_commission_rate` → usa esse valor; senão → usa `tier.commission_percent`. Fórmula: `(subtotal - discount_amount) × rate`
    c. Insere `affiliate_commissions` (status=pending, quarantine_until=+14 dias)
    d. Atualiza `affiliate_profiles`: total_sales_count++, pending_balance += commission
    e. Atualiza `referral_tracking`: converted_order_id
-   f. Verifica promoção de tier
+   f. Se custom_commission_rate é null: verifica promoção de tier
    g. Se type=referrer: verifica milestones → gera cupom se atingiu
 6. Notificações: email ao afiliado (venda atribuída), email ao cliente se milestone atingido
 
@@ -317,7 +311,7 @@ CREATE INDEX idx_orders_referral_code ON orders(referral_code) WHERE referral_co
 |------|------------|-----------|
 | `/afiliados` | `AffiliateLandingPage` | Landing do programa. Benefícios, tiers, CTA cadastro |
 
-#### Área do afiliado (open/influencer)
+#### Área do afiliado
 | Rota | Componente | Descrição |
 |------|------------|-----------|
 | `/conta/afiliado` | `AffiliateDashboard` | Saldo disponível/pendente, vendas do mês, tier |
@@ -386,7 +380,7 @@ CREATE INDEX idx_orders_referral_code ON orders(referral_code) WHERE referral_co
 Responsabilidades:
 1. Buscar affiliate_profiles pelo referral_code do pedido
 2. Validar: afiliado aprovado, comprador ≠ afiliado
-3. Calcular comissão: `(subtotal - discount_amount) × tier.commission_percent`
+3. Calcular comissão: se `custom_commission_rate` → usar; senão → `tier.commission_percent`. Fórmula: `(subtotal - discount_amount) × rate`
 4. Inserir `affiliate_commissions` (status=pending, quarantine_until=+14 dias)
 5. Atualizar `affiliate_profiles`: total_sales_count++, total_sales_amount+=, pending_balance+=
 6. Atualizar `referral_tracking`: converted_order_id

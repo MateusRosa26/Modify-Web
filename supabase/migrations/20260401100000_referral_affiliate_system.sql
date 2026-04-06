@@ -103,9 +103,9 @@ ALTER TABLE orders ADD COLUMN referral_code VARCHAR(20);
 -- INDEXES
 -- =====================================================
 
-CREATE INDEX idx_affiliate_profiles_user_id ON affiliate_profiles(user_id);
-CREATE INDEX idx_affiliate_profiles_referral_code ON affiliate_profiles(referral_code);
-CREATE INDEX idx_referral_codes_code ON referral_codes(code);
+-- Note: user_id, referral_code (affiliate_profiles) and code (referral_codes)
+-- already have implicit indexes from UNIQUE constraints
+
 CREATE INDEX idx_affiliate_commissions_affiliate_id ON affiliate_commissions(affiliate_id);
 CREATE INDEX idx_affiliate_commissions_status ON affiliate_commissions(status);
 CREATE INDEX idx_affiliate_commissions_quarantine ON affiliate_commissions(quarantine_until) WHERE status = 'pending';
@@ -129,13 +129,13 @@ CREATE POLICY "affiliate_tiers_select_all"
 CREATE POLICY "affiliate_tiers_admin_insert"
   ON affiliate_tiers FOR INSERT
   WITH CHECK (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 CREATE POLICY "affiliate_tiers_admin_update"
   ON affiliate_tiers FOR UPDATE
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 -- affiliate_profiles: owner read, authenticated insert, owner update
@@ -148,7 +148,7 @@ CREATE POLICY "affiliate_profiles_select_owner"
 CREATE POLICY "affiliate_profiles_select_admin"
   ON affiliate_profiles FOR SELECT
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 CREATE POLICY "affiliate_profiles_insert_authenticated"
@@ -162,7 +162,7 @@ CREATE POLICY "affiliate_profiles_update_owner"
 CREATE POLICY "affiliate_profiles_update_admin"
   ON affiliate_profiles FOR UPDATE
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 -- referral_codes: public read (for checkout validation), service role insert, owner update
@@ -186,7 +186,7 @@ CREATE POLICY "affiliate_commissions_select_owner"
 CREATE POLICY "affiliate_commissions_select_admin"
   ON affiliate_commissions FOR SELECT
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 -- affiliate_commissions INSERT/UPDATE handled by service role (edge functions)
@@ -203,7 +203,7 @@ CREATE POLICY "affiliate_withdrawals_select_owner"
 CREATE POLICY "affiliate_withdrawals_select_admin"
   ON affiliate_withdrawals FOR SELECT
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 CREATE POLICY "affiliate_withdrawals_insert_owner"
@@ -215,7 +215,7 @@ CREATE POLICY "affiliate_withdrawals_insert_owner"
 CREATE POLICY "affiliate_withdrawals_update_admin"
   ON affiliate_withdrawals FOR UPDATE
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 -- referral_tracking: anon insert, owner read
@@ -234,7 +234,7 @@ CREATE POLICY "referral_tracking_select_owner"
 CREATE POLICY "referral_tracking_select_admin"
   ON referral_tracking FOR SELECT
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 -- referral_milestones: public read, admin write
@@ -247,13 +247,13 @@ CREATE POLICY "referral_milestones_select_all"
 CREATE POLICY "referral_milestones_admin_insert"
   ON referral_milestones FOR INSERT
   WITH CHECK (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 CREATE POLICY "referral_milestones_admin_update"
   ON referral_milestones FOR UPDATE
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 -- referral_milestone_rewards: owner read only
@@ -268,7 +268,7 @@ CREATE POLICY "referral_milestone_rewards_select_owner"
 CREATE POLICY "referral_milestone_rewards_select_admin"
   ON referral_milestone_rewards FOR SELECT
   USING (
-    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'admin')
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
   );
 
 -- referral_milestone_rewards INSERT handled by service role (edge functions)

@@ -109,11 +109,11 @@ export function useAffiliateProfile() {
       // Get user name for code generation
       const { data: userData } = await supabase
         .from('users')
-        .select('name')
+        .select('first_name')
         .eq('id', user.id)
         .single();
 
-      const code = await generateAffiliateCode(userData?.name || '');
+      const code = await generateAffiliateCode(userData?.first_name || '');
 
       // Get initial tier (lowest sort_order)
       const { data: initialTier } = await supabase

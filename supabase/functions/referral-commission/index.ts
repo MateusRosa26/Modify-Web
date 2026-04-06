@@ -127,6 +127,10 @@ Deno.serve(async (req: Request) => {
 
     // 7. Calculate commission
     const orderAmount = Number(order.subtotal) - Number(order.discount_amount || 0);
+    if (orderAmount <= 0) {
+      console.log("[referral-commission] Order amount is zero or negative — skipping");
+      return jsonResponse({ success: true, skipped: true, reason: "zero_amount" }, 200);
+    }
     const commissionAmount = Math.round(orderAmount * (commissionPercent / 100) * 100) / 100;
     const quarantineUntil = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
 
@@ -155,29 +159,40 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: "Failed to insert commission" }, 500);
     }
 
-    // 9. Update affiliate profile balances
-    const newSalesCount = (affiliate.total_sales_count || 0) + 1;
-    const newSalesAmount = Number(affiliate.total_sales_amount || 0) + orderAmount;
-    const newPendingBalance = Number(affiliate.pending_balance || 0) + commissionAmount;
+    // 9. Update affiliate profile balances (atomic RPC to prevent race conditions)
+    await supabase.rpc("add_affiliate_commission_stats", {
+      p_affiliate_id: affiliate.id,
+      p_order_amount: orderAmount,
+      p_commission_amount: commissionAmount,
+    });
 
-    await supabase
-      .from("affiliate_profiles")
-      .update({
-        total_sales_count: newSalesCount,
-        total_sales_amount: newSalesAmount,
-        pending_balance: newPendingBalance,
-      })
-      .eq("id", affiliate.id);
-
-    // 10. Update referral_tracking
-    await supabase
+    // 10. Update referral_tracking (only the most recent unconverted visit, not all)
+    const { data: trackingRows } = await supabase
       .from("referral_tracking")
-      .update({ converted_order_id: orderId })
+      .select("id")
       .eq("referral_code", order.referral_code)
-      .is("converted_order_id", null);
+      .is("converted_order_id", null)
+      .order("landed_at", { ascending: false })
+      .limit(1);
+
+    if (trackingRows && trackingRows.length > 0) {
+      await supabase
+        .from("referral_tracking")
+        .update({ converted_order_id: orderId })
+        .eq("id", trackingRows[0].id);
+    }
 
     // 11. Check tier promotion (only for affiliates without custom rate)
     if (affiliate.type === "affiliate" && affiliate.custom_commission_rate === null) {
+      // Re-fetch updated sales count after atomic RPC
+      const { data: updatedProfile } = await supabase
+        .from("affiliate_profiles")
+        .select("total_sales_count")
+        .eq("id", affiliate.id)
+        .single();
+
+      const newSalesCount = updatedProfile?.total_sales_count ?? (affiliate.total_sales_count || 0) + 1;
+
       const { data: tiers } = await supabase
         .from("affiliate_tiers")
         .select("id, min_sales_count")
@@ -230,11 +245,11 @@ Deno.serve(async (req: Request) => {
           // Generate milestone coupon
           const { data: userData } = await supabase
             .from("users")
-            .select("name")
+            .select("first_name")
             .eq("id", affiliate.user_id)
             .maybeSingle();
 
-          const prefix = (userData?.name || "USER")
+          const prefix = (userData?.first_name || "USER")
             .toUpperCase()
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
@@ -284,11 +299,11 @@ Deno.serve(async (req: Request) => {
             const { data: { user: affiliateUser } } = await supabase.auth.admin.getUserById(affiliate.user_id);
             if (affiliateUser?.email) {
               const appUrl = Deno.env.get("APP_URL") || "https://www.modifybr.com.br";
-              const nome = escapeHtml(userData?.name?.split(" ")[0] || "Cliente");
+              const nome = escapeHtml(userData?.first_name?.split(" ")[0] || "Cliente");
               const pct = milestone.reward_discount_percent;
 
               const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cupom Ganho</title></head><body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Modify</h1></td></tr><tr><td style="padding:32px;"><h2 style="color:#333;">Parabéns, ${nome}! 🎉</h2><p style="font-size:16px;color:#333;">Você atingiu <strong>${milestone.required_referrals} indicações</strong> e ganhou um cupom exclusivo!</p><div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:12px;padding:24px;text-align:center;margin:24px 0;"><p style="margin:0 0 8px;font-size:14px;color:#666;">Seu cupom de <strong>${pct}% de desconto</strong>:</p><p style="margin:0;font-size:28px;font-weight:700;color:#22c55e;letter-spacing:2px;">${escapeHtml(couponCode)}</p><p style="margin:8px 0 0;font-size:13px;color:#999;">Válido por 90 dias · Uso único</p></div><div style="text-align:center;margin:24px 0;"><a href="${appUrl}" style="display:inline-block;background:#e6a57e;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Usar meu cupom</a></div><p style="font-size:14px;color:#666;">Continue indicando e ganhe ainda mais cupons!</p></td></tr><tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;"><p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p></td></tr></table></td></tr></table></body></html>`;
-              const text = `Parabéns, ${userData?.name?.split(" ")[0] || "Cliente"}! Você atingiu ${milestone.required_referrals} indicações e ganhou um cupom de ${pct}% de desconto: ${couponCode}. Válido por 90 dias, uso único. Use em ${appUrl}`;
+              const text = `Parabéns, ${userData?.first_name?.split(" ")[0] || "Cliente"}! Você atingiu ${milestone.required_referrals} indicações e ganhou um cupom de ${pct}% de desconto: ${couponCode}. Válido por 90 dias, uso único. Use em ${appUrl}`;
 
               await supabase.functions.invoke("send-email", {
                 body: {
@@ -314,17 +329,25 @@ Deno.serve(async (req: Request) => {
       if (affiliateUser?.email) {
         const { data: userData } = await supabase
           .from("users")
-          .select("name")
+          .select("first_name")
           .eq("id", affiliate.user_id)
           .maybeSingle();
 
+        // Re-fetch updated pending_balance after atomic RPC (Bug 6 fix)
+        const { data: updatedBalances } = await supabase
+          .from("affiliate_profiles")
+          .select("pending_balance")
+          .eq("id", affiliate.id)
+          .single();
+        const newPendingBalance = Number(updatedBalances?.pending_balance || 0);
+
         const appUrl = Deno.env.get("APP_URL") || "https://www.modifybr.com.br";
-        const nome = escapeHtml(userData?.name?.split(" ")[0] || "Afiliado");
+        const nome = escapeHtml(userData?.first_name?.split(" ")[0] || "Afiliado");
         const displayOrder = escapeHtml(order.order_number || orderId.substring(0, 8));
         const releaseDate = new Date(quarantineUntil).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
         const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Venda Atribuída</title></head><body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Modify</h1></td></tr><tr><td style="padding:32px;"><h2 style="color:#333;">Nova venda atribuída! 🎉</h2><p style="font-size:16px;color:#333;">Olá, ${nome}! Uma compra foi feita usando seu código e uma comissão foi registrada.</p><div style="background:#f5f5f5;border-radius:8px;padding:20px;margin:24px 0;"><table width="100%" cellpadding="8" cellspacing="0"><tr><td style="color:#666;">Pedido</td><td style="text-align:right;font-weight:600;">#${displayOrder}</td></tr><tr><td style="color:#666;">Valor base</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(orderAmount))}</td></tr><tr><td style="color:#666;">Comissão (${commissionPercent}%)</td><td style="text-align:right;font-weight:700;color:#22c55e;font-size:18px;">${escapeHtml(formatBRL(commissionAmount))}</td></tr><tr><td style="color:#666;">Liberação</td><td style="text-align:right;font-weight:600;">${escapeHtml(releaseDate)}</td></tr><tr><td style="color:#666;">Saldo pendente</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(newPendingBalance))}</td></tr></table></div><div style="text-align:center;margin:24px 0;"><a href="${appUrl}/conta/afiliado" style="display:inline-block;background:#e6a57e;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Ver meu painel</a></div><p style="font-size:13px;color:#999;">A comissão ficará pendente por 14 dias. Após esse período, será liberada para saque.</p></td></tr><tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;"><p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p></td></tr></table></td></tr></table></body></html>`;
-        const text = `Olá, ${userData?.name?.split(" ")[0] || "Afiliado"}! Nova venda atribuída! Pedido #${order.order_number || orderId.substring(0, 8)}, comissão de ${formatBRL(commissionAmount)} (${commissionPercent}%). Liberação em ${releaseDate}. Saldo pendente: ${formatBRL(newPendingBalance)}. Acesse: ${appUrl}/conta/afiliado`;
+        const text = `Olá, ${userData?.first_name?.split(" ")[0] || "Afiliado"}! Nova venda atribuída! Pedido #${order.order_number || orderId.substring(0, 8)}, comissão de ${formatBRL(commissionAmount)} (${commissionPercent}%). Liberação em ${releaseDate}. Saldo pendente: ${formatBRL(newPendingBalance)}. Acesse: ${appUrl}/conta/afiliado`;
 
         await supabase.functions.invoke("send-email", {
           body: {
