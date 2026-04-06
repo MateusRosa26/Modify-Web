@@ -41,6 +41,8 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const MERGE_FLAG_KEY = 'modify_cart_merged';
+
 // Função helper para carregar carrinho do localStorage de forma síncrona
 const loadCartFromStorage = (): CartItem[] => {
   try {
@@ -164,18 +166,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [trackEvent, getSellerIdFromProduct]);
 
-  const hasRunMerge = useRef(false);
+  const hasRunMerge = useRef(sessionStorage.getItem(MERGE_FLAG_KEY) === 'true');
 
   // Reset merge flag on logout so re-login triggers merge again
   useEffect(() => {
     if (!user) {
       hasRunMerge.current = false;
+      sessionStorage.removeItem(MERGE_FLAG_KEY);
     }
   }, [user]);
 
   useEffect(() => {
     if (!user || hasRunMerge.current) return;
     hasRunMerge.current = true;
+    sessionStorage.setItem(MERGE_FLAG_KEY, 'true');
 
     const runMerge = async () => {
       try {

@@ -11,7 +11,8 @@ import s from './LoginPage.module.css';
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = (location.state as { from?: string })?.from;
+  const rawRedirect = (location.state as { from?: string })?.from;
+  const redirectTo = rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : null;
 
   const seoData = usePageSEO({
     title: 'Login | Modify Marketplace',
