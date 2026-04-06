@@ -288,6 +288,15 @@ export const UserOrderDetail: React.FC = () => {
                 {trackingCopied ? 'Copiado!' : 'Copiar'}
               </button>
             </div>
+            <a
+              href={`https://www.melhorenvio.com.br/rastreio/${order.shipment.me_tracking_code}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={s['tracking-link']}
+            >
+              <FiExternalLink size={15} />
+              Rastrear Envio
+            </a>
           </div>
         </div>
       )}
@@ -418,6 +427,12 @@ export const UserOrderDetail: React.FC = () => {
                 <label>CEP:</label>
                 <span>{order.shipping_address.postal_code}</span>
               </div>
+              {order.shipping_address.country && order.shipping_address.country !== 'BR' && (
+                <div className={s['info-card-item']}>
+                  <label>País:</label>
+                  <span>{order.shipping_address.country}</span>
+                </div>
+              )}
             </div>
           ) : (
             <div className={`${s['info-card']} ${s['info-card-empty']}`}>

@@ -134,9 +134,9 @@
 }
 
 .status-refunded {
-  background: #fff7ed;
-  color: #c2410c;
-  border: 1px solid #fdba74;
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid #99f6e4;
 }
 
 .status-disputed {
@@ -238,6 +238,25 @@
   color: #059669;
   background: #dcfce7;
   border-color: #86efac;
+}
+
+.tracking-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: #15803d;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.15s;
+  align-self: flex-start;
+}
+
+.tracking-link:hover {
+  background: #166534;
 }
 
 /* Section Heading */

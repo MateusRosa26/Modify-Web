@@ -57,10 +57,7 @@ const getPaymentStatusLabel = (status: string): string => {
 
 // Mapear status para classes CSS equivalentes
 const getStatusClass = (status: string): string => {
-  const statusMap: Record<string, string> = {
-    'DELIVERED': 'completed'
-  };
-  return statusMap[status] || status.toLowerCase();
+  return status.toLowerCase();
 };
 
 export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
@@ -301,8 +298,15 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                 order.items.map(item => {
                   const lineTotalWithoutDiscount = item.unit_price * item.quantity;
                   const hasItemDiscount = lineTotalWithoutDiscount > item.total_price + 0.001;
+                  const itemImage = item.product?.images?.find((img: any) => img.is_primary)?.image
+                    || item.product?.images?.[0]?.image;
                   return (
                     <div key={item.id} className={s['order-item-row']}>
+                      {itemImage ? (
+                        <img src={itemImage} alt="" className={s['item-thumb']} />
+                      ) : (
+                        <div className={s['item-thumb-placeholder']} />
+                      )}
                       <div className={s['item-info']}>
                         <span className={s['item-name']}>{item.product?.name || 'Produto não encontrado'}</span>
                         {(item.selected_size || item.selected_color || item.selected_material) && (

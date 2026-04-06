@@ -19,10 +19,7 @@ interface OrderCardProps {
 
 // Mapear status para classes CSS equivalentes
 const getStatusClass = (status: string): string => {
-  const statusMap: Record<string, string> = {
-    'DELIVERED': 'completed'
-  };
-  return statusMap[status] || status.toLowerCase();
+  return status.toLowerCase();
 };
 
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, statusLabels }) => {
@@ -224,12 +221,22 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
             <span className={s['order-info-label']}>Produtos</span>
             <div className={s['order-products-list']}>
               {order.items && order.items.length > 0 ? (
-                order.items.map((item) => (
-                  <div key={item.id} className={s['order-product-item']}>
-                    <span className={s['product-quantity']}>{item.quantity}x</span>
-                    <span className={s['product-name']}>{stripHtml(item.product?.name) || 'Produto não encontrado'}</span>
-                  </div>
-                ))
+                order.items.map((item) => {
+                  const itemImage = item.product?.images?.find((img: any) => img.is_primary)?.image
+                    || item.product?.images?.[0]?.image;
+                  return (
+                    <div key={item.id} className={s['order-product-item']}>
+                      {itemImage ? (
+                        <img src={itemImage} alt="" className={s['product-thumb']} />
+                      ) : (
+                        <div className={s['product-thumb-placeholder']} />
+                      )}
+                      <span className={s['product-quantity']}>{item.quantity}x</span>
+                      <span className={s['product-name']}>{stripHtml(item.product?.name) || 'Produto não encontrado'}</span>
+                    </div>
+                  );
+                })
+
               ) : (
                 <span className={s['order-info-value']}>Nenhum item</span>
               )}

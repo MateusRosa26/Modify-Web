@@ -29,7 +29,8 @@ export interface SellerOrder {
     | "DEBIT_CARD"
     | "PIX"
     | "BANK_TRANSFER"
-    | "ESCROW";
+    | "ESCROW"
+    | "MERCADO_PAGO";
   payment_status:
     | "PENDING"
     | "PAID"
@@ -107,6 +108,7 @@ export interface OrderItem {
     slug: string;
     price: number;
     sale_price: number | null;
+    images?: { id: string; image: string; is_primary: boolean }[];
   };
 }
 
@@ -187,7 +189,8 @@ export function useSellerOrders() {
               name,
               slug,
               price,
-              sale_price
+              sale_price,
+              images:product_images(id, image, is_primary)
             )
           ),
           order_shipments(id, status, me_label_id, me_label_url, me_service_id, me_service_name, origin_postal_code)
