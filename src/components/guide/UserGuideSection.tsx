@@ -673,11 +673,11 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                                                 <div className={s['guide-subsection-content']}>
                                                   {subsectionId.includes('tipos-tags') ? (
                                                     <div className={s['guide-quality-badges']}>
-                                                      <span className={`${s.badge} ${s['quality-badge']} ${s['quality-badge-basico']}`}>Básico</span>
-                                                      <span className={`${s.badge} ${s['quality-badge']} ${s['quality-badge-qualidade']}`}>Qualidade</span>
-                                                      <span className={`${s.badge} ${s['quality-badge']} ${s['quality-badge-premium']}`}>Premium</span>
-                                                      <span className={`${s.badge} ${s['quality-badge']} ${s['quality-badge-alta-qualidade']}`}>Alta Qualidade</span>
-                                                      <span className={`${s.badge} ${s['quality-badge']} ${s['quality-badge-luxo']}`}>Luxo</span>
+                                                      <span className={`${s['quality-badge']} ${s['quality-badge-basico']}`}>Básico</span>
+                                                      <span className={`${s['quality-badge']} ${s['quality-badge-qualidade']}`}>Qualidade</span>
+                                                      <span className={`${s['quality-badge']} ${s['quality-badge-premium']}`}>Premium</span>
+                                                      <span className={`${s['quality-badge']} ${s['quality-badge-alta-qualidade']}`}>Alta Qualidade</span>
+                                                      <span className={`${s['quality-badge']} ${s['quality-badge-luxo']}`}>Luxo</span>
                                                     </div>
                                                   ) : (
                                                     formatContent(subsection.content, subsectionId)

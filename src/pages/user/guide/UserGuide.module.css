@@ -29,7 +29,7 @@
 .search-input-wrapper {
   position: relative;
   width: 100%;
-  max-width: 700px;
+  max-width: 100%;
 }
 
 .search-icon {
