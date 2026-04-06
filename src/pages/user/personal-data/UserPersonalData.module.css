@@ -57,6 +57,10 @@
 
 
 
+.user-personal-data :global(.section-header) {
+  justify-content: flex-start;
+}
+
 .section-icon {
   color: #e6a57e;
   flex-shrink: 0;
@@ -160,7 +164,15 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
   transition: padding-bottom 0.2s, border-bottom 0.2s;
+}
+
+.measurements-header-open:global(.section-header) {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .measurements-chevron {
@@ -285,43 +297,27 @@
 .account-actions {
   display: flex;
   gap: 16px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
 }
 
-.btn-home {
+.btn-logout,
+.btn-delete-account {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: #e6a57e;
-  color: #ffffff;
-  border: 1px solid #e6a57e;
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
   transition: all 0.2s;
-}
-
-.btn-home:hover {
-  background: #d4946e;
-  border-color: #d4946e;
+  flex: 1;
 }
 
 .btn-logout {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   background: #ffffff;
   color: #4a5568;
   border: 1px solid #e2e8f0;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.2s;
 }
 
 .btn-logout:hover {
@@ -331,24 +327,15 @@
 }
 
 .btn-delete-account {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1px solid #fecaca;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.2s;
+  background: #fff5f5;
+  color: #c53030;
+  border: 1px solid #feb2b2;
 }
 
 .btn-delete-account:hover:not(:disabled) {
-  background: #fecaca;
+  background: #fee2e2;
   border-color: #fca5a5;
-  color: #7f1d1d;
+  color: #9b2c2c;
 }
 
 .btn-delete-account:disabled {
@@ -358,23 +345,10 @@
   cursor: not-allowed;
 }
 
-.account-actions-warning {
-  background: #fef3c7;
-  border: 1px solid #fde68a;
-  border-radius: 8px;
-  padding: 16px;
-  margin-top: 16px;
-}
-
-.warning-text {
-  font-size: 14px;
-  color: #92400e;
-  margin: 0;
-  line-height: 1.5;
-}
-
-.warning-text strong {
-  font-weight: 700;
+.account-actions-hint {
+  font-size: 13px;
+  color: #a0aec0;
+  margin: 12px 0 0;
 }
 
 /* Responsive */
@@ -401,12 +375,5 @@
 
   .account-actions {
     flex-direction: column;
-  }
-
-  .btn-home,
-  .btn-logout,
-  .btn-delete-account {
-    width: 100%;
-    justify-content: center;
   }
 }
