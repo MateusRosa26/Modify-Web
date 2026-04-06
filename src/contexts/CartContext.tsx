@@ -167,13 +167,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [trackEvent, getSellerIdFromProduct]);
 
   const hasRunMerge = useRef(sessionStorage.getItem(MERGE_FLAG_KEY) === 'true');
+  const prevUserRef = useRef<string | null | undefined>(undefined); // undefined = never set
 
-  // Reset merge flag on logout so re-login triggers merge again
+  // Reset merge flag only on REAL logout (user was set, then became null)
+  // Not on initial load where user starts as null during auth loading
   useEffect(() => {
-    if (!user) {
+    if (!user && prevUserRef.current) {
+      // Real logout: user was truthy, now null
       hasRunMerge.current = false;
       sessionStorage.removeItem(MERGE_FLAG_KEY);
     }
+    prevUserRef.current = user?.id ?? null;
   }, [user]);
 
   useEffect(() => {
