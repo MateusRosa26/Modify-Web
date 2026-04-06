@@ -63,6 +63,20 @@ const CheckoutPageV2Content: React.FC = () => {
     enabled: !!user,
   });
 
+  const { data: checkoutSellerId = null } = useQuery({
+    queryKey: ['checkout-seller-id', checkoutItems[0]?.productId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('products')
+        .select('seller_id')
+        .eq('id', checkoutItems[0].productId)
+        .single();
+      return data?.seller_id ?? null;
+    },
+    staleTime: Infinity,
+    enabled: checkoutItems.length > 0,
+  });
+
   const seoData = usePageSEO({
     title: 'Finalizar Compra',
     description: 'Finalize sua compra no Modify.',
@@ -205,6 +219,7 @@ const CheckoutPageV2Content: React.FC = () => {
               <CheckoutShippingSection
                 selectedAddressId={checkoutState.selectedAddressId}
                 selectedShippingId={checkoutState.selectedShippingId}
+                sellerId={checkoutSellerId}
                 subtotal={totalPrice}
                 onShippingSelect={handleShippingSelect}
               />

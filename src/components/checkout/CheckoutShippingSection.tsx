@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useShippingCalculation } from '@hooks/checkout/useShippingCalculation';
 import { useFreeShippingRule } from '@hooks/checkout/useFreeShippingRule';
+import { useUserAddresses } from '@hooks/user/use-user-addresses';
+import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
 import { formatCurrency } from '@utils/formatters';
 import { formatDeliveryDate } from './CheckoutDeliveryDate';
 import s from './CheckoutShippingSection.module.css';
@@ -8,6 +10,7 @@ import s from './CheckoutShippingSection.module.css';
 interface CheckoutShippingSectionProps {
   selectedAddressId: string | null;
   selectedShippingId: string | null;
+  sellerId: string | null;
   subtotal: number;
   onShippingSelect: (shippingId: string, price: number, name?: string, estimatedDays?: number) => void;
 }
@@ -15,6 +18,7 @@ interface CheckoutShippingSectionProps {
 export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = ({
   selectedAddressId,
   selectedShippingId,
+  sellerId,
   subtotal,
   onShippingSelect,
 }) => {
@@ -24,6 +28,38 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
   const rule = useFreeShippingRule();
 
   const isFreeShipping = rule.enabled && subtotal >= rule.minAmount;
+
+  const { getSelection } = useShippingSelection();
+  const { addresses } = useUserAddresses();
+  const hasAutoSelected = useRef(false);
+
+  // Auto-select from saved shipping preference
+  useEffect(() => {
+    if (hasAutoSelected.current || isLoading || shippingOptions.length === 0 || !sellerId || selectedShippingId) return;
+
+    const saved = getSelection(sellerId);
+    if (!saved) return;
+
+    // Validate CEP matches
+    const address = addresses.find(a => a.id === selectedAddressId);
+    if (!address) return;
+    const addressCep = address.postal_code.replace(/\D/g, '');
+    const savedCep = saved.cep.replace(/\D/g, '');
+    if (addressCep !== savedCep) return;
+
+    // Find matching option in fresh quote
+    const match = shippingOptions.find(opt => opt.id === saved.shippingId);
+    if (!match) return;
+
+    hasAutoSelected.current = true;
+    const fullName = match.company && match.name ? `${match.company} — ${match.name}` : (match.company || match.name);
+    onShippingSelect(match.id, isFreeShipping ? 0 : match.price, fullName, match.estimatedDays);
+  }, [isLoading, shippingOptions, sellerId, selectedShippingId, selectedAddressId, addresses, getSelection, onShippingSelect, isFreeShipping]);
+
+  // Reset auto-select flag when address changes
+  useEffect(() => {
+    hasAutoSelected.current = false;
+  }, [selectedAddressId]);
 
   const handleSelect = (optionId: string, originalPrice: number, name?: string, company?: string, estimatedDays?: number) => {
     // Salvar "Empresa — Serviço" (ex: "Jadlog — Express") para identificação da transportadora

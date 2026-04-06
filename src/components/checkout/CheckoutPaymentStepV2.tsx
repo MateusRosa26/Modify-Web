@@ -16,6 +16,7 @@ import { ThreeDsChallengeModal } from './ThreeDsChallengeModal';
 import { CardBrandDisplay, detectBrandFromBin, type CardBrand } from './CardBrandIcon';
 import { PixResultInline } from './PixResultInline';
 import { CheckoutTrustBadges, CheckoutProcessorBadge } from './CheckoutTrustBadges';
+import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
 import './CheckoutPaymentStepV2.css';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -30,6 +31,7 @@ interface PaymentResult {
 export const CheckoutPaymentStepV2: React.FC = () => {
   const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, removeFromCart, setCheckoutScope } = useCart();
   const { state } = useCheckoutContext();
+  const { clearAll: clearShippingSelections } = useShippingSelection();
   const { user } = useAuthSupabase();
   const canTrackMetaPixel = useCanTrackMetaPixel();
   const navigate = useNavigate();
@@ -229,6 +231,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
   const handleSuccessNavigate = (orderId: string) => {
     cartItems.forEach(item => removeFromCart(item.id));
     setCheckoutScope(null);
+    clearShippingSelections();
     navigate(`/minha-conta/pedidos/${orderId}`);
   };
 
