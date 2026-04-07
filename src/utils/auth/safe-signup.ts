@@ -7,7 +7,6 @@ import { supabase } from '@lib/supabase';
 import type { SignupData } from './signup-validation';
 import { validateSignupData } from './signup-validation';
 import EmailService from '@utils/email/EmailService';
-import { slugify } from '@utils/url';
 
 /**
  * Valida CPF brasileiro (apenas dígitos, sem formatação)
@@ -519,26 +518,8 @@ export async function safeCreateUser(
     });
     
     // Preparar objeto de update garantindo que valores null sejam enviados corretamente
-    const brandName = data.nomeFantasia || data.fullName;
-    const baseSlug = slugify(brandName);
-    // Gerar slug a partir do brand_name; se vazio, fallback para loja-<id>
-    let slug = baseSlug.length >= 3 ? baseSlug : `loja-${userId.replace(/-/g, '').slice(0, 16)}`;
-
-    // Verificar se slug já existe (constraint UNIQUE) e adicionar sufixo se necessário
-    const { data: existingSlug } = await supabase
-      .from('seller_profiles')
-      .select('id')
-      .eq('slug', slug)
-      .neq('user_id', userId)
-      .maybeSingle();
-
-    if (existingSlug) {
-      slug = `${slug}-${userId.replace(/-/g, '').slice(0, 6)}`;
-    }
-
     const updateData: any = {
-      brand_name: brandName,
-      slug,
+      brand_name: data.nomeFantasia || data.fullName,
       tipo_vendedor: data.tipoVendedor,
       endereco_completo: data.endereco_completo,
       cep: data.cep.replace(/\D/g, ''),
