@@ -681,7 +681,7 @@
 .my-products .products-section .products-grid {
   display: grid !important;
   grid-template-columns: repeat(4, 1fr) !important;
-  align-items: start; /* cada card só ocupa a altura do seu conteúdo; título atualiza ao editar */
+  align-items: stretch; /* cards na mesma linha ficam com a mesma altura; botões são empurrados para o fundo via margin-top: auto */
   gap: 1.5rem;
   padding: 1.5rem;
   max-width: 2000px;
@@ -735,7 +735,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: auto; /* altura pelo conteúdo; grid usa align-items: start */
+  height: 100%; /* preenche a célula do grid; align-items: stretch equaliza as linhas */
   overflow: visible;
   box-sizing: border-box;
   min-height: 0;
@@ -937,7 +937,7 @@
    flex: 0 1 auto = não crescer, encolher se preciso, altura pelo conteúdo;
    assim o título atualiza a altura ao editar o nome do produto. */
 .my-products .product-info {
-  margin-bottom: 0.375rem;
+  margin-bottom: 0.25rem;
   flex: 0 1 auto;
   min-height: 0;
   min-width: 0; /* Permite que o flex item encolha e o texto quebre na largura do card */
@@ -990,6 +990,7 @@
   color: #6b7280;
   margin: 0 0 0.5rem 0;
   line-height: 1.5;
+  min-height: 2.625rem; /* 2 linhas fixas: 0.875rem * 1.5 * 2 — padroniza altura entre cards */
   /* Limite de 2 linhas com reticências */
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1006,6 +1007,7 @@
   .product-description {
     font-size: 0.8125rem; /* Tamanho menor em mobile */
     margin: 0 0 0.5rem 0; /* Margem reduzida */
+    min-height: 3.66rem; /* 3 linhas fixas: 0.8125rem * 1.5 * 3 */
     -webkit-line-clamp: 3; /* Permitir 3 linhas em mobile */
     line-clamp: 3;
     word-break: break-word;
@@ -1018,7 +1020,8 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  margin-top: 0.125rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
   flex-wrap: wrap;
 }
 
@@ -1130,109 +1133,71 @@
   color: #dc2626;
 }
 
-/* FIX 3: Layout em 2 fileiras - container principal */
+/* Container principal de stats */
 .product-stats {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  margin-bottom: 0.75rem;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
   font-size: 0.8125rem;
   width: 100%;
-  overflow: visible; /* Mudado para visible para não cortar conteúdo */
-  min-width: 0; /* Permitir que encolha */
+  overflow: visible;
+  min-width: 0;
 }
 
-/* Product Stats responsivo para mobile */
 @media (max-width: 640px) {
   .product-stats {
-    gap: 0.5rem; /* Gap reduzido */
-    margin-bottom: 0.5rem; /* Margem inferior reduzida */
-    font-size: 0.75rem; /* Fonte menor em mobile */
-    overflow: visible; /* Garantir que nada seja cortado */
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
   }
 }
 
-/* FIX 3: Primeira fileira - status badges */
+/* Grid 2x2 compacto para as 4 métricas (views, sales, favorites, carts) */
+.product-stats-metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem 0.5rem;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .product-stats-metrics-grid {
+    gap: 0.25rem 0.375rem;
+  }
+}
+
+/* Badges de status, estoque e qualidade */
 .product-stats-row-status {
   display: flex;
-  gap: 0.625rem;
+  gap: 0.375rem;
   flex-wrap: wrap;
   align-items: center;
   width: 100%;
-  max-width: 100%; /* Garantir que não ultrapasse */
+  margin-top: 0.25rem;
 }
 
-/* Product Stats Row Status responsivo para mobile */
 @media (max-width: 640px) {
   .product-stats-row-status {
-    gap: 0.5rem; /* Gap reduzido */
-  }
-}
-
-/* Primeira fileira de métricas: Visualizações e Vendas */
-.product-stats-row-metrics-1 {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  align-items: center;
-  width: 100%;
-  max-width: 100%; /* Garantir que não ultrapasse */
-}
-
-/* Product Stats Row Metrics 1 responsivo para mobile */
-@media (max-width: 640px) {
-  .product-stats-row-metrics-1 {
-    gap: 0.5rem; /* Gap reduzido */
-    flex-direction: column; /* Empilhar em coluna em mobile muito pequeno */
-    align-items: flex-start;
-  }
-}
-
-@media (min-width: 480px) and (max-width: 640px) {
-  .product-stats-row-metrics-1 {
-    flex-direction: row; /* Manter em linha em mobile médio */
-  }
-}
-
-/* Segunda fileira de métricas: Favoritos e Adições ao carrinho */
-.product-stats-row-metrics-2 {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  align-items: center;
-  width: 100%;
-  max-width: 100%; /* Garantir que não ultrapasse */
-}
-
-/* Product Stats Row Metrics 2 responsivo para mobile */
-@media (max-width: 640px) {
-  .product-stats-row-metrics-2 {
-    gap: 0.5rem; /* Gap reduzido */
-    flex-direction: column; /* Empilhar em coluna em mobile muito pequeno */
-    align-items: flex-start;
-  }
-}
-
-@media (min-width: 480px) and (max-width: 640px) {
-  .product-stats-row-metrics-2 {
-    flex-direction: row; /* Manter em linha em mobile médio */
+    gap: 0.3125rem;
   }
 }
 
 /* Fileira de exclusividade */
 .product-stats-row-exclusivity {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
   align-items: center;
   width: 100%;
-  max-width: 100%; /* Garantir que não ultrapasse */
 }
 
-/* Product Stats Row Exclusivity responsivo para mobile */
 @media (max-width: 640px) {
   .product-stats-row-exclusivity {
-    gap: 0.5rem; /* Gap reduzido */
+    gap: 0.375rem;
   }
 }
 
@@ -1285,45 +1250,59 @@
   border: 1px solid #000000;
 }
 
-/* MELHORIA 3: Métricas com melhor destaque visual */
+/* Métricas individuais */
 .sales-count,
 .views-count,
 .cart-additions-count,
-.favorites-count,
-.exclusivity-info {
-  color: #374151; /* Cor mais forte */
+.favorites-count {
+  color: #374151;
   font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  flex-shrink: 0; /* Não encolher */
-  white-space: nowrap; /* Não quebrar linha */
-  overflow: visible; /* Mudado para visible */
-  text-overflow: clip; /* Mudado para clip */
-  max-width: 100%; /* Mas respeitar o limite do container */
+  gap: 0.3rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  line-height: 1.4;
 }
 
-/* Métricas responsivo para mobile */
+.exclusivity-info {
+  color: #374151;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+}
+
+.exclusivity-info img {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
 @media (max-width: 640px) {
   .sales-count,
   .views-count,
   .cart-additions-count,
   .favorites-count,
   .exclusivity-info {
-    font-size: 0.75rem; /* Fonte menor */
-    gap: 0.375rem; /* Gap ligeiramente maior para melhor legibilidade */
-    white-space: normal; /* Permitir quebra de linha se necessário */
-    word-break: break-word;
-    overflow-wrap: break-word;
+    font-size: 0.75rem;
   }
 
   .sales-count svg,
   .views-count svg,
   .cart-additions-count svg,
   .favorites-count svg {
-    width: 14px; /* Ícones menores */
-    height: 14px;
+    width: 13px;
+    height: 13px;
     flex-shrink: 0;
+  }
+
+  .exclusivity-info img {
+    width: 14px;
+    height: 14px;
   }
 }
 
@@ -1422,11 +1401,10 @@
   max-width: 100%; /* Mas respeitar o limite do container */
 }
 
-/* Padronizar largura visual dos badges de status/estoque/qualidade */
+/* Padronizar alinhamento visual dos badges de status/estoque/qualidade */
 .my-products :global(.status-badge),
 .my-products .stock-status,
 .my-products .quality-badge {
-  min-width: 110px;
   justify-content: center;
   text-align: center;
 }
