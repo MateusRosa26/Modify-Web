@@ -433,10 +433,10 @@ export const MyProducts: React.FC = () => {
         <div className={s['stats-grid']}>
           <div className={s['stat-card']}>
             <div className={s['stat-icon']}>
-              <img src={DimensoesPacoteIcon} alt="Total de produtos" style={{ width: '100%', height: '100%' }} />
+              <img src={DimensoesPacoteIcon} alt="Produtos" style={{ width: '100%', height: '100%' }} />
             </div>
             <div className={s['stat-content']}>
-              <h3>Total de Produtos</h3>
+              <h3><span className={s['stat-label-full']}>Total de Produtos</span><span className={s['stat-label-short']}>Produtos</span></h3>
               <p className={s['stat-value']}>{stats.totalProducts}</p>
             </div>
           </div>
@@ -456,7 +456,7 @@ export const MyProducts: React.FC = () => {
               <img src={VisitasIcon} alt="Visualizações" style={{ width: '100%', height: '100%' }} />
             </div>
             <div className={s['stat-content']}>
-              <h3>Visualizações</h3>
+              <h3><span className={s['stat-label-full']}>Visualizações</span><span className={s['stat-label-short']}>Visitas</span></h3>
               <p className={s['stat-value']}>{stats.totalViews}</p>
             </div>
           </div>
@@ -486,7 +486,7 @@ export const MyProducts: React.FC = () => {
               <FiShoppingCart size={28} style={{ color: '#e6a57e' }} />
             </div>
             <div className={s['stat-content']}>
-              <h3>Adições ao Carrinho</h3>
+              <h3><span className={s['stat-label-full']}>Adições ao Carrinho</span><span className={s['stat-label-short']}>Carrinhos</span></h3>
               <p className={s['stat-value']}>{stats.totalCartAdditions}</p>
             </div>
           </div>
@@ -1153,26 +1153,22 @@ const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Ordem: Métricas, depois badges de status */}
         <div className={s['product-stats']}>
-          {/* Primeira fileira: Visualizações e Vendas */}
-          <div className={s['product-stats-row-metrics-1']}>
-            <span className={s['views-count']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <FiEye size={16} />
+          {/* Grid 2x2 com todas as métricas */}
+          <div className={s['product-stats-metrics-grid']}>
+            <span className={s['views-count']}>
+              <FiEye size={14} />
               {product.viewsThisMonth} visualizações
             </span>
-            <span className={s['sales-count']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <FiShoppingBag size={16} />
+            <span className={s['sales-count']}>
+              <FiShoppingBag size={14} />
               {product.salesThisMonth} vendas
             </span>
-          </div>
-          
-          {/* Segunda fileira: Favoritos e Adições ao carrinho */}
-          <div className={s['product-stats-row-metrics-2']}>
-            <span className={s['favorites-count']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <FiHeart size={16} />
+            <span className={s['favorites-count']}>
+              <FiHeart size={14} />
               {product.totalFavorites || 0} favoritos
             </span>
-            <span className={s['cart-additions-count']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              <FiShoppingCart size={16} />
+            <span className={s['cart-additions-count']}>
+              <FiShoppingCart size={14} />
               {product.cartAdditionsThisMonth || 0} carrinhos
             </span>
           </div>
@@ -1181,14 +1177,14 @@ const ProductCard: React.FC<ProductCardProps> = ({
           {(product.exclusivityType === 'unique_piece' || product.exclusivityType === 'upcycling') && (
             <div className={s['product-stats-row-exclusivity']}>
               {product.exclusivityType === 'unique_piece' && (
-                <span className={s['exclusivity-info']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                  <img src={PecaUnicaIcon} alt="Peça única" style={{ width: '16px', height: '16px' }} />
+                <span className={s['exclusivity-info']}>
+                  <img src={PecaUnicaIcon} alt="Peça única" />
                   Peça única
                 </span>
               )}
               {product.exclusivityType === 'upcycling' && (
-                <span className={s['exclusivity-info']} style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                  <img src={UpcyclingIcon} alt="Upcycling" style={{ width: '16px', height: '16px' }} />
+                <span className={s['exclusivity-info']}>
+                  <img src={UpcyclingIcon} alt="Upcycling" />
                   Upcycling
                 </span>
               )}
