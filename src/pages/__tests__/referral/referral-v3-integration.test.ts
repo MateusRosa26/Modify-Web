@@ -584,7 +584,7 @@ describe('V3 — Referral Count Increment', () => {
 
     // Friend signed up but hasn't bought yet
     const friendPaidOrderCount = 0;
-    const shouldIncrement = isFirstPaidOrder(friendPaidOrderCount);
+    const _shouldIncrement = isFirstPaidOrder(friendPaidOrderCount);
     // Even though isFirstPaidOrder returns true for 0,
     // the actual increment happens AFTER payment confirmation
     // so we check: the friend has actually paid

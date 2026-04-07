@@ -38,7 +38,7 @@ interface Order {
 
 type PaymentType = 'credit_card' | 'debit_card' | 'pix' | 'boleto';
 
-interface MpPaymentStatus {
+interface _MpPaymentStatus {
   status: 'approved' | 'rejected' | 'in_process' | 'pending' | 'cancelled';
   status_detail?: string;
   payment_type_id?: string;
@@ -50,12 +50,12 @@ interface PaymentPayloadConfig {
   three_d_secure_mode: 'optional' | 'mandatory';
 }
 
-interface WebhookV2Body {
+interface _WebhookV2Body {
   action: string;
   data: { id: string };
 }
 
-interface WebhookIPNBody {
+interface _WebhookIPNBody {
   topic: string;
   id: string;
 }
