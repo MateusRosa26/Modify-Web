@@ -15,7 +15,7 @@ import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
   FiUser, FiLogOut, FiBell, FiHeart,
-  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown, FiBarChart2
+  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown, FiBarChart2, FiShield
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import { BsGenderFemale, BsGenderMale } from 'react-icons/bs';
@@ -291,6 +291,11 @@ export const Header: React.FC = () => {
           <div className={s['promo-item']}>
             <FiTag size={13} />
             Cupom BEMVINDO10 — 10% na primeira compra
+          </div>
+          <div className={s['promo-sep']} aria-hidden="true" />
+          <div className={s['promo-item']}>
+            <FiShield size={13} />
+            Garantia Modify em todas as compras
           </div>
         </div>
       </div>
