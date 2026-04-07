@@ -1,7 +1,7 @@
 // supabase/functions/mp-process-payment/index.ts
 // Deploy via Dashboard Supabase — versao inline
-// Atualizado em: 2026-04-07
-// Fix: binary_mode=true para crédito (resultado imediato, sem in_process)
+// Atualizado em: 2026-04-07 (v2)
+// Fix: CPF obrigatório em crédito, binary_mode=false (compatível com 3DS), three_d_secure_mode="optional" para débito
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -183,24 +183,25 @@ Deno.serve(async (req) => {
       },
     };
 
+    // CPF é obrigatório no Brasil para TODOS os tipos de pagamento com cartão
+    if ((payment_type === "credit_card" || payment_type === "debit_card") && payer_cpf) {
+      paymentPayload.payer.identification = { type: "CPF", number: payer_cpf.replace(/\D/g, "") };
+    }
+
     if (payment_type === "credit_card") {
       paymentPayload.token = token;
       paymentPayload.payment_method_id = payment_method_id;
       paymentPayload.issuer_id = issuer_id;
       paymentPayload.installments = installments ?? 1;
       paymentPayload.three_d_secure_mode = "optional";
-      paymentPayload.binary_mode = true;
+      paymentPayload.binary_mode = false;
     } else if (payment_type === "debit_card") {
       paymentPayload.token = token;
       paymentPayload.payment_method_id = payment_method_id;
       paymentPayload.issuer_id = issuer_id;
       paymentPayload.installments = 1;
-      paymentPayload.three_d_secure_mode = "mandatory";
+      paymentPayload.three_d_secure_mode = "optional";
       paymentPayload.binary_mode = false;
-      // MP exige payer.identification para débito no Brasil
-      if (payer_cpf) {
-        paymentPayload.payer.identification = { type: "CPF", number: payer_cpf.replace(/\D/g, "") };
-      }
     } else if (payment_type === "pix") {
       paymentPayload.payment_method_id = "pix";
       paymentPayload.payer.identification = { type: "CPF", number: payer_cpf!.replace(/\D/g, "") };
