@@ -13,6 +13,14 @@ interface ProductOption {
   image: string | null;
 }
 
+interface SectionOption {
+  id: string;
+  name: string;
+  section_type: 'AUTO' | 'MANUAL' | 'FILTER';
+  category_id: string | null;
+  seller_id: string;
+}
+
 interface CouponProductSelectorProps {
   selectedIds: string[];
   onChange: (ids: string[]) => void;
@@ -31,12 +39,58 @@ export const CouponProductSelector: React.FC<CouponProductSelectorProps> = ({
   const [search, setSearch] = useState('');
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [loading, setLoading] = useState(false);
+  const [sections, setSections] = useState<SectionOption[]>([]);
+  const [selectedSectionId, setSelectedSectionId] = useState<string>('');
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Fetch sections for the dropdown
+  useEffect(() => {
+    const fetchSections = async () => {
+      let query = supabase
+        .from('seller_store_sections')
+        .select('id, name, section_type, category_id, seller_id')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true });
+
+      if (sellerId) {
+        query = query.eq('seller_id', sellerId);
+      } else if (sellerIds && sellerIds.length > 0) {
+        query = query.in('seller_id', sellerIds);
+      }
+
+      const { data } = await query;
+      setSections((data as SectionOption[]) ?? []);
+    };
+
+    fetchSections();
+  }, [sellerId, sellerIds]);
+
+  // Reset section filter when sellerIds change
+  useEffect(() => {
+    setSelectedSectionId('');
+  }, [sellerIds]);
 
   // Fetch products from Supabase
   const fetchProducts = useCallback(async (searchTerm: string) => {
     setLoading(true);
     try {
+      // If MANUAL section, get product IDs from junction table first
+      let manualProductIds: string[] | null = null;
+      if (selectedSectionId) {
+        const section = sections.find(sec => sec.id === selectedSectionId);
+        if (section?.section_type === 'MANUAL') {
+          const { data: junctionData } = await supabase
+            .from('seller_store_section_products')
+            .select('product_id')
+            .eq('section_id', selectedSectionId);
+          manualProductIds = junctionData?.map(j => j.product_id) ?? [];
+          if (manualProductIds.length === 0) {
+            setProducts([]);
+            return;
+          }
+        }
+      }
+
       let query = supabase
         .from('products')
         .select('id, name, price, sale_price, seller_id, product_images(image, is_primary)')
@@ -49,6 +103,16 @@ export const CouponProductSelector: React.FC<CouponProductSelectorProps> = ({
         query = query.eq('seller_id', sellerId);
       } else if (sellerIds && sellerIds.length > 0) {
         query = query.in('seller_id', sellerIds);
+      }
+
+      // Filtro de seção
+      if (selectedSectionId) {
+        const section = sections.find(sec => sec.id === selectedSectionId);
+        if (section?.section_type === 'AUTO' && section.category_id) {
+          query = query.eq('category_id', section.category_id);
+        } else if (manualProductIds) {
+          query = query.in('id', manualProductIds);
+        }
       }
 
       // Busca por nome
@@ -80,7 +144,7 @@ export const CouponProductSelector: React.FC<CouponProductSelectorProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [sellerId, sellerIds]);
+  }, [sellerId, sellerIds, selectedSectionId, sections]);
 
   // Debounced search
   useEffect(() => {
@@ -127,13 +191,27 @@ export const CouponProductSelector: React.FC<CouponProductSelectorProps> = ({
 
   return (
     <>
-      <input
-        type="text"
-        placeholder="Buscar produto..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className={s['product-search']}
-      />
+      <div className={s['filter-row']}>
+        {sections.length > 0 && (
+          <select
+            value={selectedSectionId}
+            onChange={(e) => setSelectedSectionId(e.target.value)}
+            className={s['section-select']}
+          >
+            <option value="">Todas as seções</option>
+            {sections.map((sec) => (
+              <option key={sec.id} value={sec.id}>{sec.name}</option>
+            ))}
+          </select>
+        )}
+        <input
+          type="text"
+          placeholder="Buscar produto..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className={s['product-search']}
+        />
+      </div>
 
       <div className={s['product-list']}>
         {loading ? (
