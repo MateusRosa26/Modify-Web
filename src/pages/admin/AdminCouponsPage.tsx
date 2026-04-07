@@ -5,6 +5,7 @@ import { ROUTES } from '@constants/routes';
 import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX } from 'react-icons/fi';
 import { useAdminCoupons } from '@hooks/admin/use-admin-coupons';
 import type { PlatformCoupon } from '@hooks/admin/use-admin-coupons';
+import { CouponProductSelector } from '@components/coupons/CouponProductSelector';
 import s from './AdminCouponsPage.module.css';
 
 type FilterKey = 'all' | 'active' | 'inactive';
@@ -29,7 +30,7 @@ interface CouponFormState {
   valid_until: string;
   is_active: boolean;
   is_public: boolean;
-  applicable_product_ids: string;
+  applicable_product_ids: string[];
   applicable_seller_ids: string[];
 }
 
@@ -45,7 +46,7 @@ const emptyForm = (): CouponFormState => ({
   valid_until: '',
   is_active: true,
   is_public: false,
-  applicable_product_ids: '',
+  applicable_product_ids: [],
   applicable_seller_ids: [],
 });
 
@@ -108,9 +109,7 @@ export const AdminCouponsPage: React.FC = () => {
       valid_until: coupon.valid_until ? coupon.valid_until.slice(0, 10) : '',
       is_active: coupon.is_active,
       is_public: coupon.is_public,
-      applicable_product_ids: coupon.applicable_product_ids
-        ? coupon.applicable_product_ids.join(', ')
-        : '',
+      applicable_product_ids: coupon.applicable_product_ids ?? [],
       applicable_seller_ids: coupon.applicable_seller_ids ?? [],
     });
     setCodeError(null);
@@ -154,11 +153,8 @@ export const AdminCouponsPage: React.FC = () => {
       valid_until: form.valid_until || null,
       is_active: form.is_active,
       is_public: form.is_public,
-      applicable_product_ids: form.applicable_product_ids
+      applicable_product_ids: form.applicable_product_ids.length > 0
         ? form.applicable_product_ids
-            .split(',')
-            .map((v) => v.trim())
-            .filter(Boolean)
         : null,
       applicable_seller_ids:
         form.applicable_seller_ids.length > 0 ? form.applicable_seller_ids : null,
@@ -476,21 +472,6 @@ export const AdminCouponsPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Restricao de produtos */}
-              <div className={s['admin-coupons-form-field']}>
-                <label>Restringir a produtos especificos (opcional)</label>
-                <input
-                  placeholder="IDs dos produtos separados por virgula (deixe vazio para todos)"
-                  value={form.applicable_product_ids}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, applicable_product_ids: e.target.value }))
-                  }
-                />
-                <span className={s['admin-coupons-field-hint']}>
-                  Deixe em branco para aplicar a todos os produtos
-                </span>
-              </div>
-
               {/* Restricao de vendedores */}
               <div className={s['admin-coupons-form-field']}>
                 <label>Restringir a vendedores (opcional)</label>
@@ -530,6 +511,19 @@ export const AdminCouponsPage: React.FC = () => {
                     {getSellerNames(form.applicable_seller_ids)}
                   </span>
                 )}
+              </div>
+
+              {/* Restricao de produtos */}
+              <div className={s['admin-coupons-form-field']}>
+                <label>Restringir a produtos (opcional)</label>
+                <span className={s['admin-coupons-field-hint']}>
+                  Marque os produtos onde o cupom sera valido. Sem selecao = todos os produtos.
+                </span>
+                <CouponProductSelector
+                  selectedIds={form.applicable_product_ids}
+                  onChange={(ids) => setForm((p) => ({ ...p, applicable_product_ids: ids }))}
+                  sellerIds={form.applicable_seller_ids.length > 0 ? form.applicable_seller_ids : undefined}
+                />
               </div>
 
               {/* Visibilidade */}
