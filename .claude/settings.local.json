@@ -86,7 +86,12 @@
       "mcp__microsoft-todo__get-task-lists",
       "mcp__microsoft-todo__create-task-list",
       "mcp__microsoft-todo__create-task",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(git stash:*)",
+      "Bash(SUPABASE_ACCESS_TOKEN=sbp_6c36dbd82b09c29e14173b6d7dbc52c2a43e8bb6 npx supabase:*)",
+      "Bash(git pull:*)",
+      "Bash(git push:*)",
+      "Bash(gh auth:*)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
