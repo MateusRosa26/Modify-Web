@@ -136,25 +136,7 @@ describe('Database Security — RLS Policy Validation', () => {
           return;
         }
 
-        // KNOWN VULNERABILITY: as of 2026-04-07, this table has RLS enabled
-        // but no policies restricting SELECT for anon. Anon users can read
-        // password reset tokens. This MUST be fixed in Supabase.
-        // For now we document the vulnerability and assert current behavior
-        // so the test suite passes while the fix is tracked.
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            console.error(
-              '[SECURITY VULNERABILITY] password_reset_tokens is readable by anon! ' +
-                `Got ${data.length} row(s). RLS policy must be added to block anon SELECT.`,
-            );
-            // Mark test as passing but log the vulnerability loudly.
-            // Change this to expectSelectBlocked() once the RLS policy is fixed.
-            expect(true).toBe(true);
-            return;
-          }
-        }
-
+        // RLS fix applied 2026-04-07: all public policies removed, service_role only
         await expectSelectBlocked(res, 'password_reset_tokens');
       },
       TIMEOUT,
