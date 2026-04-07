@@ -3,6 +3,7 @@ import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX, FiShoppingCart } from 'react-ico
 import { useSellerCoupons, type SellerCoupon, type CreateCouponData } from '@hooks/seller/use-seller-coupons';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { useSellerCampaigns } from '@hooks/seller/use-seller-campaigns';
+import { CouponProductSelector } from '@components/coupons/CouponProductSelector';
 import { CampaignCard } from '@components/seller/CampaignCard';
 import { CampaignModal } from '@components/seller/CampaignModal';
 import type { CampaignPreset } from '../../../types/campaign';
@@ -32,7 +33,7 @@ interface CouponFormState {
   valid_until: string;
   is_public: boolean;
   is_active: boolean;
-  applicable_product_ids: string;
+  applicable_product_ids: string[];
 }
 
 const emptyForm = (): CouponFormState => ({
@@ -47,7 +48,7 @@ const emptyForm = (): CouponFormState => ({
   valid_until: '',
   is_public: false,
   is_active: true,
-  applicable_product_ids: '',
+  applicable_product_ids: [],
 });
 
 function formatDiscount(coupon: SellerCoupon): string {
@@ -117,7 +118,7 @@ export const CouponsManagement: React.FC = () => {
       valid_until: coupon.valid_until ? coupon.valid_until.slice(0, 10) : '',
       is_public: coupon.is_public,
       is_active: coupon.is_active,
-      applicable_product_ids: coupon.applicable_product_ids ? coupon.applicable_product_ids.join(', ') : '',
+      applicable_product_ids: coupon.applicable_product_ids ?? [],
     });
     setCodeError(null);
     setEditingId(coupon.id);
@@ -149,8 +150,8 @@ export const CouponsManagement: React.FC = () => {
       valid_until: form.valid_until || null,
       is_public: form.is_public,
       is_active: form.is_active,
-      applicable_product_ids: form.applicable_product_ids
-        ? form.applicable_product_ids.split(',').map(s => s.trim()).filter(Boolean)
+      applicable_product_ids: form.applicable_product_ids.length > 0
+        ? form.applicable_product_ids
         : null,
     };
 
@@ -525,15 +526,15 @@ export const CouponsManagement: React.FC = () => {
 
               {/* Restrição de produtos (opcional) */}
               <div className={s['form-field']}>
-                <label>Restringir a produtos específicos (opcional)</label>
-                <input
-                  placeholder="IDs dos produtos separados por vírgula (deixe vazio para todos)"
-                  value={form.applicable_product_ids}
-                  onChange={e => setForm(p => ({ ...p, applicable_product_ids: e.target.value }))}
-                />
+                <label>Restringir a produtos (opcional)</label>
                 <span style={{ fontSize: '0.72rem', color: '#888' }}>
-                  Deixe em branco para aplicar a todos os produtos da sua loja
+                  Marque os produtos onde o cupom será válido. Sem seleção = todos os produtos.
                 </span>
+                <CouponProductSelector
+                  selectedIds={form.applicable_product_ids}
+                  onChange={(ids) => setForm(p => ({ ...p, applicable_product_ids: ids }))}
+                  sellerId={sellerId ?? undefined}
+                />
               </div>
 
               {/* Status */}
