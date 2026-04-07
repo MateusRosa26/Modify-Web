@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '@contexts/CartContext';
 import type { CartItem } from '@contexts/CartContext';
@@ -7,7 +7,7 @@ import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { ROUTES } from '@constants/routes';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
-import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
+import { useShippingSelection, readStorage as readShippingStorage } from '@hooks/shipping/useShippingSelection';
 import { FreeShippingProgressBar } from '@components/recommendations/FreeShippingProgressBar/FreeShippingProgressBar';
 import { RecentlyViewedEmpty } from '@components/recommendations/RecentlyViewedEmpty/RecentlyViewedEmpty';
 import { useRecentlyViewed } from '@hooks/product/use-recently-viewed';
@@ -56,7 +56,7 @@ export const CartDrawer: React.FC = () => {
     { sellerName: string; sellerId: string; cheapest: { id: string; name: string; price: number; delivery_time: number; company?: string }; fastest?: { id: string; name: string; price: number; delivery_time: number; company?: string } }[]
   >([]);
   const { getShippingQuotes } = useMelhorEnvio();
-  const { getSelection, selectShipping: saveShippingSelection } = useShippingSelection();
+  const { selectShipping: saveShippingSelection } = useShippingSelection();
   const [selectedShippingBySeller, setSelectedShippingBySeller] = useState<Record<string, string>>({});
 
   const handleQuantityFocus = (itemId: string, currentQty: number) => {
@@ -89,8 +89,8 @@ export const CartDrawer: React.FC = () => {
     setIsCartOpen(false);
   };
 
-  const handleCalculateShipping = async () => {
-    const cepDigits = shippingCep.replace(/\D/g, '');
+  const calculateShippingForCep = useCallback(async (cepOverride?: string) => {
+    const cepDigits = (cepOverride ?? shippingCep).replace(/\D/g, '');
     if (cepDigits.length !== 8) {
       setShippingError('Digite um CEP válido (8 dígitos).');
       setShippingResultBySeller([]);
@@ -143,13 +143,27 @@ export const CartDrawer: React.FC = () => {
         results.push({ sellerName, sellerId, cheapest, fastest: fastestData });
       }
       setShippingResultBySeller(results);
-      // Auto-select from saved selections
+      // Auto-select from saved selections — read fresh from localStorage
+      // (hook state may be stale if selection was made in another component)
+      const freshSelections = readShippingStorage();
       const autoSelected: Record<string, string> = {};
       for (const r of results) {
-        const saved = getSelection(r.sellerId);
+        const saved = freshSelections.find(e => e.sellerId === r.sellerId) ?? null;
         if (saved && saved.cep.replace(/\D/g, '') === cepDigits) {
-          if (saved.shippingId === r.cheapest.id) autoSelected[r.sellerId] = r.cheapest.id;
-          else if (r.fastest?.id === saved.shippingId) autoSelected[r.sellerId] = r.fastest.id;
+          // Match by semantic type first (most reliable across different quotes)
+          if (saved.shippingType === 'cheapest') {
+            autoSelected[r.sellerId] = r.cheapest.id;
+          } else if (saved.shippingType === 'fastest' && r.fastest) {
+            autoSelected[r.sellerId] = r.fastest.id;
+          } else if (saved.shippingType === 'fastest' && !r.fastest) {
+            // Fastest unavailable for this quote; fall back to cheapest
+            autoSelected[r.sellerId] = r.cheapest.id;
+          // Fallback for entries without shippingType (e.g. older saved selections)
+          } else if (saved.shippingId === r.cheapest.id) {
+            autoSelected[r.sellerId] = r.cheapest.id;
+          } else if (r.fastest?.id === saved.shippingId) {
+            autoSelected[r.sellerId] = r.fastest.id;
+          }
         }
       }
       setSelectedShippingBySeller(autoSelected);
@@ -158,17 +172,21 @@ export const CartDrawer: React.FC = () => {
     } finally {
       setShippingLoading(false);
     }
-  };
+  }, [shippingCep, sellerGroups, getShippingQuotes]);
+
+  const handleCalculateShipping = () => calculateShippingForCep();
 
   const handleSelectCartShipping = (
     sellerId: string,
     option: { id: string; name: string; price: number; delivery_time: number; company?: string },
+    type: 'cheapest' | 'fastest',
   ) => {
     setSelectedShippingBySeller(prev => ({ ...prev, [sellerId]: option.id }));
     if (sellerId) {
       saveShippingSelection({
         sellerId,
         source: 'cart',
+        shippingType: type,
         shippingId: option.id,
         cost: option.price,
         name: option.name,
@@ -186,6 +204,41 @@ export const CartDrawer: React.FC = () => {
       return () => {
         document.body.style.overflow = prev;
       };
+    }
+  }, [isCartOpen]);
+
+  // Auto-fill CEP and calculate shipping from saved product-page selections
+  const autoLoadedRef = useRef(false);
+  useEffect(() => {
+    if (!isCartOpen || autoLoadedRef.current || sellerGroups.length === 0) return;
+    // Only auto-load if user hasn't already typed a CEP or loaded results
+    if (shippingCep || shippingResultBySeller.length > 0) return;
+
+    // Find a saved selection with a CEP from any seller in the cart
+    // Read fresh from localStorage (hook state may be stale)
+    const freshSelections = readShippingStorage();
+    let savedCep: string | null = null;
+    for (const { sellerId } of sellerGroups) {
+      const saved = freshSelections.find(e => e.sellerId === sellerId);
+      if (saved?.cep) {
+        savedCep = saved.cep;
+        break;
+      }
+    }
+    if (!savedCep) return;
+
+    autoLoadedRef.current = true;
+    const formatted = savedCep.length === 8
+      ? `${savedCep.slice(0, 5)}-${savedCep.slice(5)}`
+      : savedCep;
+    setShippingCep(formatted);
+    calculateShippingForCep(savedCep);
+  }, [isCartOpen, sellerGroups, shippingCep, shippingResultBySeller.length, calculateShippingForCep]);
+
+  // Reset auto-load flag when cart closes so it can re-check next time
+  useEffect(() => {
+    if (!isCartOpen) {
+      autoLoadedRef.current = false;
     }
   }, [isCartOpen]);
 
@@ -346,7 +399,7 @@ export const CartDrawer: React.FC = () => {
                             type="radio"
                             name={`cart-shipping-${sellerId}`}
                             checked={selectedShippingBySeller[sellerId] === option.id}
-                            onChange={() => handleSelectCartShipping(sellerId, option)}
+                            onChange={() => handleSelectCartShipping(sellerId, option, idx === 0 ? 'cheapest' : 'fastest')}
                           />
                           <span>
                             <strong>{idx === 0 ? 'Econômico' : 'Rápido'}:</strong>{' '}

@@ -7,6 +7,7 @@ const EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
 export interface ShippingSelectionEntry {
   sellerId: string;
   source: 'product' | 'cart';
+  shippingType?: 'cheapest' | 'fastest';
   shippingId: string;
   cost: number;
   name: string;
@@ -16,7 +17,7 @@ export interface ShippingSelectionEntry {
   savedAt: number;
 }
 
-function readStorage(): ShippingSelectionEntry[] {
+export function readStorage(): ShippingSelectionEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];

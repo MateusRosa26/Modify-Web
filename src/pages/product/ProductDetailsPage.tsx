@@ -688,12 +688,13 @@ export const ProductDetailsPage: React.FC = () => {
     }
   };
 
-  const handleSelectShipping = (option: { id: string; name: string; price: number; delivery_time: number; company?: string }) => {
+  const handleSelectShipping = (option: { id: string; name: string; price: number; delivery_time: number; company?: string }, type: 'cheapest' | 'fastest') => {
     setSelectedShippingId(option.id);
     if (product.seller_id) {
       selectShipping({
         sellerId: product.seller_id,
         source: 'product',
+        shippingType: type,
         shippingId: option.id,
         cost: option.price,
         name: option.name,
@@ -962,7 +963,7 @@ export const ProductDetailsPage: React.FC = () => {
                         type="radio"
                         name="product-shipping"
                         checked={selectedShippingId === option.id}
-                        onChange={() => handleSelectShipping(option)}
+                        onChange={() => handleSelectShipping(option, idx === 0 ? 'cheapest' : 'fastest')}
                       />
                       <span className="shipping-result-option__info">
                         <strong>{idx === 0 ? 'Econômico' : 'Rápido'}:</strong>{' '}
