@@ -69,7 +69,7 @@ export function useUserReferral() {
       }
 
       const rewardMap = new Map(
-        ((rewards || []) as RewardRow[]).map((r) => [r.milestone_id, r])
+        ((rewards || []) as unknown as RewardRow[]).map((r) => [r.milestone_id, r])
       );
 
       interface MilestoneRow {
