@@ -123,6 +123,19 @@
   font-weight: 500;
 }
 
+.shipping-with-coupon {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shipping-original-price {
+  text-decoration: line-through;
+  color: #9ca3af;
+  font-weight: 400;
+  font-size: 12px;
+}
+
 /* ----- Coupon area ----- */
 .coupon-area {
   margin-top: 2px;
