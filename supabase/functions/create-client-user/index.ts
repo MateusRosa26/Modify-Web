@@ -77,24 +77,128 @@ async function generateAffiliateCode(supabaseClient: any, firstName: string): Pr
 const DEFAULT_APP_URL = 'https://www.modifybr.com.br'
 const DEFAULT_APP_URL_LOCALHOST = 'http://localhost:8000'
 
+const ALLOWED_APP_URLS = [
+  'https://www.modifybr.com.br',
+  'https://modifybr.com.br',
+  'https://modifybr.com',
+  'https://app.modifybr.com',
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://localhost:8080',
+  'http://localhost:8000',
+]
+
+function sanitizeAppUrl(url: string): string {
+  const cleaned = url.replace(/\/$/, '')
+  if (ALLOWED_APP_URLS.some((allowed) => cleaned.startsWith(allowed))) return cleaned
+  return DEFAULT_APP_URL
+}
+
+function escapeHtml(text: string): string {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
 /** Gera token e código de verificação e monta o email (Resend via send-email) */
 function buildVerificationEmail(appUrl: string, token: string, code: string) {
-  const baseUrl = (appUrl || Deno.env.get('APP_URL') || DEFAULT_APP_URL_LOCALHOST || DEFAULT_APP_URL).replace(/\/$/, '')
-  const verifyLink = `${baseUrl}/user/verify-email?token=${token}`
+  const baseUrl = sanitizeAppUrl(appUrl || Deno.env.get('APP_URL') || DEFAULT_APP_URL_LOCALHOST || DEFAULT_APP_URL)
+  const verifyLink = `${baseUrl}/user/verify-email?token=${encodeURIComponent(token)}`
+  const year = new Date().getFullYear()
+  const preheaderPadding = Array(100).fill('&#847;&zwnj;&nbsp;').join('')
   return {
-    subject: 'Verifique seu email - Modify',
+    subject: 'Confirme seu email para começar — Modify',
     html: `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Verificação de Email - Modify</title>
-<style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#4F46E5;color:white;padding:20px;text-align:center}.content{padding:30px;background:#f9f9f9}.button{display:inline-block;background:#4F46E5;color:white;padding:12px 24px;text-decoration:none;border-radius:6px;margin:20px 0}.code{background:#e5e7eb;padding:15px;border-radius:6px;font-family:monospace;font-size:18px;text-align:center;margin:20px 0}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style>
+<html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <title>Verifique seu email — Modify</title>
+  <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
 </head>
-<body><div class="container"><div class="header"><h1>Modify</h1><p>Verificação de Email</p></div>
-<div class="content"><h2>Olá!</h2><p>Obrigado por se cadastrar no Modify. Para ativar sua conta, verifique seu email clicando no botão abaixo:</p>
-<div style="text-align:center"><a href="${verifyLink}" class="button">Verificar Email</a></div>
-<p>Ou use este código de verificação:</p><div class="code">${code}</div>
-<p>Este link e código expiram em 10 minutos.</p><p>Se você não criou uma conta no Modify, ignore este email.</p></div>
-<div class="footer"><p>© 2024 Modify. Todos os direitos reservados.</p><p>Este é um email automático, não responda.</p></div></div></body></html>`,
-    text: `Verificação de Email - Modify\n\nOlá!\n\nObrigado por se cadastrar no Modify. Para ativar sua conta, acesse:\n${verifyLink}\n\nOu use este código de verificação: ${code}\n\nEste link e código expiram em 10 minutos.\nSe você não criou uma conta no Modify, ignore este email.\n\n© 2024 Modify. Todos os direitos reservados.`,
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;color-scheme:light only;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">
+    Seu código: ${escapeHtml(code)}. Expira em 10 minutos.
+  </div>
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">
+    ${preheaderPadding}
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+    <tr><td align="center" style="padding:24px 8px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr><td style="height:3px;background:linear-gradient(90deg,#e6a57e,#d4956e);font-size:0;line-height:0;" height="3">&nbsp;</td></tr>
+        <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td width="32" style="width:32px;">
+                <div style="width:32px;height:32px;background:#e6a57e;border-radius:8px;text-align:center;line-height:32px;font-size:14px;font-weight:700;color:#ffffff;">M</div>
+              </td>
+              <td width="10" style="width:10px;"></td>
+              <td style="font-size:14px;font-weight:700;letter-spacing:1.5px;color:#1a1a1a;">MODIFY</td>
+              <td align="right">
+                <span style="font-size:9px;color:#737373;background:#f5f5f5;padding:3px 8px;border-radius:4px;">Conta</span>
+              </td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:28px 24px;">
+          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Verifique seu email</p>
+          <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá! Para confirmar seu cadastro no Modify, clique no botão abaixo ou use o código de verificação.</p>
+          <div style="text-align:center;margin:24px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+              <tr>
+                <td align="center" bgcolor="#1a1a1a" style="border-radius:8px;padding:12px 32px;text-align:center;mso-padding-alt:12px 32px;">
+                  <a href="${verifyLink}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;text-align:center;line-height:100%;">
+                    Verificar Email
+                  </a>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <div style="margin:20px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="100%" style="width:100%;padding:3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                        <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Código de verificação</div>
+                        <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(code)}</div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <p style="font-size:12px;color:#737373;line-height:1.6;margin:16px 0 8px 0;">
+            Este link e código expiram em <strong>10 minutos</strong>.
+          </p>
+          <p style="font-size:12px;color:#a3a3a3;line-height:1.6;margin:0;">
+            Se você não criou uma conta no Modify, ignore este email.
+          </p>
+          <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;">
+            <p style="font-size:13px;color:#a3a3a3;margin:0;">Equipe Modify</p>
+          </div>
+        </td></tr>
+        <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          <a href="${baseUrl}/minha-conta/pedidos" style="color:#737373;font-size:11px;text-decoration:none;">Minha conta</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${baseUrl}/minha-conta/suporte" style="color:#737373;font-size:11px;text-decoration:none;">Suporte</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${baseUrl}" style="color:#737373;font-size:11px;text-decoration:none;">modifybr.com.br</a>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">Este é um email automático — não responda diretamente.</p>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:4px;margin-bottom:0;">© ${year} Modify</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`,
+    text: `Verifique seu email — Modify\n\nOlá!\n\nPara confirmar seu cadastro no Modify, acesse o link abaixo ou use o código de verificação.\n\nLink de verificação:\n${verifyLink}\n\nCódigo de verificação: ${code}\n\nEste link e código expiram em 10 minutos.\n\nSe você não criou uma conta no Modify, ignore este email.\n\n---\nModify — modifybr.com.br`,
   }
 }
 

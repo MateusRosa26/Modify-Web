@@ -5,6 +5,7 @@ import { ROUTES } from '@constants/routes';
 import { FiPlus, FiEdit2, FiTrash2, FiTag, FiX } from 'react-icons/fi';
 import { useAdminCoupons } from '@hooks/admin/use-admin-coupons';
 import type { PlatformCoupon } from '@hooks/admin/use-admin-coupons';
+import { CouponProductSelector } from '@components/coupons/CouponProductSelector';
 import s from './AdminCouponsPage.module.css';
 
 type FilterKey = 'all' | 'active' | 'inactive';
@@ -29,7 +30,7 @@ interface CouponFormState {
   valid_until: string;
   is_active: boolean;
   is_public: boolean;
-  applicable_product_ids: string;
+  applicable_product_ids: string[];
   applicable_seller_ids: string[];
 }
 
@@ -45,11 +46,14 @@ const emptyForm = (): CouponFormState => ({
   valid_until: '',
   is_active: true,
   is_public: false,
-  applicable_product_ids: '',
+  applicable_product_ids: [],
   applicable_seller_ids: [],
 });
 
 function formatDiscount(coupon: PlatformCoupon): string {
+  if (coupon.discount_type === 'free_shipping') {
+    return 'Frete Grátis';
+  }
   if (coupon.discount_type === 'percentage') {
     return `${coupon.discount_value}% de desconto`;
   }
@@ -105,9 +109,7 @@ export const AdminCouponsPage: React.FC = () => {
       valid_until: coupon.valid_until ? coupon.valid_until.slice(0, 10) : '',
       is_active: coupon.is_active,
       is_public: coupon.is_public,
-      applicable_product_ids: coupon.applicable_product_ids
-        ? coupon.applicable_product_ids.join(', ')
-        : '',
+      applicable_product_ids: coupon.applicable_product_ids ?? [],
       applicable_seller_ids: coupon.applicable_seller_ids ?? [],
     });
     setCodeError(null);
@@ -142,7 +144,7 @@ export const AdminCouponsPage: React.FC = () => {
     const payload = {
       code: form.code.toUpperCase().trim(),
       discount_type: form.discount_type,
-      discount_value: Number(form.discount_value),
+      discount_value: form.discount_type === 'free_shipping' ? 0 : Number(form.discount_value),
       max_discount_amount: form.max_discount_amount ? Number(form.max_discount_amount) : null,
       min_purchase_amount: form.min_purchase_amount ? Number(form.min_purchase_amount) : null,
       max_uses: form.max_uses ? Number(form.max_uses) : null,
@@ -151,11 +153,8 @@ export const AdminCouponsPage: React.FC = () => {
       valid_until: form.valid_until || null,
       is_active: form.is_active,
       is_public: form.is_public,
-      applicable_product_ids: form.applicable_product_ids
+      applicable_product_ids: form.applicable_product_ids.length > 0
         ? form.applicable_product_ids
-            .split(',')
-            .map((v) => v.trim())
-            .filter(Boolean)
         : null,
       applicable_seller_ids:
         form.applicable_seller_ids.length > 0 ? form.applicable_seller_ids : null,
@@ -321,7 +320,7 @@ export const AdminCouponsPage: React.FC = () => {
       {modalOpen && (
         <div
           className={s['admin-coupons-modal-overlay']}
-          onClick={(e) => {
+          onMouseDown={(e) => {
             if (e.target === e.currentTarget) setModalOpen(false);
           }}
         >
@@ -378,19 +377,22 @@ export const AdminCouponsPage: React.FC = () => {
                   >
                     <option value="percentage">Percentual (%)</option>
                     <option value="fixed">Fixo (R$)</option>
+                    <option value="free_shipping">Frete Grátis</option>
                   </select>
                 </div>
-                <div className={s['admin-coupons-form-field']}>
-                  <label>Valor *</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder={form.discount_type === 'percentage' ? '20' : '15.00'}
-                    value={form.discount_value}
-                    onChange={(e) => setForm((p) => ({ ...p, discount_value: e.target.value }))}
-                  />
-                </div>
+                {form.discount_type !== 'free_shipping' && (
+                  <div className={s['admin-coupons-form-field']}>
+                    <label>Valor *</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder={form.discount_type === 'percentage' ? '20' : '15.00'}
+                      value={form.discount_value}
+                      onChange={(e) => setForm((p) => ({ ...p, discount_value: e.target.value }))}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Minimo + Teto */}
@@ -470,21 +472,6 @@ export const AdminCouponsPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Restricao de produtos */}
-              <div className={s['admin-coupons-form-field']}>
-                <label>Restringir a produtos especificos (opcional)</label>
-                <input
-                  placeholder="IDs dos produtos separados por virgula (deixe vazio para todos)"
-                  value={form.applicable_product_ids}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, applicable_product_ids: e.target.value }))
-                  }
-                />
-                <span className={s['admin-coupons-field-hint']}>
-                  Deixe em branco para aplicar a todos os produtos
-                </span>
-              </div>
-
               {/* Restricao de vendedores */}
               <div className={s['admin-coupons-form-field']}>
                 <label>Restringir a vendedores (opcional)</label>
@@ -524,6 +511,19 @@ export const AdminCouponsPage: React.FC = () => {
                     {getSellerNames(form.applicable_seller_ids)}
                   </span>
                 )}
+              </div>
+
+              {/* Restricao de produtos */}
+              <div className={s['admin-coupons-form-field']}>
+                <label>Restringir a produtos (opcional)</label>
+                <span className={s['admin-coupons-field-hint']}>
+                  Marque os produtos onde o cupom sera valido. Sem selecao = todos os produtos.
+                </span>
+                <CouponProductSelector
+                  selectedIds={form.applicable_product_ids}
+                  onChange={(ids) => setForm((p) => ({ ...p, applicable_product_ids: ids }))}
+                  sellerIds={form.applicable_seller_ids.length > 0 ? form.applicable_seller_ids : undefined}
+                />
               </div>
 
               {/* Visibilidade */}
@@ -569,7 +569,7 @@ export const AdminCouponsPage: React.FC = () => {
                 <button
                   className={s['admin-coupons-btn-save']}
                   onClick={handleSave}
-                  disabled={saving || !form.code || !form.discount_value}
+                  disabled={saving || !form.code || (form.discount_type !== 'free_shipping' && !form.discount_value)}
                 >
                   {saving ? 'Salvando...' : 'Salvar Cupom'}
                 </button>
