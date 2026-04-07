@@ -17,7 +17,7 @@ import { CheckoutPageV2 } from '@pages/checkout/CheckoutPageV2'
 import { AffiliateSignupPage } from '@pages/user/affiliate/AffiliateSignupPage'
 import { AffiliateDashboardPage } from '@pages/user/affiliate/AffiliateDashboardPage'
 import { AffiliateSettingsPage } from '@pages/user/affiliate/AffiliateSettingsPage'
-import { ReferralProgressPage } from '@pages/user/referrals/ReferralProgressPage'
+import { UserReferralPage } from '@pages/user/referrals/UserReferralPage'
 
 /**
  * Rotas protegidas do usuario - apenas usuarios que nao sao SELLER
@@ -193,7 +193,7 @@ export const UserRoutes = () => {
         element={
           <UserProtectedRoute>
             <UserLayout>
-              <ReferralProgressPage />
+              <UserReferralPage />
             </UserLayout>
           </UserProtectedRoute>
         }
@@ -372,7 +372,7 @@ export const userRoutes = (
       element={
         <UserProtectedRoute>
           <UserLayout>
-            <ReferralProgressPage />
+            <UserReferralPage />
           </UserLayout>
         </UserProtectedRoute>
       }

@@ -64,29 +64,7 @@ export function useReferralBinding() {
       const normalizedCode = code.trim().toUpperCase();
       if (!normalizedCode) throw new Error('Informe o código de indicação');
 
-      const { data: refCode } = await supabase
-        .from('referral_codes')
-        .select('affiliate_id')
-        .eq('code', normalizedCode)
-        .eq('is_active', true)
-        .maybeSingle();
-
-      if (!refCode) throw new Error('Código de indicação inválido ou não encontrado');
-
-      const { data: affiliate } = await supabase
-        .from('affiliate_profiles')
-        .select('id, user_id, status')
-        .eq('id', refCode.affiliate_id)
-        .maybeSingle();
-
-      if (!affiliate || affiliate.status !== 'approved') {
-        throw new Error('Este código de indicação não está disponível no momento');
-      }
-
-      if (affiliate.user_id === user.id) {
-        throw new Error('Você não pode usar o seu próprio código de indicação');
-      }
-
+      // Check if already bound
       const { data: currentUser } = await supabase
         .from('users')
         .select('referred_by')
@@ -94,12 +72,39 @@ export function useReferralBinding() {
         .single();
 
       if (currentUser?.referred_by) {
-        throw new Error('Você já está vinculado a um afiliado');
+        throw new Error('Você já está vinculado a um indicador');
       }
+
+      // Dual lookup: users.referral_code first, then affiliate_profiles
+      let referrerId: string | null = null;
+
+      const { data: referrerUser } = await supabase
+        .from('users')
+        .select('id')
+        .eq('referral_code', normalizedCode)
+        .maybeSingle();
+
+      if (referrerUser) {
+        referrerId = referrerUser.id;
+      } else {
+        const { data: affProfile } = await supabase
+          .from('affiliate_profiles')
+          .select('user_id, status')
+          .eq('referral_code', normalizedCode)
+          .eq('status', 'approved')
+          .maybeSingle();
+
+        if (affProfile) {
+          referrerId = affProfile.user_id;
+        }
+      }
+
+      if (!referrerId) throw new Error('Código de indicação inválido ou não encontrado');
+      if (referrerId === user.id) throw new Error('Você não pode usar o seu próprio código de indicação');
 
       const { error } = await supabase
         .from('users')
-        .update({ referred_by: affiliate.id })
+        .update({ referred_by: referrerId })
         .eq('id', user.id);
 
       if (error) throw error;
