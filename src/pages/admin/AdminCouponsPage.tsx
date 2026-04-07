@@ -19,7 +19,7 @@ type ModalMode = 'create' | 'edit';
 
 interface CouponFormState {
   code: string;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: 'percentage' | 'fixed' | 'free_shipping';
   discount_value: string;
   max_discount_amount: string;
   min_purchase_amount: string;
@@ -372,7 +372,7 @@ export const AdminCouponsPage: React.FC = () => {
                     onChange={(e) =>
                       setForm((p) => ({
                         ...p,
-                        discount_type: e.target.value as 'percentage' | 'fixed',
+                        discount_type: e.target.value as 'percentage' | 'fixed' | 'free_shipping',
                       }))
                     }
                   >

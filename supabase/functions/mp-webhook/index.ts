@@ -72,25 +72,42 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
 
   try {
-    const body = await req.json() as {
+    // Parse URL query params for IPN format (legacy: ?id=X&topic=payment)
+    const url = new URL(req.url);
+    const queryId = url.searchParams.get("data.id") ?? url.searchParams.get("id");
+    const queryTopic = url.searchParams.get("topic");
+
+    const body = await req.json().catch(() => ({})) as {
       action?: string;
       type?: string;
+      topic?: string;
       data?: { id?: string };
+      id?: string | number;
     };
 
-    const action = body.action ?? body.type ?? "";
-    const paymentIdStr = body.data?.id;
+    // Resolve payment ID: webhook v2 body → query params → IPN body
+    const paymentIdStr = String(body.data?.id ?? queryId ?? body.id ?? "");
 
-    // Only handle payment.updated
-    if (action !== "payment.updated" || !paymentIdStr) {
+    // Resolve action: webhook v2 uses "action", IPN uses "topic" in body or query
+    const action = body.action ?? body.type ?? "";
+    const topic = body.topic ?? queryTopic ?? "";
+
+    // Accept: webhook v2 "payment.updated" OR IPN "payment" topic (covers both formats)
+    const isPaymentNotification = action === "payment.updated" || topic === "payment";
+
+    if (!isPaymentNotification || !paymentIdStr) {
       return jsonResponse({ received: true }, 200);
     }
 
-    // Validate HMAC signature
-    const validSig = await validateSignature(req, paymentIdStr);
-    if (!validSig) {
-      console.error("Webhook signature inválida");
-      return jsonResponse({ error: "Invalid signature" }, 401);
+    console.log(`Webhook recebido: action=${action} topic=${topic} paymentId=${paymentIdStr}`);
+
+    // Validate HMAC signature (only for webhook v2 format; IPN doesn't send x-signature)
+    if (action === "payment.updated") {
+      const validSig = await validateSignature(req, paymentIdStr);
+      if (!validSig) {
+        console.error("Webhook signature inválida");
+        return jsonResponse({ error: "Invalid signature" }, 401);
+      }
     }
 
     const supabaseAdmin = createClient(
@@ -98,16 +115,39 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // Find order by mp_payment_id
-    const { data: order, error: orderErr } = await supabaseAdmin
-      .from("orders")
-      .select("id, seller_id, user_id, mp_payment_id, payment_status, order_number, total_amount, pix_access_token")
-      .eq("mp_payment_id", paymentIdStr)
-      .single();
+    // Find order by mp_payment_id (with retry for race condition: mp_payment_id may not be saved yet)
+    let order: {
+      id: string;
+      seller_id: string;
+      user_id: string;
+      mp_payment_id: string;
+      payment_status: string;
+      order_number: string;
+      total_amount: number;
+      pix_access_token: string;
+    } | null = null;
 
-    if (orderErr || !order) {
-      // No order found — either stale payment after regeneration, or unrelated payment
-      console.log(`Pedido não encontrado para mp_payment_id=${paymentIdStr} — pode ser pagamento stale após regeneração`);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data, error: orderErr } = await supabaseAdmin
+        .from("orders")
+        .select("id, seller_id, user_id, mp_payment_id, payment_status, order_number, total_amount, pix_access_token")
+        .eq("mp_payment_id", paymentIdStr)
+        .single();
+
+      if (!orderErr && data) {
+        order = data;
+        break;
+      }
+
+      if (attempt < 2) {
+        console.log(`Pedido não encontrado para mp_payment_id=${paymentIdStr} — tentativa ${attempt + 1}/3, aguardando 2s`);
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    }
+
+    if (!order) {
+      // Also try finding by external_reference (order_id) via MP API as last resort
+      console.log(`Pedido não encontrado para mp_payment_id=${paymentIdStr} após 3 tentativas — pode ser pagamento stale após regeneração`);
       return jsonResponse({ received: true }, 200);
     }
 
