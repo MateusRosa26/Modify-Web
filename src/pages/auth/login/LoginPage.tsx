@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { LoginForm } from '@components/auth/LoginForm';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
@@ -10,6 +10,9 @@ import s from './LoginPage.module.css';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const rawRedirect = (location.state as { from?: string })?.from;
+  const redirectTo = rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : null;
 
   const seoData = usePageSEO({
     title: 'Login | Modify Marketplace',
@@ -70,7 +73,7 @@ export const LoginPage: React.FC = () => {
       }
     }
 
-    navigate('/', { replace: true });
+    navigate(redirectTo || '/', { replace: true });
   };
 
   const handleError = (_error: string) => {

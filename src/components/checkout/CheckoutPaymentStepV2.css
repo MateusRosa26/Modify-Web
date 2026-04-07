@@ -270,6 +270,20 @@
   transform: none;
 }
 
+.ct-payment__cta--loading {
+  background: #2B2B2B;
+  opacity: 1;
+  cursor: wait;
+  position: relative;
+}
+
+.ct-payment__cta--loading .spinner {
+  border-color: rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  width: 18px;
+  height: 18px;
+}
+
 .spinner {
   display: inline-block;
   width: 16px;

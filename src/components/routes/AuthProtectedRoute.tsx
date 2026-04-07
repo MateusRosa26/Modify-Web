@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@hooks/auth';
 import { ROUTES } from '@constants/routes';
 
@@ -14,6 +14,7 @@ interface AuthProtectedRouteProps {
  */
 export const AuthProtectedRoute: React.FC<AuthProtectedRouteProps> = ({ children }) => {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -29,7 +30,7 @@ export const AuthProtectedRoute: React.FC<AuthProtectedRouteProps> = ({ children
   }
 
   if (!user) {
-    return <Navigate to={ROUTES.LOGIN} replace />;
+    return <Navigate to={ROUTES.LOGIN} state={{ from: location.pathname }} replace />;
   }
 
   return <>{children}</>;

@@ -64,10 +64,10 @@
   -webkit-overflow-scrolling: touch;
 }
 
-/* Container do strip "Vistos Recentemente" — irmão do cart-body, sem overflow restritivo */
+/* Container do strip "Vistos Recentemente" — dentro do cart-body, rola junto com o conteúdo */
 .cart-recently-viewed {
-  flex-shrink: 0;
-  padding: 0 1.5rem 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
   border-top: 1px solid #f0f0f0;
 }
 
@@ -530,6 +530,18 @@
   }
 }
 
+/* Cards menores no "Vistos Recentemente" dentro do drawer mobile */
+@media (max-width: 480px) {
+  .cart-recently-viewed [class*="recommendation-strip__item"] {
+    flex: 0 0 130px;
+  }
+
+  .cart-recently-viewed [class*="recommendation-strip__skeleton"] {
+    flex: 0 0 130px;
+    height: 180px;
+  }
+}
+
 /* Telas muito pequenas (ex: iPhone SE) */
 @media (max-width: 360px) {
   .cart-header,
@@ -558,5 +570,53 @@
     width: 1.35rem;
     font-size: 0.625rem;
   }
+}
+
+.cart-drawer-shipping-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cart-drawer-shipping-option:hover {
+  border-color: #c9a88a;
+}
+.cart-drawer-shipping-option--selected {
+  border-color: #e6a57e;
+  background: #fdf7f3;
+}
+.cart-drawer-shipping-option input[type="radio"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s;
+}
+.cart-drawer-shipping-option input[type="radio"]:checked {
+  border-color: #e6a57e;
+}
+.cart-drawer-shipping-option input[type="radio"]:checked::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e6a57e;
 }
 

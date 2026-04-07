@@ -100,9 +100,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
       <button
         type="submit"
         disabled={loading}
-        className={s['login-button']}
+        className={`${s['login-button']}${loading ? ` ${s['login-button--loading']}` : ''}`}
       >
-        {loading ? 'Entrando...' : 'Entrar'}
+        {loading ? <><span className={s['btn-spinner']} />Entrando...</> : 'Entrar'}
       </button>
     </form>
   );

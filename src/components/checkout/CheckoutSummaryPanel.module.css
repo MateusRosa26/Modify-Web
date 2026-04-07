@@ -333,7 +333,31 @@
     padding: 14px 16px;
   }
 
+  .collapsible-wrapper {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
   .total-value {
     font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .collapsible-trigger {
+    padding: 12px 14px;
+  }
+
+  .collapsible-body {
+    padding: 0 14px 14px;
+    padding-top: 12px;
+  }
+
+  .collapsible-total {
+    font-size: 15px;
+  }
+
+  .collapsible-label {
+    font-size: 12px;
   }
 }

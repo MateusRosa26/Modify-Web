@@ -72,6 +72,7 @@
       "Bash(python3 -c \" import sys, json for line in sys.stdin: line = line.strip\\(\\) if not line: continue try: obj = json.loads\\(line\\) if obj.get\\('type'\\) == 'assistant': content = obj.get\\('message', {}\\).get\\('content', ''\\) if isinstance\\(content, list\\): for block in content: if isinstance\\(block, dict\\) and block.get\\('type'\\) == 'text' and len\\(block['text']\\) > 200: print\\(block['text'][-3000:]\\) elif isinstance\\(content, str\\) and len\\(content\\) > 200: print\\(content[-3000:]\\) except: pass \")",
       "Bash(python3:*)",
       "mcp__supabase__list_extensions",
+      "mcp__supabase__list_tables",
       "Bash(git log:*)",
       "Bash(/home/mateus/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/scripts/start-server.sh:*)",
       "Bash(/home/mateus/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh:*)",
@@ -81,6 +82,7 @@
       "Bash(SUPABASE_ACCESS_TOKEN='sbp_f30981240de8f3ef75b597512fb37ac8bd81038b' npx supabase:*)",
       "Bash(echo \"TSC EXIT: $?\")",
       "Bash(git merge:*)",
+      "Bash(npx sharp-cli:*)",
       "Read(//tmp/**)",
       "Bash(git checkout:*)"
     ],

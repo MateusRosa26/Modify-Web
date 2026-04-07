@@ -5,6 +5,7 @@ import { useDeleteAccount } from '@hooks/user/use-delete-account';
 import { useReferralBinding } from '@hooks/referral/use-referral-binding';
 import { supabase } from '@lib/supabase';
 import { FiSave, FiUser, FiLogOut, FiTrash2, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { LuRuler } from 'react-icons/lu';
 import s from './UserPersonalData.module.css';
 
 export const UserPersonalData: React.FC = () => {
@@ -503,8 +504,8 @@ export const UserPersonalData: React.FC = () => {
             className={s['measurements-toggle']}
             onClick={() => setMeasurementsOpen(!measurementsOpen)}
           >
-            <div className="section-header" style={{ marginBottom: 0, paddingBottom: measurementsOpen ? 16 : 0, borderBottom: measurementsOpen ? '1px solid #e2e8f0' : 'none' }}>
-              <span className={s['section-icon']} style={{ fontSize: 22 }}>📏</span>
+            <div className={`section-header ${measurementsOpen ? s['measurements-header-open'] : ''}`}>
+              <LuRuler size={28} className={s['section-icon']} />
               <h2 className="section-title">Minhas Medidas</h2>
               <span className={s['measurements-chevron']}>
                 {measurementsOpen ? <FiChevronUp size={20} /> : <FiChevronDown size={20} />}
@@ -719,12 +720,9 @@ export const UserPersonalData: React.FC = () => {
           </button>
         </div>
 
-        <div className={s['account-actions-warning']}>
-          <p className={s['warning-text']}>
-            <strong>Atenção:</strong> A ação de deletar conta é permanente e não pode ser desfeita.
-            Todos os seus dados serão removidos permanentemente.
-          </p>
-        </div>
+        <p className={s['account-actions-hint']}>
+          A exclusão da conta é permanente e não pode ser desfeita.
+        </p>
       </div>
     </div>
   );

@@ -569,9 +569,9 @@ export const SellerSignupForm: React.FC<SellerSignupFormProps> = ({ onSuccess, o
             <button
               type="submit"
               disabled={loading}
-              className={s['submit-button']}
+              className={`${s['submit-button']}${loading ? ` ${s['submit-button--loading']}` : ''}`}
             >
-              {loading ? 'Criando conta...' : 'Criar Conta'}
+              {loading ? <><span className={s['btn-spinner']} />Criando conta...</> : 'Criar Conta'}
             </button>
           </div>
         </div>

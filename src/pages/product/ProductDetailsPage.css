@@ -1705,3 +1705,55 @@
   }
 }
 
+/* ── Shipping selection radio options ──────────────────────────────── */
+.shipping-result-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.shipping-result-option:hover {
+  border-color: #c9a88a;
+}
+.shipping-result-option--selected {
+  border-color: #e6a57e;
+  background: #fdf7f3;
+}
+.shipping-result-option input[type="radio"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s;
+}
+.shipping-result-option input[type="radio"]:checked {
+  border-color: #e6a57e;
+}
+.shipping-result-option input[type="radio"]:checked::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e6a57e;
+}
+.shipping-result-option__info {
+  font-size: 0.9rem;
+  color: #333;
+}
+

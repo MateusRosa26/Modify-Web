@@ -148,17 +148,29 @@ Deno.serve(async (req) => {
     const mpPayment = await mpRes.json() as {
       status: string;
       status_detail?: string;
+      payment_type_id?: string;
     };
 
     console.log(`Webhook: payment ${paymentIdStr} status=${mpPayment.status} detail=${mpPayment.status_detail}`);
 
     if (mpPayment.status === "approved") {
       // PIX was paid! Update order
+      const paymentMethodMap: Record<string, string> = {
+        credit_card: "CREDIT_CARD",
+        debit_card: "DEBIT_CARD",
+        account_money: "MERCADO_PAGO",
+        ticket: "BANK_TRANSFER",
+        bank_transfer: "BANK_TRANSFER",
+      };
+      const resolvedMethod = mpPayment.payment_type_id === "pix" ? "PIX"
+        : paymentMethodMap[mpPayment.payment_type_id || ""] || undefined;
+
       await supabaseAdmin
         .from("orders")
         .update({
           payment_status: "PAID",
           status: "PAYMENT_CONFIRMED",
+          ...(resolvedMethod && { payment_method: resolvedMethod }),
           updated_at: new Date().toISOString(),
         })
         .eq("id", order.id);

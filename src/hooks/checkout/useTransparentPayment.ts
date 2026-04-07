@@ -93,6 +93,79 @@ export interface UseTransparentPaymentReturn {
   error: string | null;
 }
 
+/**
+ * Mapeia códigos de erro do Mercado Pago para mensagens amigáveis em pt-BR.
+ * Cobre status_detail de rejeições e mensagens de erro da API (422, 400, etc.).
+ */
+const MP_ERROR_MESSAGES: Record<string, string> = {
+  // ── Rejeições de cartão (status_detail) ──
+  cc_rejected_insufficient_amount: 'Saldo insuficiente no cartão. Verifique seu limite ou tente outro cartão.',
+  cc_rejected_bad_filled_card_number: 'Número do cartão inválido. Confira os dados e tente novamente.',
+  cc_rejected_bad_filled_date: 'Data de validade incorreta. Confira os dados e tente novamente.',
+  cc_rejected_bad_filled_security_code: 'CVV incorreto. Confira os dados e tente novamente.',
+  cc_rejected_bad_filled_other: 'Dados do cartão incorretos. Confira e tente novamente.',
+  cc_rejected_card_disabled: 'Cartão desabilitado. Entre em contato com o banco ou use outro cartão.',
+  cc_rejected_max_attempts: 'Limite de tentativas atingido. Tente com outro cartão ou aguarde alguns minutos.',
+  cc_rejected_duplicated_payment: 'Pagamento duplicado. Verifique se já não existe uma cobrança para este pedido.',
+  cc_rejected_high_risk: 'Pagamento recusado por segurança. Tente outro meio de pagamento.',
+  cc_rejected_card_type_not_allowed: 'Este tipo de cartão não é aceito. Tente outro cartão.',
+  cc_rejected_other_reason: 'Pagamento recusado pelo banco. Tente outro cartão ou entre em contato com o banco.',
+  cc_rejected_call_for_authorize: 'Pagamento não autorizado. Entre em contato com o banco para liberar a compra.',
+  cc_rejected_blacklist: 'Pagamento não pôde ser processado. Tente outro meio de pagamento.',
+  cc_rejected_invalid_installments: 'Número de parcelas inválido para este cartão. Escolha outra opção de parcelamento.',
+  cc_rejected_fraud: 'Pagamento recusado por segurança. Tente outro meio de pagamento.',
+  // ── Erros de API / processamento ──
+  not_result_by_params: 'Dados do cartão incorretos ou não reconhecidos. Confira o número, validade e CVV.',
+  invalid_card_number: 'Número do cartão inválido. Confira os dados e tente novamente.',
+  invalid_expiry_date: 'Data de validade inválida. Confira e tente novamente.',
+  invalid_security_code: 'CVV inválido. Confira e tente novamente.',
+  invalid_identification_number: 'CPF inválido. Confira o número e tente novamente.',
+  invalid_payment_method: 'Método de pagamento não aceito. Tente outro cartão.',
+  invalid_card: 'Cartão inválido. Confira os dados ou tente outro cartão.',
+  invalid_token: 'Erro ao processar os dados do cartão. Tente novamente.',
+  card_number_not_found: 'Número do cartão não encontrado. Confira os dados e tente novamente.',
+  pending_capture: 'Pagamento em processamento. Aguarde a confirmação.',
+  pending_review_manual: 'Pagamento em análise. Você será notificado em breve.',
+  pending_contingency: 'Pagamento em processamento. Aguarde a confirmação.',
+};
+
+/** Fallback genérico por prefixo do código */
+const MP_ERROR_FALLBACKS: Array<[string, string]> = [
+  ['cc_rejected_', 'Pagamento recusado pelo banco. Verifique os dados ou tente outro cartão.'],
+  ['pending_', 'Pagamento em processamento. Aguarde a confirmação.'],
+  ['invalid_', 'Dados de pagamento inválidos. Confira e tente novamente.'],
+];
+
+/**
+ * Traduz uma mensagem/código de erro do Mercado Pago para texto amigável.
+ * Tenta match exato → match por prefixo → mensagem genérica amigável.
+ */
+const MP_TRANSLATED_VALUES = new Set(Object.values(MP_ERROR_MESSAGES));
+
+export function translateMpError(raw: string): string {
+  if (!raw) return 'Erro ao processar pagamento. Tente novamente.';
+
+  // Já traduzido anteriormente — evitar re-processamento
+  if (MP_TRANSLATED_VALUES.has(raw)) return raw;
+
+  // Match exato por código
+  const exact = MP_ERROR_MESSAGES[raw];
+  if (exact) return exact;
+
+  // Match em qualquer parte da string (erros às vezes vêm como "error: <code>")
+  for (const [code, msg] of Object.entries(MP_ERROR_MESSAGES)) {
+    if (raw.includes(code)) return msg;
+  }
+
+  // Match por prefixo
+  for (const [prefix, msg] of MP_ERROR_FALLBACKS) {
+    if (raw.includes(prefix)) return msg;
+  }
+
+  // Fallback genérico para códigos não reconhecidos
+  return 'Erro ao processar pagamento. Confira os dados e tente novamente.';
+}
+
 const MP_SDK_URL = 'https://sdk.mercadopago.com/js/v2';
 const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY as string | undefined;
 if (!MP_PUBLIC_KEY) {
@@ -158,9 +231,9 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
           if (body?.error) detail = body.error;
         }
       } catch { /* ignora */ }
-      throw new Error(detail);
+      throw new Error(translateMpError(detail));
     }
-    if (!data?.success) throw new Error(data?.error ?? 'Resposta inválida do servidor');
+    if (!data?.success) throw new Error(translateMpError(data?.error ?? 'Resposta inválida do servidor'));
     return data as TransparentPaymentResult;
   }, [user]);
 
@@ -248,6 +321,7 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
         payment_method_id: method.id,
         installments,
         payer_email: payerEmail,
+        payer_cpf: cardInputs.cpf.replace(/\D/g, ''),
       };
       // Só incluir issuer_id se existir — MP rejeita null explícito (422)
       if (method.issuer?.id) {
@@ -255,9 +329,10 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
       }
       return await invokeEdgeFunction(payload);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erro ao processar cartão';
+      const raw = err instanceof Error ? err.message : 'Erro ao processar cartão';
+      const msg = translateMpError(raw);
       setError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setIsProcessing(false);
     }
@@ -278,9 +353,10 @@ export const useTransparentPayment = (): UseTransparentPaymentReturn => {
         payer_cpf: payerCpf,
       });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erro ao gerar Pix';
+      const raw = err instanceof Error ? err.message : 'Erro ao gerar Pix';
+      const msg = translateMpError(raw);
       setError(msg);
-      throw err;
+      throw new Error(msg);
     } finally {
       setIsProcessing(false);
     }

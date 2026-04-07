@@ -519,12 +519,17 @@
   margin: 0;
 }
 
-.guide-quality-badges :global(.badge) {
-  padding: 0.3rem 0.7rem;
-  border-radius: 100px;
-  font-size: 0.75rem;
-  font-weight: 600;
+.guide-quality-badges .quality-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.5rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
   border: 1px solid;
+  letter-spacing: 0.02em;
 }
 
 .guide-quality-badges .quality-badge-basico {
@@ -532,7 +537,6 @@
   border-color: #9E9E9E;
   color: #171717;
   font-weight: 900;
-  letter-spacing: 0.02em;
 }
 
 .guide-quality-badges .quality-badge-qualidade {
@@ -540,7 +544,6 @@
   border-color: #A3B18A;
   color: #171717;
   font-weight: 900;
-  letter-spacing: 0.02em;
 }
 
 .guide-quality-badges .quality-badge-premium {
@@ -548,7 +551,6 @@
   border-color: #C58F5C;
   color: #171717;
   font-weight: 900;
-  letter-spacing: 0.02em;
 }
 
 .guide-quality-badges .quality-badge-alta-qualidade {

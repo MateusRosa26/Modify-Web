@@ -4,7 +4,7 @@ import { useUserOrders, type OrderItem } from '@hooks/user/use-user-orders';
 import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
-import { FiPackage, FiCreditCard, FiMapPin, FiStar, FiArrowLeft, FiTruck, FiCopy, FiCheck, FiClock, FiHome, FiXCircle } from 'react-icons/fi';
+import { FiPackage, FiCreditCard, FiMapPin, FiStar, FiArrowLeft, FiTruck, FiCopy, FiCheck, FiClock, FiHome, FiXCircle, FiHelpCircle, FiExternalLink } from 'react-icons/fi';
 import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
 import { ROUTES } from '@constants/routes';
 import s from './UserOrderDetail.module.css';
@@ -15,9 +15,9 @@ const TIMELINE_STEPS = [
   { key: 'PAYMENT_CONFIRMED', label: 'Pagamento Confirmado', icon: FiCreditCard },
   { key: 'IN_PRODUCTION', label: 'Em Preparação', icon: FiPackage },
   { key: 'READY_TO_SHIP', label: 'Pronto para Envio', icon: FiPackage },
-  { key: 'SHIPPED', label: 'Enviado', icon: FiTruck },
+  { key: 'SHIPPED', label: 'A Caminho', icon: FiTruck },
   { key: 'DELIVERED', label: 'Entregue', icon: FiHome },
-  { key: 'COMPLETED', label: 'Concluído', icon: FiStar },
+  { key: 'COMPLETED', label: 'Finalizado', icon: FiStar },
 ] as const;
 
 const SPECIAL_STATUSES: Record<string, string> = {
@@ -47,8 +47,8 @@ const StatusTimeline: React.FC<StatusTimelineProps> = ({ status, createdAt, upda
 
   return (
     <div className={s['detail-section']}>
-      <h3 className="section-title">
-        <FiTruck size={20} />
+      <h3 className={s['section-heading']}>
+        <FiTruck size={18} />
         Acompanhamento do Pedido
       </h3>
       <div className={s['status-timeline']}>
@@ -149,11 +149,11 @@ export const UserOrderDetail: React.FC = () => {
     const statusMap: Record<string, string> = {
       'PENDING_PAYMENT': 'Aguardando Pagamento',
       'PAYMENT_CONFIRMED': 'Pagamento Confirmado',
-      'IN_PRODUCTION': 'Em Produção',
+      'IN_PRODUCTION': 'Em Preparação',
       'READY_TO_SHIP': 'Pronto para Envio',
-      'SHIPPED': 'Enviado',
+      'SHIPPED': 'A Caminho',
       'DELIVERED': 'Entregue',
-      'COMPLETED': 'Concluído',
+      'COMPLETED': 'Finalizado',
       'CANCELLED': 'Cancelado',
       'REFUNDED': 'Reembolsado',
       'DISPUTED': 'Em Disputa',
@@ -166,7 +166,7 @@ export const UserOrderDetail: React.FC = () => {
     const statusClassMap: Record<string, string> = {
       'PENDING_PAYMENT': 'status-processing',
       'PAYMENT_CONFIRMED': 'status-confirmed',
-      'IN_PRODUCTION': 'status-processing',
+      'IN_PRODUCTION': 'status-production',
       'READY_TO_SHIP': 'status-ready',
       'SHIPPED': 'status-shipped',
       'DELIVERED': 'status-delivered',
@@ -259,8 +259,8 @@ export const UserOrderDetail: React.FC = () => {
       {/* Rastreio */}
       {order.shipment?.me_tracking_code && (
         <div className={s['detail-section']}>
-          <h3 className="section-title">
-            <FiTruck size={20} />
+          <h3 className={s['section-heading']}>
+            <FiTruck size={18} />
             Rastreio
           </h3>
           <div className={s['tracking-card']}>
@@ -288,14 +288,23 @@ export const UserOrderDetail: React.FC = () => {
                 {trackingCopied ? 'Copiado!' : 'Copiar'}
               </button>
             </div>
+            <a
+              href={`https://www.melhorenvio.com.br/rastreio/${order.shipment.me_tracking_code}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={s['tracking-link']}
+            >
+              <FiExternalLink size={15} />
+              Rastrear Envio
+            </a>
           </div>
         </div>
       )}
 
       {/* Order Items */}
       <div className={s['detail-section']}>
-        <h3 className="section-title">
-          <FiPackage size={20} />
+        <h3 className={s['section-heading']}>
+          <FiPackage size={18} />
           Itens do Pedido
         </h3>
         <div className={s['items-list']}>
@@ -347,48 +356,11 @@ export const UserOrderDetail: React.FC = () => {
         </div>
       </div>
 
-      {/* Avaliar itens - apenas para pedidos entregues/concluídos */}
-      {canReview && uniqueItemsByProduct.length > 0 && (
-        <div className={`${s['detail-section']} ${s['detail-section-review']}`}>
-          <h3 className="section-title">
-            <FiStar size={20} />
-            Avaliar itens
-          </h3>
-          <div className={s['review-items-list']}>
-            {uniqueItemsByProduct.map((item) => {
-              const productImage = item.product?.images?.find((img: any) => img.is_primary)?.image
-                || item.product?.images?.[0]?.image;
-              const productName = item.product?.name || 'Produto';
-              const reviewed = isReviewed(item.product_id);
-              return (
-                <div key={item.product_id} className={s['review-item-row']}>
-                  {productImage && (
-                    <img src={productImage} alt={productName} className={s['review-item-thumb']} />
-                  )}
-                  <span className={s['review-item-name']}>{productName}</span>
-                  {reviewed ? (
-                    <span className={s['review-item-badge']}>Você já avaliou</span>
-                  ) : (
-                    <button
-                      type="button"
-                      className={s['review-item-btn']}
-                      onClick={() => setItemToReview(item)}
-                    >
-                      <FiStar size={14} /> Avaliar este produto
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {/* Order Summary */}
       <div className={s['detail-section']}>
-        <h3 className="section-title">
-          <FiCreditCard size={20} />
-          Resumo do Pedido
+        <h3 className={s['section-heading']}>
+          <FiCreditCard size={18} />
+          Resumo Financeiro
         </h3>
         <div className={s['summary-card']}>
           <div className={s['summary-row']}>
@@ -424,86 +396,81 @@ export const UserOrderDetail: React.FC = () => {
         </div>
       </div>
 
-      {/* Endereço de Entrega - sempre exibir a seção */}
-      <div className={s['detail-section']}>
-        <h3 className="section-title">
-          <FiMapPin size={20} />
-          Endereço de Entrega
-        </h3>
-        {order.shipping_address ? (
-          <div className={s['address-card']}>
-            {order.shipping_address.recipient_name && (
-              <div className={s['address-info-item']}>
-                <label>Destinatário:</label>
-                <span>{order.shipping_address.recipient_name}</span>
+      {/* Endereço + Pagamento lado a lado */}
+      <div className={s['two-col-grid']}>
+        {/* Endereço de Entrega */}
+        <div className={s['detail-section']}>
+          <h3 className={s['section-heading']}>
+            <FiMapPin size={18} />
+            Endereço de Entrega
+          </h3>
+          {order.shipping_address ? (
+            <div className={s['info-card']}>
+              {order.shipping_address.recipient_name && (
+                <div className={s['info-card-item']}>
+                  <label>Destinatário:</label>
+                  <span>{order.shipping_address.recipient_name}</span>
+                </div>
+              )}
+              <div className={s['info-card-item']}>
+                <label>Endereço:</label>
+                <span>
+                  {order.shipping_address.street_address}
+                  {order.shipping_address.address_line_2 && `, ${order.shipping_address.address_line_2}`}
+                </span>
               </div>
-            )}
-            <div className={s['address-info-item']}>
-              <label>Endereço:</label>
-              <span>
-                {order.shipping_address.street_address}
-                {order.shipping_address.address_line_2 && `, ${order.shipping_address.address_line_2}`}
-              </span>
-            </div>
-            <div className={s['address-info-item']}>
-              <label>Cidade/Estado:</label>
-              <span>{order.shipping_address.city} - {order.shipping_address.state}</span>
-            </div>
-            <div className={s['address-info-item']}>
-              <label>CEP:</label>
-              <span>{order.shipping_address.postal_code}</span>
-            </div>
-            {order.shipping_address.country && (
-              <div className={s['address-info-item']}>
-                <label>País:</label>
-                <span>{order.shipping_address.country}</span>
+              <div className={s['info-card-item']}>
+                <label>Cidade/Estado:</label>
+                <span>{order.shipping_address.city} - {order.shipping_address.state}</span>
               </div>
-            )}
-          </div>
-        ) : (
-          <div className={`${s['address-card']} ${s['address-empty']}`}>
-            <p className={s['address-empty-message']}>Endereço não registrado para este pedido.</p>
-            <p className={s['address-empty-hint']}>Pedidos antigos ou feitos antes do cadastro de endereço podem não exibir o endereço de entrega.</p>
-          </div>
-        )}
-      </div>
-
-      {/* Payment Info */}
-      <div className={s['detail-section']}>
-        <h3 className="section-title">
-          <FiCreditCard size={20} />
-          Informações de Pagamento
-        </h3>
-        <div className={s['info-grid']}>
-          <div className={s['info-item']}>
-            <label>Método de Pagamento:</label>
-            <span>{getPaymentMethodLabel(order.payment_method)}</span>
-          </div>
-          <div className={s['info-item']}>
-            <label>Status do Pagamento:</label>
-            <span className={`${s['payment-status']} ${s[order.payment_status.toLowerCase()]}`}>
-              {getPaymentStatusLabel(order.payment_status)}
-            </span>
-          </div>
-          {order.order_date && (
-            <div className={s['info-item']}>
-              <label>Data do Pedido:</label>
-              <span>{formatDate(order.order_date)}</span>
+              <div className={s['info-card-item']}>
+                <label>CEP:</label>
+                <span>{order.shipping_address.postal_code}</span>
+              </div>
+              {order.shipping_address.country && order.shipping_address.country !== 'BR' && (
+                <div className={s['info-card-item']}>
+                  <label>País:</label>
+                  <span>{order.shipping_address.country}</span>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className={`${s['info-card']} ${s['info-card-empty']}`}>
+              <p className={s['info-card-empty-text']}>Endereço não registrado para este pedido.</p>
             </div>
           )}
+        </div>
+
+        {/* Pagamento */}
+        <div className={s['detail-section']}>
+          <h3 className={s['section-heading']}>
+            <FiCreditCard size={18} />
+            Pagamento
+          </h3>
+          <div className={s['info-card']}>
+            <div className={s['info-card-item']}>
+              <label>Método:</label>
+              <span>{getPaymentMethodLabel(order.payment_method)}</span>
+            </div>
+            <div className={s['info-card-item']}>
+              <label>Status:</label>
+              <span className={`${s['payment-status']} ${s[order.payment_status.toLowerCase()]}`}>
+                {getPaymentStatusLabel(order.payment_status)}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Seller Info */}
       {order.seller && (
         <div className={s['detail-section']}>
-          <h3 className="section-title">
-            <FiPackage size={20} />
+          <h3 className={s['section-heading']}>
+            <FiPackage size={18} />
             Vendedor
           </h3>
           <div className={s['seller-card']}>
             <div className={s['seller-info']}>
-              <h4>{order.seller.brand_name || 'Modify Upcycle Studio'}</h4>
               {order.seller.profile_image && (
                 <img
                   src={order.seller.profile_image}
@@ -511,27 +478,64 @@ export const UserOrderDetail: React.FC = () => {
                   className={s['seller-image']}
                 />
               )}
+              <div>
+                <h4>{order.seller.brand_name || 'Modify Upcycle Studio'}</h4>
+                {order.seller.slug && (
+                  <button
+                    type="button"
+                    className={s['seller-link']}
+                    onClick={() => navigate(`/loja/${order.seller!.slug}`)}
+                  >
+                    Ver loja <FiExternalLink size={13} />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {itemToReview && order && (
-        <ReviewFormModal
-          isOpen={!!itemToReview}
-          onClose={() => setItemToReview(null)}
-          onSuccess={() => setItemToReview(null)}
-          orderId={order.id}
-          productId={itemToReview.product_id}
-          sellerId={order.seller_id}
-          productName={itemToReview.product?.name || 'Produto'}
-        />
+      {/* Avaliar itens - apenas para pedidos entregues/finalizados */}
+      {canReview && uniqueItemsByProduct.length > 0 && (
+        <div className={`${s['detail-section']} ${s['detail-section-review']}`}>
+          <h3 className={s['section-heading']}>
+            <FiStar size={18} />
+            Avaliar Produtos
+          </h3>
+          <div className={s['review-items-list']}>
+            {uniqueItemsByProduct.map((item) => {
+              const productImage = item.product?.images?.find((img: any) => img.is_primary)?.image
+                || item.product?.images?.[0]?.image;
+              const productName = item.product?.name || 'Produto';
+              const reviewed = isReviewed(item.product_id);
+              return (
+                <div key={item.product_id} className={s['review-item-row']}>
+                  {productImage && (
+                    <img src={productImage} alt={productName} className={s['review-item-thumb']} />
+                  )}
+                  <span className={s['review-item-name']}>{productName}</span>
+                  {reviewed ? (
+                    <span className={s['review-item-badge']}>Você já avaliou</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={s['review-item-btn']}
+                      onClick={() => setItemToReview(item)}
+                    >
+                      <FiStar size={14} /> Avaliar
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       {/* Notes */}
       {(order.customer_notes || order.seller_notes) && (
         <div className={s['detail-section']}>
-          <h3 className="section-title">Observações</h3>
+          <h3 className={s['section-heading']}>Observações</h3>
           {order.customer_notes && (
             <div className={s['notes-card']}>
               <h4>Suas Observações:</h4>
@@ -545,6 +549,30 @@ export const UserOrderDetail: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+
+      {/* Ajuda */}
+      <div className={s['help-footer']}>
+        <button
+          type="button"
+          className={s['btn-help']}
+          onClick={() => navigate(`/minha-conta/suporte/novo?orderId=${order.id}`)}
+        >
+          <FiHelpCircle size={16} />
+          Preciso de ajuda com este pedido
+        </button>
+      </div>
+
+      {itemToReview && order && (
+        <ReviewFormModal
+          isOpen={!!itemToReview}
+          onClose={() => setItemToReview(null)}
+          onSuccess={() => setItemToReview(null)}
+          orderId={order.id}
+          productId={itemToReview.product_id}
+          sellerId={order.seller_id}
+          productName={itemToReview.product?.name || 'Produto'}
+        />
       )}
     </div>
   );

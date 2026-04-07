@@ -19,31 +19,22 @@ interface OrderCardProps {
 
 // Mapear status para classes CSS equivalentes
 const getStatusClass = (status: string): string => {
-  const statusMap: Record<string, string> = {
-    'DELIVERED': 'completed'
-  };
-  return statusMap[status] || status.toLowerCase();
+  return status.toLowerCase();
 };
 
 export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, statusLabels }) => {
-  // DEBUG: Verificar se order.id existe
-  console.log('🔍 OrderCard renderizado:', {
-    order_id: order.id,
-    order_number: order.order_number,
-    has_id: !!order.id,
-    id_type: typeof order.id
-  });
-
   const queryClient = useQueryClient();
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
-  const [isLoadingLabel, setIsLoadingLabel] = useState(false);
-  const [labelUrl, setLabelUrl] = useState<string | null>(null);
-  const [labelIsEmbeddable, setLabelIsEmbeddable] = useState(false);
-  const [labelModalOpen, setLabelModalOpen] = useState(false);
-  const [labelErrorMessage, setLabelErrorMessage] = useState<string | null>(null);
+  const [labelState, setLabelState] = useState({
+    isLoading: false,
+    url: null as string | null,
+    isEmbeddable: false,
+    modalOpen: false,
+    errorMessage: null as string | null,
+    genError: null as string | null,
+  });
   const hasLabelPurchased = order.has_label_purchased === true;
   const [isPurchasingLabel, setIsPurchasingLabel] = useState(false);
-  const [labelGenError, setLabelGenError] = useState<string | null>(null);
   const shippableStatuses = ['PAYMENT_CONFIRMED', 'IN_PRODUCTION', 'READY_TO_SHIP', 'SHIPPED'];
   const canRequestLabel = !hasLabelPurchased && shippableStatuses.includes(order.status || '');
   const { purchaseShippingLabel, downloadShippingLabelPDF, downloadContentDeclarationPDF } = useMelhorEnvio();
@@ -99,10 +90,7 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   };
 
   const handleCloseLabelModal = useCallback(() => {
-    setLabelModalOpen(false);
-    setLabelUrl(null);
-    setLabelIsEmbeddable(false);
-    setLabelErrorMessage(null);
+    setLabelState(prev => ({ ...prev, modalOpen: false, url: null, isEmbeddable: false, errorMessage: null }));
   }, []);
 
   const handleCloseDaceModal = useCallback(() => {
@@ -164,33 +152,25 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
   };
 
   const handleGenerateLabel = async () => {
-    setIsLoadingLabel(true);
-    setLabelUrl(null);
-    setLabelIsEmbeddable(false);
-    setLabelErrorMessage(null);
-    setLabelGenError(null);
+    setLabelState({ isLoading: true, url: null, isEmbeddable: false, modalOpen: false, errorMessage: null, genError: null });
     try {
       const result = await downloadShippingLabelPDF(order.id, `etiqueta-pedido-${order.order_number}.pdf`);
       if (result.url) {
-        setLabelUrl(result.url);
-        if (result.isEmbeddable) {
-          setLabelIsEmbeddable(true);
-        } else if (result.isBlobUrl) {
-          window.open(result.url, '_blank', 'noopener,noreferrer');
-          setTimeout(() => URL.revokeObjectURL(result.url!), 60_000);
-        } else {
-          window.open(result.url, '_blank', 'noopener,noreferrer');
+        if (!result.isEmbeddable) {
+          if (result.isBlobUrl) {
+            window.open(result.url, '_blank', 'noopener,noreferrer');
+            setTimeout(() => URL.revokeObjectURL(result.url!), 60_000);
+          } else {
+            window.open(result.url, '_blank', 'noopener,noreferrer');
+          }
         }
-        setLabelModalOpen(true);
+        setLabelState({ isLoading: false, url: result.url, isEmbeddable: !!result.isEmbeddable, modalOpen: true, errorMessage: null, genError: null });
       } else {
-        // Sem URL: exibir AlertModal de erro
-        setLabelGenError(result.message || 'Não foi possível obter a etiqueta. Acesse o painel do Melhor Envio para baixar manualmente.');
+        setLabelState({ isLoading: false, url: null, isEmbeddable: false, modalOpen: false, errorMessage: null, genError: result.message || 'Não foi possível obter a etiqueta. Acesse o painel do Melhor Envio para baixar manualmente.' });
       }
     } catch (error) {
       console.error('Erro ao gerar etiqueta:', error);
-      setLabelGenError(error instanceof Error ? error.message : 'Erro ao gerar etiqueta de envio. Tente novamente ou acesse o painel do Melhor Envio.');
-    } finally {
-      setIsLoadingLabel(false);
+      setLabelState({ isLoading: false, url: null, isEmbeddable: false, modalOpen: false, errorMessage: null, genError: error instanceof Error ? error.message : 'Erro ao gerar etiqueta de envio. Tente novamente ou acesse o painel do Melhor Envio.' });
     }
   };
 
@@ -224,12 +204,22 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
             <span className={s['order-info-label']}>Produtos</span>
             <div className={s['order-products-list']}>
               {order.items && order.items.length > 0 ? (
-                order.items.map((item) => (
-                  <div key={item.id} className={s['order-product-item']}>
-                    <span className={s['product-quantity']}>{item.quantity}x</span>
-                    <span className={s['product-name']}>{stripHtml(item.product?.name) || 'Produto não encontrado'}</span>
-                  </div>
-                ))
+                order.items.map((item) => {
+                  const itemImage = item.product?.images?.find((img: any) => img.is_primary)?.image
+                    || item.product?.images?.[0]?.image;
+                  return (
+                    <div key={item.id} className={s['order-product-item']}>
+                      {itemImage ? (
+                        <img src={itemImage} alt="" className={s['product-thumb']} />
+                      ) : (
+                        <div className={s['product-thumb-placeholder']} />
+                      )}
+                      <span className={s['product-quantity']}>{item.quantity}x</span>
+                      <span className={s['product-name']}>{stripHtml(item.product?.name) || 'Produto não encontrado'}</span>
+                    </div>
+                  );
+                })
+
               ) : (
                 <span className={s['order-info-value']}>Nenhum item</span>
               )}
@@ -262,9 +252,9 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
           <button
             className={`${s['btn-contextual']} ${s['btn-placeholder']}`}
             onClick={handleGenerateLabel}
-            disabled={isLoadingLabel}
+            disabled={labelState.isLoading}
           >
-            {isLoadingLabel ? 'Carregando...' : 'Baixar Etiqueta'}
+            {labelState.isLoading ? 'Carregando...' : 'Baixar Etiqueta'}
           </button>
         )}
         {hasLabelPurchased && !hasInvoiceAttached && (
@@ -297,18 +287,18 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
 
       {/* Modal de erro ao gerar etiqueta */}
       <AlertModal
-        isOpen={!!labelGenError}
+        isOpen={!!labelState.genError}
         type="error"
         title="Erro ao gerar etiqueta"
-        message={labelGenError ?? ''}
-        onClose={() => setLabelGenError(null)}
+        message={labelState.genError ?? ''}
+        onClose={() => setLabelState(prev => ({ ...prev, genError: null }))}
         buttonText="Abrir Melhor Envio"
         onAction={() => {
-          setLabelGenError(null);
+          setLabelState(prev => ({ ...prev, genError: null }));
           window.open('https://melhorenvio.com.br/remessas', '_blank', 'noopener,noreferrer');
         }}
         secondaryButtonText="Fechar"
-        onSecondaryAction={() => setLabelGenError(null)}
+        onSecondaryAction={() => setLabelState(prev => ({ ...prev, genError: null }))}
       />
 
       {/* Modal de resultado da compra de etiqueta */}
@@ -390,13 +380,13 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
       )}
 
       {/* Modal de Etiqueta de Envio — renderizado via portal para evitar problemas de stacking context */}
-      {labelModalOpen && createPortal(
+      {labelState.modalOpen && createPortal(
         <div
           className={s['label-modal-overlay']}
           onMouseDown={(e) => { if (e.target === e.currentTarget) handleCloseLabelModal(); }}
         >
           <div
-            className={`${s['label-modal-content']}${labelIsEmbeddable ? ` ${s['label-modal-has-pdf']}` : ''}`}
+            className={`${s['label-modal-content']}${labelState.isEmbeddable ? ` ${s['label-modal-has-pdf']}` : ''}`}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className={s['label-modal-header']}>
@@ -404,32 +394,32 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
               <button className={s['label-modal-close']} onClick={handleCloseLabelModal}>×</button>
             </div>
             <div className={s['label-modal-body']}>
-              {labelUrl && labelIsEmbeddable ? (
+              {labelState.url && labelState.isEmbeddable ? (
                 <div className={s['label-modal-embed-container']}>
                   <iframe
-                    src={labelUrl}
+                    src={labelState.url}
                     title={`Etiqueta de Envio — Pedido #${order.order_number}`}
                     className={s['label-modal-iframe']}
                   />
                   <div className={s['label-modal-embed-actions']}>
-                    <a href={labelUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
+                    <a href={labelState.url} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                       Abrir em nova aba
                     </a>
-                    <a href={labelUrl} download className={s['btn-label-download']}>
+                    <a href={labelState.url} download className={s['btn-label-download']}>
                       Baixar PDF
                     </a>
                   </div>
                 </div>
-              ) : labelUrl ? (
+              ) : labelState.url ? (
                 <div className={s['label-modal-external']}>
                   <p className={s['label-modal-hint']}>A etiqueta foi aberta em uma nova aba. Se o popup foi bloqueado, clique no botão abaixo.</p>
-                  <a href={labelUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
+                  <a href={labelState.url} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                     Abrir Etiqueta de Envio
                   </a>
                 </div>
-              ) : labelErrorMessage ? (
+              ) : labelState.errorMessage ? (
                 <div className={s['label-modal-external']}>
-                  <p className={s['label-modal-error-msg']}>{labelErrorMessage}</p>
+                  <p className={s['label-modal-error-msg']}>{labelState.errorMessage}</p>
                   <p className={s['label-modal-hint']}>Acesse o painel do Melhor Envio para baixar a etiqueta manualmente.</p>
                   <a href="https://melhorenvio.com.br/remessas" target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                     Abrir Melhor Envio

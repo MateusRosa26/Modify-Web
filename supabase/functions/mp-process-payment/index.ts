@@ -204,8 +204,12 @@ Deno.serve(async (req) => {
       paymentPayload.payment_method_id = payment_method_id;
       paymentPayload.issuer_id = issuer_id;
       paymentPayload.installments = 1; // débito não suporta parcelamento
-      paymentPayload.three_d_secure_mode = "optional";
+      paymentPayload.three_d_secure_mode = "mandatory";
       paymentPayload.binary_mode = false;
+      // MP exige payer.identification para débito no Brasil
+      if (payer_cpf) {
+        paymentPayload.payer.identification = { type: "CPF", number: payer_cpf.replace(/\D/g, "") };
+      }
     } else if (payment_type === "pix") {
       paymentPayload.payment_method_id = "pix";
       paymentPayload.payer.identification = { type: "CPF", number: payer_cpf!.replace(/\D/g, "") };
@@ -299,6 +303,11 @@ Deno.serve(async (req) => {
       .update({
         mp_payment_id: String(paymentId),
         mp_marketplace_fee: marketplaceFee,
+        payment_method: payment_type === "credit_card" ? "CREDIT_CARD"
+          : payment_type === "debit_card" ? "DEBIT_CARD"
+          : payment_type === "pix" ? "PIX"
+          : payment_type === "boleto" ? "BANK_TRANSFER"
+          : "MERCADO_PAGO",
         payment_status: paymentStatus === "approved" ? "PAID" : paymentStatus === "rejected" ? "FAILED" : "PENDING",
         status: paymentStatus === "approved" ? "PAYMENT_CONFIRMED" : "PENDING_PAYMENT",
         updated_at: new Date().toISOString(),

@@ -1,12 +1,16 @@
 // src/pages/checkout/CheckoutPageV2.tsx
 // Checkout Transparente — single-page accordion layout
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@hooks/auth';
 import { useCart } from '@contexts/CartContext';
 import { CheckoutProvider, useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCheckoutAccordion } from '@hooks/checkout/useCheckoutAccordion';
+import type { AccordionSectionId } from '@hooks/checkout/useCheckoutAccordion';
+import { useUserAddresses, type UserAddress } from '@hooks/user/use-user-addresses';
+import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
+import { useFreeShippingRule } from '@hooks/checkout/useFreeShippingRule';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet } from '@components/seo';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
@@ -27,6 +31,23 @@ function getSellerGroupsCount(cartItems: { sellerName: string }[]): number {
   return names.size;
 }
 
+/** Build the summary string for a given address */
+function buildSummary(addr: UserAddress): string {
+  const parts = [addr.street_address];
+  if (addr.address_line_2) parts[0] += ` - ${addr.address_line_2}`;
+  parts.push(`${addr.city}/${addr.state}`);
+  parts.push(addr.postal_code);
+  return parts.join(' · ');
+}
+
+/** Determine default/single address for auto-select */
+function resolveDefaultAddress(addresses: UserAddress[]): UserAddress | null {
+  return addresses.find(a => a.is_default) || (addresses.length === 1 ? addresses[0] : null);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Outer shell — handles auth, loading, redirects                    */
+/* ------------------------------------------------------------------ */
 const CheckoutPageV2Content: React.FC = () => {
   const { user, loading: authLoading } = useAuth();
   const {
@@ -39,14 +60,7 @@ const CheckoutPageV2Content: React.FC = () => {
   const navigate = useNavigate();
   const { trackEvent } = useAnalyticsUnified();
   const hasTrackedStart = useRef(false);
-
-  const { state: checkoutState, setAddress: ctxSetAddress, setShipping: ctxSetShipping } = useCheckoutContext();
-  const {
-    completeSection,
-    reopenSection,
-    getSectionState,
-    getSummary,
-  } = useCheckoutAccordion();
+  const { addresses, isLoading: addressesLoading } = useUserAddresses();
 
   const { data: isSeller = false } = useQuery({
     queryKey: ['is-seller-account', user?.id],
@@ -61,6 +75,20 @@ const CheckoutPageV2Content: React.FC = () => {
     },
     staleTime: Infinity,
     enabled: !!user,
+  });
+
+  const { data: checkoutSellerId = null } = useQuery({
+    queryKey: ['checkout-seller-id', checkoutItems[0]?.productId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('products')
+        .select('seller_id')
+        .eq('id', checkoutItems[0].productId)
+        .single();
+      return data?.seller_id ?? null;
+    },
+    staleTime: Infinity,
+    enabled: checkoutItems.length > 0,
   });
 
   const seoData = usePageSEO({
@@ -102,7 +130,6 @@ const CheckoutPageV2Content: React.FC = () => {
             .eq('id', firstItem.productId)
             .single();
           if (product?.seller_id) {
-            // product.seller_id já é seller_profiles.id (FK direta)
             sellerId = product.seller_id;
           }
           trackEvent({ event_type: 'checkout_start', seller_id: sellerId || undefined,
@@ -114,32 +141,8 @@ const CheckoutPageV2Content: React.FC = () => {
     }
   }, [authLoading, user, checkoutItems, totalPrice, totalItems, trackEvent]);
 
-  // Handle address selection — update context AND complete accordion section
-  const handleAddressSelect = async (addressId: string) => {
-    ctxSetAddress(addressId);
-    // Fetch address details for the summary line
-    const { data } = await supabase
-      .from('addresses')
-      .select('street_address, address_line_2, city, state, postal_code')
-      .eq('id', addressId)
-      .single();
-    if (data) {
-      const parts = [data.street_address];
-      if (data.address_line_2) parts[0] += ` - ${data.address_line_2}`;
-      parts.push(`${data.city}/${data.state}`);
-      parts.push(data.postal_code);
-      setTimeout(() => completeSection('address', parts.join(' · ')), 300);
-    }
-  };
-
-  // Handle shipping selection — update context AND complete accordion section
-  const handleShippingSelect = (shippingId: string, cost: number, name?: string, estimatedDays?: number) => {
-    ctxSetShipping(shippingId, cost, name, estimatedDays);
-    const summary = formatShippingSummary(name ?? null, estimatedDays, cost);
-    setTimeout(() => completeSection('shipping', summary), 300);
-  };
-
-  if (authLoading) return <div className={s['checkout-loading']}><p>Carregando...</p></div>;
+  // Loading gates — wait for auth + addresses before rendering the accordion
+  if (authLoading || addressesLoading) return <div className={s['checkout-loading']}><p>Carregando...</p></div>;
   if (!user) return null;
 
   if (isSeller) {
@@ -158,6 +161,136 @@ const CheckoutPageV2Content: React.FC = () => {
   }
 
   if (checkoutItems.length === 0) return null;
+
+  // Addresses are loaded — render the checkout accordion.
+  // A separate component ensures useCheckoutAccordion's useState
+  // initializer runs AFTER addresses are available.
+  const cartSellerId = checkoutItems[0]?.sellerId || null;
+
+  return (
+    <CheckoutAccordionArea
+      addresses={addresses}
+      checkoutSellerId={checkoutSellerId}
+      cartSellerId={cartSellerId}
+      totalPrice={totalPrice}
+      seoData={seoData}
+      setCheckoutScope={setCheckoutScope}
+    />
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/*  Inner component — mounts only when addresses are ready            */
+/*  This guarantees the accordion useState initializes correctly.      */
+/* ------------------------------------------------------------------ */
+interface AccordionAreaProps {
+  addresses: UserAddress[];
+  checkoutSellerId: string | null;
+  cartSellerId: string | null;
+  totalPrice: number;
+  seoData: ReturnType<typeof usePageSEO>;
+  setCheckoutScope: (ids: string[] | null) => void;
+}
+
+const CheckoutAccordionArea: React.FC<AccordionAreaProps> = ({
+  addresses,
+  checkoutSellerId,
+  cartSellerId,
+  totalPrice,
+  seoData,
+  setCheckoutScope,
+}) => {
+  const navigate = useNavigate();
+  const { state: checkoutState, setAddress: ctxSetAddress, setShipping: ctxSetShipping } = useCheckoutContext();
+
+  // ---- Pre-compute all data for instant accordion initialization ----
+  const defaultAddr = useMemo(() => resolveDefaultAddress(addresses), [addresses]);
+  const { getSelection } = useShippingSelection();
+  const freeShippingRule = useFreeShippingRule();
+
+  // Resolve saved shipping preference (only if address + rule are ready)
+  const savedShipping = useMemo(() => {
+    if (!defaultAddr || !cartSellerId || !freeShippingRule.isLoaded) return null;
+    const saved = getSelection(cartSellerId);
+    if (!saved) return null;
+    const addressCep = defaultAddr.postal_code.replace(/\D/g, '');
+    const savedCep = saved.cep.replace(/\D/g, '');
+    if (addressCep !== savedCep) return null;
+    return saved;
+  }, [defaultAddr, cartSellerId, freeShippingRule.isLoaded, getSelection]);
+
+  const isFreeShipping = freeShippingRule.enabled && totalPrice >= freeShippingRule.minAmount;
+
+  // Determine initial section: skip completed steps
+  const initialSection: AccordionSectionId = !defaultAddr ? 'address' : !savedShipping ? 'shipping' : 'payment';
+
+  const initialCompleted = useMemo(() => {
+    if (!defaultAddr) return undefined;
+    const map = new Map<AccordionSectionId, string>();
+    map.set('address', buildSummary(defaultAddr));
+    if (savedShipping) {
+      const fullName = savedShipping.company && savedShipping.name
+        ? `${savedShipping.company} — ${savedShipping.name}`
+        : (savedShipping.company || savedShipping.name);
+      const cost = isFreeShipping ? 0 : savedShipping.cost;
+      map.set('shipping', formatShippingSummary(fullName, savedShipping.estimatedDays, cost));
+    }
+    return map;
+  }, [defaultAddr, savedShipping, isFreeShipping]);
+
+  const {
+    completeSection,
+    reopenSection,
+    getSectionState,
+    getSummary,
+  } = useCheckoutAccordion(initialSection, initialCompleted);
+
+  // Set initial state in checkout context (before paint — useLayoutEffect)
+  const hasSetInitialState = useRef(false);
+  useLayoutEffect(() => {
+    if (hasSetInitialState.current) return;
+    if (!defaultAddr) return;
+    if (checkoutState.selectedAddressId) return;
+    hasSetInitialState.current = true;
+    // setState inside ctxSetAddress is synchronous; async analytics runs in background.
+    // ctxSetAddress resets shipping to null, but ctxSetShipping below overrides it
+    // (React batches both setState calls).
+    ctxSetAddress(defaultAddr.id);
+    if (savedShipping) {
+      const fullName = savedShipping.company && savedShipping.name
+        ? `${savedShipping.company} — ${savedShipping.name}`
+        : (savedShipping.company || savedShipping.name);
+      const cost = isFreeShipping ? 0 : savedShipping.cost;
+      ctxSetShipping(savedShipping.shippingId, cost, fullName, savedShipping.estimatedDays);
+    }
+  }, [defaultAddr, checkoutState.selectedAddressId, ctxSetAddress, savedShipping, ctxSetShipping, isFreeShipping]);
+
+  // ---- Handlers ----
+  const buildAddressSummary = useCallback((addressId: string): string | null => {
+    const addr = addresses.find(a => a.id === addressId);
+    if (!addr) return null;
+    return buildSummary(addr);
+  }, [addresses]);
+
+  const handleAddressSelect = useCallback((addressId: string, immediate = false) => {
+    ctxSetAddress(addressId);
+    const summary = buildAddressSummary(addressId) || 'Endereço selecionado';
+    if (immediate) {
+      completeSection('address', summary);
+    } else {
+      setTimeout(() => completeSection('address', summary), 300);
+    }
+  }, [ctxSetAddress, completeSection, buildAddressSummary]);
+
+  const handleShippingSelect = useCallback((shippingId: string, cost: number, name?: string, estimatedDays?: number, immediate?: boolean) => {
+    ctxSetShipping(shippingId, cost, name, estimatedDays);
+    const summary = formatShippingSummary(name ?? null, estimatedDays, cost);
+    if (immediate) {
+      completeSection('shipping', summary);
+    } else {
+      setTimeout(() => completeSection('shipping', summary), 300);
+    }
+  }, [ctxSetShipping, completeSection]);
 
   return (
     <div className={s['checkout-page']}>
@@ -205,6 +338,7 @@ const CheckoutPageV2Content: React.FC = () => {
               <CheckoutShippingSection
                 selectedAddressId={checkoutState.selectedAddressId}
                 selectedShippingId={checkoutState.selectedShippingId}
+                sellerId={checkoutSellerId}
                 subtotal={totalPrice}
                 onShippingSelect={handleShippingSelect}
               />

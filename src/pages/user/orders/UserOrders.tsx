@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUserOrders } from '@hooks/user/use-user-orders';
 import { useOrderReviewsStatus } from '@hooks/user/use-order-reviews-status';
 import { formatCurrency } from '@utils/formatters';
-import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle, FiStar, FiMapPin } from 'react-icons/fi';
+import { FiEye, FiChevronLeft, FiChevronRight, FiHelpCircle, FiStar } from 'react-icons/fi';
 import { ReviewFormModal } from '@components/reviews/ReviewFormModal';
 import s from './UserOrders.module.css';
 
@@ -43,9 +43,9 @@ export const UserOrders: React.FC = () => {
   // Formatar número do pedido
   const formatOrderNumber = (orderNumber: string | null, orderId: string) => {
     if (orderNumber) {
-      return orderNumber.length > 6 ? orderNumber.substring(0, 6) : orderNumber;
+      return orderNumber;
     }
-    return orderId.substring(0, 6);
+    return orderId.substring(0, 8).toUpperCase();
   };
 
   // Formatar data
@@ -61,13 +61,13 @@ export const UserOrders: React.FC = () => {
   // Traduzir status
   const getStatusLabel = (status: string) => {
     const statusMap: Record<string, string> = {
-      'PENDING_PAYMENT': 'Ag. Pagamento',
-      'PAYMENT_CONFIRMED': 'Pag. Confirmado',
-      'IN_PRODUCTION': 'Em Produção',
-      'READY_TO_SHIP': 'Pronto p/ Envio',
-      'SHIPPED': 'Enviado',
+      'PENDING_PAYMENT': 'Aguardando Pagamento',
+      'PAYMENT_CONFIRMED': 'Pagamento Confirmado',
+      'IN_PRODUCTION': 'Em Preparação',
+      'READY_TO_SHIP': 'Pronto para Envio',
+      'SHIPPED': 'A Caminho',
       'DELIVERED': 'Entregue',
-      'COMPLETED': 'Concluído',
+      'COMPLETED': 'Finalizado',
       'CANCELLED': 'Cancelado',
       'REFUNDED': 'Reembolsado',
       'DISPUTED': 'Em Disputa',
@@ -184,13 +184,13 @@ export const UserOrders: React.FC = () => {
           aria-label="Filtrar por status"
         >
           <option value="all">Todos os Status</option>
-          <option value="PENDING_PAYMENT">Ag. Pagamento</option>
-          <option value="PAYMENT_CONFIRMED">Pag. Confirmado</option>
-          <option value="IN_PRODUCTION">Em Produção</option>
-          <option value="READY_TO_SHIP">Pronto p/ Envio</option>
-          <option value="SHIPPED">Enviado</option>
+          <option value="PENDING_PAYMENT">Aguardando Pagamento</option>
+          <option value="PAYMENT_CONFIRMED">Pagamento Confirmado</option>
+          <option value="IN_PRODUCTION">Em Preparação</option>
+          <option value="READY_TO_SHIP">Pronto para Envio</option>
+          <option value="SHIPPED">A Caminho</option>
           <option value="DELIVERED">Entregue</option>
-          <option value="COMPLETED">Concluído</option>
+          <option value="COMPLETED">Finalizado</option>
           <option value="CANCELLED">Cancelado</option>
         </select>
 
@@ -213,39 +213,41 @@ export const UserOrders: React.FC = () => {
       {filteredOrders.length > 0 ? (
         <>
           <div className={s['orders-list']}>
-            {paginatedOrders.map((order) => {
-              const firstItem = order.items?.[0];
-              const productImage = firstItem?.product?.images?.find((img: any) => img.is_primary)?.image
-                || firstItem?.product?.images?.[0]?.image;
-
-              return (
-                <div key={order.id} className={s['order-card']}>
-                  <div className={s['order-header-info']}>
-                    <div className={s['order-number-date']}>
-                      <span className={s['order-number']}>Pedido #{formatOrderNumber(order.order_number, order.id)}</span>
-                      <span className={s['order-date']}>{formatDate(order.created_at)}</span>
-                    </div>
-                    <div className={s['order-status-price']}>
-                      <span className={`${s['order-status']} ${getStatusClass(order.status)}`}>
-                        {getStatusLabel(order.status)}
-                      </span>
-                      <span className={s['order-total']}>{formatCurrency(order.total_amount)}</span>
-                    </div>
+            {paginatedOrders.map((order) => (
+              <div key={order.id} className={s['order-card']}>
+                <div className={s['order-header-info']}>
+                  <div className={s['order-number-date']}>
+                    <span className={s['order-number']}>Pedido #{formatOrderNumber(order.order_number, order.id)}</span>
+                    <span className={s['order-date']}>{formatDate(order.created_at)}</span>
                   </div>
+                  <div className={s['order-status-price']}>
+                    <span className={`${s['order-status']} ${getStatusClass(order.status)}`}>
+                      {getStatusLabel(order.status)}
+                    </span>
+                    <span className={s['order-total']}>{formatCurrency(order.total_amount)}</span>
+                  </div>
+                </div>
 
-                  <div className={s['order-items']}>
-                    {order.items?.map((item, index) => (
+                <div className={s['order-items']}>
+                  {order.items?.map((item) => {
+                    const itemImage = item.product?.images?.find((img: any) => img.is_primary)?.image
+                      || item.product?.images?.[0]?.image;
+                    return (
                       <div key={item.id} className={s['order-item']}>
-                        {index === 0 && productImage && (
-                          <img
-                            src={productImage}
-                            alt={item.product?.name || 'Produto'}
-                            className={s['product-thumbnail']}
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = 'none';
-                            }}
-                          />
-                        )}
+                        <div className={s['product-thumbnail-wrapper']}>
+                          {itemImage ? (
+                            <img
+                              src={itemImage}
+                              alt={item.product?.name || 'Produto'}
+                              className={s['product-thumbnail']}
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).style.display = 'none';
+                              }}
+                            />
+                          ) : (
+                            <div className={s['product-thumbnail-placeholder']} />
+                          )}
+                        </div>
                         <div className={s['item-info']}>
                           <p className={s['item-name']}>
                             {item.product?.name || 'Produto não encontrado'}
@@ -254,50 +256,40 @@ export const UserOrders: React.FC = () => {
                             {order.seller?.brand_name || 'Modify Upcycle Studio'} · Qtd: {item.quantity}
                           </p>
                         </div>
-                        <button
-                          className={s['btn-help']}
-                          onClick={() => navigate(`/minha-conta/suporte/novo?orderId=${order.id}&productId=${item.product_id}`)}
-                          title="Preciso de ajuda com este produto"
-                        >
-                          <FiHelpCircle size={16} />
-                          Ajuda
-                        </button>
                       </div>
-                    ))}
-                  </div>
-
-                  {order.shipping_address && (
-                    <div className={s['order-shipping-address']}>
-                      <FiMapPin size={13} className={s['order-shipping-icon']} />
-                      <span>
-                        {order.shipping_address.street_address}, {order.shipping_address.city} — {order.shipping_address.state}
-                        {order.shipping_address.postal_code ? `, ${order.shipping_address.postal_code}` : ''}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className={s['order-card-actions']}>
-                    <button
-                      className={s['btn-view-details']}
-                      onClick={() => navigate(`/minha-conta/pedidos/${order.id}`)}
-                    >
-                      <FiEye size={16} />
-                      Ver Detalhes
-                    </button>
-                    {(order.status === 'DELIVERED' || order.status === 'COMPLETED') && (
-                      <button
-                        type="button"
-                        className={s['btn-review-order']}
-                        onClick={() => setReviewModalOrderId(order.id)}
-                      >
-                        <FiStar size={16} />
-                        Avaliar
-                      </button>
-                    )}
-                  </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+
+                <div className={s['order-card-actions']}>
+                  <button
+                    className={s['btn-action']}
+                    onClick={() => navigate(`/minha-conta/pedidos/${order.id}`)}
+                  >
+                    <FiEye size={15} />
+                    Ver Detalhes
+                  </button>
+                  {(order.status === 'DELIVERED' || order.status === 'COMPLETED') && (
+                    <button
+                      type="button"
+                      className={s['btn-action']}
+                      onClick={() => setReviewModalOrderId(order.id)}
+                    >
+                      <FiStar size={15} />
+                      Avaliar
+                    </button>
+                  )}
+                  <button
+                    className={s['btn-action']}
+                    onClick={() => navigate(`/minha-conta/suporte/novo?orderId=${order.id}`)}
+                    title="Preciso de ajuda com este pedido"
+                  >
+                    <FiHelpCircle size={15} />
+                    Ajuda
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
 
           {/* Pagination Controls */}
@@ -377,11 +369,11 @@ export const UserOrders: React.FC = () => {
           aria-live="polite"
           onMouseDown={(e) => e.target === e.currentTarget && setReviewModalOrderId(null)}
         >
-          <div className="review-form-modal-content" style={{ maxWidth: '360px' }} onMouseDown={(e) => e.stopPropagation()}>
-            <p style={{ margin: 0, padding: '24px', textAlign: 'center' }}>
+          <div className={`review-form-modal-content ${s['reviewed-modal']}`} onMouseDown={(e) => e.stopPropagation()}>
+            <p className={s['reviewed-modal-text']}>
               Você já avaliou todos os itens deste pedido.
             </p>
-            <div style={{ padding: '0 24px 24px', display: 'flex', justifyContent: 'center' }}>
+            <div className={s['reviewed-modal-actions']}>
               <button type="button" className="review-form-btn review-form-btn-primary" onClick={() => setReviewModalOrderId(null)}>
                 Fechar
               </button>
