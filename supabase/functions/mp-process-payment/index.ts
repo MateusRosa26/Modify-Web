@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
 
     const { data: order, error: orderError } = await supabaseAdmin
       .from("orders")
-      .select("id, seller_id, total_amount, subtotal, shipping_cost, discount_amount, payment_status, coupon_code, platform_subsidy, seller_subsidy")
+      .select("id, seller_id, total_amount, subtotal, shipping_cost, discount_amount, payment_status, mp_payment_id, coupon_code, platform_subsidy, seller_subsidy")
       .eq("id", order_id)
       .eq("user_id", user.id)  // valida ownership
       .single();
@@ -93,16 +93,8 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: `Pedido já possui pagamento com status: ${order.payment_status}` }, 400);
     }
 
-    // 2b. Lock otimista: marcar como PROCESSING para evitar pagamento duplo (race condition)
-    const { data: lockResult, error: lockError } = await supabaseAdmin
-      .from("orders")
-      .update({ payment_status: "PROCESSING", updated_at: new Date().toISOString() })
-      .eq("id", order_id)
-      .eq("payment_status", "PENDING")
-      .select("id")
-      .single();
-
-    if (lockError || !lockResult) {
+    // 2b. Proteção contra pagamento duplo: mp_payment_id preenchido = pagamento já criado
+    if (order.mp_payment_id) {
       return jsonResponse({ error: "Pagamento já está sendo processado. Aguarde." }, 409);
     }
 
@@ -311,7 +303,7 @@ Deno.serve(async (req) => {
     const paymentStatus = mpData.status!;
 
     // 7. Salvar mp_payment_id e marketplace_fee no pedido
-    // Usa .in("payment_status", ["PROCESSING","PENDING"]) para não sobrescrever status já atualizado pelo webhook
+    // Update condicional: só atualiza se ainda PENDING (webhook pode ter chegado antes)
     const { error: updateError } = await supabaseAdmin
       .from("orders")
       .update({
@@ -327,7 +319,7 @@ Deno.serve(async (req) => {
         updated_at: new Date().toISOString(),
       })
       .eq("id", order_id)
-      .in("payment_status", ["PROCESSING", "PENDING"]);
+      .eq("payment_status", "PENDING");
 
     if (updateError) {
       console.error("Erro ao atualizar pedido:", updateError);

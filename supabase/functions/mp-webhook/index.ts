@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
           updated_at: new Date().toISOString(),
         })
         .eq("id", order.id)
-        .in("payment_status", ["PENDING", "PROCESSING"])
+        .eq("payment_status", "PENDING")
         .select("id");
 
       if (!updatedRows?.length) {
