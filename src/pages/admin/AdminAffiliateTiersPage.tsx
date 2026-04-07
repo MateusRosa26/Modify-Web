@@ -14,7 +14,6 @@ interface AffiliateTier {
   id: string;
   name: string;
   commission_percent: number;
-  buyer_discount_percent: number;
   min_sales_count: number;
   sort_order: number;
 }
@@ -32,7 +31,6 @@ type MilestoneDraft = Omit<ReferralMilestone, 'id'>;
 const emptyTier = (): TierDraft => ({
   name: '',
   commission_percent: 0,
-  buyer_discount_percent: 0,
   min_sales_count: 0,
   sort_order: 0,
 });
@@ -157,7 +155,6 @@ export const AdminAffiliateTiersPage: React.FC = () => {
     setTierDraft({
       name: tier.name,
       commission_percent: tier.commission_percent,
-      buyer_discount_percent: tier.buyer_discount_percent,
       min_sales_count: tier.min_sales_count,
       sort_order: tier.sort_order,
     });

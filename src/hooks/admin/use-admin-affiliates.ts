@@ -151,37 +151,23 @@ export function useAdminAffiliates(statusFilter = 'all') {
 
       if (updateErr) throw updateErr;
 
-      // Determine buyer discount for referral_codes row
-      let buyerDiscount = 5; // default
-      if (customDiscountRate !== undefined && customDiscountRate !== null) {
-        buyerDiscount = customDiscountRate;
-      } else if (affiliate.tier_id) {
-        const { data: tier } = await supabase
-          .from('affiliate_tiers')
-          .select('buyer_discount_percent')
-          .eq('id', affiliate.tier_id)
-          .single();
-        if (tier) buyerDiscount = Number(tier.buyer_discount_percent);
+      // Only create referral_codes if admin sets a buyer discount (v3: default is zero)
+      if (customDiscountRate !== undefined && customDiscountRate !== null && customDiscountRate > 0) {
+        const { error: codeErr } = await supabase
+          .from('referral_codes')
+          .upsert(
+            {
+              affiliate_id: affiliateId,
+              code: code,
+              discount_type: 'percentage',
+              discount_value: customDiscountRate,
+              is_active: true,
+            },
+            { onConflict: 'code' }
+          );
+
+        if (codeErr) throw codeErr;
       }
-
-      // Referrer type gets fixed 10% discount
-      if (affiliate.type === 'referrer') buyerDiscount = 10;
-
-      // Create referral_codes row (upsert to handle re-approval)
-      const { error: codeErr } = await supabase
-        .from('referral_codes')
-        .upsert(
-          {
-            affiliate_id: affiliateId,
-            code: code,
-            discount_type: 'percentage',
-            discount_value: buyerDiscount,
-            is_active: true,
-          },
-          { onConflict: 'code' }
-        );
-
-      if (codeErr) throw codeErr;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY] }),
   });
