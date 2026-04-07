@@ -24,13 +24,13 @@ async function fetchFreeShippingRule(): Promise<FreeShippingRule> {
   };
 }
 
-export function useFreeShippingRule(): FreeShippingRule {
-  const { data } = useQuery({
+export function useFreeShippingRule(): FreeShippingRule & { isLoaded: boolean } {
+  const { data, isFetched } = useQuery({
     queryKey: ['site_settings', 'free_shipping'],
     queryFn: fetchFreeShippingRule,
     staleTime: 5 * 60 * 1000, // 5 minutos — evita requisições desnecessárias
     gcTime: 10 * 60 * 1000,
   });
 
-  return data ?? { enabled: false, minAmount: 400 };
+  return { ...(data ?? { enabled: false, minAmount: 400 }), isLoaded: isFetched };
 }

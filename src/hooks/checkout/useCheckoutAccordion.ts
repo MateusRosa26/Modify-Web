@@ -14,9 +14,14 @@ export interface UseCheckoutAccordionReturn {
   allRequiredComplete: boolean;
 }
 
-export function useCheckoutAccordion(initialSection: AccordionSectionId = 'address'): UseCheckoutAccordionReturn {
+export function useCheckoutAccordion(
+  initialSection: AccordionSectionId = 'address',
+  initialCompleted?: Map<AccordionSectionId, string>,
+): UseCheckoutAccordionReturn {
   const [activeSection, setActiveSection] = useState<AccordionSectionId>(initialSection);
-  const [completedSummaries, setCompletedSummaries] = useState<Map<AccordionSectionId, string>>(new Map());
+  const [completedSummaries, setCompletedSummaries] = useState<Map<AccordionSectionId, string>>(
+    () => initialCompleted ?? new Map(),
+  );
 
   const completeSection = useCallback((id: AccordionSectionId, summary: string) => {
     setCompletedSummaries(prev => {

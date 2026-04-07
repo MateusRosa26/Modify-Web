@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { useShippingCalculation } from '@hooks/checkout/useShippingCalculation';
 import { useFreeShippingRule } from '@hooks/checkout/useFreeShippingRule';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
@@ -12,7 +12,7 @@ interface CheckoutShippingSectionProps {
   selectedShippingId: string | null;
   sellerId: string | null;
   subtotal: number;
-  onShippingSelect: (shippingId: string, price: number, name?: string, estimatedDays?: number) => void;
+  onShippingSelect: (shippingId: string, price: number, name?: string, estimatedDays?: number, immediate?: boolean) => void;
 }
 
 export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = ({
@@ -26,6 +26,7 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
     selectedAddressId,
   });
   const rule = useFreeShippingRule();
+  const { isLoaded: ruleLoaded } = rule;
 
   const isFreeShipping = rule.enabled && subtotal >= rule.minAmount;
 
@@ -34,8 +35,9 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
   const hasAutoSelected = useRef(false);
 
   // Auto-select from saved shipping preference
-  useEffect(() => {
-    if (hasAutoSelected.current || isLoading || shippingOptions.length === 0 || !sellerId || selectedShippingId) return;
+  // useLayoutEffect: completes before paint — user never sees the shipping section flash
+  useLayoutEffect(() => {
+    if (hasAutoSelected.current || isLoading || !ruleLoaded || shippingOptions.length === 0 || !sellerId || selectedShippingId) return;
 
     const saved = getSelection(sellerId);
     if (!saved) return;
@@ -53,8 +55,8 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
 
     hasAutoSelected.current = true;
     const fullName = match.company && match.name ? `${match.company} — ${match.name}` : (match.company || match.name);
-    onShippingSelect(match.id, isFreeShipping ? 0 : match.price, fullName, match.estimatedDays);
-  }, [isLoading, shippingOptions, sellerId, selectedShippingId, selectedAddressId, addresses, getSelection, onShippingSelect, isFreeShipping]);
+    onShippingSelect(match.id, isFreeShipping ? 0 : match.price, fullName, match.estimatedDays, true);
+  }, [isLoading, ruleLoaded, shippingOptions, sellerId, selectedShippingId, selectedAddressId, addresses, getSelection, onShippingSelect, isFreeShipping]);
 
   // Reset auto-select flag when address changes
   useEffect(() => {

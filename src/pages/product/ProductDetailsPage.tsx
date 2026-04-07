@@ -114,7 +114,7 @@ export const ProductDetailsPage: React.FC = () => {
   const id = shortId || (rawProductSlug?.replace(/-$/, '') || '');
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { addToCart } = useCart();
+  const { addToCart, cartItems, setCheckoutScope } = useCart();
   const { user } = useAuth();
   const { toggleFavorite, isFavorited } = useWishlist();
 
@@ -707,7 +707,18 @@ export const ProductDetailsPage: React.FC = () => {
 
   const handleBuy = () => {
     const success = handleAddToCart({ skipDrawer: true });
-    if (success) navigate(ROUTES.CHECKOUT);
+    if (!success) return;
+
+    // Definir scope do checkout para os itens do mesmo vendedor
+    const sellerId = product.seller_id || '';
+    const itemId = `${product.id}-${selectedColor}-${selectedSize}`;
+    const sellerItemIds = cartItems
+      .filter(i => i.sellerId === sellerId)
+      .map(i => i.id);
+    if (!sellerItemIds.includes(itemId)) sellerItemIds.push(itemId);
+    setCheckoutScope(sellerItemIds);
+
+    navigate(ROUTES.CHECKOUT);
   };
 
   return (
