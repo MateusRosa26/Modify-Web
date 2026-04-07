@@ -22,22 +22,70 @@ function getCorsHeaders() {
 function buildS7Email(data: { nome_seller: string; numero_pedido: string; orderUrl: string }) {
   const { nome_seller, numero_pedido, orderUrl } = data;
   const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const contentHtml = `
-    <h2>Olá, ${esc(nome_seller)}!</h2>
-    <p>O pedido #${esc(numero_pedido)} foi aprovado há 2 horas e ainda está aguardando a Nota Fiscal.</p>
-    <p>Assim que você anexar a NF-e, o botão para gerar a etiqueta de envio será liberado e você poderá dar andamento ao pedido.</p>
-    <div style="text-align: center;">
-      <a href="${esc(orderUrl)}" style="display:inline-block;background:#7EBFE6;color:white !important;padding:12px 24px;text-decoration:none;border-radius:6px;margin:16px 0;font-weight:600;">Anexar NF-e</a>
-    </div>
-    <p>Uma entrega rápida faz toda a diferença na experiência do cliente e nas suas avaliações.</p>
-  `;
+  const year = new Date().getFullYear();
+  const preheaderPadding = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
+  const preheader = `Pedido #${esc(numero_pedido)} aguardando NF-e`;
+
   const html = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Anexe a NF-e</title>
-<style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px 20px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style>
+<html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <title>Anexe a NF-e — Modify</title>
+  <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
 </head>
-<body><div class="container"><div class="header"><p>Seu cliente está aguardando</p></div><div class="content">${contentHtml}</div><div class="footer"><p>© 2024 Modify.</p></div></div></body></html>`;
-  const text = `Olá, ${nome_seller}!\n\nO pedido #${numero_pedido} foi aprovado há 2 horas e ainda está aguardando a Nota Fiscal.\n\nAnexar NF-e: ${orderUrl}\n\nEquipe Modify`;
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;color-scheme:light only;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">${preheader}</div>
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheaderPadding}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+    <tr><td align="center" style="padding:24px 8px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr><td style="height:3px;background:linear-gradient(90deg,#e6a57e,#d4956e);font-size:0;line-height:0;" height="3">&nbsp;</td></tr>
+        <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td width="32" style="width:32px;"><div style="width:32px;height:32px;background:#e6a57e;border-radius:8px;text-align:center;line-height:32px;font-size:14px;font-weight:700;color:#ffffff;">M</div></td>
+              <td width="10" style="width:10px;"></td>
+              <td style="font-size:14px;font-weight:700;letter-spacing:1.5px;color:#1a1a1a;">MODIFY</td>
+              <td align="right"><span style="font-size:9px;color:#737373;background:#f5f5f5;padding:3px 8px;border-radius:4px;">Vendas</span></td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:28px 24px;">
+          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Anexe a NF-e</p>
+          <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá, ${esc(nome_seller)}! O pedido #${esc(numero_pedido)} foi aprovado há 2 horas e ainda está aguardando a Nota Fiscal.</p>
+          <p style="font-size:13px;color:#666;margin:0 0 20px;">Assim que você anexar a NF-e, o botão para gerar a etiqueta de envio será liberado e você poderá dar andamento ao pedido.</p>
+          <div style="text-align:center;margin:24px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+              <tr>
+                <td align="center" bgcolor="#1a1a1a" style="border-radius:8px;padding:12px 32px;text-align:center;mso-padding-alt:12px 32px;">
+                  <a href="${esc(orderUrl)}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;text-align:center;line-height:100%;">Anexar NF-e</a>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <p style="font-size:12px;color:#737373;line-height:1.6;margin:16px 0 0;">Uma entrega rápida faz toda a diferença na experiência do cliente e nas suas avaliações.</p>
+          <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;">
+            <p style="font-size:13px;color:#a3a3a3;margin:0;">Equipe Modify</p>
+          </div>
+        </td></tr>
+        <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          <a href="${APP_URL}/vendedor" style="color:#737373;font-size:11px;text-decoration:none;">Minha loja</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${APP_URL}/vendedor/suporte" style="color:#737373;font-size:11px;text-decoration:none;">Suporte</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${APP_URL}" style="color:#737373;font-size:11px;text-decoration:none;">modifybr.com.br</a>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">Este é um email automático — não responda diretamente.</p>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:4px;margin-bottom:0;">© ${year} Modify</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+  const text = `Olá, ${nome_seller}!\n\nO pedido #${numero_pedido} foi aprovado há 2 horas e ainda está aguardando a Nota Fiscal.\n\nAnexar NF-e: ${orderUrl}\n\n---\nEquipe Modify — modifybr.com.br`;
   return {
     subject: `Seu cliente está aguardando — anexe a NF-e do pedido #${numero_pedido}`,
     html,

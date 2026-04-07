@@ -133,13 +133,80 @@ Deno.serve(async (req: Request) => {
               const appUrl = Deno.env.get("APP_URL") || "https://www.modifybr.com.br";
               const nome = escapeHtml(userData?.first_name?.split(" ")[0] || "Afiliado");
 
-              const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Comissão Liberada</title></head><body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Modify</h1></td></tr><tr><td style="padding:32px;"><h2 style="color:#333;">Comissão liberada! 💰</h2><p style="font-size:16px;color:#333;">Olá, ${nome}! Uma comissão foi liberada e está disponível para saque.</p><div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:12px;padding:24px;text-align:center;margin:24px 0;"><p style="margin:0 0 8px;font-size:14px;color:#666;">Valor liberado</p><p style="margin:0;font-size:32px;font-weight:700;color:#22c55e;">${escapeHtml(formatBRL(amount))}</p></div><div style="background:#f5f5f5;border-radius:8px;padding:16px;margin:16px 0;text-align:center;"><p style="margin:0;font-size:14px;color:#666;">Saldo disponível para saque</p><p style="margin:4px 0 0;font-size:24px;font-weight:700;color:#333;">${escapeHtml(formatBRL(newBalance))}</p></div><div style="text-align:center;margin:24px 0;"><a href="${appUrl}/conta/afiliado/saques" style="display:inline-block;background:#e6a57e;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Solicitar saque</a></div></td></tr><tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;"><p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p></td></tr></table></td></tr></table></body></html>`;
-              const text = `Olá, ${userData?.first_name?.split(" ")[0] || "Afiliado"}! Comissão de ${formatBRL(amount)} liberada! Saldo disponível: ${formatBRL(newBalance)}. Solicite seu saque em ${appUrl}/conta/afiliado/saques`;
+              const cronYear = new Date().getFullYear();
+              const cronPreheaderPad = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
+              const html = `<!DOCTYPE html>
+<html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light only">
+  <title>Comissão Liberada — Modify</title>
+  <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
+</head>
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;color-scheme:light only;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">Comissão de ${escapeHtml(formatBRL(amount))} disponível para saque</div>
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${cronPreheaderPad}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+    <tr><td align="center" style="padding:24px 8px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr><td style="height:3px;background:linear-gradient(90deg,#e6a57e,#d4956e);font-size:0;line-height:0;" height="3">&nbsp;</td></tr>
+        <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td width="32" style="width:32px;"><div style="width:32px;height:32px;background:#e6a57e;border-radius:8px;text-align:center;line-height:32px;font-size:14px;font-weight:700;color:#ffffff;">M</div></td>
+            <td width="10" style="width:10px;"></td>
+            <td style="font-size:14px;font-weight:700;letter-spacing:1.5px;color:#1a1a1a;">MODIFY</td>
+            <td align="right"><span style="font-size:9px;color:#737373;background:#f5f5f5;padding:3px 8px;border-radius:4px;">Indicações</span></td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:28px 24px;">
+          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Comissão liberada!</p>
+          <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá, ${nome}! Uma comissão foi liberada e está disponível para saque.</p>
+          <div style="margin:20px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="50%" style="width:50%;padding:3px 3px 3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f0fdf4" style="border-radius:8px;padding:16px;text-align:center;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Valor liberado</div>
+                    <div style="font-size:20px;font-weight:700;color:#1a1a1a;margin-top:4px;">${escapeHtml(formatBRL(amount))}</div>
+                  </td></tr></table>
+                </td>
+                <td width="50%" style="width:50%;padding:3px 0 3px 3px;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:16px;text-align:center;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Saldo para saque</div>
+                    <div style="font-size:20px;font-weight:700;color:#1a1a1a;margin-top:4px;">${escapeHtml(formatBRL(newBalance))}</div>
+                  </td></tr></table>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <div style="text-align:center;margin:24px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
+              <td align="center" bgcolor="#1a1a1a" style="border-radius:8px;padding:12px 32px;text-align:center;mso-padding-alt:12px 32px;">
+                <a href="${appUrl}/conta/afiliado/saques" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;text-align:center;line-height:100%;">Solicitar saque</a>
+              </td>
+            </tr></table>
+          </div>
+          <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;"><p style="font-size:13px;color:#a3a3a3;margin:0;">Equipe Modify</p></div>
+        </td></tr>
+        <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          <a href="${appUrl}/minha-conta/pedidos" style="color:#737373;font-size:11px;text-decoration:none;">Minha conta</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${appUrl}/minha-conta/suporte" style="color:#737373;font-size:11px;text-decoration:none;">Suporte</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${appUrl}" style="color:#737373;font-size:11px;text-decoration:none;">modifybr.com.br</a>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">Este é um email automático — não responda diretamente.</p>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:4px;margin-bottom:0;">© ${cronYear} Modify</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+              const text = `Olá, ${userData?.first_name?.split(" ")[0] || "Afiliado"}! Comissão de ${formatBRL(amount)} liberada! Saldo disponível: ${formatBRL(newBalance)}. Solicite seu saque em ${appUrl}/conta/afiliado/saques\n\n---\nModify — modifybr.com.br`;
 
               await supabase.functions.invoke("send-email", {
                 body: {
                   to: affiliateUser.email,
-                  subject: `Comissão de ${formatBRL(amount)} liberada! 💰`,
+                  subject: `Comissão de ${formatBRL(amount)} liberada para saque`,
                   html,
                   text,
                 },

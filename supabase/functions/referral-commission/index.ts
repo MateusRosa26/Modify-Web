@@ -318,13 +318,74 @@ Deno.serve(async (req: Request) => {
               const nome = escapeHtml(userData?.first_name?.split(" ")[0] || "Cliente");
               const pct = milestone.reward_discount_percent;
 
-              const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cupom Ganho</title></head><body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Modify</h1></td></tr><tr><td style="padding:32px;"><h2 style="color:#333;">Parabéns, ${nome}! 🎉</h2><p style="font-size:16px;color:#333;">Você atingiu <strong>${milestone.required_referrals} indicações</strong> e ganhou um cupom exclusivo!</p><div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:12px;padding:24px;text-align:center;margin:24px 0;"><p style="margin:0 0 8px;font-size:14px;color:#666;">Seu cupom de <strong>${pct}% de desconto</strong>:</p><p style="margin:0;font-size:28px;font-weight:700;color:#22c55e;letter-spacing:2px;">${escapeHtml(couponCode)}</p><p style="margin:8px 0 0;font-size:13px;color:#999;">Válido por 90 dias · Uso único</p></div><div style="text-align:center;margin:24px 0;"><a href="${appUrl}" style="display:inline-block;background:#e6a57e;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Usar meu cupom</a></div><p style="font-size:14px;color:#666;">Continue indicando e ganhe ainda mais cupons!</p></td></tr><tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;"><p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p></td></tr></table></td></tr></table></body></html>`;
-              const text = `Parabéns, ${userData?.first_name?.split(" ")[0] || "Cliente"}! Você atingiu ${milestone.required_referrals} indicações e ganhou um cupom de ${pct}% de desconto: ${couponCode}. Válido por 90 dias, uso único. Use em ${appUrl}`;
+              const milestoneYear = new Date().getFullYear();
+              const milestonePreheaderPad = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
+              const html = `<!DOCTYPE html>
+<html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light only">
+  <title>Cupom Ganho — Modify</title>
+  <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
+</head>
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;color-scheme:light only;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">Cupom de ${pct}% de desconto: ${escapeHtml(couponCode)}</div>
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${milestonePreheaderPad}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+    <tr><td align="center" style="padding:24px 8px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr><td style="height:3px;background:linear-gradient(90deg,#e6a57e,#d4956e);font-size:0;line-height:0;" height="3">&nbsp;</td></tr>
+        <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td width="32" style="width:32px;"><div style="width:32px;height:32px;background:#e6a57e;border-radius:8px;text-align:center;line-height:32px;font-size:14px;font-weight:700;color:#ffffff;">M</div></td>
+            <td width="10" style="width:10px;"></td>
+            <td style="font-size:14px;font-weight:700;letter-spacing:1.5px;color:#1a1a1a;">MODIFY</td>
+            <td align="right"><span style="font-size:9px;color:#737373;background:#f5f5f5;padding:3px 8px;border-radius:4px;">Indicações</span></td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:28px 24px;">
+          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Parabéns, ${nome}!</p>
+          <p style="font-size:13px;color:#666;margin:0 0 20px;">Você atingiu <strong>${milestone.required_referrals} indicações</strong> e ganhou um cupom exclusivo!</p>
+          <div style="margin:20px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+              <td width="100%" style="width:100%;padding:3px 0;" valign="top">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f0fdf4" style="border-radius:8px;padding:16px;text-align:center;">
+                  <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Seu cupom de ${pct}% de desconto</div>
+                  <div style="font-size:20px;font-weight:700;color:#1a1a1a;margin-top:4px;letter-spacing:2px;">${escapeHtml(couponCode)}</div>
+                  <div style="font-size:11px;color:#a3a3a3;margin-top:4px;">Válido por 90 dias · Uso único</div>
+                </td></tr></table>
+              </td>
+            </tr></table>
+          </div>
+          <div style="text-align:center;margin:24px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
+              <td align="center" bgcolor="#1a1a1a" style="border-radius:8px;padding:12px 32px;text-align:center;mso-padding-alt:12px 32px;">
+                <a href="${appUrl}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;text-align:center;line-height:100%;">Usar meu cupom</a>
+              </td>
+            </tr></table>
+          </div>
+          <p style="font-size:12px;color:#737373;line-height:1.6;margin:0;">Continue indicando e ganhe ainda mais cupons!</p>
+          <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;"><p style="font-size:13px;color:#a3a3a3;margin:0;">Equipe Modify</p></div>
+        </td></tr>
+        <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          <a href="${appUrl}/minha-conta/pedidos" style="color:#737373;font-size:11px;text-decoration:none;">Minha conta</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${appUrl}/minha-conta/suporte" style="color:#737373;font-size:11px;text-decoration:none;">Suporte</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${appUrl}" style="color:#737373;font-size:11px;text-decoration:none;">modifybr.com.br</a>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">Este é um email automático — não responda diretamente.</p>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:4px;margin-bottom:0;">© ${milestoneYear} Modify</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+              const text = `Parabéns, ${userData?.first_name?.split(" ")[0] || "Cliente"}! Você atingiu ${milestone.required_referrals} indicações e ganhou um cupom de ${pct}% de desconto: ${couponCode}. Válido por 90 dias, uso único. Use em ${appUrl}\n\n---\nModify — modifybr.com.br`;
 
               await supabase.functions.invoke("send-email", {
                 body: {
                   to: affiliateUser.email,
-                  subject: `Parabéns! Você ganhou um cupom de ${pct}% de desconto! 🎉`,
+                  subject: `Parabéns! Você ganhou um cupom de ${pct}% de desconto`,
                   html,
                   text,
                 },
@@ -362,13 +423,107 @@ Deno.serve(async (req: Request) => {
         const displayOrder = escapeHtml(order.order_number || orderId.substring(0, 8));
         const releaseDate = new Date(quarantineUntil).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
-        const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Venda Atribuída</title></head><body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Modify</h1></td></tr><tr><td style="padding:32px;"><h2 style="color:#333;">Nova venda atribuída! 🎉</h2><p style="font-size:16px;color:#333;">Olá, ${nome}! Um indicado seu fez a primeira compra e uma comissão foi registrada.</p><div style="background:#f5f5f5;border-radius:8px;padding:20px;margin:24px 0;"><table width="100%" cellpadding="8" cellspacing="0"><tr><td style="color:#666;">Pedido</td><td style="text-align:right;font-weight:600;">#${displayOrder}</td></tr><tr><td style="color:#666;">Valor base</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(orderAmount))}</td></tr><tr><td style="color:#666;">Comissão (${commissionPercent}%)</td><td style="text-align:right;font-weight:700;color:#22c55e;font-size:18px;">${escapeHtml(formatBRL(commissionAmount))}</td></tr><tr><td style="color:#666;">Liberação</td><td style="text-align:right;font-weight:600;">${escapeHtml(releaseDate)}</td></tr><tr><td style="color:#666;">Saldo pendente</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(newPendingBalance))}</td></tr></table></div><div style="text-align:center;margin:24px 0;"><a href="${appUrl}/conta/afiliado" style="display:inline-block;background:#e6a57e;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Ver meu painel</a></div><p style="font-size:13px;color:#999;">A comissão ficará pendente por 14 dias. Após esse período, será liberada para saque.</p></td></tr><tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;"><p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p></td></tr></table></td></tr></table></body></html>`;
-        const text = `Olá, ${userData?.first_name?.split(" ")[0] || "Afiliado"}! Nova venda atribuída! Pedido #${order.order_number || orderId.substring(0, 8)}, comissão de ${formatBRL(commissionAmount)} (${commissionPercent}%). Liberação em ${releaseDate}. Saldo pendente: ${formatBRL(newPendingBalance)}. Acesse: ${appUrl}/conta/afiliado`;
+        const saleYear = new Date().getFullYear();
+        const salePreheaderPad = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
+        const html = `<!DOCTYPE html>
+<html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light only">
+  <title>Venda Atribuída — Modify</title>
+  <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
+</head>
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;color-scheme:light only;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">Comissão de ${escapeHtml(formatBRL(commissionAmount))} registrada</div>
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${salePreheaderPad}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+    <tr><td align="center" style="padding:24px 8px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr><td style="height:3px;background:linear-gradient(90deg,#e6a57e,#d4956e);font-size:0;line-height:0;" height="3">&nbsp;</td></tr>
+        <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td width="32" style="width:32px;"><div style="width:32px;height:32px;background:#e6a57e;border-radius:8px;text-align:center;line-height:32px;font-size:14px;font-weight:700;color:#ffffff;">M</div></td>
+            <td width="10" style="width:10px;"></td>
+            <td style="font-size:14px;font-weight:700;letter-spacing:1.5px;color:#1a1a1a;">MODIFY</td>
+            <td align="right"><span style="font-size:9px;color:#737373;background:#f5f5f5;padding:3px 8px;border-radius:4px;">Indicações</span></td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="padding:28px 24px;">
+          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Nova venda atribuída!</p>
+          <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá, ${nome}! Um indicado seu fez a primeira compra e uma comissão foi registrada.</p>
+          <div style="margin:20px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="50%" style="width:50%;padding:3px 3px 3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Pedido</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">#${displayOrder}</div>
+                  </td></tr></table>
+                </td>
+                <td width="50%" style="width:50%;padding:3px 0 3px 3px;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Valor base</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(formatBRL(orderAmount))}</div>
+                  </td></tr></table>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:2px;">
+              <tr>
+                <td width="100%" style="width:100%;padding:3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f0fdf4" style="border-radius:8px;padding:16px;text-align:center;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Comissão (${commissionPercent}%)</div>
+                    <div style="font-size:20px;font-weight:700;color:#1a1a1a;margin-top:4px;">${escapeHtml(formatBRL(commissionAmount))}</div>
+                  </td></tr></table>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:2px;">
+              <tr>
+                <td width="50%" style="width:50%;padding:3px 3px 3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Liberação</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(releaseDate)}</div>
+                  </td></tr></table>
+                </td>
+                <td width="50%" style="width:50%;padding:3px 0 3px 3px;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Saldo pendente</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(formatBRL(newPendingBalance))}</div>
+                  </td></tr></table>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <div style="text-align:center;margin:24px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
+              <td align="center" bgcolor="#1a1a1a" style="border-radius:8px;padding:12px 32px;text-align:center;mso-padding-alt:12px 32px;">
+                <a href="${appUrl}/conta/afiliado" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;text-align:center;line-height:100%;">Ver meu painel</a>
+              </td>
+            </tr></table>
+          </div>
+          <p style="font-size:12px;color:#a3a3a3;line-height:1.6;margin:0;">A comissão ficará pendente por 14 dias. Após esse período, será liberada para saque.</p>
+          <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;"><p style="font-size:13px;color:#a3a3a3;margin:0;">Equipe Modify</p></div>
+        </td></tr>
+        <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          <a href="${appUrl}/minha-conta/pedidos" style="color:#737373;font-size:11px;text-decoration:none;">Minha conta</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${appUrl}/minha-conta/suporte" style="color:#737373;font-size:11px;text-decoration:none;">Suporte</a>
+          <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
+          <a href="${appUrl}" style="color:#737373;font-size:11px;text-decoration:none;">modifybr.com.br</a>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">Este é um email automático — não responda diretamente.</p>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:4px;margin-bottom:0;">© ${saleYear} Modify</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+        const text = `Olá, ${userData?.first_name?.split(" ")[0] || "Afiliado"}! Nova venda atribuída! Pedido #${order.order_number || orderId.substring(0, 8)}, comissão de ${formatBRL(commissionAmount)} (${commissionPercent}%). Liberação em ${releaseDate}. Saldo pendente: ${formatBRL(newPendingBalance)}. Acesse: ${appUrl}/conta/afiliado\n\n---\nModify — modifybr.com.br`;
 
         await supabase.functions.invoke("send-email", {
           body: {
             to: affiliateUser.email,
-            subject: `Nova venda atribuída! Comissão de ${formatBRL(commissionAmount)} 🎉`,
+            subject: `Nova venda atribuída — comissão de ${formatBRL(commissionAmount)}`,
             html,
             text,
           },

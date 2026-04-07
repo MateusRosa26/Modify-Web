@@ -114,9 +114,128 @@ Deno.serve(async (req: Request) => {
     const appUrl = Deno.env.get("APP_URL") || "https://www.modifybr.com.br";
     const remainingBalance = Number(affiliate.balance);
 
-    const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Solicitação de Saque</title></head><body style="margin:0;padding:0;background:#f7f7f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f7;padding:32px 0;"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);"><tr><td style="background:#e6a57e;padding:28px 32px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Modify</h1></td></tr><tr><td style="padding:32px;"><h2 style="color:#333;">Nova solicitação de saque 💸</h2><p style="font-size:16px;color:#333;">Um afiliado solicitou um saque via PIX. Ação necessária.</p><div style="background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:24px;text-align:center;margin:24px 0;"><p style="margin:0 0 8px;font-size:14px;color:#92400e;">Valor solicitado</p><p style="margin:0;font-size:32px;font-weight:700;color:#92400e;">${escapeHtml(formatBRL(amount))}</p></div><div style="background:#f5f5f5;border-radius:8px;padding:20px;margin:24px 0;"><table width="100%" cellpadding="8" cellspacing="0"><tr><td style="color:#666;border-bottom:1px solid #eee;">Afiliado</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #eee;">${affiliateName}</td></tr><tr><td style="color:#666;border-bottom:1px solid #eee;">Email</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #eee;">${affiliateEmail}</td></tr><tr><td style="color:#666;border-bottom:1px solid #eee;">Código</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #eee;">${escapeHtml(affiliate.referral_code || "—")}</td></tr><tr><td style="color:#666;border-bottom:1px solid #eee;">Chave PIX</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #eee;">${pixKey}</td></tr><tr><td style="color:#666;border-bottom:1px solid #eee;">Data</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #eee;">${escapeHtml(requestDate)}</td></tr><tr><td style="color:#666;">Saldo restante</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatBRL(remainingBalance))}</td></tr></table></div><div style="text-align:center;margin:24px 0;"><a href="${appUrl}/admin/saques" style="display:inline-block;background:#e6a57e;color:#fff;text-decoration:none;padding:14px 32px;border-radius:8px;font-size:16px;font-weight:600;">Processar saque</a></div><p style="font-size:13px;color:#999;">Acesse o painel admin para aprovar/rejeitar e efetuar o PIX.</p></td></tr><tr><td style="padding:20px 32px;background:#fafafa;border-top:1px solid #eee;text-align:center;"><p style="margin:0;font-size:12px;color:#aaa;">Modify — Moda independente brasileira</p></td></tr></table></td></tr></table></body></html>`;
+    const year = new Date().getFullYear();
+    const preheaderPadding = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
 
-    const text = `Nova solicitação de saque!\n\nAfiliado: ${userData?.first_name || "Afiliado"} (${userData?.email || "—"})\nCódigo: ${affiliate.referral_code || "—"}\nValor: ${formatBRL(amount)}\nChave PIX: ${withdrawal.pix_key}\nData: ${requestDate}\nSaldo restante: ${formatBRL(remainingBalance)}\n\nAcesse ${appUrl}/admin/saques para processar.`;
+    const html = `<!DOCTYPE html>
+<html lang="pt-BR" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light only">
+  <title>Solicitação de Saque — Modify</title>
+  <!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
+</head>
+<body bgcolor="#f5f5f5" style="margin:0;padding:0;color-scheme:light only;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;mso-hide:all;">Saque de ${escapeHtml(formatBRL(amount))} solicitado por ${affiliateName}</div>
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheaderPadding}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f5f5f5">
+    <tr><td align="center" style="padding:24px 8px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+        <tr><td style="height:3px;background:linear-gradient(90deg,#e6a57e,#d4956e);font-size:0;line-height:0;" height="3">&nbsp;</td></tr>
+        <tr><td style="padding:16px 24px;border-bottom:1px solid #f0f0f0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td width="32" style="width:32px;"><div style="width:32px;height:32px;background:#e6a57e;border-radius:8px;text-align:center;line-height:32px;font-size:14px;font-weight:700;color:#ffffff;">M</div></td>
+              <td width="10" style="width:10px;"></td>
+              <td style="font-size:14px;font-weight:700;letter-spacing:1.5px;color:#1a1a1a;">MODIFY</td>
+              <td align="right"><span style="font-size:9px;color:#737373;background:#f5f5f5;padding:3px 8px;border-radius:4px;">Admin</span></td>
+            </tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding:28px 24px;">
+          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Nova solicitação de saque</p>
+          <p style="font-size:13px;color:#666;margin:0 0 20px;">Um afiliado solicitou um saque via PIX. Ação necessária.</p>
+          <div style="margin:20px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="100%" style="width:100%;padding:3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr><td bgcolor="#fef3c7" style="border-radius:8px;padding:16px;text-align:center;">
+                      <div style="font-size:9px;color:#92400e;text-transform:uppercase;letter-spacing:1px;">Valor solicitado</div>
+                      <div style="font-size:24px;font-weight:700;color:#92400e;margin-top:4px;">${escapeHtml(formatBRL(amount))}</div>
+                    </td></tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <div style="margin:20px 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="50%" style="width:50%;padding:3px 3px 3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Afiliado</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${affiliateName}</div>
+                  </td></tr></table>
+                </td>
+                <td width="50%" style="width:50%;padding:3px 0 3px 3px;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Email</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${affiliateEmail}</div>
+                  </td></tr></table>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:2px;">
+              <tr>
+                <td width="50%" style="width:50%;padding:3px 3px 3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Código</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(affiliate.referral_code || "—")}</div>
+                  </td></tr></table>
+                </td>
+                <td width="50%" style="width:50%;padding:3px 0 3px 3px;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Chave PIX</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${pixKey}</div>
+                  </td></tr></table>
+                </td>
+              </tr>
+            </table>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:2px;">
+              <tr>
+                <td width="50%" style="width:50%;padding:3px 3px 3px 0;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Data</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(requestDate)}</div>
+                  </td></tr></table>
+                </td>
+                <td width="50%" style="width:50%;padding:3px 0 3px 3px;" valign="top">
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
+                    <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Saldo restante</div>
+                    <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${escapeHtml(formatBRL(remainingBalance))}</div>
+                  </td></tr></table>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <div style="text-align:center;margin:24px 0;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+              <tr>
+                <td align="center" bgcolor="#1a1a1a" style="border-radius:8px;padding:12px 32px;text-align:center;mso-padding-alt:12px 32px;">
+                  <a href="${appUrl}/admin/saques" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;text-align:center;line-height:100%;">Processar saque</a>
+                </td>
+              </tr>
+            </table>
+          </div>
+          <p style="font-size:12px;color:#a3a3a3;line-height:1.6;margin:0;">Acesse o painel admin para aprovar/rejeitar e efetuar o PIX.</p>
+          <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;">
+            <p style="font-size:13px;color:#a3a3a3;margin:0;">Equipe Modify</p>
+          </div>
+        </td></tr>
+        <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
+          <a href="${appUrl}" style="color:#737373;font-size:11px;text-decoration:none;">modifybr.com.br</a>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:8px;margin-bottom:0;">Este é um email automático — não responda diretamente.</p>
+          <p style="font-size:10px;color:#a3a3a3;margin-top:4px;margin-bottom:0;">© ${year} Modify</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+
+    const text = `Nova solicitação de saque!\n\nAfiliado: ${userData?.first_name || "Afiliado"} (${userData?.email || "—"})\nCódigo: ${affiliate.referral_code || "—"}\nValor: ${formatBRL(amount)}\nChave PIX: ${withdrawal.pix_key}\nData: ${requestDate}\nSaldo restante: ${formatBRL(remainingBalance)}\n\nAcesse ${appUrl}/admin/saques para processar.\n\n---\nModify — modifybr.com.br`;
 
     // 7. Send email to all admins
     let sent = 0;
