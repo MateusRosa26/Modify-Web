@@ -146,7 +146,7 @@ section.marketplace-banners::after {
   overflow: hidden;
   margin: 0;
   padding: 0;
-  aspect-ratio: 5 / 1;
+  aspect-ratio: 4 / 1;
   max-height: 500px;
   z-index: 1;
   border: none;
@@ -967,12 +967,12 @@ div.banner-carousel {
 
 @media (min-width: 1025px) {
   .banner-carousel {
-    aspect-ratio: 5 / 1;
+    aspect-ratio: 4 / 1;
   }
 }
 
 @media (min-width: 1600px) {
   .banner-carousel {
-    aspect-ratio: 6 / 1;
+    aspect-ratio: 5 / 1;
   }
 }
