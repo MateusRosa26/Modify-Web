@@ -22,6 +22,9 @@ interface CouponCardProps {
 }
 
 function formatDiscount(coupon: PublicCoupon): string {
+  if (coupon.discount_type === 'free_shipping') {
+    return 'FRETE GRÁTIS';
+  }
   if (coupon.discount_type === 'percentage') {
     return `${coupon.discount_value}% OFF`;
   }
@@ -29,7 +32,11 @@ function formatDiscount(coupon: PublicCoupon): string {
 }
 
 function formatMaxDiscount(coupon: PublicCoupon): string | null {
-  if (coupon.discount_type !== 'percentage' || !coupon.max_discount_amount) return null;
+  if (!coupon.max_discount_amount) return null;
+  if (coupon.discount_type === 'fixed') return null;
+  if (coupon.discount_type === 'free_shipping') {
+    return `Frete grátis até ${formatCurrency(coupon.max_discount_amount)}`;
+  }
   return `Desconto de até ${formatCurrency(coupon.max_discount_amount)}`;
 }
 

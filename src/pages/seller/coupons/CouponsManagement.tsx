@@ -22,7 +22,7 @@ type ModalMode = 'create' | 'edit';
 
 interface CouponFormState {
   code: string;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: 'percentage' | 'fixed' | 'free_shipping';
   discount_value: string;
   max_discount_amount: string;
   min_purchase_amount: string;
@@ -51,6 +51,9 @@ const emptyForm = (): CouponFormState => ({
 });
 
 function formatDiscount(coupon: SellerCoupon): string {
+  if (coupon.discount_type === 'free_shipping') {
+    return 'Frete Grátis';
+  }
   if (coupon.discount_type === 'percentage') {
     return `${coupon.discount_value}% de desconto`;
   }
@@ -137,7 +140,7 @@ export const CouponsManagement: React.FC = () => {
     const payload: CreateCouponData = {
       code: form.code.toUpperCase().trim(),
       discount_type: form.discount_type,
-      discount_value: Number(form.discount_value),
+      discount_value: form.discount_type === 'free_shipping' ? 0 : Number(form.discount_value),
       max_discount_amount: form.max_discount_amount ? Number(form.max_discount_amount) : null,
       min_purchase_amount: form.min_purchase_amount ? Number(form.min_purchase_amount) : null,
       max_uses: form.max_uses ? Number(form.max_uses) : null,
@@ -253,7 +256,7 @@ export const CouponsManagement: React.FC = () => {
                 <option value="">Selecione um cupom...</option>
                 {coupons?.filter(c => c.is_active).map(c => (
                   <option key={c.id} value={c.id}>
-                    {c.code} — {c.discount_type === 'percentage' ? `${c.discount_value}%` : `R$ ${c.discount_value}`}
+                    {c.code} — {c.discount_type === 'free_shipping' ? 'Frete Grátis' : c.discount_type === 'percentage' ? `${c.discount_value}%` : `R$ ${c.discount_value}`}
                     {c.valid_until ? ` (até ${new Date(c.valid_until).toLocaleDateString('pt-BR')})` : ''}
                   </option>
                 ))}
@@ -281,7 +284,7 @@ export const CouponsManagement: React.FC = () => {
                     )}
                   </div>
                   <span className={s['cart-recovery-selected-discount']}>
-                    {selected.discount_type === 'percentage' ? `${selected.discount_value}% de desconto` : `R$ ${selected.discount_value} de desconto`}
+                    {selected.discount_type === 'free_shipping' ? 'Frete Grátis' : selected.discount_type === 'percentage' ? `${selected.discount_value}% de desconto` : `R$ ${selected.discount_value} de desconto`}
                   </span>
                 </div>
               );
@@ -417,23 +420,26 @@ export const CouponsManagement: React.FC = () => {
                   <label>Tipo de desconto *</label>
                   <select
                     value={form.discount_type}
-                    onChange={e => setForm(p => ({ ...p, discount_type: e.target.value as 'percentage' | 'fixed' }))}
+                    onChange={e => setForm(p => ({ ...p, discount_type: e.target.value as 'percentage' | 'fixed' | 'free_shipping' }))}
                   >
                     <option value="percentage">Percentual (%)</option>
                     <option value="fixed">Fixo (R$)</option>
+                    <option value="free_shipping">Frete Grátis</option>
                   </select>
                 </div>
-                <div className={s['form-field']}>
-                  <label>Valor *</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder={form.discount_type === 'percentage' ? '20' : '15.00'}
-                    value={form.discount_value}
-                    onChange={e => setForm(p => ({ ...p, discount_value: e.target.value }))}
-                  />
-                </div>
+                {form.discount_type !== 'free_shipping' && (
+                  <div className={s['form-field']}>
+                    <label>Valor *</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder={form.discount_type === 'percentage' ? '20' : '15.00'}
+                      value={form.discount_value}
+                      onChange={e => setForm(p => ({ ...p, discount_value: e.target.value }))}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Mínimo + Teto */}
@@ -547,7 +553,7 @@ export const CouponsManagement: React.FC = () => {
 
               <div className={s["modal-actions"]}>
                 <button className={s['btn-cancel']} onClick={() => setModalOpen(false)}>Cancelar</button>
-                <button className={s['btn-save']} onClick={handleSave} disabled={saving || !form.code || !form.discount_value}>
+                <button className={s['btn-save']} onClick={handleSave} disabled={saving || !form.code || (form.discount_type !== 'free_shipping' && !form.discount_value)}>
                   {saving ? 'Salvando...' : 'Salvar Cupom'}
                 </button>
               </div>
