@@ -1,5 +1,31 @@
-.product-search {
+.filter-row {
+  display: flex;
+  gap: 0.5rem;
   margin-bottom: 0.3rem;
+}
+
+.section-select {
+  flex-shrink: 0;
+  width: 45%;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  color: #374151;
+  background: #fff;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.section-select:focus {
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.15);
+}
+
+.product-search {
+  flex: 1;
+  min-width: 0;
 }
 
 .product-list {
@@ -85,4 +111,14 @@
   font-size: 0.72rem;
   color: #888;
   margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+  .filter-row {
+    flex-direction: column;
+  }
+
+  .section-select {
+    width: 100%;
+  }
 }
