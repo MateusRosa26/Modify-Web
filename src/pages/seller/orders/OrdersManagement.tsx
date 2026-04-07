@@ -123,9 +123,8 @@ export const OrdersManagement: React.FC = () => {
     const searchTermLower = searchTerm.trim().toLowerCase();
     const byStatusAndDate = (order: SellerOrder) => {
       const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
-      const isNotPendingPayment = order.status !== 'PENDING_PAYMENT';
       const matchesDate = orderMatchesDateRange(order);
-      return matchesStatus && isNotPendingPayment && matchesDate;
+      return matchesStatus && matchesDate;
     };
     if (!searchTermLower) {
       return orders.filter(byStatusAndDate);
