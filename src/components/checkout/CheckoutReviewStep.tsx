@@ -113,6 +113,7 @@ export const CheckoutReviewStep: React.FC<CheckoutReviewStepProps> = ({
       discountType: result.discountType,
       campaignId: result.campaignId,
       couponCodeId: result.couponCodeId,
+      maxDiscountAmount: result.maxDiscountAmount,
     });
   };
 

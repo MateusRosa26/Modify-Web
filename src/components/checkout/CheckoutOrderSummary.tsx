@@ -37,7 +37,7 @@ export const CheckoutOrderSummary: React.FC = () => {
         {state.discountAmount > 0 && (
           <div className={`${s['summary-item']} ${s['discount']}`}>
             <span>
-              Desconto {state.couponCode && `(${state.couponCode})`}
+              {state.couponDiscountType === 'free_shipping' ? 'Frete Grátis' : 'Desconto'} {state.couponCode && `(${state.couponCode})`}
             </span>
             <span>-{formatCurrency(state.discountAmount)}</span>
           </div>

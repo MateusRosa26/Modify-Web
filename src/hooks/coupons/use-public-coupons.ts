@@ -4,7 +4,7 @@ import { supabase } from '@lib/supabase';
 export interface PublicCoupon {
   id: string;
   code: string;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: 'percentage' | 'fixed' | 'free_shipping';
   discount_value: number;
   max_discount_amount: number | null;
   min_purchase_amount: number | null;
@@ -18,7 +18,7 @@ export interface PublicCoupon {
 interface RawCouponRow {
   id: string;
   code: string;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: 'percentage' | 'fixed' | 'free_shipping';
   discount_value: number;
   max_discount_amount: number | null;
   min_purchase_amount: number | null;

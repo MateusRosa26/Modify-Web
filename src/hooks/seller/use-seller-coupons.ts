@@ -5,7 +5,7 @@ import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 export interface SellerCoupon {
   id: string;
   code: string;
-  discount_type: 'percentage' | 'fixed';
+  discount_type: 'percentage' | 'fixed' | 'free_shipping';
   discount_value: number;
   max_discount_amount: number | null;
   min_purchase_amount: number | null;

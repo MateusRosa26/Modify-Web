@@ -16,6 +16,7 @@ export interface CheckoutState {
   couponDiscountType: 'percentage' | 'fixed' | 'free_shipping' | null;
   campaignId: string | null;
   couponCodeId: string | null;
+  maxDiscountAmount: number | null;
 }
 
 interface CheckoutContextType {
@@ -27,6 +28,7 @@ interface CheckoutContextType {
     discountType?: 'percentage' | 'fixed' | 'free_shipping';
     campaignId?: string;
     couponCodeId?: string;
+    maxDiscountAmount?: number | null;
   }) => void;
   removeCoupon: () => void;
   isStep1Valid: () => boolean;
@@ -48,6 +50,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     couponDiscountType: null,
     campaignId: null,
     couponCodeId: null,
+    maxDiscountAmount: null,
   });
 
   // Hook de analytics unificado
@@ -113,8 +116,10 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       selectedShippingName: name ?? null,
       shippingCost: cost,
       shippingEstimatedDays: estimatedDays ?? null,
-      // Se tem cupom free_shipping ativo, atualizar desconto para novo valor do frete
-      discountAmount: prev.couponDiscountType === 'free_shipping' ? cost : prev.discountAmount,
+      // Se tem cupom free_shipping ativo, atualizar desconto para novo valor do frete (respeitando teto)
+      discountAmount: prev.couponDiscountType === 'free_shipping'
+        ? (prev.maxDiscountAmount !== null ? Math.min(cost, prev.maxDiscountAmount) : cost)
+        : prev.discountAmount,
     }));
 
     // Trackear checkout_step (shipping)
@@ -142,10 +147,15 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     discountType?: 'percentage' | 'fixed' | 'free_shipping';
     campaignId?: string;
     couponCodeId?: string;
+    maxDiscountAmount?: number | null;
   }) => {
     setState(prev => {
-      // Para free_shipping, o desconto é igual ao custo do frete (subsidia via preço do produto)
-      const effectiveDiscount = extra?.discountType === 'free_shipping' ? prev.shippingCost : discount;
+      // Para free_shipping, o desconto é igual ao custo do frete (respeitando teto máximo)
+      const maxCap = extra?.maxDiscountAmount ?? null;
+      let effectiveDiscount = extra?.discountType === 'free_shipping' ? prev.shippingCost : discount;
+      if (extra?.discountType === 'free_shipping' && maxCap !== null) {
+        effectiveDiscount = Math.min(effectiveDiscount, maxCap);
+      }
       return {
         ...prev,
         couponCode: code,
@@ -155,27 +165,31 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         couponDiscountType: extra?.discountType ?? null,
         campaignId: extra?.campaignId ?? null,
         couponCodeId: extra?.couponCodeId ?? null,
+        maxDiscountAmount: maxCap,
       };
     });
 
-    // Trackear coupon_applied
+    // Trackear coupon_applied (ler estado atualizado para pegar effectiveDiscount)
     try {
       const sellerId = await getSellerIdFromCart();
+      const trackedDiscount = extra?.discountType === 'free_shipping'
+        ? (extra?.maxDiscountAmount != null ? Math.min(state.shippingCost, extra.maxDiscountAmount) : state.shippingCost)
+        : discount;
       trackEvent({
         event_type: 'coupon_applied',
         seller_id: sellerId || undefined,
         event_data: {
           coupon_code: code,
-          discount_amount: discount,
+          discount_amount: trackedDiscount,
           cart_value: totalPrice,
-          cart_value_after_discount: totalPrice - discount
+          cart_value_after_discount: totalPrice - trackedDiscount
         }
       });
       console.log('✅ [CheckoutContext] coupon_applied trackeado:', code);
     } catch (error) {
       console.error('❌ Erro ao trackear coupon_applied:', error);
     }
-  }, [trackEvent, totalPrice, getSellerIdFromCart]);
+  }, [trackEvent, totalPrice, getSellerIdFromCart, state.shippingCost]);
 
   const removeCoupon = useCallback(async () => {
     const couponCodeToTrack = state.couponCode;
@@ -189,6 +203,7 @@ export const CheckoutProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       couponDiscountType: null,
       campaignId: null,
       couponCodeId: null,
+      maxDiscountAmount: null,
     }));
 
     // Trackear coupon_removed

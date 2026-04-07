@@ -111,7 +111,7 @@ export const CheckoutPaymentStep: React.FC = () => {
         if (state.discountAmount > 0) {
           // Calcular desconto proporcional baseado no preço do item
           const itemTotal = item.unit_price * item.quantity;
-          const discountRatio = state.discountAmount / totalPrice;
+          const discountRatio = Math.min(1, state.discountAmount / totalPrice);
           const itemDiscount = itemTotal * discountRatio;
           const discountedPrice = Math.max(0, item.unit_price - (itemDiscount / item.quantity));
           
@@ -227,7 +227,7 @@ export const CheckoutPaymentStep: React.FC = () => {
           {state.discountAmount > 0 && (
             <div className={`${s['summary-row']} ${s.discount}`}>
               <span>
-                Desconto {state.couponCode && `(${state.couponCode})`}
+                {state.couponDiscountType === 'free_shipping' ? 'Frete Grátis' : 'Desconto'} {state.couponCode && `(${state.couponCode})`}
               </span>
               <span>-{formatCurrency(state.discountAmount)}</span>
             </div>

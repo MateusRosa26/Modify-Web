@@ -11,6 +11,7 @@ export interface CouponValidationResult {
   discountType?: 'percentage' | 'fixed' | 'free_shipping';
   campaignId?: string;
   couponCodeId?: string;
+  maxDiscountAmount?: number | null;
 }
 
 export const useValidateCoupon = () => {
@@ -140,7 +141,12 @@ export const useValidateCoupon = () => {
 
     // 10. Calcular desconto sobre o subtotal elegível
     let discountAmount = 0;
-    if (coupon.discount_type === 'percentage') {
+    const couponDiscountType = coupon.discount_type as 'percentage' | 'fixed' | 'free_shipping';
+
+    if (couponDiscountType === 'free_shipping') {
+      // Frete grátis: desconto real é calculado no CheckoutContext com base no shippingCost
+      discountAmount = 0;
+    } else if (couponDiscountType === 'percentage') {
       discountAmount = eligibleSubtotal * (Number(coupon.discount_value) / 100);
     } else {
       discountAmount = Number(coupon.discount_value);
@@ -148,19 +154,28 @@ export const useValidateCoupon = () => {
 
     // Limitar ao max_discount_amount (se configurado)
     const maxDiscount = coupon.max_discount_amount ? Number(coupon.max_discount_amount) : null;
-    if (maxDiscount !== null) {
+    if (maxDiscount !== null && couponDiscountType !== 'free_shipping') {
       discountAmount = Math.min(discountAmount, maxDiscount);
     }
 
     // Limitar ao subtotal elegível
-    discountAmount = Math.min(discountAmount, eligibleSubtotal);
+    if (couponDiscountType !== 'free_shipping') {
+      discountAmount = Math.min(discountAmount, eligibleSubtotal);
+    }
 
     // Arredondar para 2 casas decimais
     discountAmount = Math.round(discountAmount * 100) / 100;
 
     const subsidyType: 'seller' | 'platform' = coupon.subsidy_type === 'seller' ? 'seller' : 'platform';
 
-    return { couponId: coupon.id, discountAmount, subsidyType, source: 'coupon' as const };
+    return {
+      couponId: coupon.id,
+      discountAmount,
+      subsidyType,
+      source: 'coupon' as const,
+      discountType: couponDiscountType,
+      maxDiscountAmount: maxDiscount,
+    };
   }, [user]);
 
   async function validateCampaignCode(
@@ -235,10 +250,12 @@ export const useValidateCoupon = () => {
       discountAmount = Number(campaign.discount_value);
     }
 
-    if (campaign.max_discount_amount) {
+    if (campaign.max_discount_amount && campaign.discount_type !== 'free_shipping') {
       discountAmount = Math.min(discountAmount, Number(campaign.max_discount_amount));
     }
-    discountAmount = Math.min(discountAmount, eligibleSubtotal);
+    if (campaign.discount_type !== 'free_shipping') {
+      discountAmount = Math.min(discountAmount, eligibleSubtotal);
+    }
     discountAmount = Math.round(discountAmount * 100) / 100;
 
     return {
@@ -249,6 +266,7 @@ export const useValidateCoupon = () => {
       discountType: campaign.discount_type as 'percentage' | 'fixed' | 'free_shipping',
       campaignId: campaign.id,
       couponCodeId: codeRow.id,
+      maxDiscountAmount: campaign.max_discount_amount ? Number(campaign.max_discount_amount) : null,
     };
   }
 

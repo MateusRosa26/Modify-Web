@@ -46,6 +46,7 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
         discountType: result.discountType,
         campaignId: result.campaignId,
         couponCodeId: result.couponCodeId,
+        maxDiscountAmount: result.maxDiscountAmount,
       });
       setCouponInput('');
       setCouponExpanded(false);

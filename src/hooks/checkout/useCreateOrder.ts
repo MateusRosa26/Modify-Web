@@ -259,7 +259,7 @@ export const useCreateOrder = () => {
       }
 
       // 6. Aplicar cupom (se houver)
-      if (data.couponCode && data.discountAmount > 0) {
+      if (data.couponCode) {
         console.log('🎟️ Aplicando cupom...');
 
         if (data.couponSource === 'campaign' && data.couponCodeId && data.campaignId) {
