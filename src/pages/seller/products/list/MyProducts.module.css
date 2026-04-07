@@ -1170,11 +1170,11 @@
   }
 }
 
-/* Badges de status, estoque e qualidade */
+/* Badges de status, estoque e qualidade — sempre em linha, distribuídas */
 .product-stats-row-status {
   display: flex;
   gap: 0.375rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   width: 100%;
   margin-top: 0.25rem;
@@ -1203,7 +1203,7 @@
 
 /* Badge de estoque padronizada - Estilo minimalista (fundo branco, borda preta, texto preto) */
 .my-products .stock-status {
-  padding: 0.375rem 0.625rem;
+  padding: 0.25rem 0.625rem;
   border-radius: 9999px; /* Formato pill/arredondado */
   font-weight: 600;
   font-size: 0.75rem; /* Padronizado */
@@ -1225,10 +1225,9 @@
 /* Stock Status responsivo para mobile */
 @media (max-width: 640px) {
   .my-products .stock-status {
-    padding: 0.3125rem 0.5rem; /* Padding reduzido */
-    font-size: 0.6875rem; /* Fonte ligeiramente menor */
-    white-space: normal; /* Permitir quebra se necessário */
-    word-break: break-word;
+    padding: 0.1875rem 0.5rem;
+    font-size: 0.6875rem;
+    white-space: nowrap;
   }
 }
 
@@ -1331,7 +1330,7 @@
 
 /* Badge de status padronizada - Estilo minimalista (fundo branco, borda preta, texto preto) */
 .my-products :global(.status-badge) {
-  padding: 0.375rem 0.625rem; /* Mesmo padding que stock-status */
+  padding: 0.25rem 0.625rem;
   border-radius: 9999px; /* Formato pill/arredondado */
   font-size: 0.75rem; /* Mesmo tamanho de fonte */
   font-weight: 600; /* Mesmo peso */
@@ -1352,10 +1351,9 @@
 /* Status Badge responsivo para mobile */
 @media (max-width: 640px) {
   .my-products :global(.status-badge) {
-    padding: 0.3125rem 0.5rem; /* Padding reduzido */
-    font-size: 0.6875rem; /* Fonte ligeiramente menor */
-    white-space: normal; /* Permitir quebra se necessário */
-    word-break: break-word;
+    padding: 0.1875rem 0.5rem;
+    font-size: 0.6875rem;
+    white-space: nowrap;
   }
 }
 
@@ -1385,7 +1383,7 @@
 
 /* Badge de qualidade padronizada */
 .my-products .quality-badge {
-  padding: 0.375rem 0.625rem;
+  padding: 0.25rem 0.625rem;
   border-radius: 9999px; /* Formato pill/arredondado */
   font-size: 0.75rem; /* Mesmo tamanho das outras badges */
   font-weight: 600;
@@ -1401,10 +1399,11 @@
   max-width: 100%; /* Mas respeitar o limite do container */
 }
 
-/* Padronizar alinhamento visual dos badges de status/estoque/qualidade */
+/* Badges distribuídas uniformemente na largura do card */
 .my-products :global(.status-badge),
 .my-products .stock-status,
 .my-products .quality-badge {
+  flex: 1 1 0;
   justify-content: center;
   text-align: center;
 }
