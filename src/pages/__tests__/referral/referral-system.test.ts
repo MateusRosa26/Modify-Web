@@ -18,7 +18,7 @@ interface AffiliateTier {
   id: string;
   name: string;
   commission_percent: number;
-  buyer_discount_percent: number;
+
   min_sales_count: number;
 }
 
@@ -63,9 +63,9 @@ interface Commission {
 // ═══════════════════════════════════════════════════════════
 
 const TIERS: AffiliateTier[] = [
-  { id: 'tier-bronze', name: 'Bronze', commission_percent: 3, buyer_discount_percent: 5, min_sales_count: 0 },
-  { id: 'tier-prata', name: 'Prata', commission_percent: 5, buyer_discount_percent: 7, min_sales_count: 10 },
-  { id: 'tier-ouro', name: 'Ouro', commission_percent: 7, buyer_discount_percent: 10, min_sales_count: 30 },
+  { id: 'tier-bronze', name: 'Bronze', commission_percent: 3, min_sales_count: 0 },
+  { id: 'tier-prata', name: 'Prata', commission_percent: 5, min_sales_count: 10 },
+  { id: 'tier-ouro', name: 'Ouro', commission_percent: 7, min_sales_count: 30 },
 ];
 
 const MILESTONES = [

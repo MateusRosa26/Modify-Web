@@ -29,7 +29,6 @@ export interface AffiliateTier {
   id: string;
   name: string;
   commission_percent: number;
-  buyer_discount_percent: number;
   min_sales_count: number;
   sort_order: number;
 }
