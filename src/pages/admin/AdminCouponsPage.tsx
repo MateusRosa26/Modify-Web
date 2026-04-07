@@ -50,6 +50,9 @@ const emptyForm = (): CouponFormState => ({
 });
 
 function formatDiscount(coupon: PlatformCoupon): string {
+  if (coupon.discount_type === 'free_shipping') {
+    return 'Frete Grátis';
+  }
   if (coupon.discount_type === 'percentage') {
     return `${coupon.discount_value}% de desconto`;
   }
@@ -142,7 +145,7 @@ export const AdminCouponsPage: React.FC = () => {
     const payload = {
       code: form.code.toUpperCase().trim(),
       discount_type: form.discount_type,
-      discount_value: Number(form.discount_value),
+      discount_value: form.discount_type === 'free_shipping' ? 0 : Number(form.discount_value),
       max_discount_amount: form.max_discount_amount ? Number(form.max_discount_amount) : null,
       min_purchase_amount: form.min_purchase_amount ? Number(form.min_purchase_amount) : null,
       max_uses: form.max_uses ? Number(form.max_uses) : null,
@@ -378,19 +381,22 @@ export const AdminCouponsPage: React.FC = () => {
                   >
                     <option value="percentage">Percentual (%)</option>
                     <option value="fixed">Fixo (R$)</option>
+                    <option value="free_shipping">Frete Grátis</option>
                   </select>
                 </div>
-                <div className={s['admin-coupons-form-field']}>
-                  <label>Valor *</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder={form.discount_type === 'percentage' ? '20' : '15.00'}
-                    value={form.discount_value}
-                    onChange={(e) => setForm((p) => ({ ...p, discount_value: e.target.value }))}
-                  />
-                </div>
+                {form.discount_type !== 'free_shipping' && (
+                  <div className={s['admin-coupons-form-field']}>
+                    <label>Valor *</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder={form.discount_type === 'percentage' ? '20' : '15.00'}
+                      value={form.discount_value}
+                      onChange={(e) => setForm((p) => ({ ...p, discount_value: e.target.value }))}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Minimo + Teto */}
@@ -569,7 +575,7 @@ export const AdminCouponsPage: React.FC = () => {
                 <button
                   className={s['admin-coupons-btn-save']}
                   onClick={handleSave}
-                  disabled={saving || !form.code || !form.discount_value}
+                  disabled={saving || !form.code || (form.discount_type !== 'free_shipping' && !form.discount_value)}
                 >
                   {saving ? 'Salvando...' : 'Salvar Cupom'}
                 </button>

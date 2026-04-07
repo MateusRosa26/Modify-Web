@@ -340,6 +340,7 @@ const CheckoutAccordionArea: React.FC<AccordionAreaProps> = ({
                 selectedShippingId={checkoutState.selectedShippingId}
                 sellerId={checkoutSellerId}
                 subtotal={totalPrice}
+                couponDiscountType={checkoutState.couponDiscountType}
                 onShippingSelect={handleShippingSelect}
               />
             </CheckoutAccordionSection>

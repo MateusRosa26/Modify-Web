@@ -103,7 +103,16 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
         <span>{formatCurrency(subtotal)}</span>
       </div>
 
-      {state.selectedShippingId !== null && state.shippingCost === 0 ? (
+      {state.couponDiscountType === 'free_shipping' && state.shippingCost > 0 ? (
+        /* Cupom free_shipping: frete com riscado + Grátis, sem linha separada de desconto */
+        <div className={`${s['totals-row']} ${s['free-shipping']}`}>
+          <span>Frete {state.couponCode ? `(${state.couponCode})` : ''}</span>
+          <span className={s['shipping-with-coupon']}>
+            <span className={s['shipping-original-price']}>{formatCurrency(state.shippingCost)}</span>
+            <span>Grátis</span>
+          </span>
+        </div>
+      ) : state.selectedShippingId !== null && state.shippingCost === 0 ? (
         <div className={`${s['totals-row']} ${s['free-shipping']}`}>
           <span>Frete</span>
           <span>Grátis</span>
@@ -115,9 +124,9 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
         </div>
       ) : null}
 
-      {state.discountAmount > 0 && (
+      {state.discountAmount > 0 && state.couponDiscountType !== 'free_shipping' && (
         <div className={`${s['totals-row']} ${s['discount-row']}`}>
-          <span>{state.couponDiscountType === 'free_shipping' ? 'Frete Grátis' : 'Desconto'}{state.couponCode ? ` (${state.couponCode})` : ''}</span>
+          <span>Desconto{state.couponCode ? ` (${state.couponCode})` : ''}</span>
           <span>-{formatCurrency(state.discountAmount)}</span>
         </div>
       )}
@@ -135,7 +144,9 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
               {state.couponCode}
             </span>
             <span className={s['coupon-applied-discount']}>
-              -{formatCurrency(state.discountAmount)}
+              {state.couponDiscountType === 'free_shipping'
+                ? 'Frete Grátis'
+                : `-${formatCurrency(state.discountAmount)}`}
             </span>
           </div>
           <button className={s['coupon-remove-btn']} onClick={removeCoupon}>

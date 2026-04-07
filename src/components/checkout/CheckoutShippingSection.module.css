@@ -129,6 +129,44 @@
   font-weight: 700;
 }
 
+/* Cupom frete grátis */
+.shipping-coupon-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1rem;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  color: #166534;
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+}
+
+.shipping-option-locked {
+  cursor: default;
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.shipping-option-locked:hover {
+  border-color: #16a34a;
+  box-shadow: none;
+}
+
+.shipping-price-coupon {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+}
+
+.shipping-price-original {
+  font-size: 0.8125rem;
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .checkout-shipping-section {
