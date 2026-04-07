@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { ROUTES } from '@constants/routes';
 import { FiPlus, FiEdit2, FiSave, FiX } from 'react-icons/fi';
+import s from './AdminAffiliateTiersPage.module.css';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -198,61 +199,49 @@ export const AdminAffiliateTiersPage: React.FC = () => {
     setMilestoneError(null);
   };
 
-  /* ---- Shared styles ---- */
-  const thClass = 'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500';
-  const tdClass = 'px-4 py-3 text-sm text-gray-700';
-  const inputClass =
-    'w-full rounded border border-gray-300 px-2 py-1 text-sm focus:border-[#e6a57e] focus:outline-none focus:ring-1 focus:ring-[#e6a57e]';
-  const btnPrimary =
-    'inline-flex items-center gap-1.5 rounded bg-[#e6a57e] px-3 py-1.5 text-sm font-medium text-white transition hover:bg-[#d4956e] disabled:opacity-50';
-  const btnSecondary =
-    'inline-flex items-center gap-1.5 rounded border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50';
-
   return (
     <>
       <Helmet>
         <title>Tiers e Metas de Afiliados | Admin — Modify</title>
       </Helmet>
 
-      <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className={s.container}>
         {/* Breadcrumb */}
-        <nav className="mb-6 text-sm text-gray-500">
-          <Link to={ROUTES.ADMIN_DASHBOARD} className="hover:text-[#e6a57e]">
-            Admin
-          </Link>
-          <span className="mx-2">/</span>
+        <nav className={s.breadcrumb}>
+          <Link to={ROUTES.ADMIN_DASHBOARD}>Admin</Link>
+          <span className={s.separator}>/</span>
           <span>Afiliados</span>
-          <span className="mx-2">/</span>
-          <span className="font-medium text-gray-800">Tiers e Metas</span>
+          <span className={s.separator}>/</span>
+          <span className={s.current}>Tiers e Metas</span>
         </nav>
 
-        <h1 className="mb-8 text-2xl font-bold text-gray-900">Tiers e Metas de Afiliados</h1>
+        <div className={s.header}>
+          <h1>Tiers e Metas de Afiliados</h1>
+        </div>
 
         {/* ============================================================ */}
         {/*  Section 1 — Tiers de Afiliados                              */}
         {/* ============================================================ */}
-        <section className="mb-12">
-          <h2 className="mb-4 text-lg font-semibold text-gray-800">Tiers de Afiliados</h2>
+        <section className={s.section}>
+          <h2>Tiers de Afiliados</h2>
 
-          {tierError && (
-            <div className="mb-3 rounded bg-red-50 px-4 py-2 text-sm text-red-600">{tierError}</div>
-          )}
+          {tierError && <div className={s.error}>{tierError}</div>}
 
-          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-            <table className="w-full table-auto">
-              <thead className="border-b border-gray-200 bg-gray-50">
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
                 <tr>
-                  <th className={thClass}>Nome</th>
-                  <th className={thClass}>Comissão %</th>
-                  <th className={thClass}>Vendas Mínimas</th>
-                  <th className={thClass}>Ordem</th>
-                  <th className={`${thClass} text-right`}>Ações</th>
+                  <th>Nome</th>
+                  <th>Comissão %</th>
+                  <th>Vendas Mínimas</th>
+                  <th>Ordem</th>
+                  <th>Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {tiersLoading && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-400">
+                    <td colSpan={5} className={s.emptyCell}>
                       Carregando...
                     </td>
                   </tr>
@@ -260,7 +249,7 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
                 {!tiersLoading && tiers.length === 0 && !creatingTier && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-sm text-gray-400">
+                    <td colSpan={5} className={s.emptyCell}>
                       Nenhum tier cadastrado.
                     </td>
                   </tr>
@@ -271,61 +260,61 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
                   if (isEditing) {
                     return (
-                      <tr key={tier.id} className="bg-amber-50/40">
-                        <td className={tdClass}>
+                      <tr key={tier.id} className={s.rowEditing}>
+                        <td>
                           <input
-                            className={inputClass}
+                            className={s.input}
                             value={tierDraft.name}
                             onChange={(e) => setTierDraft((d) => ({ ...d, name: e.target.value }))}
                           />
                         </td>
-                        <td className={tdClass}>
+                        <td>
                           <input
                             type="number"
                             min={0}
                             step={0.1}
-                            className={inputClass}
+                            className={s.input}
                             value={tierDraft.commission_percent}
                             onChange={(e) =>
                               setTierDraft((d) => ({ ...d, commission_percent: Number(e.target.value) }))
                             }
                           />
                         </td>
-                        <td className={tdClass}>
+                        <td>
                           <input
                             type="number"
                             min={0}
                             step={1}
-                            className={inputClass}
+                            className={s.input}
                             value={tierDraft.min_sales_count}
                             onChange={(e) =>
                               setTierDraft((d) => ({ ...d, min_sales_count: Number(e.target.value) }))
                             }
                           />
                         </td>
-                        <td className={tdClass}>
+                        <td>
                           <input
                             type="number"
                             min={0}
                             step={1}
-                            className={inputClass}
+                            className={s.input}
                             value={tierDraft.sort_order}
                             onChange={(e) =>
                               setTierDraft((d) => ({ ...d, sort_order: Number(e.target.value) }))
                             }
                           />
                         </td>
-                        <td className={`${tdClass} text-right`}>
-                          <div className="flex items-center justify-end gap-2">
+                        <td>
+                          <div className={s.actions}>
                             <button
-                              className={btnPrimary}
+                              className={s.btnPrimary}
                               disabled={upsertTier.isPending}
                               onClick={() => handleSaveTier(tier.id)}
                             >
                               <FiSave size={14} />
                               Salvar
                             </button>
-                            <button className={btnSecondary} onClick={handleCancelTier}>
+                            <button className={s.btnSecondary} onClick={handleCancelTier}>
                               <FiX size={14} />
                               Cancelar
                             </button>
@@ -336,14 +325,14 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                   }
 
                   return (
-                    <tr key={tier.id} className="hover:bg-gray-50">
-                      <td className={tdClass}>{tier.name}</td>
-                      <td className={tdClass}>{tier.commission_percent}%</td>
-                      <td className={tdClass}>{tier.min_sales_count}</td>
-                      <td className={tdClass}>{tier.sort_order}</td>
-                      <td className={`${tdClass} text-right`}>
+                    <tr key={tier.id}>
+                      <td>{tier.name}</td>
+                      <td>{tier.commission_percent}%</td>
+                      <td>{tier.min_sales_count}</td>
+                      <td>{tier.sort_order}</td>
+                      <td>
                         <button
-                          className={btnSecondary}
+                          className={s.btnSecondary}
                           onClick={() => handleEditTier(tier)}
                           disabled={creatingTier || !!editingTierId}
                         >
@@ -357,62 +346,62 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
                 {/* New tier row */}
                 {creatingTier && (
-                  <tr className="bg-green-50/40">
-                    <td className={tdClass}>
+                  <tr className={s.rowCreating}>
+                    <td>
                       <input
-                        className={inputClass}
+                        className={s.input}
                         placeholder="Nome do tier"
                         value={tierDraft.name}
                         onChange={(e) => setTierDraft((d) => ({ ...d, name: e.target.value }))}
                       />
                     </td>
-                    <td className={tdClass}>
+                    <td>
                       <input
                         type="number"
                         min={0}
                         step={0.1}
-                        className={inputClass}
+                        className={s.input}
                         value={tierDraft.commission_percent}
                         onChange={(e) =>
                           setTierDraft((d) => ({ ...d, commission_percent: Number(e.target.value) }))
                         }
                       />
                     </td>
-                    <td className={tdClass}>
+                    <td>
                       <input
                         type="number"
                         min={0}
                         step={1}
-                        className={inputClass}
+                        className={s.input}
                         value={tierDraft.min_sales_count}
                         onChange={(e) =>
                           setTierDraft((d) => ({ ...d, min_sales_count: Number(e.target.value) }))
                         }
                       />
                     </td>
-                    <td className={tdClass}>
+                    <td>
                       <input
                         type="number"
                         min={0}
                         step={1}
-                        className={inputClass}
+                        className={s.input}
                         value={tierDraft.sort_order}
                         onChange={(e) =>
                           setTierDraft((d) => ({ ...d, sort_order: Number(e.target.value) }))
                         }
                       />
                     </td>
-                    <td className={`${tdClass} text-right`}>
-                      <div className="flex items-center justify-end gap-2">
+                    <td>
+                      <div className={s.actions}>
                         <button
-                          className={btnPrimary}
+                          className={s.btnPrimary}
                           disabled={upsertTier.isPending}
                           onClick={() => handleSaveTier()}
                         >
                           <FiSave size={14} />
                           Salvar
                         </button>
-                        <button className={btnSecondary} onClick={handleCancelTier}>
+                        <button className={s.btnSecondary} onClick={handleCancelTier}>
                           <FiX size={14} />
                           Cancelar
                         </button>
@@ -426,7 +415,7 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
           {!creatingTier && !editingTierId && (
             <button
-              className={`${btnPrimary} mt-4`}
+              className={`${s.btnPrimary} ${s.addBtn}`}
               onClick={() => {
                 setCreatingTier(true);
                 setTierDraft(emptyTier());
@@ -442,27 +431,25 @@ export const AdminAffiliateTiersPage: React.FC = () => {
         {/* ============================================================ */}
         {/*  Section 2 — Metas de Indicação                              */}
         {/* ============================================================ */}
-        <section>
-          <h2 className="mb-4 text-lg font-semibold text-gray-800">Metas de Indicação</h2>
+        <section className={s.section}>
+          <h2>Metas de Indicação</h2>
 
-          {milestoneError && (
-            <div className="mb-3 rounded bg-red-50 px-4 py-2 text-sm text-red-600">{milestoneError}</div>
-          )}
+          {milestoneError && <div className={s.error}>{milestoneError}</div>}
 
-          <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-            <table className="w-full table-auto">
-              <thead className="border-b border-gray-200 bg-gray-50">
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
                 <tr>
-                  <th className={thClass}>Indicações Necessárias</th>
-                  <th className={thClass}>Cupom Desconto %</th>
-                  <th className={thClass}>Ordem</th>
-                  <th className={`${thClass} text-right`}>Ações</th>
+                  <th>Indicações Necessárias</th>
+                  <th>Cupom Desconto %</th>
+                  <th>Ordem</th>
+                  <th>Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody>
                 {milestonesLoading && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-400">
+                    <td colSpan={4} className={s.emptyCell}>
                       Carregando...
                     </td>
                   </tr>
@@ -470,7 +457,7 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
                 {!milestonesLoading && milestones.length === 0 && !creatingMilestone && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-6 text-center text-sm text-gray-400">
+                    <td colSpan={4} className={s.emptyCell}>
                       Nenhuma meta cadastrada.
                     </td>
                   </tr>
@@ -481,13 +468,13 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
                   if (isEditing) {
                     return (
-                      <tr key={m.id} className="bg-amber-50/40">
-                        <td className={tdClass}>
+                      <tr key={m.id} className={s.rowEditing}>
+                        <td>
                           <input
                             type="number"
                             min={0}
                             step={1}
-                            className={inputClass}
+                            className={s.input}
                             value={milestoneDraft.required_referrals}
                             onChange={(e) =>
                               setMilestoneDraft((d) => ({
@@ -497,12 +484,12 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                             }
                           />
                         </td>
-                        <td className={tdClass}>
+                        <td>
                           <input
                             type="number"
                             min={0}
                             step={0.1}
-                            className={inputClass}
+                            className={s.input}
                             value={milestoneDraft.reward_discount_percent}
                             onChange={(e) =>
                               setMilestoneDraft((d) => ({
@@ -512,29 +499,29 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                             }
                           />
                         </td>
-                        <td className={tdClass}>
+                        <td>
                           <input
                             type="number"
                             min={0}
                             step={1}
-                            className={inputClass}
+                            className={s.input}
                             value={milestoneDraft.sort_order}
                             onChange={(e) =>
                               setMilestoneDraft((d) => ({ ...d, sort_order: Number(e.target.value) }))
                             }
                           />
                         </td>
-                        <td className={`${tdClass} text-right`}>
-                          <div className="flex items-center justify-end gap-2">
+                        <td>
+                          <div className={s.actions}>
                             <button
-                              className={btnPrimary}
+                              className={s.btnPrimary}
                               disabled={upsertMilestone.isPending}
                               onClick={() => handleSaveMilestone(m.id)}
                             >
                               <FiSave size={14} />
                               Salvar
                             </button>
-                            <button className={btnSecondary} onClick={handleCancelMilestone}>
+                            <button className={s.btnSecondary} onClick={handleCancelMilestone}>
                               <FiX size={14} />
                               Cancelar
                             </button>
@@ -545,13 +532,13 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                   }
 
                   return (
-                    <tr key={m.id} className="hover:bg-gray-50">
-                      <td className={tdClass}>{m.required_referrals}</td>
-                      <td className={tdClass}>{m.reward_discount_percent}%</td>
-                      <td className={tdClass}>{m.sort_order}</td>
-                      <td className={`${tdClass} text-right`}>
+                    <tr key={m.id}>
+                      <td>{m.required_referrals}</td>
+                      <td>{m.reward_discount_percent}%</td>
+                      <td>{m.sort_order}</td>
+                      <td>
                         <button
-                          className={btnSecondary}
+                          className={s.btnSecondary}
                           onClick={() => handleEditMilestone(m)}
                           disabled={creatingMilestone || !!editingMilestoneId}
                         >
@@ -565,13 +552,13 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
                 {/* New milestone row */}
                 {creatingMilestone && (
-                  <tr className="bg-green-50/40">
-                    <td className={tdClass}>
+                  <tr className={s.rowCreating}>
+                    <td>
                       <input
                         type="number"
                         min={0}
                         step={1}
-                        className={inputClass}
+                        className={s.input}
                         placeholder="0"
                         value={milestoneDraft.required_referrals}
                         onChange={(e) =>
@@ -582,12 +569,12 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                         }
                       />
                     </td>
-                    <td className={tdClass}>
+                    <td>
                       <input
                         type="number"
                         min={0}
                         step={0.1}
-                        className={inputClass}
+                        className={s.input}
                         placeholder="0"
                         value={milestoneDraft.reward_discount_percent}
                         onChange={(e) =>
@@ -598,12 +585,12 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                         }
                       />
                     </td>
-                    <td className={tdClass}>
+                    <td>
                       <input
                         type="number"
                         min={0}
                         step={1}
-                        className={inputClass}
+                        className={s.input}
                         placeholder="0"
                         value={milestoneDraft.sort_order}
                         onChange={(e) =>
@@ -611,17 +598,17 @@ export const AdminAffiliateTiersPage: React.FC = () => {
                         }
                       />
                     </td>
-                    <td className={`${tdClass} text-right`}>
-                      <div className="flex items-center justify-end gap-2">
+                    <td>
+                      <div className={s.actions}>
                         <button
-                          className={btnPrimary}
+                          className={s.btnPrimary}
                           disabled={upsertMilestone.isPending}
                           onClick={() => handleSaveMilestone()}
                         >
                           <FiSave size={14} />
                           Salvar
                         </button>
-                        <button className={btnSecondary} onClick={handleCancelMilestone}>
+                        <button className={s.btnSecondary} onClick={handleCancelMilestone}>
                           <FiX size={14} />
                           Cancelar
                         </button>
@@ -635,7 +622,7 @@ export const AdminAffiliateTiersPage: React.FC = () => {
 
           {!creatingMilestone && !editingMilestoneId && (
             <button
-              className={`${btnPrimary} mt-4`}
+              className={`${s.btnPrimary} ${s.addBtn}`}
               onClick={() => {
                 setCreatingMilestone(true);
                 setMilestoneDraft(emptyMilestone());
