@@ -62,7 +62,7 @@ function formatDiscount(coupon: SellerCoupon): string {
 }
 
 export const CouponsManagement: React.FC = () => {
-  const { coupons, isLoading, createCoupon, updateCoupon, deleteCoupon, toggleActive, generateCode } =
+  const { coupons, isLoading, sellerId, createCoupon, updateCoupon, deleteCoupon, toggleActive, generateCode } =
     useSellerCoupons();
 
   const { sellerProfile, updateSellerProfileAsync } = useSellerProfile();
@@ -387,7 +387,7 @@ export const CouponsManagement: React.FC = () => {
       )}
 
       {activeTab === 'cupons' && modalOpen && (
-        <div className={s['coupon-modal-overlay']} onClick={e => { if (e.target === e.currentTarget) setModalOpen(false); }}>
+        <div className={s['coupon-modal-overlay']} onMouseDown={e => { if (e.target === e.currentTarget) setModalOpen(false); }}>
           <div className={s['coupon-modal']}>
             <div className={s['coupon-modal-header']}>
               <h2>{modalMode === 'create' ? 'Novo Cupom' : 'Editar Cupom'}</h2>

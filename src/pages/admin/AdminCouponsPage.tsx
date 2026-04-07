@@ -320,7 +320,7 @@ export const AdminCouponsPage: React.FC = () => {
       {modalOpen && (
         <div
           className={s['admin-coupons-modal-overlay']}
-          onClick={(e) => {
+          onMouseDown={(e) => {
             if (e.target === e.currentTarget) setModalOpen(false);
           }}
         >
