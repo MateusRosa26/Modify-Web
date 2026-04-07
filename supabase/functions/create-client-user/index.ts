@@ -215,28 +215,31 @@ serve(async (req) => {
 
     userId = authData.user.id
 
-    // Resolve referral code to affiliate ID
+    // Resolve referral code → referrer user_id (v3: dual lookup)
     let referredBy: string | null = null
     if (referralCode) {
-      const { data: refCode } = await supabase
-        .from('referral_codes')
-        .select('affiliate_id')
-        .eq('code', referralCode)
-        .eq('is_active', true)
+      // 1. Try client referral: lookup users.referral_code
+      const { data: referrerUser } = await supabase
+        .from('users')
+        .select('id')
+        .eq('referral_code', referralCode)
         .maybeSingle()
 
-      if (refCode) {
+      if (referrerUser) {
+        referredBy = referrerUser.id
+        console.log('[create-client-user] Client referral binding:', referralCode, '->', referredBy)
+      } else {
+        // 2. Fallback: affiliate referral code
         const { data: affProfile } = await supabase
           .from('affiliate_profiles')
-          .select('id, user_id, status')
-          .eq('id', refCode.affiliate_id)
+          .select('user_id, status')
+          .eq('referral_code', referralCode)
           .eq('status', 'approved')
           .maybeSingle()
 
-        // Don't bind to self (the user being created can't be the affiliate, but check user_id match with email as safety)
         if (affProfile) {
-          referredBy = affProfile.id
-          console.log('[create-client-user] Referral binding:', referralCode, '->', referredBy)
+          referredBy = affProfile.user_id
+          console.log('[create-client-user] Affiliate referral binding:', referralCode, '->', referredBy)
         }
       }
     }
@@ -269,6 +272,39 @@ serve(async (req) => {
     }
 
     usersInserted = true
+
+    // Generate referral_code for the new client (v3: auto for all clients)
+    const codePrefix = (firstName || 'USER')
+      .toUpperCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 4)
+      .padEnd(4, 'X')
+
+    let generatedCode = ''
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const digits = Math.floor(1000 + Math.random() * 9000).toString()
+      const candidate = `${codePrefix}${digits}`
+      const { count } = await supabase
+        .from('users')
+        .select('id', { count: 'exact', head: true })
+        .eq('referral_code', candidate)
+      if (count === 0) {
+        generatedCode = candidate
+        break
+      }
+    }
+    if (!generatedCode) {
+      generatedCode = `${codePrefix}${Date.now().toString().slice(-4)}`
+    }
+
+    await supabase
+      .from('users')
+      .update({ referral_code: generatedCode })
+      .eq('id', userId)
+
+    console.log('[create-client-user] Referral code generated:', generatedCode)
 
     const streetAddress = `${address}, ${number}`
 
