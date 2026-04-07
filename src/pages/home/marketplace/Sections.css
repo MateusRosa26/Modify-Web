@@ -1,6 +1,6 @@
 /* Marketplace Sections */
 .marketplace-page .marketplace-section {
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   border: none;
   border-top: none;
   border-bottom: none;
@@ -160,7 +160,7 @@
 
 @media (max-width: 768px) {
   .marketplace-page .marketplace-section {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
@@ -200,7 +200,7 @@
 
 @media (max-width: 480px) {
   .marketplace-page .marketplace-section {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
     padding-left: 0.625rem;
     padding-right: 0.625rem;
   }
@@ -234,7 +234,7 @@
 /* 320px — mobile muito pequeno (só em max-width, desktop intocado) */
 @media (max-width: 320px) {
   .marketplace-page .marketplace-section {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
     padding-left: 0.5rem;
     padding-right: 0.5rem;
   }
