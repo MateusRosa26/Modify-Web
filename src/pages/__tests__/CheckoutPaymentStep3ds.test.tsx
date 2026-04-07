@@ -43,6 +43,7 @@ vi.mock('@hooks/checkout/useTransparentPayment', () => ({
     isProcessing: false,
     error: null,
   }),
+  translateMpError: (raw: string) => raw || 'Erro ao processar pagamento.',
 }));
 
 // Mock supabase for polling + user data

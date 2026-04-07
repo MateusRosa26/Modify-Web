@@ -127,6 +127,8 @@ const MP_ERROR_MESSAGES: Record<string, string> = {
   pending_capture: 'Pagamento em processamento. Aguarde a confirmação.',
   pending_review_manual: 'Pagamento em análise. Você será notificado em breve.',
   pending_contingency: 'Pagamento em processamento. Aguarde a confirmação.',
+  // Erros de lock otimista (race condition de pagamento duplo)
+  'Pagamento já está sendo processado. Aguarde.': 'Pagamento já está sendo processado. Aguarde alguns segundos e tente novamente.',
 };
 
 /** Fallback genérico por prefixo do código */

@@ -111,9 +111,9 @@ Deno.serve(async (req) => {
       return jsonResponse({ received: true }, 200);
     }
 
-    // Guard: already processed
-    if (order.payment_status === "PAID") {
-      console.log(`Pedido ${order.id} já está PAID — ignorando webhook`);
+    // Guard: already processed (PAID, FAILED, REFUNDED are terminal states)
+    if (["PAID", "FAILED", "REFUNDED"].includes(order.payment_status)) {
+      console.log(`Pedido ${order.id} já está ${order.payment_status} — ignorando webhook`);
       return jsonResponse({ received: true }, 200);
     }
 
@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
     console.log(`Webhook: payment ${paymentIdStr} status=${mpPayment.status} detail=${mpPayment.status_detail}`);
 
     if (mpPayment.status === "approved") {
-      // PIX was paid! Update order
+      // Payment confirmed (PIX, credit card in_process→approved, debit 3DS, etc.)
       const paymentMethodMap: Record<string, string> = {
         credit_card: "CREDIT_CARD",
         debit_card: "DEBIT_CARD",
@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
       const resolvedMethod = mpPayment.payment_type_id === "pix" ? "PIX"
         : paymentMethodMap[mpPayment.payment_type_id || ""] || undefined;
 
-      await supabaseAdmin
+      const { data: updatedRows } = await supabaseAdmin
         .from("orders")
         .update({
           payment_status: "PAID",
@@ -173,9 +173,16 @@ Deno.serve(async (req) => {
           ...(resolvedMethod && { payment_method: resolvedMethod }),
           updated_at: new Date().toISOString(),
         })
-        .eq("id", order.id);
+        .eq("id", order.id)
+        .in("payment_status", ["PENDING", "PROCESSING"])
+        .select("id");
 
-      console.log(`Pedido ${order.id} confirmado via webhook PIX`);
+      if (!updatedRows?.length) {
+        console.log(`Pedido ${order.id} já foi atualizado por outro processo — ignorando`);
+        return jsonResponse({ received: true }, 200);
+      }
+
+      console.log(`Pedido ${order.id} confirmado via webhook (${mpPayment.payment_type_id})`);
 
       // Send confirmation emails — invoke existing notify-seller-new-sale
       try {
@@ -212,8 +219,8 @@ Deno.serve(async (req) => {
           const marca = sellerProfile?.store_name || "Modify";
           const valor = Number(order.total_amount).toFixed(2).replace(".", ",");
 
-          const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pedido Confirmado</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p style="font-size:18px;font-weight:600;margin:0;">Pedido Confirmado!</p></div><div class="content"><h2>Olá, ${esc(nome)}!</h2><p>Seu pagamento PIX foi confirmado. O pedido <strong>#${esc(numPedido)}</strong> da <strong>${esc(marca)}</strong> está sendo preparado.</p><div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;"><p><strong>Pedido:</strong> #${esc(numPedido)}</p><p><strong>Valor:</strong> R$ ${esc(valor)}</p></div></div><div class="footer"><p>© ${new Date().getFullYear()} Modify</p></div></div></body></html>`;
-          const text = `Olá, ${nome}! Seu pagamento PIX foi confirmado. Pedido #${numPedido} da ${marca} está sendo preparado. Valor: R$ ${valor}. Equipe Modify`;
+          const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pedido Confirmado</title><style>body{font-family:Arial,sans-serif;line-height:1.6;color:#333;margin:0}.container{max-width:600px;margin:0 auto;padding:20px}.header{background:#FAFAFA;padding:24px;text-align:center;border-radius:8px 8px 0 0}.content{padding:30px;background:#f9f9f9;border:1px solid #eee;border-top:4px solid #e6a57e}.footer{text-align:center;padding:20px;color:#666;font-size:14px}</style></head><body><div class="container"><div class="header"><p style="font-size:18px;font-weight:600;margin:0;">Pedido Confirmado!</p></div><div class="content"><h2>Olá, ${esc(nome)}!</h2><p>Seu pagamento foi confirmado. O pedido <strong>#${esc(numPedido)}</strong> da <strong>${esc(marca)}</strong> está sendo preparado.</p><div style="background:#e5e7eb;padding:15px;border-radius:6px;margin:16px 0;"><p><strong>Pedido:</strong> #${esc(numPedido)}</p><p><strong>Valor:</strong> R$ ${esc(valor)}</p></div></div><div class="footer"><p>© ${new Date().getFullYear()} Modify</p></div></div></body></html>`;
+          const text = `Olá, ${nome}! Seu pagamento foi confirmado. Pedido #${numPedido} da ${marca} está sendo preparado. Valor: R$ ${valor}. Equipe Modify`;
 
           await supabaseAdmin.functions.invoke("send-email", {
             body: { to: buyer.email, subject: `Pedido #${numPedido} confirmado!`, html, text },
@@ -223,8 +230,8 @@ Deno.serve(async (req) => {
         console.error("Erro ao enviar email de confirmação:", e);
       }
 
-    } else if (mpPayment.status === "cancelled") {
-      // PIX expired
+    } else if (mpPayment.status === "rejected") {
+      // Payment rejected (fraud review denied, card rejected async, etc.)
       await supabaseAdmin
         .from("orders")
         .update({
@@ -233,7 +240,19 @@ Deno.serve(async (req) => {
         })
         .eq("id", order.id);
 
-      console.log(`Pedido ${order.id} PIX expirado via webhook`);
+      console.log(`Pedido ${order.id} rejeitado via webhook (${mpPayment.status_detail})`);
+
+    } else if (mpPayment.status === "cancelled") {
+      // PIX expired or payment cancelled
+      await supabaseAdmin
+        .from("orders")
+        .update({
+          payment_status: "FAILED",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", order.id);
+
+      console.log(`Pedido ${order.id} cancelado/expirado via webhook`);
 
       // Send PIX expired email
       try {

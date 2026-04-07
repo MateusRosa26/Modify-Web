@@ -93,6 +93,19 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: `Pedido já possui pagamento com status: ${order.payment_status}` }, 400);
     }
 
+    // 2b. Lock otimista: marcar como PROCESSING para evitar pagamento duplo (race condition)
+    const { data: lockResult, error: lockError } = await supabaseAdmin
+      .from("orders")
+      .update({ payment_status: "PROCESSING", updated_at: new Date().toISOString() })
+      .eq("id", order_id)
+      .eq("payment_status", "PENDING")
+      .select("id")
+      .single();
+
+    if (lockError || !lockResult) {
+      return jsonResponse({ error: "Pagamento já está sendo processado. Aguarde." }, 409);
+    }
+
     // 3. Buscar credenciais do vendedor
     const encKey = Deno.env.get("TOKENS_ENCRYPTION_KEY");
     if (!encKey) return jsonResponse({ error: "Server misconfigured" }, 500);
@@ -198,7 +211,7 @@ Deno.serve(async (req) => {
       paymentPayload.issuer_id = issuer_id;
       paymentPayload.installments = installments ?? 1;
       paymentPayload.three_d_secure_mode = "optional";
-      paymentPayload.binary_mode = false;
+      paymentPayload.binary_mode = true;
     } else if (payment_type === "debit_card") {
       paymentPayload.token = token;
       paymentPayload.payment_method_id = payment_method_id;
@@ -298,6 +311,7 @@ Deno.serve(async (req) => {
     const paymentStatus = mpData.status!;
 
     // 7. Salvar mp_payment_id e marketplace_fee no pedido
+    // Usa .in("payment_status", ["PROCESSING","PENDING"]) para não sobrescrever status já atualizado pelo webhook
     const { error: updateError } = await supabaseAdmin
       .from("orders")
       .update({
@@ -312,7 +326,8 @@ Deno.serve(async (req) => {
         status: paymentStatus === "approved" ? "PAYMENT_CONFIRMED" : "PENDING_PAYMENT",
         updated_at: new Date().toISOString(),
       })
-      .eq("id", order_id);
+      .eq("id", order_id)
+      .in("payment_status", ["PROCESSING", "PENDING"]);
 
     if (updateError) {
       console.error("Erro ao atualizar pedido:", updateError);
@@ -401,6 +416,7 @@ Deno.serve(async (req) => {
 
   } catch (error) {
     console.error("Erro em mp-process-payment:", error);
+
     return jsonResponse({
       error: error instanceof Error ? error.message : "Erro interno do servidor",
     }, 500);

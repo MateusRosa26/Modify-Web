@@ -1,7 +1,7 @@
 // supabase/functions/mp-process-payment/index.ts
 // Deploy via Dashboard Supabase — versao inline
-// Atualizado em: 2026-04-06
-// Fix: payer.identification + 3DS mandatory para debito + payment_method no pedido
+// Atualizado em: 2026-04-07
+// Fix: binary_mode=true para crédito (resultado imediato, sem in_process)
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -87,6 +87,19 @@ Deno.serve(async (req) => {
 
     if (order.payment_status !== "PENDING") {
       return jsonResponse({ error: `Pedido já possui pagamento com status: ${order.payment_status}` }, 400);
+    }
+
+    // 2b. Lock otimista: marcar como PROCESSING para evitar pagamento duplo (race condition)
+    const { data: lockResult, error: lockError } = await supabaseAdmin
+      .from("orders")
+      .update({ payment_status: "PROCESSING", updated_at: new Date().toISOString() })
+      .eq("id", order_id)
+      .eq("payment_status", "PENDING")
+      .select("id")
+      .single();
+
+    if (lockError || !lockResult) {
+      return jsonResponse({ error: "Pagamento já está sendo processado. Aguarde." }, 409);
     }
 
     const encKey = Deno.env.get("TOKENS_ENCRYPTION_KEY");
@@ -184,7 +197,7 @@ Deno.serve(async (req) => {
       paymentPayload.issuer_id = issuer_id;
       paymentPayload.installments = installments ?? 1;
       paymentPayload.three_d_secure_mode = "optional";
-      paymentPayload.binary_mode = false;
+      paymentPayload.binary_mode = true;
     } else if (payment_type === "debit_card") {
       paymentPayload.token = token;
       paymentPayload.payment_method_id = payment_method_id;
@@ -294,7 +307,8 @@ Deno.serve(async (req) => {
         status: paymentStatus === "approved" ? "PAYMENT_CONFIRMED" : "PENDING_PAYMENT",
         updated_at: new Date().toISOString(),
       })
-      .eq("id", order_id);
+      .eq("id", order_id)
+      .in("payment_status", ["PROCESSING", "PENDING"]);
 
     if (updateError) {
       console.error("Erro ao atualizar pedido:", updateError);
