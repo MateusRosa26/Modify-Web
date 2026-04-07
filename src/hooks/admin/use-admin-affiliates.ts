@@ -36,11 +36,11 @@ export function useAdminAffiliates(statusFilter = 'all') {
   const { data, isLoading, error } = useQuery({
     queryKey: [QUERY_KEY, statusFilter],
     queryFn: async () => {
+      // Buscar affiliate_profiles com tier (sem join de users — FK aponta para auth.users, não public.users)
       let query = supabase
         .from('affiliate_profiles')
         .select(`
           *,
-          users!inner(first_name, email),
           affiliate_tiers(name)
         `)
         .order('created_at', { ascending: false });
@@ -51,6 +51,18 @@ export function useAdminAffiliates(statusFilter = 'all') {
 
       const { data, error } = await query;
       if (error) throw error;
+      if (!data?.length) return [] as AdminAffiliate[];
+
+      // Buscar dados de public.users separadamente (evita problema de FK → auth.users)
+      const userIds = [...new Set(data.map((a: { user_id: string }) => a.user_id))];
+      const { data: usersData } = await supabase
+        .from('users')
+        .select('id, first_name, email')
+        .in('id', userIds);
+
+      const usersMap = new Map(
+        (usersData || []).map((u: { id: string; first_name: string | null; email: string | null }) => [u.id, u])
+      );
 
       interface AffiliateRow {
         id: string;
@@ -68,30 +80,32 @@ export function useAdminAffiliates(statusFilter = 'all') {
         pending_balance: number;
         created_at: string;
         approved_at: string | null;
-        users: { first_name: string | null; email: string | null } | null;
         affiliate_tiers: { name: string } | null;
       }
 
-      return ((data || []) as AffiliateRow[]).map((a) => ({
-        id: a.id,
-        user_id: a.user_id,
-        type: a.type,
-        status: a.status,
-        tier_id: a.tier_id,
-        custom_commission_rate: a.custom_commission_rate,
-        custom_discount_rate: a.custom_discount_rate,
-        pix_key: a.pix_key,
-        referral_code: a.referral_code,
-        total_sales_count: a.total_sales_count,
-        total_sales_amount: a.total_sales_amount,
-        balance: a.balance,
-        pending_balance: a.pending_balance,
-        created_at: a.created_at,
-        approved_at: a.approved_at,
-        user_name: a.users?.first_name ?? null,
-        user_email: a.users?.email ?? null,
-        tier_name: a.affiliate_tiers?.name ?? null,
-      })) as AdminAffiliate[];
+      return (data as AffiliateRow[]).map((a) => {
+        const user = usersMap.get(a.user_id);
+        return {
+          id: a.id,
+          user_id: a.user_id,
+          type: a.type,
+          status: a.status,
+          tier_id: a.tier_id,
+          custom_commission_rate: a.custom_commission_rate,
+          custom_discount_rate: a.custom_discount_rate,
+          pix_key: a.pix_key,
+          referral_code: a.referral_code,
+          total_sales_count: a.total_sales_count,
+          total_sales_amount: a.total_sales_amount,
+          balance: a.balance,
+          pending_balance: a.pending_balance,
+          created_at: a.created_at,
+          approved_at: a.approved_at,
+          user_name: user?.first_name ?? null,
+          user_email: user?.email ?? null,
+          tier_name: a.affiliate_tiers?.name ?? null,
+        };
+      }) as AdminAffiliate[];
     },
     staleTime: 30_000,
   });
