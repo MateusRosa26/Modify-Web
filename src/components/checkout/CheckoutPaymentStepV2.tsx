@@ -320,6 +320,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     setThreeDsInfo(null);
     if (!createdOrderId) return;
 
+    // Phase 1: Quick DB polls (webhook may have already updated)
     for (let i = 0; i < 3; i++) {
       const { data } = await supabase
         .from('orders')
@@ -338,7 +339,28 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       if (i < 2) await sleep(2000);
     }
 
-    // Fallback: webhook is slow, let order page reflect the final state
+    // Phase 2: Webhook didn't update in time — query MP API directly via edge function
+    for (let i = 0; i < 3; i++) {
+      try {
+        const { data, error } = await supabase.functions.invoke('get-payment-status', {
+          body: { order_id: createdOrderId },
+        });
+
+        if (!error && data?.payment_status === 'PAID') {
+          handleSuccess({ payment_id: 0, status: 'approved', order_id: createdOrderId });
+          return;
+        }
+        if (!error && data?.payment_status === 'FAILED') {
+          setPaymentResult({ type: 'rejected', data: { payment_id: 0, status: 'rejected', order_id: createdOrderId } });
+          return;
+        }
+      } catch (err) {
+        console.error('Erro ao verificar status do pagamento:', err);
+      }
+      if (i < 2) await sleep(3000);
+    }
+
+    // Final fallback: still pending after all attempts
     setPaymentResult({ type: 'pending_card', data: { payment_id: 0, status: 'pending', order_id: createdOrderId } });
   };
 
