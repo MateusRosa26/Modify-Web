@@ -14,9 +14,13 @@ import { UserNewTicket } from '@pages/user/support/UserNewTicket'
 import { UserGuide } from '@pages/user/guide/UserGuide'
 import WishlistPage from '@pages/user/WishlistPage'
 import { CheckoutPageV2 } from '@pages/checkout/CheckoutPageV2'
+import { AffiliateSignupPage } from '@pages/user/affiliate/AffiliateSignupPage'
+import { AffiliateDashboardPage } from '@pages/user/affiliate/AffiliateDashboardPage'
+import { AffiliateSettingsPage } from '@pages/user/affiliate/AffiliateSettingsPage'
+import { ReferralProgressPage } from '@pages/user/referrals/ReferralProgressPage'
 
 /**
- * Rotas protegidas do usuário - apenas usuários que não são SELLER
+ * Rotas protegidas do usuario - apenas usuarios que nao sao SELLER
  */
 export const UserRoutes = () => {
   return (
@@ -150,6 +154,48 @@ export const UserRoutes = () => {
           <AuthProtectedRoute>
             <CheckoutPageV2 />
           </AuthProtectedRoute>
+        }
+      />
+
+      {/* Affiliate routes */}
+      <Route
+        path="/user/affiliate/signup"
+        element={
+          <UserProtectedRoute>
+            <UserLayout>
+              <AffiliateSignupPage />
+            </UserLayout>
+          </UserProtectedRoute>
+        }
+      />
+      <Route
+        path="/user/affiliate"
+        element={
+          <UserProtectedRoute>
+            <UserLayout>
+              <AffiliateDashboardPage />
+            </UserLayout>
+          </UserProtectedRoute>
+        }
+      />
+      <Route
+        path="/user/affiliate/settings"
+        element={
+          <UserProtectedRoute>
+            <UserLayout>
+              <AffiliateSettingsPage />
+            </UserLayout>
+          </UserProtectedRoute>
+        }
+      />
+      <Route
+        path="/user/referrals"
+        element={
+          <UserProtectedRoute>
+            <UserLayout>
+              <ReferralProgressPage />
+            </UserLayout>
+          </UserProtectedRoute>
         }
       />
     </>
@@ -287,6 +333,48 @@ export const userRoutes = (
         <AuthProtectedRoute>
           <CheckoutPageV2 />
         </AuthProtectedRoute>
+      }
+    />
+
+    {/* Affiliate routes */}
+    <Route
+      path="/user/affiliate/signup"
+      element={
+        <UserProtectedRoute>
+          <UserLayout>
+            <AffiliateSignupPage />
+          </UserLayout>
+        </UserProtectedRoute>
+      }
+    />
+    <Route
+      path="/user/affiliate"
+      element={
+        <UserProtectedRoute>
+          <UserLayout>
+            <AffiliateDashboardPage />
+          </UserLayout>
+        </UserProtectedRoute>
+      }
+    />
+    <Route
+      path="/user/affiliate/settings"
+      element={
+        <UserProtectedRoute>
+          <UserLayout>
+            <AffiliateSettingsPage />
+          </UserLayout>
+        </UserProtectedRoute>
+      }
+    />
+    <Route
+      path="/user/referrals"
+      element={
+        <UserProtectedRoute>
+          <UserLayout>
+            <ReferralProgressPage />
+          </UserLayout>
+        </UserProtectedRoute>
       }
     />
   </>

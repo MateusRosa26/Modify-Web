@@ -41,6 +41,9 @@ const BlogPostPage = lazy(() =>
 const PixPaymentPage = lazy(() =>
   import('@pages/checkout/PixPaymentPage').then(m => ({ default: m.PixPaymentPage }))
 )
+const AffiliateLandingPage = lazy(() =>
+  import('@pages/public/AffiliateLandingPage').then(m => ({ default: m.AffiliateLandingPage }))
+)
 
 // Exporta os elementos das rotas para uso direto
 export const publicRoutes = (
@@ -58,6 +61,7 @@ export const publicRoutes = (
       <Route path="/novidades" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
       <Route path="/tendencias" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
       <Route path="/promocoes" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
+      <Route path="/afiliados" element={<Suspense fallback={<PageFallback />}><AffiliateLandingPage /></Suspense>} />
 
       {/* 2. Rotas de lojas */}
       <Route path="/lojas" element={<Suspense fallback={<PageFallback />}><ExploreStoresPage /></Suspense>} />

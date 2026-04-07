@@ -29,10 +29,10 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
   const total = subtotal + state.shippingCost - state.discountAmount;
   const installment = total / 3;
 
-  const handleApplyCoupon = useCallback(async (code: string) => {
+  const handleApplyCode = useCallback(async (code: string) => {
     const trimmed = code.trim().toUpperCase();
     if (!trimmed) {
-      setCouponError('Por favor, insira um código de cupom');
+      setCouponError('Por favor, insira um código');
       return;
     }
 
@@ -50,7 +50,7 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
       setCouponInput('');
       setCouponExpanded(false);
     } catch (err) {
-      setCouponError(err instanceof Error ? err.message : 'Erro ao aplicar cupom');
+      setCouponError(err instanceof Error ? err.message : 'Cupom inválido');
     } finally {
       setCouponLoading(false);
     }
@@ -65,12 +65,12 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
         localStorage.removeItem(PENDING_COUPON_KEY);
         hasAutoApplied.current = true;
         setCouponLoading(true);
-        handleApplyCoupon(pending).finally(() => setCouponLoading(false));
+        handleApplyCode(pending).finally(() => setCouponLoading(false));
       }
     } catch {
       // localStorage blocked
     }
-  }, [state.couponCode, handleApplyCoupon]);
+  }, [state.couponCode, handleApplyCode]);
 
   const itemsList = (
     <ul className={s['items-list']}>
@@ -123,12 +123,16 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
     </div>
   );
 
+  const isCodeApplied = !!state.couponCode;
+
   const couponBlock = (
     <div className={s['coupon-area']}>
-      {state.couponCode ? (
+      {isCodeApplied ? (
         <div className={s['coupon-applied']}>
           <div className={s['coupon-applied-info']}>
-            <span className={s['coupon-applied-code']}>{state.couponCode}</span>
+            <span className={s['coupon-applied-code']}>
+              {state.couponCode}
+            </span>
             <span className={s['coupon-applied-discount']}>
               -{formatCurrency(state.discountAmount)}
             </span>
@@ -159,14 +163,14 @@ export const CheckoutSummaryPanel: React.FC<CheckoutSummaryPanelProps> = ({ mode
                   setCouponError(null);
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleApplyCoupon(couponInput);
+                  if (e.key === 'Enter') handleApplyCode(couponInput);
                 }}
                 disabled={couponLoading}
                 autoFocus
               />
               <button
                 className={s['coupon-apply-btn']}
-                onClick={() => handleApplyCoupon(couponInput)}
+                onClick={() => handleApplyCode(couponInput)}
                 disabled={couponLoading || !couponInput.trim()}
               >
                 {couponLoading ? '...' : 'Aplicar'}

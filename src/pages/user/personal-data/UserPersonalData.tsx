@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserPersonalData } from '@hooks/user/use-user-personal-data';
 import { useDeleteAccount } from '@hooks/user/use-delete-account';
+import { useReferralBinding } from '@hooks/referral/use-referral-binding';
 import { supabase } from '@lib/supabase';
 import { FiSave, FiUser, FiLogOut, FiTrash2, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import s from './UserPersonalData.module.css';
@@ -32,6 +33,21 @@ export const UserPersonalData: React.FC = () => {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const { binding, isBound, bind, isBinding, bindError } = useReferralBinding();
+  const [referralInput, setReferralInput] = useState('');
+  const [referralSuccess, setReferralSuccess] = useState(false);
+
+  const handleBindReferral = async () => {
+    try {
+      setReferralSuccess(false);
+      await bind(referralInput);
+      setReferralSuccess(true);
+      setReferralInput('');
+    } catch {
+      // error handled by bindError
+    }
+  };
 
   // Carregar dados quando disponíveis
   useEffect(() => {
@@ -641,6 +657,40 @@ export const UserPersonalData: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Indicação */}
+      <div style={{ marginTop: '2rem', padding: '1.5rem', background: '#f9fafb', borderRadius: 12, border: '1px solid #e5e7eb' }}>
+        <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.75rem' }}>Indicação</h3>
+        {isBound ? (
+          <p style={{ fontSize: '0.875rem', color: '#6b7280' }}>
+            Você foi indicado por <strong>{binding.affiliateName || binding.affiliateCode || 'um afiliado'}</strong>
+          </p>
+        ) : (
+          <>
+            <p style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '0.75rem' }}>
+              Tem um código de indicação? Vincule sua conta a um afiliado.
+            </p>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <input
+                type="text"
+                placeholder="Ex: JOAO1234"
+                value={referralInput}
+                onChange={(e) => setReferralInput(e.target.value.toUpperCase())}
+                style={{ flex: 1, padding: '0.5rem 0.75rem', border: '1px solid #d1d5db', borderRadius: 6, fontSize: '0.875rem' }}
+              />
+              <button
+                onClick={handleBindReferral}
+                disabled={isBinding || !referralInput.trim()}
+                style={{ padding: '0.5rem 1rem', background: isBinding ? '#d1d5db' : '#e6a57e', color: 'white', border: 'none', borderRadius: 6, cursor: isBinding ? 'not-allowed' : 'pointer', fontWeight: 500, fontSize: '0.875rem', whiteSpace: 'nowrap' }}
+              >
+                {isBinding ? 'Vinculando...' : 'Vincular'}
+              </button>
+            </div>
+            {bindError && <p style={{ color: '#dc2626', fontSize: '0.75rem', marginTop: '0.5rem' }}>{bindError instanceof Error ? bindError.message : 'Erro ao vincular'}</p>}
+            {referralSuccess && <p style={{ color: '#059669', fontSize: '0.75rem', marginTop: '0.5rem' }}>Vinculado com sucesso!</p>}
+          </>
+        )}
+      </div>
 
       {/* Account Actions Section */}
       <div className={s['account-actions-section']}>

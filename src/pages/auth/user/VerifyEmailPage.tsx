@@ -26,6 +26,14 @@ export const UserVerifyEmailPage: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'verifying' | 'success' | 'error' | 'code-required'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [successMessage, setSuccessMessage] = useState<string>('');
+  const [isAffiliateSignup] = useState(() => {
+    const flag = localStorage.getItem('affiliate_signup');
+    if (flag === 'true') {
+      localStorage.removeItem('affiliate_signup');
+      return true;
+    }
+    return false;
+  });
 
   useEffect(() => {
     if (token) {
@@ -164,6 +172,12 @@ export const UserVerifyEmailPage: React.FC = () => {
       <div className={s['user-verify-email-card']}>
         <h1 className={s['user-verify-email-title']}>Verificar Email</h1>
         <p className={s['user-verify-email-subtitle']}>Confirme seu endereço de email para ativar sua conta</p>
+
+        {isAffiliateSignup && (
+          <div style={{ margin: '0 0 1rem', padding: '0.75rem 1rem', background: '#d1fae5', borderRadius: 8, fontSize: '0.875rem', color: '#065f46', textAlign: 'center' }}>
+            Seu pedido para ser afiliado foi enviado para analise. Voce recebera um email quando for aprovado.
+          </div>
+        )}
 
         {status === 'success' && (
           <div className={`${s['user-verify-email-alert']} ${s['user-verify-email-alert-success']}`}>

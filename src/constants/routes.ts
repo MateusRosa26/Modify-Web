@@ -94,9 +94,13 @@ export const ROUTES = {
 
   // Admin
   ADMIN: '/admin',
+  ADMIN_DASHBOARD: '/admin',
   ADMIN_PRODUCTS: '/admin/produtos',
   ADMIN_SALES: '/admin/vendas',
   ADMIN_SELLERS: '/admin/vendedores',
   ADMIN_USERS: '/admin/usuarios',
   ADMIN_COUPONS: '/admin/cupons',
+  ADMIN_AFFILIATES: '/admin/affiliates',
+  ADMIN_AFFILIATES_WITHDRAWALS: '/admin/affiliates/withdrawals',
+  ADMIN_AFFILIATES_TIERS: '/admin/affiliates/tiers',
 } as const;

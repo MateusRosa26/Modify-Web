@@ -11,6 +11,7 @@ import { redirectSellerOrAdminAfterLogin } from '@utils/auth/redirect-after-logi
 import { useCart } from '@contexts/CartContext';
 import { useWishlistActiveCount } from '@hooks/user/use-wishlist-active-count';
 import { useAuth } from '@hooks/auth';
+import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
   FiUser, FiLogOut, FiBell, FiHeart,
@@ -26,6 +27,7 @@ export const Header: React.FC = () => {
   const { totalItems, setIsCartOpen } = useCart();
   const wishlistCount = useWishlistActiveCount();
   const { user } = useAuth();
+  const { isApproved: isAffiliateApproved, isPending: isAffiliatePending } = useAffiliateProfile();
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [pendingRedirectAfterLogin, setPendingRedirectAfterLogin] = useState<string | null>(null);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -149,6 +151,17 @@ export const Header: React.FC = () => {
   // Handler para Guia
   const handleNavigateToGuide = () => {
     navigate(ROUTES.ACCOUNT_GUIDE);
+    setIsProfileDropdownOpen(false);
+  };
+
+  const handleNavigateToAffiliate = () => {
+    if (isAffiliateApproved) {
+      navigate('/user/affiliate');
+    } else if (user) {
+      navigate('/user/affiliate/signup');
+    } else {
+      navigate('/afiliados');
+    }
     setIsProfileDropdownOpen(false);
   };
 
@@ -527,6 +540,10 @@ export const Header: React.FC = () => {
                               <FiHelpCircle size={18} />
                               <span>Ajuda</span>
                             </button>
+                            <button className={s['dropdown-item']} onClick={handleNavigateToAffiliate}>
+                              <FiTag size={18} />
+                              <span>{isAffiliateApproved ? 'Painel de Afiliado' : isAffiliatePending ? 'Afiliado (em analise)' : 'Programa de Afiliados'}</span>
+                            </button>
                           </>
                         )}
                         <button className={`${s['dropdown-item']} ${s['dropdown-item-logout']}`} onClick={handleLogout}>
@@ -691,6 +708,9 @@ export const Header: React.FC = () => {
                       </button>
                       <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSupport(); }}>
                         <FiHelpCircle size={20} /> Ajuda
+                      </button>
+                      <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToAffiliate(); }}>
+                        <FiTag size={20} /> {isAffiliateApproved ? 'Painel de Afiliado' : isAffiliatePending ? 'Afiliado (em analise)' : 'Programa de Afiliados'}
                       </button>
                     </>
                   )}

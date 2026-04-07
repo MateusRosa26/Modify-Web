@@ -36,6 +36,10 @@ interface CreateClientUserBody {
   cep: string
   /** Origem do app para o link de verificação no email (ex: https://www.modifybr.com.br ou http://localhost:5173) */
   appUrl?: string | null
+  /** Se true, cria affiliate_profiles com status pending */
+  isAffiliate?: boolean
+  /** Codigo de indicacao para vincular ao afiliado */
+  referralCode?: string
 }
 
 function normalizeDigits(value: string): string {
@@ -44,6 +48,30 @@ function normalizeDigits(value: string): string {
 
 function jsonResponse(body: object, status: number) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders })
+}
+
+async function generateAffiliateCode(supabaseClient: any, firstName: string): Promise<string> {
+  const prefix = (firstName || 'USER')
+    .toUpperCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 4)
+    .padEnd(4, 'X')
+
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const digits = Math.floor(1000 + Math.random() * 9000).toString()
+    const candidate = `${prefix}${digits}`
+
+    const { count } = await supabaseClient
+      .from('affiliate_profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('referral_code', candidate)
+
+    if (count === 0) return candidate
+  }
+
+  return `${prefix}${Date.now().toString().slice(-4)}`
 }
 
 const DEFAULT_APP_URL = 'https://www.modifybr.com.br'
@@ -110,6 +138,7 @@ serve(async (req) => {
     const city = (body.city || '').trim()
     const state = (body.state || '').trim().toUpperCase()
     const cep = normalizeDigits(body.cep || '')
+    const referralCode = (body.referralCode || '').trim().toUpperCase()
 
     if (!email || !password) {
       return jsonResponse({
@@ -186,6 +215,32 @@ serve(async (req) => {
 
     userId = authData.user.id
 
+    // Resolve referral code to affiliate ID
+    let referredBy: string | null = null
+    if (referralCode) {
+      const { data: refCode } = await supabase
+        .from('referral_codes')
+        .select('affiliate_id')
+        .eq('code', referralCode)
+        .eq('is_active', true)
+        .maybeSingle()
+
+      if (refCode) {
+        const { data: affProfile } = await supabase
+          .from('affiliate_profiles')
+          .select('id, user_id, status')
+          .eq('id', refCode.affiliate_id)
+          .eq('status', 'approved')
+          .maybeSingle()
+
+        // Don't bind to self (the user being created can't be the affiliate, but check user_id match with email as safety)
+        if (affProfile) {
+          referredBy = affProfile.id
+          console.log('[create-client-user] Referral binding:', referralCode, '->', referredBy)
+        }
+      }
+    }
+
     const { error: usersError } = await supabase.from('users').insert({
       id: userId,
       email,
@@ -201,6 +256,7 @@ serve(async (req) => {
       is_verified: false,
       is_email_verified: false,
       is_active: true,
+      referred_by: referredBy,
     })
 
     if (usersError) {
@@ -282,7 +338,42 @@ serve(async (req) => {
       console.warn('[create-client-user] Aviso: erro ao chamar send-email:', e)
     }
 
-    return jsonResponse({ success: true, userId }, 200)
+    // Affiliate profile (best-effort — não faz rollback se falhar)
+    let affiliateRequested = false
+    if (body.isAffiliate) {
+      try {
+        const { data: bronzeTier } = await supabase
+          .from('affiliate_tiers')
+          .select('id')
+          .order('sort_order', { ascending: true })
+          .limit(1)
+          .single()
+
+        const affiliateCode = await generateAffiliateCode(supabase, firstName)
+
+        const { error: affErr } = await supabase
+          .from('affiliate_profiles')
+          .insert({
+            user_id: userId,
+            type: 'affiliate',
+            status: 'pending',
+            tier_id: bronzeTier?.id || null,
+            referral_code: affiliateCode,
+            pix_key: null,
+          })
+
+        if (affErr) {
+          console.warn('[create-client-user] Aviso: falha ao criar affiliate_profiles:', affErr.message)
+        } else {
+          affiliateRequested = true
+          console.log('[create-client-user] Affiliate profile criado com sucesso:', affiliateCode)
+        }
+      } catch (affError) {
+        console.warn('[create-client-user] Aviso: erro ao criar affiliate_profiles:', affError)
+      }
+    }
+
+    return jsonResponse({ success: true, userId, affiliateRequested, referredBy: !!referredBy }, 200)
   } catch (error) {
     if (supabase && userId) {
       await rollback()

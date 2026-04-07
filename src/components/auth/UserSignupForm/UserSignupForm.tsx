@@ -17,6 +17,8 @@ const USER_VERIFY_EMAIL_KEY = 'user_verify_email';
 interface UserSignupFormProps {
   onSuccess?: () => void;
   onError?: (error: string) => void;
+  isAffiliate?: boolean;
+  referralCode?: string;
 }
 
 interface FormData {
@@ -37,13 +39,14 @@ interface FormData {
   complement: string;
   city: string;
   state: string;
+  referralCode: string;
   // Termos de uso
   acceptedTerms: boolean;
   // Política de privacidade
   acceptedPrivacy: boolean;
 }
 
-export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onError }) => {
+export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onError, isAffiliate, referralCode: initialReferralCode }) => {
   const [formData, setFormData] = useState<FormData>({
     email: '',
     password: '',
@@ -61,6 +64,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
     complement: '',
     city: '',
     state: '',
+    referralCode: initialReferralCode || '',
     acceptedTerms: false,
     acceptedPrivacy: false,
   });
@@ -339,6 +343,8 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         city: formData.city,
         state: formData.state,
         cep: cleanCEP,
+        isAffiliate: isAffiliate || false,
+        referralCode: formData.referralCode || undefined,
       };
 
       const result = await safeCreateUserClient(signupData);
@@ -641,6 +647,25 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
               required
             />
             {errors.state && <span className="error-message">{errors.state}</span>}
+          </div>
+        </div>
+      </div>
+
+      {/* Codigo de indicacao */}
+      <div className={s['section-card']}>
+        <div className={`${s['form-row']} ${s['cols-1']}`}>
+          <div className="form-group">
+            <label htmlFor="referralCode" className={s['form-label']}>
+              Codigo de indicacao <span className={s['optional']}>Opcional</span>
+            </label>
+            <input
+              type="text"
+              id="referralCode"
+              className={s['form-input']}
+              placeholder="Ex: JOAO1234"
+              value={formData.referralCode}
+              onChange={(e) => handleInputChange('referralCode', e.target.value.toUpperCase())}
+            />
           </div>
         </div>
       </div>
