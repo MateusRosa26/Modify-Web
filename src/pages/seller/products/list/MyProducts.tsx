@@ -433,10 +433,10 @@ export const MyProducts: React.FC = () => {
         <div className={s['stats-grid']}>
           <div className={s['stat-card']}>
             <div className={s['stat-icon']}>
-              <img src={DimensoesPacoteIcon} alt="Total de produtos" style={{ width: '100%', height: '100%' }} />
+              <img src={DimensoesPacoteIcon} alt="Produtos" style={{ width: '100%', height: '100%' }} />
             </div>
             <div className={s['stat-content']}>
-              <h3>Total de Produtos</h3>
+              <h3><span className={s['stat-label-full']}>Total de Produtos</span><span className={s['stat-label-short']}>Produtos</span></h3>
               <p className={s['stat-value']}>{stats.totalProducts}</p>
             </div>
           </div>
@@ -456,7 +456,7 @@ export const MyProducts: React.FC = () => {
               <img src={VisitasIcon} alt="Visualizações" style={{ width: '100%', height: '100%' }} />
             </div>
             <div className={s['stat-content']}>
-              <h3>Visualizações</h3>
+              <h3><span className={s['stat-label-full']}>Visualizações</span><span className={s['stat-label-short']}>Visitas</span></h3>
               <p className={s['stat-value']}>{stats.totalViews}</p>
             </div>
           </div>
@@ -486,7 +486,7 @@ export const MyProducts: React.FC = () => {
               <FiShoppingCart size={28} style={{ color: '#e6a57e' }} />
             </div>
             <div className={s['stat-content']}>
-              <h3>Adições ao Carrinho</h3>
+              <h3><span className={s['stat-label-full']}>Adições ao Carrinho</span><span className={s['stat-label-short']}>Carrinhos</span></h3>
               <p className={s['stat-value']}>{stats.totalCartAdditions}</p>
             </div>
           </div>
