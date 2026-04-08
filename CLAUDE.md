@@ -46,8 +46,13 @@ Product creation uses a multi-step wizard in `src/components/product-wizard/`. S
 ### Testing
 Tests live alongside pages in `src/pages/__tests__/`. Uses Vitest + React Testing Library + jsdom. Run a single test file: `npx vitest run src/pages/__tests__/YourTest.test.tsx`.
 
-### Tailwind Design System
-Custom brand palette centered on `#e6a57e` (peach/orange), extended with neutral and semantic state colors. Font: Inter. Config in `tailwind.config.js`.
+### Styling (CSS Modules + Global CSS)
+- **Component styles:** CSS Modules (`*.module.css`) co-located with `.tsx` files. Import as `import s from './Component.module.css'` and use `className={s.className}` or `className={s['kebab-name']}`.
+- **Global styles:** `src/styles/` contains `variables.css` (design tokens: fonts, weights, spacing), `reset.css`, `base.css`, `shared.css` (utility classes). Entry point: `src/styles/index.css`.
+- **Escaping módulo:** Use `:global(.class-name)` quando precisar acessar classes globais dentro de um módulo.
+- **Naming:** BEM-lite dentro dos módulos (ex: `.ct-trust`, `.ct-trust__item`).
+- **Brand palette:** centrada em `#e6a57e` (peach/orange) com cores neutras e semânticas. Font: Inter.
+- **Regra:** Sempre criar `.module.css` para estilos de componente. Nunca usar inline styles exceto para valores dinâmicos calculados em runtime.
 
 ### Language
 UI is in Brazilian Portuguese (pt-BR). All user-facing strings, labels, and SEO metadata should be in Portuguese.
