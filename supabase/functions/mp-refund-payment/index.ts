@@ -390,7 +390,6 @@ Deno.serve(async (req) => {
       {
         error:
           error instanceof Error ? error.message : "Internal server error",
-        stack: error instanceof Error ? error.stack : undefined,
       },
       500
     );
