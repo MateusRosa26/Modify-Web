@@ -24,3 +24,13 @@ $$;
 ALTER TABLE public.coupons
   ADD CONSTRAINT coupons_discount_type_check
   CHECK (discount_type IN ('percentage', 'fixed', 'free_shipping'));
+
+-- Allow discount_value = 0 only for free_shipping; percentage/fixed still require > 0
+ALTER TABLE public.coupons DROP CONSTRAINT IF EXISTS coupons_discount_value_check;
+
+ALTER TABLE public.coupons
+  ADD CONSTRAINT coupons_discount_value_check
+  CHECK (
+    discount_value >= 0
+    AND (discount_type = 'free_shipping' OR discount_value > 0)
+  );

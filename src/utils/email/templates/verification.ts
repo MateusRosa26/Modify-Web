@@ -15,7 +15,7 @@ export interface VerificationEmailData {
 export function verificationTemplate(data: VerificationEmailData): EmailTemplate {
   const fallbackCode = escapeHtml(data.fallbackCode ?? '');
 
-  const verifyUrl = sanitizeUrl(`${APP_URL}/verify-email?token=${data.token ?? ''}`);
+  const verifyUrl = sanitizeUrl(`${APP_URL}/seller/verify-email?token=${data.token ?? ''}`);
 
   const contentHtml = `
 <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Verifique seu email</p>
@@ -55,7 +55,7 @@ Olá!
 Para confirmar seu cadastro no Modify, acesse o link abaixo ou use o código de verificação.
 
 Link de verificação:
-${APP_URL}/verify-email?token=${data.token ?? ''}
+${APP_URL}/seller/verify-email?token=${data.token ?? ''}
 
 Código de verificação: ${data.fallbackCode ?? ''}
 
