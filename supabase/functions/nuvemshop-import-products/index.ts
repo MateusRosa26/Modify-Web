@@ -31,19 +31,56 @@ function generateSlug(name: string): string {
   );
 }
 
+function decodeHtmlEntities(text: string): string {
+  // Named entities
+  const entities: Record<string, string> = {
+    "&nbsp;": " ", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"',
+    "&apos;": "'", "&copy;": "\u00A9", "&reg;": "\u00AE", "&trade;": "\u2122",
+    "&aacute;": "\u00E1", "&Aacute;": "\u00C1",
+    "&agrave;": "\u00E0", "&Agrave;": "\u00C0",
+    "&atilde;": "\u00E3", "&Atilde;": "\u00C3",
+    "&acirc;": "\u00E2", "&Acirc;": "\u00C2",
+    "&eacute;": "\u00E9", "&Eacute;": "\u00C9",
+    "&egrave;": "\u00E8", "&Egrave;": "\u00C8",
+    "&ecirc;": "\u00EA", "&Ecirc;": "\u00CA",
+    "&iacute;": "\u00ED", "&Iacute;": "\u00CD",
+    "&oacute;": "\u00F3", "&Oacute;": "\u00D3",
+    "&otilde;": "\u00F5", "&Otilde;": "\u00D5",
+    "&ocirc;": "\u00F4", "&Ocirc;": "\u00D4",
+    "&uacute;": "\u00FA", "&Uacute;": "\u00DA",
+    "&uuml;": "\u00FC", "&Uuml;": "\u00DC",
+    "&ccedil;": "\u00E7", "&Ccedil;": "\u00C7",
+    "&ntilde;": "\u00F1", "&Ntilde;": "\u00D1",
+    "&ordm;": "\u00BA", "&ordf;": "\u00AA",
+    "&deg;": "\u00B0", "&middot;": "\u00B7",
+    "&ndash;": "\u2013", "&mdash;": "\u2014",
+    "&lsquo;": "\u2018", "&rsquo;": "\u2019",
+    "&ldquo;": "\u201C", "&rdquo;": "\u201D",
+    "&bull;": "\u2022", "&hellip;": "\u2026",
+  };
+
+  let result = text;
+  for (const [entity, char] of Object.entries(entities)) {
+    result = result.replaceAll(entity, char);
+  }
+
+  // Numeric entities: &#123; or &#x1A;
+  result = result.replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+  result = result.replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)));
+
+  return result;
+}
+
 function stripHtml(html: string): string {
-  return html
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>/gi, "\n")
-    .replace(/<\/li>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return decodeHtmlEntities(
+    html
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>/gi, "\n")
+      .replace(/<\/li>/gi, "\n")
+      .replace(/<[^>]*>/g, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim(),
+  );
 }
 
 interface ImportProduct {
@@ -280,8 +317,9 @@ async function importSingleProduct(
   const baseSlug = generateSlug(name);
   const slug = `${baseSlug}-${Date.now().toString(36)}`;
 
-  // SKU
-  const sku = product.variants[0]?.sku || `NS-${product.nuvemshop_id}`;
+  // SKU — must be unique per product in the DB
+  const baseSku = product.variants[0]?.sku || `NS-${product.nuvemshop_id}`;
+  const sku = `${baseSku}-${Date.now().toString(36)}`;
 
   // Determine attribute indices
   const attrs = product.attributes.map((a) => a.toLowerCase());
