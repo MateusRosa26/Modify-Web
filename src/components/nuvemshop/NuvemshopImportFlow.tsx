@@ -580,7 +580,6 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
                 {param.description && (
                   <span className={q.checkboxDesc}>{param.description}</span>
                 )}
-                <span className={q.checkboxPoints}>+{param.points} pt{param.points !== 1 ? 's' : ''}</span>
               </div>
             </label>
           ))}
@@ -713,7 +712,7 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
                       <h3>Gramatura</h3>
                     </div>
                     <p className={q.grammageHint}>
-                      {grammageRule.display_name} — minimo {grammageRule.min_weight} {grammageRule.weight_unit} para +{grammageRule.points} pt
+                      {grammageRule.display_name} — minimo {grammageRule.min_weight} {grammageRule.weight_unit}
                     </p>
                     <div className={q.grammageInputs}>
                       <input
@@ -753,14 +752,6 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
                     <div className={q.resultLevel}>
                       <span className={q.resultLabel}>Nivel de qualidade:</span>
                       <strong className={q.resultValue}>{qualityCalculation.finalLevelName}</strong>
-                    </div>
-                    <div className={q.resultPoints}>
-                      <span>Pontos totais: {qualityCalculation.totalPoints.toFixed(1)}</span>
-                      {qualityCalculation.baseLevelName !== qualityCalculation.finalLevelName && (
-                        <span className={q.resultUpgrade}>
-                          (base: {qualityCalculation.baseLevelName})
-                        </span>
-                      )}
                     </div>
                   </div>
                 )}
