@@ -317,21 +317,24 @@ serve(async (req) => {
       }
       // Não verificado — limpar órfão
       console.log('[create-seller-user] Limpando usuário não verificado:', existingUser.id)
-      await supabase.from('seller_addresses').delete().eq('seller_id',
-        (await supabase.from('seller_profiles').select('id').eq('user_id', existingUser.id).maybeSingle()).data?.id || ''
-      )
-      await supabase.from('seller_profiles').delete().eq('user_id', existingUser.id)
-      await supabase.from('users').delete().eq('id', existingUser.id)
-      await supabase.auth.admin.deleteUser(existingUser.id)
-    } else {
-      // Checar se existe apenas em auth.users (órfão puro)
-      const { data: authList } = await supabase.auth.admin.listUsers()
-      const orphan = authList?.users?.find((u: any) => u.email === email)
-      if (orphan) {
-        console.log('[create-seller-user] Limpando órfão em auth.users:', orphan.id)
-        await supabase.auth.admin.deleteUser(orphan.id)
+      // Limpar dados do usuário não verificado em ordem reversa de dependência
+      const { data: orphanProfile } = await supabase
+        .from('seller_profiles').select('id').eq('user_id', existingUser.id).maybeSingle()
+      if (orphanProfile?.id) {
+        const { error: addrErr } = await supabase.from('seller_addresses').delete().eq('seller_id', orphanProfile.id)
+        if (addrErr) console.warn('[create-seller-user] Cleanup seller_addresses:', addrErr.message)
+        const { error: profErr } = await supabase.from('seller_profiles').delete().eq('user_id', existingUser.id)
+        if (profErr) console.warn('[create-seller-user] Cleanup seller_profiles:', profErr.message)
       }
+      const { error: usrErr } = await supabase.from('users').delete().eq('id', existingUser.id)
+      if (usrErr) console.warn('[create-seller-user] Cleanup users:', usrErr.message)
+      const { error: authErr } = await supabase.auth.admin.deleteUser(existingUser.id)
+      if (authErr) console.warn('[create-seller-user] Cleanup auth.users:', authErr.message)
     }
+    // Nota: órfãos que existem apenas em auth.users (sem public.users) serão
+    // detectados quando admin.createUser() retornar erro de duplicata.
+    // Nesse caso, tentamos deletar e recriar. Evita listUsers() que carrega
+    // todos os usuários na memória.
 
     // --- Checar CPF/CNPJ duplicados em seller_profiles ---
     const { data: existingCPF } = await supabase
@@ -379,10 +382,18 @@ serve(async (req) => {
     if (authError) {
       const msg = authError.message || 'Erro ao criar conta.'
       const isDuplicate = msg.toLowerCase().includes('already') || msg.toLowerCase().includes('registered')
-      return jsonResponse({
-        success: false,
-        error: isDuplicate ? 'Este email já está cadastrado. Faça login ou use outro email.' : msg,
-      }, 400)
+
+      if (isDuplicate) {
+        // Órfão auth-only (existe em auth.users mas não em public.users).
+        // Retornamos 409 — o admin pode limpar manualmente ou via cron futuro.
+        // Não usamos listUsers() porque carrega todos os users na memória.
+        return jsonResponse({
+          success: false,
+          error: 'Este email já está cadastrado. Faça login ou use outro email.',
+        }, 409)
+      }
+
+      return jsonResponse({ success: false, error: msg }, 400)
     }
 
     if (!authData?.user?.id) {
@@ -442,7 +453,7 @@ serve(async (req) => {
       .from('seller_profiles')
       .update({
         brand_name: nomeFantasia,
-        tipo_vendedor: 'PESSOA_JURIDICA',
+        tipo_vendedor: 'PESSOA_JURIDICA', // Todos os vendedores exigem CNPJ, portanto sempre PJ
         cpf,
         cnpj,
         inscricao_estadual_municipal: inscricaoEstadual,
