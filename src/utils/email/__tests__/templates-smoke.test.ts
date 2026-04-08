@@ -184,13 +184,22 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     ],
     recovery_url: 'https://www.modifybr.com.br/?recover=token-123',
   },
+  buyer_segment_coupon: {
+    nome_cliente: 'Maria',
+    nome_marca: 'Loja Demo',
+    codigo_cupom: 'VOLTA15',
+    desconto_texto: '15% de desconto',
+    condicoes_texto: 'Válido até 30/12/2026. Uso único e pessoal',
+    mensagem_tipo: 'reengajamento',
+    loja_url: 'https://www.modifybr.com.br/loja/demo',
+  },
 };
 
 describe('Email templates smoke tests', () => {
   const templateKeys = Object.keys(templates);
 
-  it('has exactly 27 templates', () => {
-    expect(templateKeys).toHaveLength(27);
+  it('has exactly 28 templates', () => {
+    expect(templateKeys).toHaveLength(28);
   });
 
   templateKeys.forEach((key) => {

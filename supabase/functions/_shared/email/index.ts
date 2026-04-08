@@ -68,3 +68,6 @@ export type { BuyerPixExpiredEmailData } from './templates/buyer-pix-expired.ts'
 
 export { buyerAbandonedCartTemplate } from './templates/buyer-abandoned-cart.ts';
 export type { BuyerAbandonedCartEmailData, AbandonedCartItem, AbandonedCartCoupon } from './templates/buyer-abandoned-cart.ts';
+
+export { buyerSegmentCouponTemplate } from './templates/buyer-segment-coupon.ts';
+export type { BuyerSegmentCouponData } from './templates/buyer-segment-coupon.ts';
