@@ -108,7 +108,11 @@
       "WebFetch(domain:www.mercadopago.com.ar)",
       "WebFetch(domain:sursoft.org)",
       "WebFetch(domain:raw.githubusercontent.com)",
-      "WebFetch(domain:mercadopago.com.br)"
+      "WebFetch(domain:mercadopago.com.br)",
+      "Bash(xargs dirname:*)",
+      "WebFetch(domain:mercadopago.github.io)",
+      "WebFetch(domain:www.mercadopago.com.pe)",
+      "Skill(mercadopago-checkout)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

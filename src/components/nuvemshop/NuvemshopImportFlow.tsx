@@ -10,6 +10,7 @@ import { useProductCategories, useProductSubcategories } from '@hooks/product/us
 import { useProductColors } from '@hooks/product/use-product-colors';
 import { useAuth } from '@contexts/AuthContext';
 import './NuvemshopImportFlow.css';
+import q from './NuvemshopQuality.module.css';
 
 import { useQualitySystem } from '@hooks/quality/useQualitySystem';
 import type { QualityParameter } from '@/types/product/quality-system.types';
@@ -553,33 +554,33 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
     };
 
     return (
-      <div className="ns-quality-section">
-        <div className="ns-quality-section-header">
-          <img src={icon} alt="" className="ns-quality-section-icon" />
+      <div className={q.section}>
+        <div className={q.sectionHeader}>
+          <img src={icon} alt="" className={q.sectionIcon} />
           <h3>{title}</h3>
         </div>
         {shortlist.length > 0 && allOptions.length > shortlist.length && (
           <button
-            className="ns-quality-toggle-btn"
+            className={q.toggleBtn}
             onClick={() => setShowAllSections(prev => ({ ...prev, [type]: !showingAll }))}
           >
             {showingAll ? 'Mostrar recomendados' : `Mostrar todos (${allOptions.length})`}
           </button>
         )}
-        <div className="ns-quality-checkboxes">
+        <div className={q.checkboxes}>
           {options.map(param => (
-            <label key={param.id} className={`ns-quality-checkbox ${selectedIds.includes(param.id) ? 'ns-quality-checkbox--active' : ''}`}>
+            <label key={param.id} className={`${q.checkbox} ${selectedIds.includes(param.id) ? q.checkboxActive : ''}`}>
               <input
                 type="checkbox"
                 checked={selectedIds.includes(param.id)}
                 onChange={() => toggleParam(param.id)}
               />
-              <div className="ns-quality-checkbox-content">
-                <span className="ns-quality-checkbox-name">{param.display_name}</span>
+              <div className={q.checkboxContent}>
+                <span className={q.checkboxName}>{param.display_name}</span>
                 {param.description && (
-                  <span className="ns-quality-checkbox-desc">{param.description}</span>
+                  <span className={q.checkboxDesc}>{param.description}</span>
                 )}
-                <span className="ns-quality-checkbox-points">+{param.points} pt{param.points !== 1 ? 's' : ''}</span>
+                <span className={q.checkboxPoints}>+{param.points} pt{param.points !== 1 ? 's' : ''}</span>
               </div>
             </label>
           ))}
@@ -587,7 +588,7 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
         {type === 'performance' && (() => {
           const validation = qualitySystem.validatePerformanceSelection(selectedIds);
           return !validation.isValid ? (
-            <p className="ns-quality-validation-error">{validation.error}</p>
+            <p className={q.validationError}>{validation.error}</p>
           ) : null;
         })()}
       </div>
@@ -620,7 +621,7 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
 
     return (
       <div className="ns-import-overlay">
-        <div className="ns-import-modal ns-import-modal--wide">
+        <div className={`ns-import-modal ${q.modalWide}`}>
           <div className="ns-import-header">
             <h2>Qualidade dos Produtos</h2>
             <button className="ns-import-close" onClick={onClose}>&times;</button>
@@ -638,21 +639,21 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
             ) : (
               <>
                 {/* Fabric selection */}
-                <div className="ns-quality-section">
-                  <div className="ns-quality-section-header">
-                    <img src={SelecaoTecidoIcon} alt="" className="ns-quality-section-icon" />
+                <div className={q.section}>
+                  <div className={q.sectionHeader}>
+                    <img src={SelecaoTecidoIcon} alt="" className={q.sectionIcon} />
                     <h3>Selecao do Tecido</h3>
                   </div>
                   {fabricShortlist.length > 0 && allFabrics.length > fabricShortlist.length && (
                     <button
-                      className="ns-quality-toggle-btn"
+                      className={q.toggleBtn}
                       onClick={() => setShowAllFabrics(!showAllFabrics)}
                     >
                       {showAllFabrics ? 'Mostrar recomendados' : `Mostrar todos (${allFabrics.length})`}
                     </button>
                   )}
                   <select
-                    className="ns-import-select ns-quality-fabric-select"
+                    className={q.fabricSelect}
                     value={qualitySystem.selection.fabricId || ''}
                     onChange={(e) => {
                       qualitySystem.setSelection(prev => ({
@@ -678,16 +679,16 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
                   </select>
 
                   {selectedFabric && (
-                    <div className="ns-quality-fabric-info">
+                    <div className={q.fabricInfo}>
                       <img
                         src={getFabricTypeIcon(getFabricTypeCategory(selectedFabric))}
                         alt=""
-                        className="ns-quality-fabric-type-icon"
+                        className={q.fabricTypeIcon}
                       />
                       <div>
                         <strong>{selectedFabric.display_name}</strong>
                         {selectedFabric.description && <p>{selectedFabric.description}</p>}
-                        <span className="ns-quality-fabric-level">
+                        <span className={q.fabricLevel}>
                           Nivel base: {selectedFabric.quality_level_name}
                         </span>
                       </div>
@@ -706,18 +707,18 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
 
                 {/* Grammage */}
                 {grammageRule && (
-                  <div className="ns-quality-section">
-                    <div className="ns-quality-section-header">
-                      <img src={BalancaIcon} alt="" className="ns-quality-section-icon" />
+                  <div className={q.section}>
+                    <div className={q.sectionHeader}>
+                      <img src={BalancaIcon} alt="" className={q.sectionIcon} />
                       <h3>Gramatura</h3>
                     </div>
-                    <p className="ns-quality-grammage-hint">
+                    <p className={q.grammageHint}>
                       {grammageRule.display_name} — minimo {grammageRule.min_weight} {grammageRule.weight_unit} para +{grammageRule.points} pt
                     </p>
-                    <div className="ns-quality-grammage-inputs">
+                    <div className={q.grammageInputs}>
                       <input
                         type="number"
-                        className="ns-import-input ns-quality-grammage-weight"
+                        className={q.grammageWeight}
                         placeholder="Peso"
                         min={0}
                         value={qualitySystem.selection.grammageWeight ?? ''}
@@ -730,7 +731,7 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
                         }}
                       />
                       <select
-                        className="ns-import-select ns-quality-grammage-unit"
+                        className={q.grammageUnit}
                         value={qualitySystem.selection.grammageUnit || 'GSM'}
                         onChange={(e) => {
                           qualitySystem.setSelection(prev => ({
@@ -748,15 +749,15 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
 
                 {/* Quality level result */}
                 {qualityCalculation && (
-                  <div className="ns-quality-result">
-                    <div className="ns-quality-result-level">
-                      <span className="ns-quality-result-label">Nivel de qualidade:</span>
-                      <strong className="ns-quality-result-value">{qualityCalculation.finalLevelName}</strong>
+                  <div className={q.result}>
+                    <div className={q.resultLevel}>
+                      <span className={q.resultLabel}>Nivel de qualidade:</span>
+                      <strong className={q.resultValue}>{qualityCalculation.finalLevelName}</strong>
                     </div>
-                    <div className="ns-quality-result-points">
+                    <div className={q.resultPoints}>
                       <span>Pontos totais: {qualityCalculation.totalPoints.toFixed(1)}</span>
                       {qualityCalculation.baseLevelName !== qualityCalculation.finalLevelName && (
-                        <span className="ns-quality-result-upgrade">
+                        <span className={q.resultUpgrade}>
                           (base: {qualityCalculation.baseLevelName})
                         </span>
                       )}

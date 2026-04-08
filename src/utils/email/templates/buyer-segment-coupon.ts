@@ -68,6 +68,7 @@ const COPY: Record<string, SegmentCopy> = {
 
 /** Extrai "Válido até DD/MM/AAAA" das condições e calcula dias restantes */
 function extractUrgencyDays(condicoes: string): number | null {
+  if (!condicoes) return null;
   const match = condicoes.match(/Válido até (\d{2})\/(\d{2})\/(\d{4})/);
   if (!match) return null;
   const [, day, month, year] = match;
