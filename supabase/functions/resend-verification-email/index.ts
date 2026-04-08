@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: userData, error: userError } = await supabase
       .from('users')
-      .select('id, email, is_email_verified')
+      .select('id, email, is_email_verified, user_type')
       .eq('email', email)
       .single();
 
@@ -122,7 +122,8 @@ Deno.serve(async (req: Request) => {
     }
 
     const appUrl = Deno.env.get('APP_URL') || Deno.env.get('VITE_APP_URL') || 'https://www.modifybr.com.br';
-    const verifyUrl = `${appUrl}/user/verify-email?token=${token}`;
+    const verifyPath = userData.user_type === 'SELLER' ? '/seller/verify-email' : '/user/verify-email';
+    const verifyUrl = `${appUrl}${verifyPath}?token=${token}`;
     const year = new Date().getFullYear();
     const preheaderPadding = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
 
