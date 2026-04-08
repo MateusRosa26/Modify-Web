@@ -355,6 +355,8 @@ export default function SellerSignUpV2() {
 
   // Função para etapa anterior
   const prevStep = () => {
+    // Após step 2, a conta já foi criada — não permitir voltar
+    if (currentStep === 3) return;
     const newStep = Math.max(currentStep - 1, 1);
     setCurrentStep(newStep);
   };
@@ -377,7 +379,7 @@ export default function SellerSignUpV2() {
         await handleStep3();
       }
     } catch (err) {
-      console.log("Erro inesperado:", err);
+      console.error("Erro inesperado:", err);
       showNotification("Erro", "Erro inesperado ao processar etapa", 'error');
     } finally {
       setIsRegisterLoading(false);
@@ -386,15 +388,13 @@ export default function SellerSignUpV2() {
 
   // Passo 1: Apenas validação local — nada é criado no servidor
   const handleStep1 = async () => {
-    if (!validateCurrentStep()) return;
+    // Validação já feita em handleStepAction
     setCurrentStep(2);
   };
 
   // Passo 2: Criar vendedor via Edge Function atômica
   const handleStep2 = async () => {
-    if (!validateCurrentStep()) return;
-
-    setIsRegisterLoading(true);
+    // Validação e loading já controlados por handleStepAction
     try {
       // Montar endereço completo: "Rua, Número, Complemento"
       const enderecoPartes = [formData.endereco, formData.numero];
@@ -427,9 +427,8 @@ export default function SellerSignUpV2() {
       setCurrentStep(3);
     } catch (error) {
       showNotification('Erro', 'Erro inesperado. Tente novamente.', 'error');
-    } finally {
-      setIsRegisterLoading(false);
     }
+    // loading controlado por handleStepAction
   };
 
   // Passo 3: Conectar Mercado Pago
