@@ -24,6 +24,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       keys.forEach(key => {
         if (key.includes('supabase') || key.includes('sb-')) localStorage.removeItem(key);
       });
+      // Cart cleanup (server-authoritative — local cache must go)
+      localStorage.removeItem('modify_cart');
+      localStorage.removeItem('modify:shipping-selection');
       sessionStorage.clear();
       navigate(ROUTES.HOME);
       setTimeout(() => window.location.reload(), 100);
