@@ -399,7 +399,11 @@ Deno.serve(async (req)=>{
         ? company
         : (company as { name?: string })?.name ?? '';
       const normalized = companyName.toLowerCase().trim();
-      const isBlocked = blockedCarriers.includes(normalized);
+      if (!normalized) {
+        console.log(`🚫 Serviço ${svc.name} bloqueado: empresa não identificada`);
+        return false;
+      }
+      const isBlocked = blockedCarriers.some(b => normalized.startsWith(b));
       if (isBlocked) {
         console.log(`🚫 Serviço ${svc.name} (${companyName}) bloqueado pelo vendedor`);
       }
