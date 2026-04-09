@@ -383,6 +383,14 @@ Deno.serve(async (req)=>{
       if (total <= 0) total = parseFloat(String(svc.custom_price ?? svc.price ?? 0)) || 0;
       return { ...svc, _totalPrice: total };
     });
+    // 14.0. Log das transportadoras recebidas do ME (debug)
+    if (blockedCarriers.length > 0) {
+      const companyNames = withTotalPrice.map((svc: Record<string, unknown>) => {
+        const c = svc.company as { name?: string } | string | null;
+        return typeof c === 'string' ? c : (c as { name?: string })?.name ?? '(vazio)';
+      });
+      console.log('📦 Transportadoras recebidas do ME:', [...new Set(companyNames)]);
+    }
     // 14.1. Filtrar transportadoras bloqueadas pelo vendedor
     const afterCarrierFilter = withTotalPrice.filter((svc: Record<string, unknown>) => {
       if (blockedCarriers.length === 0) return true;
