@@ -15,7 +15,7 @@ import { ROUTES } from '@constants/routes';
 import { useCart } from '@contexts/CartContext';
 import { useWishlist } from '@contexts/WishlistContext';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
-import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
+import { useShippingSelection, computeCartHash } from '@hooks/shipping/useShippingSelection';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
@@ -701,6 +701,7 @@ export const ProductDetailsPage: React.FC = () => {
         company: option.company ?? '',
         estimatedDays: option.delivery_time,
         cep: shippingCep.replace(/\D/g, ''),
+        cartHash: computeCartHash([]), // product page — no cart context
       });
     }
   };

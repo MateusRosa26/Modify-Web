@@ -7,7 +7,7 @@ import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { ROUTES } from '@constants/routes';
 import useMelhorEnvio from '@hooks/shipment/use-melhor-envio';
-import { useShippingSelection, readStorage as readShippingStorage } from '@hooks/shipping/useShippingSelection';
+import { useShippingSelection, computeCartHash, readStorage as readShippingStorage } from '@hooks/shipping/useShippingSelection';
 import { FreeShippingProgressBar } from '@components/recommendations/FreeShippingProgressBar/FreeShippingProgressBar';
 import { RecentlyViewedEmpty } from '@components/recommendations/RecentlyViewedEmpty/RecentlyViewedEmpty';
 import { useRecentlyViewed } from '@hooks/product/use-recently-viewed';
@@ -183,6 +183,7 @@ export const CartDrawer: React.FC = () => {
   ) => {
     setSelectedShippingBySeller(prev => ({ ...prev, [sellerId]: option.id }));
     if (sellerId) {
+      const sellerItems = sellerGroups.find(g => g.sellerId === sellerId)?.items ?? [];
       saveShippingSelection({
         sellerId,
         source: 'cart',
@@ -193,6 +194,7 @@ export const CartDrawer: React.FC = () => {
         company: option.company ?? '',
         estimatedDays: option.delivery_time,
         cep: shippingCep.replace(/\D/g, ''),
+        cartHash: computeCartHash(sellerItems),
       });
     }
   };
