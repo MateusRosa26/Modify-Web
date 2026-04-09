@@ -403,7 +403,7 @@ Deno.serve(async (req)=>{
         console.log(`🚫 Serviço ${svc.name} bloqueado: empresa não identificada`);
         return false;
       }
-      const isBlocked = blockedCarriers.some(b => normalized.startsWith(b));
+      const isBlocked = blockedCarriers.some(b => normalized.startsWith(b.toLowerCase().trim()));
       if (isBlocked) {
         console.log(`🚫 Serviço ${svc.name} (${companyName}) bloqueado pelo vendedor`);
       }
