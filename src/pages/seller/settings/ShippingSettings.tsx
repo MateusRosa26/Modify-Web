@@ -84,6 +84,11 @@ export const ShippingSettings: React.FC = () => {
   const currentCep = personalData?.address?.postal_code?.replace(/\D/g, '') ?? '';
   const isStale = nearbyAgencies != null && currentCep && nearbyAgencies.origin_cep !== currentCep;
 
+  // Reset auto-fetch flag when CEP changes
+  useEffect(() => {
+    autoFetchAttemptedRef.current = false;
+  }, [currentCep]);
+
   // On-demand fetch (fallback or manual refresh)
   const fetchAgenciesOnDemand = useCallback(async () => {
     if (!personalData?.address?.postal_code) return;
