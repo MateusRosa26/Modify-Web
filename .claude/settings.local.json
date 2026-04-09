@@ -112,7 +112,12 @@
       "Bash(xargs dirname:*)",
       "WebFetch(domain:mercadopago.github.io)",
       "WebFetch(domain:www.mercadopago.com.pe)",
-      "Skill(mercadopago-checkout)"
+      "Skill(mercadopago-checkout)",
+      "mcp__microsoft-todo__get-tasks",
+      "Bash(wc -w ~/.claude/skills/orchestrating-worktree-swarm/*)",
+      "Bash(npx playwright:*)",
+      "Bash(command -v chromium-browser)",
+      "Bash(command -v chromium)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
