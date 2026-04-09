@@ -1,7 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
-import { FiArrowLeft, FiAlertTriangle, FiTruck, FiCheck } from 'react-icons/fi';
+import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
+import { supabase } from '@lib/supabase';
+import {
+  FiArrowLeft, FiAlertTriangle, FiTruck, FiCheck,
+  FiMapPin, FiEdit2, FiChevronDown, FiChevronUp,
+  FiExternalLink, FiNavigation, FiRefreshCw,
+} from 'react-icons/fi';
 import s from './ShippingSettings.module.css';
 
 const CARRIERS = [
@@ -17,11 +24,101 @@ const CARRIERS = [
   { label: 'Via Brasil', value: 'via brasil' },
 ] as const;
 
+interface NormalizedAgency {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  phone?: string;
+}
+
+interface CarrierData {
+  agencies: NormalizedAgency[];
+  fallback_url: string;
+  fallback_label: string;
+  maps_search_url: string;
+}
+
+interface NearbyAgencies {
+  fetched_at: string;
+  origin_cep: string;
+  carriers: Record<string, CarrierData>;
+}
+
 export const ShippingSettings: React.FC = () => {
   const navigate = useNavigate();
   const { sellerProfile, isLoading, updateSellerProfileAsync, isUpdating } = useSellerProfile();
+  const { personalData, isLoading: isLoadingAddress } = useSellerPersonalData();
   const [blocked, setBlocked] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Agencias do banco (cached)
+  const {
+    data: nearbyAgencies,
+    isLoading: isLoadingAgencies,
+    refetch: refetchAgencies,
+  } = useQuery<NearbyAgencies | null>({
+    queryKey: ['seller-nearby-agencies', sellerProfile?.id],
+    queryFn: async () => {
+      if (!sellerProfile?.id) return null;
+      const { data, error } = await supabase
+        .from('seller_addresses')
+        .select('nearby_agencies')
+        .eq('seller_id', sellerProfile.id)
+        .eq('is_default', true)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (error) throw error;
+      return (data?.nearby_agencies as NearbyAgencies) ?? null;
+    },
+    enabled: !!sellerProfile?.id,
+    staleTime: 10 * 60 * 1000,
+  });
+
+  const [expandedCarrier, setExpandedCarrier] = useState<string | null>(null);
+  const [isFetchingAgencies, setIsFetchingAgencies] = useState(false);
+  const autoFetchAttemptedRef = useRef(false);
+
+  // Detect stale CEP
+  const currentCep = personalData?.address?.postal_code?.replace(/\D/g, '') ?? '';
+  const isStale = nearbyAgencies != null && currentCep && nearbyAgencies.origin_cep !== currentCep;
+
+  // On-demand fetch (fallback or manual refresh)
+  const fetchAgenciesOnDemand = useCallback(async () => {
+    if (!personalData?.address?.postal_code) return;
+    setIsFetchingAgencies(true);
+    try {
+      const cep = personalData.address.postal_code.replace(/\D/g, '');
+      const { error } = await supabase.functions.invoke('me-carrier-agencies', {
+        body: { postal_code: cep },
+      });
+      if (error) throw error;
+      await refetchAgencies();
+    } catch (err) {
+      console.error('Erro ao buscar agencias sob demanda:', err);
+    } finally {
+      setIsFetchingAgencies(false);
+    }
+  }, [personalData?.address?.postal_code, refetchAgencies]);
+
+  // Auto-fetch if no data (or stale) — single attempt only
+  useEffect(() => {
+    if (
+      !isLoadingAddress &&
+      !isLoadingAgencies &&
+      personalData?.address &&
+      (nearbyAgencies === null || isStale) &&
+      !isFetchingAgencies &&
+      !autoFetchAttemptedRef.current
+    ) {
+      autoFetchAttemptedRef.current = true;
+      fetchAgenciesOnDemand();
+    }
+  }, [isLoadingAddress, isLoadingAgencies, personalData?.address, nearbyAgencies, isStale, isFetchingAgencies, fetchAgenciesOnDemand]);
+
+  const formatCep = (cep: string) =>
+    cep.replace(/\D/g, '').replace(/^(\d{5})(\d{3})$/, '$1-$2');
 
   useEffect(() => {
     if (sellerProfile?.blocked_carriers) {
@@ -94,6 +191,50 @@ export const ShippingSettings: React.FC = () => {
         <span>Bloquear muitas transportadoras pode fazer com que alguns compradores não tenham opção de frete disponível.</span>
       </div>
 
+      {/* Local de Coleta */}
+      <div className={s['pickup-card']}>
+        <div className={s['pickup-card-header']}>
+          <div className={s['pickup-title-group']}>
+            <FiMapPin className={s['pickup-icon']} />
+            <h2>Local de Coleta</h2>
+          </div>
+          <button
+            className={s['pickup-edit-btn']}
+            onClick={() => navigate('/vendedor/configuracoes/dados-pessoais')}
+            title="Editar endereço"
+          >
+            <FiEdit2 /> Editar
+          </button>
+        </div>
+        <div className={s['pickup-body']}>
+          {isLoadingAddress ? (
+            <p className={s['pickup-loading']}>Carregando endereço...</p>
+          ) : personalData?.address ? (
+            <>
+              <p className={s['pickup-address']}>
+                {personalData.address.street_address}
+                {personalData.address.address_line_2 && `, ${personalData.address.address_line_2}`}
+              </p>
+              <p className={s['pickup-city']}>
+                {personalData.address.city}
+                {personalData.address.state && ` — ${personalData.address.state}`}
+                {personalData.address.postal_code && ` • CEP ${personalData.address.postal_code.replace(/^(\d{5})(\d{3})$/, '$1-$2')}`}
+              </p>
+            </>
+          ) : (
+            <div className={s['pickup-empty']}>
+              <p>Nenhum endereço de coleta cadastrado.</p>
+              <button
+                className={s['pickup-add-btn']}
+                onClick={() => navigate('/vendedor/configuracoes/dados-pessoais')}
+              >
+                Cadastrar endereço
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Mensagem de feedback */}
       {message && (
         <div className={`${s['shipping-msg']} ${s[`shipping-msg--${message.type}`]}`}>
@@ -145,6 +286,120 @@ export const ShippingSettings: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Pontos de Deposito por Transportadora */}
+      {personalData?.address && (
+        <div className={s['agencies-section']}>
+          <div className={s['agencies-section-header']}>
+            <div className={s['pickup-title-group']}>
+              <FiNavigation className={s['pickup-icon']} />
+              <h2>Pontos de Deposito</h2>
+            </div>
+            <div className={s['agencies-header-actions']}>
+              <span className={s['agencies-hint']}>
+                Locais proximos ao seu endereco para despachar pacotes
+              </span>
+              {nearbyAgencies && (
+                <button
+                  className={s['pickup-edit-btn']}
+                  onClick={fetchAgenciesOnDemand}
+                  disabled={isFetchingAgencies}
+                  title="Atualizar pontos de deposito"
+                >
+                  <FiRefreshCw className={isFetchingAgencies ? s['spinning'] : ''} />
+                  Atualizar
+                </button>
+              )}
+            </div>
+          </div>
+
+          {(isLoadingAgencies || isFetchingAgencies) && !nearbyAgencies && (
+            <div className={s['agencies-loading']}>
+              <div className="loading-spinner" />
+              <span>Buscando pontos de deposito...</span>
+            </div>
+          )}
+
+          {nearbyAgencies?.carriers && (
+            <div className={s['agencies-list']}>
+              {CARRIERS.map((carrier) => {
+                const data = nearbyAgencies.carriers[carrier.value];
+                if (!data) return null;
+                const isExpanded = expandedCarrier === carrier.value;
+                const isEnabled = !blocked.has(carrier.value);
+                return (
+                  <div
+                    key={carrier.value}
+                    className={`${s['agency-carrier']}${!isEnabled ? ` ${s['agency-carrier--disabled']}` : ''}`}
+                  >
+                    <button
+                      className={s['agency-carrier-header']}
+                      onClick={() => setExpandedCarrier(isExpanded ? null : carrier.value)}
+                      type="button"
+                    >
+                      <div className={s['agency-carrier-info']}>
+                        <span className={s['agency-carrier-name']}>{carrier.label}</span>
+                        <span className={s['agency-carrier-count']}>
+                          {data.agencies.length > 0
+                            ? `${data.agencies.length} ponto${data.agencies.length > 1 ? 's' : ''} encontrado${data.agencies.length > 1 ? 's' : ''}`
+                            : 'Sem pontos na API'}
+                        </span>
+                      </div>
+                      {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
+                    </button>
+
+                    {isExpanded && (
+                      <div className={s['agency-carrier-body']}>
+                        {data.agencies.length > 0 ? (
+                          <ul className={s['agency-items']}>
+                            {data.agencies.map((agency, idx) => (
+                              <li key={idx} className={s['agency-item']}>
+                                <span className={s['agency-name']}>{agency.name}</span>
+                                <span className={s['agency-addr']}>
+                                  {agency.address}
+                                  {agency.city && ` \u2014 ${agency.city}`}
+                                  {agency.state && `/${agency.state}`}
+                                  {agency.postal_code && ` \u2022 CEP ${formatCep(agency.postal_code)}`}
+                                </span>
+                                {agency.phone && (
+                                  <span className={s['agency-phone']}>{agency.phone}</span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className={s['agency-no-results']}>
+                            Nenhum ponto encontrado via Melhor Envio para esta transportadora.
+                          </p>
+                        )}
+
+                        <div className={s['agency-links']}>
+                          <a
+                            href={data.maps_search_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={s['agency-link']}
+                          >
+                            <FiMapPin /> Ver no Google Maps
+                          </a>
+                          <a
+                            href={data.fallback_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={s['agency-link']}
+                          >
+                            <FiExternalLink /> {data.fallback_label}
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
