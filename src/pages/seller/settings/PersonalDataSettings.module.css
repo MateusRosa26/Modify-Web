@@ -445,3 +445,16 @@
     font-size: 15px;
   }
 }
+
+/* Delete warning */
+.delete-warning-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.delete-warning-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}

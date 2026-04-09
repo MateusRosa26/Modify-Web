@@ -742,6 +742,8 @@ export const StoreSettings: React.FC = () => {
             </div>
           </section>
 
+          {/* Informações + Tags + URL — layout 2 colunas */}
+          <div className={s['info-grid']}>
           {/* Informações Básicas */}
           <section className={s['store-info-section']}>
             <h2>Informações Básicas</h2>
@@ -784,6 +786,49 @@ export const StoreSettings: React.FC = () => {
               </div>
             </div>
           </section>
+
+          {/* Coluna direita: Tags + URL */}
+          <div className={s['info-grid-right']}>
+          {/* Tags da Loja */}
+          <section className={s['store-tags-section']}>
+          <h2>Tags da Loja</h2>
+
+          {/* Tags Selecionadas */}
+          <div className={s['selected-tags']}>
+            {selectedTags.length > 0 ? (
+              selectedTags.map(tagValue => {
+                const tag = tags.find(t => t.value === tagValue);
+                return tag ? (
+                  <div key={tag.id} className={`${s['tag-item']} ${s['selected']}`}>
+                    <span>{tag.label}</span>
+                    <button
+                      className={s['remove-tag']}
+                      onClick={() => toggleTag(tagValue)}
+                      aria-label={`Remover tag ${tag.label}`}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ) : null;
+              })
+            ) : (
+              <p className={s['no-tags']}>Nenhuma tag selecionada</p>
+            )}
+            <span className={s['tag-count']}>{selectedTags.length}/3</span>
+          </div>
+
+          {/* Botão Gerenciar Tags */}
+          <button
+            className={s['manage-tags-btn']}
+            onClick={() => {
+              console.log('🖱️ Clicou em Gerenciar tags');
+              setShowTagSelector(true);
+            }}
+            disabled={isLoadingTags || !sellerProfile}
+          >
+            + Gerenciar tags
+          </button>
+        </section>
 
           {/* URL da Loja */}
           <section className={s['store-slug-section']}>
@@ -869,47 +914,8 @@ export const StoreSettings: React.FC = () => {
               </div>
             )}
           </section>
-
-          {/* Tags da Loja */}
-          <section className={s['store-tags-section']}>
-          <h2>Tags da Loja</h2>
-          
-          {/* Tags Selecionadas */}
-          <div className={s['selected-tags']}>
-            {selectedTags.length > 0 ? (
-              selectedTags.map(tagValue => {
-                const tag = tags.find(t => t.value === tagValue);
-                return tag ? (
-                  <div key={tag.id} className={`${s['tag-item']} ${s['selected']}`}>
-                    <span>{tag.label}</span>
-                    <button
-                      className={s['remove-tag']}
-                      onClick={() => toggleTag(tagValue)}
-                      aria-label={`Remover tag ${tag.label}`}
-                    >
-                      ×
-                    </button>
-                  </div>
-                ) : null;
-              })
-            ) : (
-              <p className={s['no-tags']}>Nenhuma tag selecionada</p>
-            )}
-            <span className={s['tag-count']}>{selectedTags.length}/3</span>
           </div>
-
-          {/* Botão Gerenciar Tags */}
-          <button
-            className={s['manage-tags-btn']}
-            onClick={() => {
-              console.log('🖱️ Clicou em Gerenciar tags');
-              setShowTagSelector(true);
-            }}
-            disabled={isLoadingTags || !sellerProfile}
-          >
-            + Gerenciar tags
-          </button>
-        </section>
+          </div>
         </div>
 
         {/* Botão Salvar */}

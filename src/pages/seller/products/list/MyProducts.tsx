@@ -773,7 +773,7 @@ export const MyProducts: React.FC = () => {
         {filteredProducts.length === 0 ? (
           <div className={s['products-empty']}>
             <div className={s['products-empty-icon']}>
-              <img src={CabideIcon} alt="" style={{ width: '80px', height: '80px', opacity: 0.5 }} />
+              <img src={CabideIcon} alt="" className={s['products-empty-cabide']} />
             </div>
             <h3 className={s['products-empty-title']}>
               {searchTerm || filters.status !== 'ACTIVE'

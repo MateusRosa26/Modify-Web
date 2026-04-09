@@ -1740,6 +1740,12 @@
   margin-bottom: 16px;
 }
 
+.products-empty-cabide {
+  width: 80px;
+  height: 80px;
+  opacity: 0.5;
+}
+
 .products-empty-title {
   font-size: 1.25rem;
   font-weight: 700;
