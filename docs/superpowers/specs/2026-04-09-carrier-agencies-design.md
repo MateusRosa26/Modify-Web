@@ -50,6 +50,7 @@ ADD COLUMN nearby_agencies JSONB DEFAULT NULL;
         }
       ],
       "fallback_url": "https://www.correios.com.br/localize-sua-agencia",
+      "fallback_label": "Buscar agencia dos Correios",
       "maps_search_url": "https://www.google.com/maps/search/..."
     },
     "jadlog": { "..." : "..." }
@@ -61,7 +62,8 @@ ADD COLUMN nearby_agencies JSONB DEFAULT NULL;
 - `origin_cep`: CEP usado na busca, para detectar se o endereco mudou
 - `carriers`: mapa carrier_value -> dados (todas as 10 transportadoras)
 - Cada carrier tem ate 3 agencias (mais proximas por distancia de CEP)
-- Transportadoras sem companyId no ME (J&T, Buslog, TNT, Via Brasil): agencies=[], apenas fallback_url e maps_search_url
+- `fallback_label`: texto do link de fallback (ex: "Buscar agencia dos Correios")
+- Transportadoras sem companyId no ME (J&T, Buslog, TNT, Via Brasil): agencies=[], apenas fallback_url, fallback_label e maps_search_url
 
 ### RLS
 

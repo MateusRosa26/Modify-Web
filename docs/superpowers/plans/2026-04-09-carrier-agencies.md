@@ -241,16 +241,22 @@ Replace the old return block (old lines 304-316) with:
       carriers: carriersResult,
     };
 
-    const { error: writeError } = await supabaseAdmin
+    const { data: updated, error: writeError } = await supabaseAdmin
       .from("seller_addresses")
       .update({ nearby_agencies: nearbyAgencies })
       .eq("seller_id", sellerProfile.id)
       .eq("is_default", true)
-      .eq("is_active", true);
+      .eq("is_active", true)
+      .select("id");
 
     if (writeError) {
       console.error("[me-carrier-agencies] Erro ao gravar:", writeError);
       return jsonResponse({ error: "Erro ao salvar agencias" }, 500);
+    }
+
+    if (!updated || updated.length === 0) {
+      console.warn("[me-carrier-agencies] Nenhuma seller_address encontrada para atualizar");
+      return jsonResponse({ error: "Endereco nao encontrado. Cadastre seu endereco primeiro." }, 404);
     }
 
     console.log(`[me-carrier-agencies] Gravou agencias para seller ${sellerProfile.id}, CEP ${originCep}`);
@@ -374,7 +380,7 @@ git commit -m "feat(shipping): fire-and-forget agencies fetch on address save"
 Replace the current imports and interfaces at the top of `ShippingSettings.tsx`:
 
 ```typescript
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
@@ -453,8 +459,13 @@ Remove all the old agencies state (`carrierAgencies`, `agenciesLoading`, `agenci
 
   const [expandedCarrier, setExpandedCarrier] = useState<string | null>(null);
   const [isFetchingAgencies, setIsFetchingAgencies] = useState(false);
+  const autoFetchAttemptedRef = useRef(false);
 
-  // Fallback: se nearby_agencies e null e tem endereco, busca sob demanda
+  // Detectar se o CEP mudou desde a ultima busca
+  const currentCep = personalData?.address?.postal_code?.replace(/\D/g, '') ?? '';
+  const isStale = nearbyAgencies != null && currentCep && nearbyAgencies.origin_cep !== currentCep;
+
+  // Fallback: se nearby_agencies e null (ou stale) e tem endereco, busca sob demanda
   const fetchAgenciesOnDemand = useCallback(async () => {
     if (!personalData?.address?.postal_code) return;
     setIsFetchingAgencies(true);
@@ -472,18 +483,20 @@ Remove all the old agencies state (`carrierAgencies`, `agenciesLoading`, `agenci
     }
   }, [personalData?.address?.postal_code, refetchAgencies]);
 
-  // Auto-fetch se nao tem dados e tem endereco
+  // Auto-fetch se nao tem dados (ou stale) e tem endereco — tenta uma unica vez
   useEffect(() => {
     if (
       !isLoadingAddress &&
       !isLoadingAgencies &&
       personalData?.address &&
-      nearbyAgencies === null &&
-      !isFetchingAgencies
+      (nearbyAgencies === null || isStale) &&
+      !isFetchingAgencies &&
+      !autoFetchAttemptedRef.current
     ) {
+      autoFetchAttemptedRef.current = true;
       fetchAgenciesOnDemand();
     }
-  }, [isLoadingAddress, isLoadingAgencies, personalData?.address, nearbyAgencies, isFetchingAgencies, fetchAgenciesOnDemand]);
+  }, [isLoadingAddress, isLoadingAgencies, personalData?.address, nearbyAgencies, isStale, isFetchingAgencies, fetchAgenciesOnDemand]);
 
   const formatCep = (cep: string) =>
     cep.replace(/\D/g, '').replace(/^(\d{5})(\d{3})$/, '$1-$2');
@@ -609,9 +622,11 @@ Replace the entire `{/* Pontos de Deposito por Transportadora */}` block with:
       )}
 ```
 
-- [ ] **Step 4: Add CSS for the refresh button and header actions**
+- [ ] **Step 4: Clean up dead CSS and add new styles**
 
-In `ShippingSettings.module.css`, add after `.agencies-hint`:
+In `ShippingSettings.module.css`, remove the `.agencies-error` and `.agencies-error svg` rules (no longer used since error state is handled differently now).
+
+Then add after `.agencies-hint`:
 
 ```css
 .agencies-header-actions {
