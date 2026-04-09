@@ -1,0 +1,305 @@
+- generic [ref=e2]:
+  - banner [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - img [ref=e8]
+        - text: Frete grátis acima de R$400
+      - generic [ref=e14]:
+        - img [ref=e15]
+        - text: Cupom BEMVINDO10 — 10% na primeira compra
+      - generic [ref=e18]:
+        - img [ref=e19]
+        - text: Garantia Modify em todas as compras
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - link "MODIFY" [ref=e25] [cursor=pointer]:
+          - /url: /
+          - img "MODIFY" [ref=e26]
+        - search [ref=e28]:
+          - textbox "Campo de busca" [ref=e29]:
+            - /placeholder: Buscar por peça, marca ou estilo...
+          - button "Buscar" [ref=e30] [cursor=pointer]:
+            - img [ref=e31]
+        - generic [ref=e35]:
+          - button "Avisos" [ref=e36] [cursor=pointer]:
+            - img [ref=e37]
+            - generic [ref=e40]: Avisos
+          - link "Favoritos" [ref=e41] [cursor=pointer]:
+            - /url: /minha-conta/favoritos
+            - img [ref=e42]
+            - generic [ref=e44]: Favoritos
+          - button "Carrinho" [ref=e45] [cursor=pointer]:
+            - img [ref=e46]
+            - generic [ref=e49]: Carrinho
+            - generic [ref=e50]: "2"
+          - button "Abrir menu do perfil" [ref=e53] [cursor=pointer]:
+            - generic [ref=e54]: M
+            - generic [ref=e55]: Modify
+            - img [ref=e56]
+      - navigation [ref=e58]:
+        - generic [ref=e59]:
+          - button "Recomendados" [ref=e60] [cursor=pointer]
+          - button "Promoções" [ref=e61] [cursor=pointer]
+          - button "Masculino" [ref=e62] [cursor=pointer]
+          - button "Feminino" [ref=e63] [cursor=pointer]
+          - button "Categorias" [ref=e65] [cursor=pointer]:
+            - text: Categorias
+            - img [ref=e66]
+          - button "Marcas" [ref=e69] [cursor=pointer]:
+            - text: Marcas
+            - img [ref=e70]
+          - button "Estilos" [ref=e73] [cursor=pointer]:
+            - text: Estilos
+            - img [ref=e74]
+  - generic [ref=e118]:
+    - navigation "Breadcrumb" [ref=e119]:
+      - list [ref=e120]:
+        - listitem [ref=e121]:
+          - link "Início" [ref=e122] [cursor=pointer]:
+            - /url: /
+        - listitem [ref=e123]:
+          - img [ref=e124]
+          - link "Moda Feminina" [ref=e126] [cursor=pointer]:
+            - /url: /moda-feminina
+        - listitem [ref=e127]:
+          - img [ref=e128]
+          - link "Íntima e Homewear" [ref=e130] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear
+        - listitem [ref=e131]:
+          - img [ref=e132]
+          - link "Pijama" [ref=e134] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama
+        - listitem [ref=e135]:
+          - img [ref=e136]
+          - generic [ref=e138]: Pijama Curto Classic
+    - generic [ref=e139]:
+      - generic [ref=e140]:
+        - generic [ref=e141]:
+          - button "Ver imagem 1 de 4" [ref=e142] [cursor=pointer]:
+            - img "Pijama Curto Classic - Imagem 1" [ref=e143]
+          - button "Ver imagem 2 de 4" [ref=e144] [cursor=pointer]:
+            - img "Pijama Curto Classic - Imagem 2" [ref=e145]
+          - button "Ver imagem 3 de 4" [ref=e146] [cursor=pointer]:
+            - img "Pijama Curto Classic - Imagem 3" [ref=e147]
+          - button "Ver imagem 4 de 4" [ref=e148] [cursor=pointer]:
+            - img "Pijama Curto Classic - Imagem 4" [ref=e149]
+        - img "Pijama Curto Classic" [ref=e152] [cursor=pointer]
+      - generic [ref=e153]:
+        - generic [ref=e154]:
+          - link "Frambô" [ref=e156] [cursor=pointer]:
+            - /url: /loja/frambo
+          - generic "Fibras naturais e misturas comuns do dia a dia, com bom custo-benefício" [ref=e157]: Qualidade
+        - generic [ref=e158]:
+          - generic [ref=e159]:
+            - heading "Pijama Curto Classic" [level=1] [ref=e160]
+            - generic [ref=e161]:
+              - generic [ref=e162]: R$ 279,90
+              - generic [ref=e163]: R$ 265,91
+          - paragraph [ref=e166]:
+            - text: Você economiza
+            - strong [ref=e167]: R$ 13,99
+            - text: (5% de desconto)
+        - generic [ref=e169] [cursor=pointer]:
+          - generic [ref=e170]:
+            - img [ref=e171]
+            - text: "0.0"
+          - generic [ref=e173]: (0 avaliações)
+        - generic [ref=e174]:
+          - strong [ref=e176]: Azul
+          - generic [ref=e177]:
+            - button "Azul" [ref=e178] [cursor=pointer]
+            - button "Amarelo" [ref=e179] [cursor=pointer]
+            - button "Laranja" [ref=e180] [cursor=pointer]
+        - generic [ref=e181]:
+          - generic [ref=e182]:
+            - generic [ref=e183]: Tamanho
+            - button "Guia de tamanhos" [ref=e184] [cursor=pointer]
+          - generic [ref=e185]:
+            - button "PP" [disabled] [ref=e187]
+            - button "P" [ref=e188] [cursor=pointer]
+            - button "M" [disabled] [ref=e190]
+          - paragraph [ref=e191]: Tamanhos riscados estão esgotados no momento
+          - paragraph [ref=e271]:
+            - generic [ref=e273]:
+              - strong [ref=e274]: Apenas 1 unidade disponível
+              - text: no tamanho P
+        - generic [ref=e192]:
+          - generic [ref=e193]: Calcular frete
+          - generic [ref=e194]:
+            - textbox "CEP para cálculo de frete" [ref=e195]:
+              - /placeholder: 00000-000
+            - button "Calcular frete" [ref=e196] [cursor=pointer]: Calcular
+          - generic [ref=e197]: Digite seu CEP (somente números) e clique em Calcular.
+        - button "1 cupom disponível para este produto" [ref=e199] [cursor=pointer]:
+          - img [ref=e200]
+          - generic [ref=e202]: 1 cupom disponível para este produto
+          - img [ref=e203]
+        - generic [ref=e205]:
+          - button "COMPRAR AGORA" [ref=e206] [cursor=pointer]
+          - button "ADICIONAR AO CARRINHO" [active] [ref=e207] [cursor=pointer]
+          - button "Adicionar aos favoritos" [ref=e208] [cursor=pointer]:
+            - img [ref=e209]
+          - button "Compartilhar produto" [ref=e212] [cursor=pointer]:
+            - img [ref=e213]
+        - generic [ref=e219]:
+          - generic [ref=e221] [cursor=pointer]:
+            - heading "Descrição" [level=3] [ref=e222]
+            - generic [ref=e223]: +
+          - generic [ref=e225] [cursor=pointer]:
+            - heading "Especificações" [level=3] [ref=e226]
+            - generic [ref=e227]: +
+          - generic [ref=e229] [cursor=pointer]:
+            - heading "Cuidados" [level=3] [ref=e230]
+            - generic [ref=e231]: +
+          - generic [ref=e233] [cursor=pointer]:
+            - heading "Avaliações" [level=3] [ref=e234]
+            - generic [ref=e235]: +
+    - generic [ref=e238]:
+      - heading "Você Também Pode Gostar" [level=3] [ref=e239]
+      - generic [ref=e240]:
+        - link "Shortdoll Basic Adicionar aos favoritos -5% Frambô Shortdoll Basic R$ 170,91 R$ 179,90 Opções de cor" [ref=e242] [cursor=pointer]:
+          - /url: /moda-feminina/intima-e-homewear/pijama/shortdoll-basic-e5dc7df4
+          - generic [ref=e243]:
+            - img "Shortdoll Basic" [ref=e244]
+            - button "Adicionar aos favoritos" [ref=e245]:
+              - img
+            - generic: "-5%"
+          - generic [ref=e246]:
+            - button "Frambô" [ref=e247]
+            - heading "Shortdoll Basic" [level=3] [ref=e248]
+            - generic [ref=e249]:
+              - generic [ref=e250]: R$ 170,91
+              - generic [ref=e251]: R$ 179,90
+            - generic "Opções de cor" [ref=e252]:
+              - button "Selecionar cor azul" [ref=e253]
+              - button "Selecionar cor laranja" [ref=e254]
+              - button "Selecionar cor Amarelo" [ref=e255]
+        - link "Camisola Sabrina Adicionar aos favoritos -10% Frambô Camisola Sabrina R$ 206,91 R$ 229,90 Opções de cor" [ref=e257] [cursor=pointer]:
+          - /url: /moda-feminina/intima-e-homewear/pijama/camisola-sabrina-b137e046
+          - generic [ref=e258]:
+            - img "Camisola Sabrina" [ref=e259]
+            - button "Adicionar aos favoritos" [ref=e260]:
+              - img
+            - generic: "-10%"
+          - generic [ref=e261]:
+            - button "Frambô" [ref=e262]
+            - heading "Camisola Sabrina" [level=3] [ref=e263]
+            - generic [ref=e264]:
+              - generic [ref=e265]: R$ 206,91
+              - generic [ref=e266]: R$ 229,90
+            - generic "Opções de cor" [ref=e267]:
+              - button "Selecionar cor laranja" [ref=e268]
+              - button "Selecionar cor azul" [ref=e269]
+              - button "Selecionar cor Amarelo" [ref=e270]
+  - contentinfo [ref=e77]:
+    - generic [ref=e78]:
+      - generic [ref=e79]:
+        - generic [ref=e80]:
+          - heading "Modify" [level=4] [ref=e81]
+          - paragraph [ref=e82]: Moda única com transparência
+          - navigation "Links de redes sociais" [ref=e83]:
+            - link "Siga-nos no Instagram" [ref=e84] [cursor=pointer]:
+              - /url: https://www.instagram.com/modifybr/?hl=en
+              - text: Instagram
+            - link "Siga-nos no TikTok" [ref=e85] [cursor=pointer]:
+              - /url: https://www.tiktok.com/@modifybr
+              - text: TikTok
+            - link "Siga-nos no YouTube" [ref=e86] [cursor=pointer]:
+              - /url: https://www.youtube.com/@modifybr
+              - text: YouTube
+        - navigation "Links do rodapé" [ref=e87]:
+          - generic [ref=e88]:
+            - heading "Empresa" [level=5] [ref=e89]
+            - link "Sobre a Modify" [ref=e90] [cursor=pointer]:
+              - /url: /sobre
+              - text: Sobre Nós
+            - link "Blog da Modify" [ref=e91] [cursor=pointer]:
+              - /url: /blog
+              - text: Blog
+            - link "Trabalhe conosco na Modify - Criar conta de vendedor" [ref=e92] [cursor=pointer]:
+              - /url: /vender
+              - text: Trabalhe Conosco
+          - generic [ref=e93]:
+            - heading "Suporte" [level=5] [ref=e94]
+            - link "Perguntas frequentes" [ref=e95] [cursor=pointer]:
+              - /url: /faq
+              - text: FAQ
+            - link "Entre em contato conosco" [ref=e96] [cursor=pointer]:
+              - /url: /contato
+              - text: Contato
+          - generic [ref=e97]:
+            - heading "Legal" [level=5] [ref=e98]
+            - button "Termo de uso para usuários" [ref=e99] [cursor=pointer]: Termo de Uso - Usuário
+            - button "Termo de uso para vendedores" [ref=e100] [cursor=pointer]: Termo de Uso - Vendedor
+            - button "Política de privacidade" [ref=e101] [cursor=pointer]: Política de Privacidade
+            - link "Política de trocas e devoluções" [ref=e102] [cursor=pointer]:
+              - /url: /politica-de-trocas
+              - text: Política de Trocas
+          - generic [ref=e103]:
+            - heading "Fale Conosco" [level=5] [ref=e104]
+            - generic [ref=e105]:
+              - generic [ref=e106]:
+                - text: "Email:"
+                - link "contato@modifybr.com" [ref=e107] [cursor=pointer]:
+                  - /url: mailto:contato@modifybr.com
+              - generic [ref=e108]:
+                - text: "Whatsapp:"
+                - link "(21) 93618-2394" [ref=e109] [cursor=pointer]:
+                  - /url: https://wa.me/5521936182394
+      - generic [ref=e112]:
+        - paragraph [ref=e113]: © 2025 Modify. Todos os direitos reservados.
+        - paragraph [ref=e114]: "CNPJ: 62.671.289/0001-28"
+        - paragraph [ref=e115]: "Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200"
+        - paragraph [ref=e116]: Feito com ♥ para quem valoriza moda autoral
+  - generic [ref=e276]:
+    - generic [ref=e277]:
+      - heading "Seu Carrinho (2)" [level=2] [ref=e278]
+      - button "×" [ref=e279] [cursor=pointer]
+    - generic [ref=e282]:
+      - generic [ref=e283]:
+        - generic [ref=e284]: Frambô
+        - generic [ref=e285]: R$ 436,82
+      - generic [ref=e286]:
+        - img "Shortdoll Basic" [ref=e288]
+        - generic [ref=e289]:
+          - generic [ref=e290]:
+            - heading "Shortdoll Basic" [level=3] [ref=e291]
+            - button "Remover item" [ref=e292] [cursor=pointer]:
+              - img [ref=e293]
+          - paragraph [ref=e295]: Azul / PP
+          - generic [ref=e296]:
+            - generic [ref=e297]:
+              - button "Diminuir quantidade" [disabled] [ref=e298]: "-"
+              - 'spinbutton "Quantidade: 1" [ref=e299]': "1"
+              - button "Aumentar quantidade" [ref=e300] [cursor=pointer]: +
+            - generic [ref=e301]: R$ 170,91
+      - generic [ref=e302]:
+        - img "Pijama Curto Classic" [ref=e304]
+        - generic [ref=e305]:
+          - generic [ref=e306]:
+            - heading "Pijama Curto Classic" [level=3] [ref=e307]
+            - button "Remover item" [ref=e308] [cursor=pointer]:
+              - img [ref=e309]
+          - paragraph [ref=e311]: Azul / P
+          - generic [ref=e312]:
+            - generic [ref=e313]:
+              - button "Diminuir quantidade" [disabled] [ref=e314]: "-"
+              - 'spinbutton "Quantidade: 1" [ref=e315]': "1"
+              - button "Aumentar quantidade" [ref=e316] [cursor=pointer]: +
+            - generic [ref=e317]: R$ 265,91
+      - generic [ref=e318]:
+        - paragraph [ref=e319]: Você ganhou frete grátis! ✓
+        - progressbar [ref=e320]
+      - button "Comprar itens de Frambô" [ref=e322] [cursor=pointer]: Comprar desta loja
+    - generic [ref=e323]:
+      - generic [ref=e324]:
+        - generic [ref=e325]: Calcular frete
+        - generic [ref=e326]:
+          - textbox "CEP para cálculo de frete" [ref=e327]:
+            - /placeholder: 00000-000
+          - button "Calcular frete" [ref=e328] [cursor=pointer]: Calcular
+        - generic [ref=e329]: Digite seu CEP e clique em Calcular.
+      - paragraph [ref=e330]: Cada loja é finalizada separadamente. Use o botão "Comprar desta loja" na seção desejada.
+      - generic [ref=e331]:
+        - generic [ref=e332]: Subtotal (todos os itens)
+        - generic [ref=e333]: R$ 436,82

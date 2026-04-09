@@ -384,23 +384,67 @@ serve(async (req) => {
       const isDuplicate = msg.toLowerCase().includes('already') || msg.toLowerCase().includes('registered')
 
       if (isDuplicate) {
-        // Órfão auth-only (existe em auth.users mas não em public.users).
-        // Retornamos 409 — o admin pode limpar manualmente ou via cron futuro.
-        // Não usamos listUsers() porque carrega todos os users na memória.
-        return jsonResponse({
-          success: false,
-          error: 'Este email já está cadastrado. Faça login ou use outro email.',
-        }, 409)
-      }
+        // Órfão auth-only: existe em auth.users mas não em public.users (cleanup acima não o encontrou).
+        // Buscar por email via listUsers e deletar para permitir recriação.
+        console.log('[create-seller-user] Órfão auth-only detectado, buscando por email para limpar...')
+        try {
+          const { data: listData } = await supabase.auth.admin.listUsers({ page: 1, perPage: 50 })
+          const orphan = listData?.users?.find((u: any) => u.email === email)
+          if (orphan) {
+            console.log('[create-seller-user] Órfão encontrado em auth.users:', orphan.id)
+            await supabase.auth.admin.deleteUser(orphan.id)
+            console.log('[create-seller-user] Órfão deletado, recriando...')
 
-      return jsonResponse({ success: false, error: msg }, 400)
+            // Recriar após limpeza
+            const { data: retryData, error: retryError } = await supabase.auth.admin.createUser({
+              email,
+              password,
+              email_confirm: true,
+              user_metadata: {
+                user_type: 'SELLER',
+                first_name: firstName,
+                last_name: lastName,
+                phone: body.phone,
+                cpf: body.cpf,
+              },
+            })
+
+            if (retryError || !retryData?.user?.id) {
+              console.error('[create-seller-user] Falha ao recriar após limpeza:', retryError)
+              return jsonResponse({
+                success: false,
+                error: 'Erro ao criar conta após limpeza. Tente novamente em alguns segundos.',
+              }, 500)
+            }
+
+            // Sucesso na recriação — continuar fluxo normal
+            userId = retryData.user.id
+          } else {
+            console.error('[create-seller-user] Órfão não encontrado via listUsers')
+            return jsonResponse({
+              success: false,
+              error: 'Este email já está cadastrado. Faça login ou use outro email.',
+            }, 409)
+          }
+        } catch (cleanupErr) {
+          console.error('[create-seller-user] Erro ao limpar órfão auth-only:', cleanupErr)
+          return jsonResponse({
+            success: false,
+            error: 'Este email já está cadastrado. Faça login ou use outro email.',
+          }, 409)
+        }
+      } else {
+        return jsonResponse({ success: false, error: msg }, 400)
+      }
     }
 
-    if (!authData?.user?.id) {
+    if (!userId && !authData?.user?.id) {
       return jsonResponse({ success: false, error: 'Usuário não foi criado no sistema de autenticação.' }, 500)
     }
 
-    userId = authData.user.id
+    if (!userId) {
+      userId = authData!.user!.id
+    }
 
     // --- Step 2: INSERT public.users ---
     // O trigger create_seller_profile() dispara automaticamente e cria seller_profiles
