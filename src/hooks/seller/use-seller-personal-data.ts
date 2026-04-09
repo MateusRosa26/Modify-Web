@@ -331,6 +331,16 @@ export const useSellerPersonalData = () => {
             }
           }
         }
+
+        // Fire-and-forget: buscar agencias proximas ao novo CEP
+        // Nao bloqueia o save — roda em background
+        if (postalCode) {
+          supabase.functions.invoke('me-carrier-agencies', {
+            body: { postal_code: postalCode },
+          }).catch((err) => {
+            console.warn("Erro ao buscar agencias (fire-and-forget):", err);
+          });
+        }
       }
 
       console.log("✅ Dados pessoais atualizados com sucesso");
