@@ -32,8 +32,14 @@
 }
 
 .connection-icon {
-  font-size: 20px;
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
+}
+
+.connection-icon svg {
+  width: 20px;
+  height: 20px;
 }
 
 .connection-message {
@@ -62,8 +68,9 @@
     font-size: 13px;
   }
   
-  .connection-icon {
-    font-size: 18px;
+  .connection-icon svg {
+    width: 18px;
+    height: 18px;
   }
 }
 

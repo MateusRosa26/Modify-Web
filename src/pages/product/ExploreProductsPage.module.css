@@ -142,8 +142,21 @@
 }
 
 .explore-products-empty .empty-icon {
-  font-size: 4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: #fef3ec;
+  color: #d4956a;
   margin-bottom: 1rem;
+}
+
+.explore-products-empty .empty-icon svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.6;
 }
 
 .explore-products-empty h2 {
@@ -330,8 +343,15 @@
   }
 
   .explore-products-empty .empty-icon {
-    font-size: 3rem;
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
     margin-bottom: 0.75rem;
+  }
+
+  .explore-products-empty .empty-icon svg {
+    width: 26px;
+    height: 26px;
   }
 
   .explore-products-empty h2 {
@@ -382,8 +402,15 @@
   }
 
   .explore-products-empty .empty-icon {
-    font-size: 2.5rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
     margin-bottom: 0.625rem;
+  }
+
+  .explore-products-empty .empty-icon svg {
+    width: 22px;
+    height: 22px;
   }
 
   .explore-products-empty h2 {

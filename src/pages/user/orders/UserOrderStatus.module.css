@@ -119,9 +119,20 @@
 }
 
 .next-step-icon {
-  font-size: 1.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #fef3ec;
+  color: #d4956a;
   flex-shrink: 0;
-  line-height: 1.4;
+}
+
+.next-step-icon svg {
+  width: 16px;
+  height: 16px;
 }
 
 .next-step-text {

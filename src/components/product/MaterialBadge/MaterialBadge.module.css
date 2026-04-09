@@ -11,7 +11,14 @@
 }
 
 .material-icon {
-  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  color: #8b7355;
+}
+
+.material-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 .material-name {

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
 import { useDeleteSellerAccount } from '@hooks/seller/use-delete-seller-account';
 import { validateStrongPassword } from '@utils/validation';
-import { FiEye, FiEyeOff, FiX, FiArrowLeft } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiX, FiArrowLeft, FiAlertTriangle } from 'react-icons/fi';
 import s from './PersonalDataSettings.module.css';
 
 export const PersonalDataSettings: React.FC = () => {
@@ -981,7 +981,7 @@ export const PersonalDataSettings: React.FC = () => {
             
             <div className={s['delete-modal-body']}>
               <div className={s['delete-warning']}>
-                <p className={s['delete-warning-title']}>⚠️ Atenção: Esta ação é irreversível!</p>
+                <p className={s['delete-warning-title']} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><FiAlertTriangle style={{ flexShrink: 0, width: 16, height: 16 }} /> Atenção: Esta ação é irreversível!</p>
                 <p className={s['delete-warning-text']}>
                   Ao confirmar a exclusão da sua conta, todos os seus dados serão permanentemente deletados, incluindo:
                 </p>

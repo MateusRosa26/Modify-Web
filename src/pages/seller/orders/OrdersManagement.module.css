@@ -281,12 +281,24 @@
 }
 
 .nfe-guide-icon {
-  font-size: 24px;
-  line-height: 1;
   grid-row: 1;
   grid-column: 1;
   align-self: start;
   padding-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #fde8d3;
+  color: #c2410c;
+}
+
+.nfe-guide-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
 }
 
 .nfe-guide-body {
@@ -333,8 +345,16 @@
 }
 
 .nfe-guide-alert-icon {
-  font-size: 15px;
+  display: flex;
+  align-items: center;
   flex-shrink: 0;
+  color: #c2410c;
+}
+
+.nfe-guide-alert-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
 }
 
 .nfe-guide-alert strong {
@@ -343,15 +363,30 @@
 
 /* Empty State */
 .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   padding: 48px 20px;
   color: #718096;
 }
 
 .empty-state-icon {
-  font-size: 48px;
-  line-height: 1;
-  opacity: 0.7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 16px;
+  background: #fef3ec;
+  color: #d4956a;
+}
+
+.empty-state-icon svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.8;
 }
 
 .empty-state-title {
@@ -363,7 +398,7 @@
 
 .empty-state-desc {
   font-size: 15px;
-  margin: 0;
+  margin: 8px 0 0;
   max-width: 400px;
   line-height: 1.6;
 }

@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSellerOrders, type SellerOrder } from '@hooks/seller/use-seller-orders';
-import { FiArrowLeft, FiSearch } from 'react-icons/fi';
+import { FiArrowLeft, FiSearch, FiFileText, FiClock, FiPackage } from 'react-icons/fi';
 import { OrderCard } from '@components/orders/OrderCard';
 import { OrderDetailsModal } from '@components/orders/OrderDetailsModal';
 import s from './OrdersManagement.module.css';
@@ -210,7 +210,7 @@ export const OrdersManagement: React.FC = () => {
 
       {/* Guia rápido de NF-e */}
       <div className={s['orders-nfe-guide']}>
-        <div className={s['nfe-guide-icon']} aria-hidden="true">📄</div>
+        <div className={s['nfe-guide-icon']} aria-hidden="true"><FiFileText /></div>
         <div className={s['nfe-guide-body']}>
           <h3 className={s['nfe-guide-title']}>O que fazer quando receber um pedido?</h3>
           <ol className={s['nfe-guide-steps']}>
@@ -221,7 +221,7 @@ export const OrdersManagement: React.FC = () => {
           </ol>
         </div>
         <div className={s['nfe-guide-alert']}>
-          <span className={s['nfe-guide-alert-icon']}>⏱</span>
+          <span className={s['nfe-guide-alert-icon']}><FiClock /></span>
           <span>Emita em até <strong>3 dias úteis</strong> após o pagamento para não prejudicar a entrega.</span>
         </div>
       </div>
@@ -301,7 +301,7 @@ export const OrdersManagement: React.FC = () => {
           ))
         ) : (
           <div className={s['empty-state']}>
-            <div className={s['empty-state-icon']} aria-hidden="true">📦</div>
+            <div className={s['empty-state-icon']} aria-hidden="true"><FiPackage /></div>
             <h2 className={s['empty-state-title']}>Nenhum pedido encontrado</h2>
             <p className={s['empty-state-desc']}>
               {searchTerm || statusFilter !== 'all' || datePreset !== 'all'

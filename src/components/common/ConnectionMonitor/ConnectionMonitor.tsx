@@ -1,6 +1,7 @@
 // Componente para monitorar e exibir status de conexão
 import React, { useEffect, useState } from 'react';
 import { useConnectionMonitor } from '@hooks/common/useConnectionMonitor';
+import { FiAlertTriangle, FiZap } from 'react-icons/fi';
 import s from './ConnectionMonitor.module.css';
 
 export const ConnectionMonitor: React.FC = () => {
@@ -30,7 +31,7 @@ export const ConnectionMonitor: React.FC = () => {
     return (
       <div className={`${s['connection-monitor']} ${s.offline}`}>
         <div className={s['connection-monitor-content']}>
-          <span className={s['connection-icon']}>⚠️</span>
+          <span className={s['connection-icon']}><FiAlertTriangle /></span>
           <span className={s['connection-message']}>
             Você está offline. Verifique sua conexão com a internet.
           </span>
@@ -43,7 +44,7 @@ export const ConnectionMonitor: React.FC = () => {
     return (
       <div className={`${s['connection-monitor']} ${s.warning}`}>
         <div className={s['connection-monitor-content']}>
-          <span className={s['connection-icon']}>⚡</span>
+          <span className={s['connection-icon']}><FiZap /></span>
           <span className={s['connection-message']}>
             {wasOffline
               ? 'Conexão restaurada!'

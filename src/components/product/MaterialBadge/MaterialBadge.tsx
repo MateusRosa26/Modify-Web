@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { FiLayers } from 'react-icons/fi';
 import s from './MaterialBadge.module.css';
 
 export interface FabricMatrix {
@@ -25,7 +26,7 @@ export const MaterialBadge: React.FC<MaterialBadgeProps> = React.memo(({
 
   return (
     <div className={`${s['material-badge-primary']} ${className}`}>
-      <span className={s['material-icon']} aria-hidden="true">🧶</span>
+      <span className={s['material-icon']} aria-hidden="true"><FiLayers /></span>
       <span className={s['material-name']}>{displayText}</span>
     </div>
   );

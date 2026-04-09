@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import {
   FiUsers, FiDollarSign, FiTag, FiMaximize2, FiDroplet,
   FiLayers, FiAward, FiStar, FiChevronLeft, FiChevronRight,
-  FiSearch, FiX
+  FiSearch, FiX, FiPackage
 } from 'react-icons/fi';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -511,7 +511,7 @@ export const ExploreProductsPage: React.FC = () => {
                 </div>
               ) : filteredProducts.length === 0 ? (
                 <div className={s['explore-products-empty']}>
-                  <div className={s['empty-icon']}>📦</div>
+                  <div className={s['empty-icon']}><FiPackage /></div>
                   <h2>Nenhum produto encontrado</h2>
                   <p>Não há produtos disponíveis com os filtros selecionados.</p>
                 </div>

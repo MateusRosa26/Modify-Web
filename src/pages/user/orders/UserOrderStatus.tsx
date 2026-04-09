@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationCircle } from 'react-icons/fa';
+import { FiPackage, FiTruck, FiHome } from 'react-icons/fi';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { supabase } from '@lib/supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
@@ -163,21 +164,21 @@ export const UserOrderStatus: React.FC = () => {
             <h2 className={s['next-steps-title']}>Próximos Passos</h2>
             <ol className={s['next-steps-list']}>
               <li className={s['next-step-item']}>
-                <span className={s['next-step-icon']} aria-hidden="true">📦</span>
+                <span className={s['next-step-icon']} aria-hidden="true"><FiPackage /></span>
                 <div className={s['next-step-text']}>
                   <strong>Vendedor prepara seu pedido</strong>
                   <span>O vendedor será notificado e iniciará a preparação.</span>
                 </div>
               </li>
               <li className={s['next-step-item']}>
-                <span className={s['next-step-icon']} aria-hidden="true">🚚</span>
+                <span className={s['next-step-icon']} aria-hidden="true"><FiTruck /></span>
                 <div className={s['next-step-text']}>
                   <strong>Envio da encomenda</strong>
                   <span>Você receberá o código de rastreio por e-mail.</span>
                 </div>
               </li>
               <li className={s['next-step-item']}>
-                <span className={s['next-step-icon']} aria-hidden="true">🏠</span>
+                <span className={s['next-step-icon']} aria-hidden="true"><FiHome /></span>
                 <div className={s['next-step-text']}>
                   <strong>Entrega na sua casa</strong>
                   <span>
