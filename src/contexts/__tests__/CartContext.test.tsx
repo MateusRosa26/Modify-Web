@@ -141,7 +141,12 @@ describe('CartContext — Server Authoritative', () => {
 
   it('rolls back addToCart on server failure', async () => {
     currentUser = mockUser;
-    mockUpsertItem.mockResolvedValue({ success: false, error: 'DB error' });
+    // Use a deferred promise so we control when the server responds
+    let resolveServer!: (value: { success: boolean; error?: string }) => void;
+    const serverPromise = new Promise<{ success: boolean; error?: string }>(resolve => {
+      resolveServer = resolve;
+    });
+    mockUpsertItem.mockReturnValue(serverPromise);
     mockFetchServerItems.mockResolvedValue([]);
 
     const { result } = renderHook(() => useCart(), { wrapper });
@@ -151,12 +156,19 @@ describe('CartContext — Server Authoritative', () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    await act(async () => {
+    // Call addToCart — optimistic update happens synchronously
+    act(() => {
       result.current.addToCart(makeItem());
     });
 
-    // Optimistic: item appears
+    // Optimistic: item appears before server responds
     expect(result.current.cartItems).toHaveLength(1);
+
+    // Now resolve the server call with failure — this should trigger rollback
+    await act(async () => {
+      resolveServer({ success: false, error: 'DB error' });
+      await serverPromise;
+    });
 
     // After server rejects, item should be rolled back
     await waitFor(() => {
@@ -166,7 +178,13 @@ describe('CartContext — Server Authoritative', () => {
 
   it('rolls back removeFromCart on server failure', async () => {
     currentUser = mockUser;
-    mockRemoveItem.mockResolvedValue({ success: false, error: 'DB error' });
+    // Use a deferred promise so we control when the server responds
+    let resolveServer!: (value: { success: boolean; error?: string }) => void;
+    const serverPromise = new Promise<{ success: boolean; error?: string }>(resolve => {
+      resolveServer = resolve;
+    });
+    mockRemoveItem.mockReturnValue(serverPromise);
+
     const serverItem: CartItem = {
       id: 'prod-1-Preto-M',
       quantity: 1,
@@ -181,12 +199,19 @@ describe('CartContext — Server Authoritative', () => {
       expect(result.current.cartItems).toHaveLength(1);
     });
 
-    await act(async () => {
+    // Call removeFromCart — optimistic removal happens synchronously
+    act(() => {
       result.current.removeFromCart('prod-1-Preto-M');
     });
 
-    // Optimistic: item removed
+    // Optimistic: item removed before server responds
     expect(result.current.cartItems).toHaveLength(0);
+
+    // Now resolve the server call with failure — this should trigger rollback
+    await act(async () => {
+      resolveServer({ success: false, error: 'DB error' });
+      await serverPromise;
+    });
 
     // After server rejects, item should be rolled back
     await waitFor(() => {
