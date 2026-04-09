@@ -57,16 +57,19 @@ if (!normalized) {
   console.log(`🚫 Serviço ${svc.name} bloqueado: empresa não identificada`);
   return false;
 }
-const isBlocked = blockedCarriers.some(b => normalized.startsWith(b) || b.startsWith(normalized));
+const isBlocked = blockedCarriers.some(b => normalized.startsWith(b));
 ```
 
-### Mudanca 2: Match por startsWith bidirecional
+### Mudanca 2: Match por startsWith unidirecional
 
-Trocar `blockedCarriers.includes(normalized)` por `blockedCarriers.some(b => normalized.startsWith(b) || b.startsWith(normalized))`.
+Trocar `blockedCarriers.includes(normalized)` por `blockedCarriers.some(b => normalized.startsWith(b))`.
+
+Apenas uma direcao: o nome do ME comeca com o nome bloqueado. A direcao reversa (`b.startsWith(normalized)`) foi descartada por risco de falso positivo (ex: ME retorna `"via"` truncado matchando `"via brasil"`).
 
 Isso cobre:
 - `"azul cargo express".startsWith("azul cargo")` = true (ME retorna nome mais longo)
 - `"tnt".startsWith("tnt")` = true (match exato continua funcionando)
+- `"correios".startsWith("correios")` = true (match exato)
 
 **Analise de falsos positivos:** nenhum dos valores em CARRIERS e prefixo de outro:
 `correios`, `jadlog`, `loggi`, `azul cargo`, `latam cargo`, `sequoia`, `j&t express`, `buslog`, `tnt`, `via brasil`
@@ -117,6 +120,37 @@ A versao local ja usa `||` ao inves de `??`. Ao fazer deploy, essa correcao vai 
 
 | Risco | Probabilidade | Mitigacao |
 |-------|--------------|-----------|
-| startsWith bloqueia transportadora errada | Muito baixa (nenhum CARRIER e prefixo de outro) | Verificado manualmente contra lista CARRIERS |
+| startsWith bloqueia transportadora errada | Muito baixa (nenhum CARRIER e prefixo de outro) | Verificado manualmente; bidirecional descartado por risco |
 | Servico sem company era valido | Baixa (ME geralmente preenche) | Log permite detectar e ajustar se necessario |
 | ME muda nomes radicalmente | Baixa (nomes sao de empresas reais) | Log de debug mostra nomes recebidos para monitoramento |
+
+## Rollback
+
+A versao atual deployada e **v47** (SHA: `ce703a3d96a58704ac48503b1f969c1d059951b089b3bcc161623eb0614c79e3`).
+
+**Backup:** antes do deploy, salvar a versao atual da edge function:
+
+```bash
+# Salvar versao atual como backup
+cp supabase/functions/me-shipping-quote/index.ts supabase/functions/me-shipping-quote/index.ts.backup-v47
+```
+
+**Rollback imediato:** se algo quebrar apos deploy, restaurar a versao anterior:
+
+```bash
+# Restaurar backup
+cp supabase/functions/me-shipping-quote/index.ts.backup-v47 supabase/functions/me-shipping-quote/index.ts
+# Re-deploy versao anterior
+supabase functions deploy me-shipping-quote --project-ref ubbihsxoyvkprmtaqile
+```
+
+**Alternativa via git:**
+
+```bash
+# Reverter para o commit anterior a essa mudanca
+git log --oneline -5  # achar o commit anterior
+git checkout <commit-anterior> -- supabase/functions/me-shipping-quote/index.ts
+supabase functions deploy me-shipping-quote --project-ref ubbihsxoyvkprmtaqile
+```
+
+**Tempo estimado de rollback:** < 2 minutos (1 comando de restore + 1 deploy).
