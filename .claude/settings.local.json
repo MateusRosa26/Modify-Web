@@ -112,7 +112,8 @@
       "Bash(xargs dirname:*)",
       "WebFetch(domain:mercadopago.github.io)",
       "WebFetch(domain:www.mercadopago.com.pe)",
-      "Skill(mercadopago-checkout)"
+      "Skill(mercadopago-checkout)",
+      "Bash(git diff-tree:*)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
