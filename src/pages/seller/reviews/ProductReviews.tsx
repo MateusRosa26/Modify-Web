@@ -389,8 +389,32 @@ export const ProductReviews: React.FC = () => {
             </div>
           ))
         ) : (
-          <div className="empty-state">
-            <p>Nenhuma avaliação encontrada.</p>
+          <div className={s['reviews-empty']}>
+            <div className={s['reviews-empty-icon']} aria-hidden>
+              <FiStar />
+            </div>
+            {reviews.length === 0 ? (
+              <>
+                <h3 className={s['reviews-empty-title']}>Nenhuma avaliação ainda</h3>
+                <p className={s['reviews-empty-desc']}>
+                  As avaliações dos seus clientes aparecerão aqui após a entrega dos pedidos.
+                </p>
+              </>
+            ) : (
+              <>
+                <h3 className={s['reviews-empty-title']}>Nenhuma avaliação encontrada</h3>
+                <p className={s['reviews-empty-desc']}>
+                  Nenhuma avaliação corresponde aos filtros selecionados. Tente ajustar a busca.
+                </p>
+                <button
+                  className={s['reviews-empty-btn']}
+                  onClick={() => { setSearchTerm(''); setRatingFilter('all'); setProductFilter('all'); setDateFrom(''); setDateTo(''); }}
+                  type="button"
+                >
+                  <FiSearch /> Limpar filtros
+                </button>
+              </>
+            )}
           </div>
         )}
       </div>
