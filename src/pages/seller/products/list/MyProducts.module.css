@@ -110,8 +110,41 @@
   }
 }
 
+/* Botão Novo Produto */
+.btn-new-product {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  background: #E6A57E;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
 
+.btn-new-product:hover {
+  background: #d4956a;
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
+}
 
+.btn-new-product svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+@media (max-width: 480px) {
+  .btn-new-product {
+    padding: 8px 14px;
+    font-size: 0.8125rem;
+    border-radius: 8px;
+  }
+}
 
 
 
@@ -1692,17 +1725,85 @@
 
 /* Empty State */
 
+.products-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 56px 24px;
+}
 
-.empty-icon {
-  font-size: 4rem;
-  margin-bottom: 1rem;
+.products-empty-icon {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-bottom: 16px;
 }
 
+.products-empty-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 8px;
+}
 
+.products-empty-desc {
+  font-size: 0.9375rem;
+  color: #6b7280;
+  line-height: 1.6;
+  max-width: 380px;
+  margin: 0 0 24px;
+}
 
+.products-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: none;
+  background: #E6A57E;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.products-empty-btn:hover {
+  background: #d4956a;
+}
+
+.products-empty-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+.products-empty-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #4a5568;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.products-empty-btn-secondary:hover {
+  border-color: #E6A57E;
+  color: #E6A57E;
+}
+
+.products-empty-btn-secondary svg {
+  width: 15px;
+  height: 15px;
+}
 
 
 /* Loading States */

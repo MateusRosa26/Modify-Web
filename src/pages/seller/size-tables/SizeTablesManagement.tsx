@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 import { CreateSizeTableModal } from '@components/product-wizard/CreateSizeTableModal';
-import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiArrowLeft, FiAlertCircle } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiSearch, FiArrowLeft, FiAlertCircle, FiLayers } from 'react-icons/fi';
 import s from './SizeTablesManagement.module.css';
 
 export const SizeTablesManagement: React.FC = () => {
@@ -631,9 +631,8 @@ export const SizeTablesManagement: React.FC = () => {
           </div>
         </div>
         <div className="header-actions">
-          <button onClick={handleCreateTable} className="btn-primary">
-            <FiPlus size={20} />
-            Nova Tabela
+          <button onClick={handleCreateTable} className={s['btn-new-table']}>
+            <FiPlus /> Nova Tabela
           </button>
         </div>
       </div>
@@ -747,13 +746,27 @@ export const SizeTablesManagement: React.FC = () => {
       {/* Lista de Tabelas */}
       <div className={s['tables-section']}>
         {filteredTables.length === 0 ? (
-          <div className="empty-state">
-            <p>{tables.length === 0 ? 'Você ainda não criou nenhuma tabela de tamanho.' : 'Nenhuma tabela encontrada com os filtros aplicados.'}</p>
-            {tables.length === 0 && (
-              <button onClick={handleCreateTable} className="btn-primary">
-                <FiPlus size={20} />
-                Criar Primeira Tabela
-              </button>
+          <div className={s['tables-empty']}>
+            <div className={s['tables-empty-icon']} aria-hidden>
+              <FiLayers />
+            </div>
+            {tables.length === 0 ? (
+              <>
+                <h3 className={s['tables-empty-title']}>Nenhuma tabela de tamanho</h3>
+                <p className={s['tables-empty-desc']}>
+                  Crie tabelas de medidas para ajudar seus clientes a escolher o tamanho certo.
+                </p>
+                <button onClick={handleCreateTable} className={s['tables-empty-btn']} type="button">
+                  <FiPlus /> Criar primeira tabela
+                </button>
+              </>
+            ) : (
+              <>
+                <h3 className={s['tables-empty-title']}>Nenhuma tabela encontrada</h3>
+                <p className={s['tables-empty-desc']}>
+                  Nenhuma tabela corresponde aos filtros selecionados. Tente ajustar a busca.
+                </p>
+              </>
             )}
           </div>
         ) : (

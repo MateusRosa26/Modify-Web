@@ -1043,37 +1043,109 @@
 /* Empty State */
 
 
-.empty-state-icon {
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 1.25rem;
+/* Empty State — Seções */
+.sections-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 56px 24px;
+}
+
+.sections-empty-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(230, 165, 126, 0.12);
-  color: #e6a57e;
-  border-radius: 50%;
-  font-size: 1.75rem;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: #fef3ec;
+  color: #d4956a;
+  margin-bottom: 20px;
 }
 
-.empty-state-title {
-  margin: 0 0 0.5rem;
+.sections-empty-icon svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.6;
+}
+
+.sections-empty-title {
   font-size: 1.25rem;
-  font-weight: 600;
-  color: #2d3748;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 8px;
 }
 
-.empty-state-description {
-  margin: 0 0 1.5rem;
+.sections-empty-desc {
   font-size: 0.9375rem;
-  line-height: 1.5;
-  color: #718096;
+  color: #6b7280;
+  line-height: 1.6;
+  max-width: 380px;
+  margin: 0 0 24px;
 }
 
-/* Seletor específico para sobrescrever .btn-primary e qualquer regra que estique o botão */
+.sections-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: none;
+  background: #E6A57E;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
 
+.sections-empty-btn:hover {
+  background: #d4956a;
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
+}
 
-/* Ícone SVG centralizado na altura do botão */
+.sections-empty-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+/* Botão Nova Seção (header) */
+.btn-new-section {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  background: #E6A57E;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+
+.btn-new-section:hover {
+  background: #d4956a;
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
+}
+
+.btn-new-section svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+@media (max-width: 480px) {
+  .btn-new-section {
+    padding: 8px 14px;
+    font-size: 0.8125rem;
+    border-radius: 8px;
+  }
+}
 
 
 
@@ -2903,20 +2975,28 @@
 
 
 
-  .empty-state-icon {
-    width: 56px;
-    height: 56px;
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
+  .sections-empty-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
   }
 
-  .empty-state-title {
+  .sections-empty-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .sections-empty-title {
     font-size: 1.125rem;
   }
 
-  .empty-state-description {
+  .sections-empty-desc {
     font-size: 0.875rem;
-    margin-bottom: 1.25rem;
+  }
+
+  .sections-empty-btn {
+    padding: 8px 18px;
+    font-size: 0.8125rem;
   }
 
 

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { formatCurrency, toTitleCase } from '@utils/formatters';
-import { FiPackage, FiSearch, FiDownload, FiRefreshCw, FiArrowLeft } from 'react-icons/fi';
+import { FiPackage, FiSearch, FiDownload, FiRefreshCw, FiArrowLeft, FiPlus } from 'react-icons/fi';
 import s from './InventoryManagement.module.css';
 
 interface ProductInventoryItem {
@@ -536,16 +536,40 @@ export const InventoryManagement: React.FC = () => {
         ))}
 
         {filteredInventory.length === 0 && (
-          <div className="empty-state">
-            <FiPackage size={48} />
-            <p>Nenhum item encontrado</p>
-            {filterLowStock && (
-              <button
-                onClick={() => setFilterLowStock(false)}
-                className={s['btn-clear-filter']}
-              >
-                Limpar filtro
-              </button>
+          <div className={s['inventory-empty']}>
+            <div className={s['inventory-empty-icon']}>
+              <FiPackage />
+            </div>
+            {inventory.length === 0 ? (
+              <>
+                <h3 className={s['inventory-empty-title']}>Seu estoque está vazio</h3>
+                <p className={s['inventory-empty-desc']}>
+                  Cadastre seus produtos para começar a gerenciar o estoque.
+                </p>
+                <button
+                  className={s['inventory-empty-btn']}
+                  onClick={() => navigate('/vendedor/produtos/novo')}
+                  type="button"
+                >
+                  <FiPlus /> Cadastrar produto
+                </button>
+              </>
+            ) : (
+              <>
+                <h3 className={s['inventory-empty-title']}>Nenhum item encontrado</h3>
+                <p className={s['inventory-empty-desc']}>
+                  Nenhum item corresponde aos filtros selecionados. Tente ajustar a busca.
+                </p>
+                {(searchTerm || filterLowStock) && (
+                  <button
+                    onClick={() => { setSearchTerm(''); setFilterLowStock(false); }}
+                    className={s['inventory-empty-btn-secondary']}
+                    type="button"
+                  >
+                    <FiSearch /> Limpar filtros
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}

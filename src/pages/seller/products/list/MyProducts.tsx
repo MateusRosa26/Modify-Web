@@ -6,7 +6,7 @@ import { useSellerProducts } from '@hooks/product/useSellerProducts';
 import type { ProductFilters } from '@hooks/product/useSellerProducts';
 import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
-import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX } from 'react-icons/fi';
+import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX, FiPlus, FiSearch } from 'react-icons/fi';
 import { getColorHexByName, getColorDisplayName } from '@lib/colors';
 import s from './MyProducts.module.css';
 
@@ -417,13 +417,13 @@ export const MyProducts: React.FC = () => {
           </div>
         </div>
         <div className="header-actions">
-          <button 
-            className="btn-primary"
+          <button
+            className={s['btn-new-product']}
             onClick={() => {
               navigate('/vendedor/produtos/novo');
             }}
           >
-            + Novo Produto
+            <FiPlus /> Novo Produto
           </button>
         </div>
       </div>
@@ -771,23 +771,37 @@ export const MyProducts: React.FC = () => {
         </div>
 
         {filteredProducts.length === 0 ? (
-          <div className="empty-state">
-            <div className={s['empty-icon']}>
+          <div className={s['products-empty']}>
+            <div className={s['products-empty-icon']}>
               <img src={CabideIcon} alt="" style={{ width: '80px', height: '80px', opacity: 0.5 }} />
             </div>
-            <h3>Nenhum produto encontrado</h3>
-            <p>
+            <h3 className={s['products-empty-title']}>
               {searchTerm || filters.status !== 'ACTIVE'
-                ? 'Tente ajustar os filtros ou termo de busca.'
-                : 'Comece criando seu primeiro produto.'}
+                ? 'Nenhum produto encontrado'
+                : 'Sua vitrine está vazia'}
+            </h3>
+            <p className={s['products-empty-desc']}>
+              {searchTerm || filters.status !== 'ACTIVE'
+                ? 'Nenhum produto corresponde aos filtros selecionados. Tente ajustar a busca ou os filtros.'
+                : 'Cadastre seu primeiro produto e comece a vender na Modify.'}
             </p>
-            <button
-              className="btn-primary"
-              onClick={() => navigate('/vendedor/produtos/novo')}
-              style={{ margin: '0 auto' }}
-            >
-              + Criar Primeiro Produto
-            </button>
+            {searchTerm || filters.status !== 'ACTIVE' ? (
+              <button
+                className={s['products-empty-btn-secondary']}
+                onClick={() => { setSearchTerm(''); setFilters(prev => ({ ...prev, status: 'ACTIVE' })); }}
+                type="button"
+              >
+                <FiSearch /> Limpar filtros
+              </button>
+            ) : (
+              <button
+                className={s['products-empty-btn']}
+                onClick={() => navigate('/vendedor/produtos/novo')}
+                type="button"
+              >
+                <FiPlus /> Criar primeiro produto
+              </button>
+            )}
           </div>
         ) : (
           <div className={s['products-grid']}>

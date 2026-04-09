@@ -23,7 +23,7 @@ import { useAuth } from '@contexts/AuthContext';
 import { formatCurrency } from '@utils/formatters';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { useProductCategories } from '@hooks/product/use-product-categories';
-import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiCheck, FiSquare, FiArrowLeft } from 'react-icons/fi';
+import { FiPlus, FiX, FiMove, FiChevronDown, FiChevronUp, FiEye, FiEyeOff, FiCheck, FiSquare, FiArrowLeft, FiLayout } from 'react-icons/fi';
 import EditarIcon from '@assets/Icons/Icones Principais/Editar.svg?url';
 import LixeiraIcon from '@assets/Icons/Icones Principais/Lixeira.svg?url';
 import PriceTagIcon from '@assets/Icons/Icones Principais/Price tag.svg?url';
@@ -2029,8 +2029,8 @@ export const StoreSections: React.FC = () => {
             </div>
           </div>
           <div className="header-actions">
-            <button 
-              className="btn-primary"
+            <button
+              className={s['btn-new-section']}
               onClick={() => setShowCreateForm(true)}
             >
               <FiPlus /> Nova Seção
@@ -2074,17 +2074,17 @@ export const StoreSections: React.FC = () => {
       {/* Sections List */}
       <div className={s['sections-content']}>
         {sections.length === 0 ? (
-          <div className="empty-state">
-            <div className={s['empty-state-icon']} aria-hidden>
-              <FiPlus />
+          <div className={s['sections-empty']}>
+            <div className={s['sections-empty-icon']} aria-hidden>
+              <FiLayout />
             </div>
-            <h3 className={s['empty-state-title']}>Nenhuma seção criada</h3>
-            <p className={s['empty-state-description']}>
-              Organize seus produtos em seções para exibir na sua loja. Crie a primeira seção para começar.
+            <h3 className={s['sections-empty-title']}>Nenhuma seção criada</h3>
+            <p className={s['sections-empty-desc']}>
+              Organize seus produtos em seções para destacar na sua loja. Crie a primeira seção para começar.
             </p>
             <button
               type="button"
-              className={`btn-primary ${s['empty-state-cta']}`}
+              className={s['sections-empty-btn']}
               onClick={() => setShowCreateForm(true)}
             >
               <FiPlus aria-hidden /> Criar primeira seção

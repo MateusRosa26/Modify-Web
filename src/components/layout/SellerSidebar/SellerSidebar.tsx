@@ -11,10 +11,10 @@ import {
   FiStar,
   FiSettings,
   FiLogOut,
-  FiGrid,
   FiBox,
   FiBook,
   FiLayers,
+  FiLayout,
   FiTag,
   FiTruck,
   FiLink
@@ -133,7 +133,7 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
         {
           id: 'store-sections',
           label: 'Seções',
-          icon: <FiGrid size={20} />,
+          icon: <FiLayout size={20} />,
           path: '/vendedor/secoes-da-loja'
         },
         {

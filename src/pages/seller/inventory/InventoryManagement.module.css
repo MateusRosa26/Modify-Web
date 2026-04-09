@@ -590,19 +590,98 @@
 
 
 
-.btn-clear-filter {
-  padding: 0.5rem 1rem;
-  background: #e6a57e;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s;
+/* Empty State */
+.inventory-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 56px 24px;
+  grid-column: 1 / -1;
 }
 
-.btn-clear-filter:hover {
-  background: #d4946a;
+.inventory-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: #fef3ec;
+  color: #d4956a;
+  margin-bottom: 20px;
+}
+
+.inventory-empty-icon svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.6;
+}
+
+.inventory-empty-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 8px;
+}
+
+.inventory-empty-desc {
+  font-size: 0.9375rem;
+  color: #6b7280;
+  line-height: 1.6;
+  max-width: 380px;
+  margin: 0 0 24px;
+}
+
+.inventory-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: none;
+  background: #E6A57E;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.inventory-empty-btn:hover {
+  background: #d4956a;
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
+}
+
+.inventory-empty-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+.inventory-empty-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #4a5568;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.inventory-empty-btn-secondary:hover {
+  border-color: #E6A57E;
+  color: #E6A57E;
+}
+
+.inventory-empty-btn-secondary svg {
+  width: 15px;
+  height: 15px;
 }
 
 /* Loading & Error States */
@@ -1139,10 +1218,10 @@
 
 
 
-  .btn-clear-filter {
-    padding: 0.4375rem 0.875rem;
+  .inventory-empty-btn,
+  .inventory-empty-btn-secondary {
+    padding: 8px 18px;
     font-size: 0.8125rem;
-    border-radius: 6px;
   }
 }
 
