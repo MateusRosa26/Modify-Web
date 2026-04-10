@@ -383,7 +383,20 @@ Deno.serve(async (req)=>{
       if (total <= 0) total = parseFloat(String(svc.custom_price ?? svc.price ?? 0)) || 0;
       return { ...svc, _totalPrice: total };
     });
+    // 14.0. Log das transportadoras recebidas do ME (debug)
+    if (blockedCarriers.length > 0) {
+      const companyNames = withTotalPrice.map((svc: Record<string, unknown>) => {
+        const c = svc.company as { name?: string } | string | null;
+        return typeof c === 'string' ? c : (c as { name?: string })?.name ?? '(vazio)';
+      });
+      console.log('📦 Transportadoras recebidas do ME:', [...new Set(companyNames)]);
+    }
     // 14.1. Filtrar transportadoras bloqueadas pelo vendedor
+    // Aliases conhecidos: ME API retorna nomes diferentes do que armazenamos
+    // Ex: "JeT Express" (ME) vs "j&t express" (nosso DB)
+    const CARRIER_ALIASES: Record<string, string[]> = {
+      'j&t express': ['jet express', 'jet'],
+    };
     const afterCarrierFilter = withTotalPrice.filter((svc: Record<string, unknown>) => {
       if (blockedCarriers.length === 0) return true;
       const company = svc.company as { name?: string } | string | null;
@@ -391,7 +404,16 @@ Deno.serve(async (req)=>{
         ? company
         : (company as { name?: string })?.name ?? '';
       const normalized = companyName.toLowerCase().trim();
-      const isBlocked = blockedCarriers.includes(normalized);
+      if (!normalized) {
+        console.log(`🚫 Serviço ${svc.name} bloqueado: empresa não identificada`);
+        return false;
+      }
+      const isBlocked = blockedCarriers.some(b => {
+        const blockedNorm = b.toLowerCase().trim();
+        if (normalized.startsWith(blockedNorm)) return true;
+        const aliases = CARRIER_ALIASES[blockedNorm];
+        return aliases?.some(alias => normalized.startsWith(alias)) ?? false;
+      });
       if (isBlocked) {
         console.log(`🚫 Serviço ${svc.name} (${companyName}) bloqueado pelo vendedor`);
       }
