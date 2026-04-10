@@ -4,7 +4,7 @@ import {
   FiShoppingBag, FiTruck, FiPackage, FiMessageSquare,
   FiAlertTriangle, FiXCircle, FiStar, FiX,
 } from 'react-icons/fi';
-import type { Notification, NotificationType } from '@types/notification';
+import type { Notification, NotificationType } from '@/types/notification';
 import s from './NotificationItem.module.css';
 
 interface Props {
