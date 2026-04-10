@@ -171,12 +171,8 @@
       "Bash(dpkg-deb -x chrome.deb chrome-extract/)",
       "Bash(ls /tmp/chrome-extract/opt/google/chrome/chrome)",
       "Bash(/home/mateus/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome:*)",
-      "mcp__playwright__browser_snapshot",
-      "mcp__playwright__browser_click",
-      "mcp__playwright__browser_fill_form",
-      "mcp__playwright__browser_wait_for",
-      "mcp__playwright__browser_evaluate",
-      "mcp__playwright__browser_type"
+      "Bash(gh auth:*)",
+      "Bash(cat /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/migrations/*.sql)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

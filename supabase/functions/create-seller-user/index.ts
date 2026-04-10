@@ -273,9 +273,7 @@ serve(async (req) => {
     if (cnpj.length !== 14 || !isValidCNPJ(cnpj)) {
       return jsonResponse({ success: false, error: 'CNPJ inválido.' }, 400)
     }
-    if (!nomeFantasia) {
-      return jsonResponse({ success: false, error: 'Nome fantasia é obrigatório.' }, 400)
-    }
+    // nomeFantasia é opcional — se não informado, usa fullName como fallback
     if (!birthDateRaw) {
       return jsonResponse({ success: false, error: 'Data de nascimento é obrigatória.' }, 400)
     }
@@ -496,7 +494,7 @@ serve(async (req) => {
     const { error: updateError } = await supabase
       .from('seller_profiles')
       .update({
-        brand_name: nomeFantasia,
+        brand_name: nomeFantasia || fullName,
         tipo_vendedor: 'PESSOA_JURIDICA', // Todos os vendedores exigem CNPJ, portanto sempre PJ
         cpf,
         cnpj,

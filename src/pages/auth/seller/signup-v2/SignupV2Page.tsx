@@ -1040,8 +1040,8 @@ export default function SellerSignUpV2() {
               <>Processando...</>
             ) : (
               <>
-                {currentStep === 1 ? 'Criar Conta' :
-                 currentStep === 2 ? 'Atualizar Dados' :
+                {currentStep === 1 ? 'Próximo' :
+                 currentStep === 2 ? 'Criar Conta' :
                  'Conectar Mercado Pago'}
               </>
             )}
