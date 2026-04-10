@@ -335,22 +335,47 @@ serve(async (req) => {
     // todos os usuários na memória.
 
     // --- Checar CPF/CNPJ duplicados em seller_profiles ---
+    // Se o dono do CPF/CNPJ for um usuário não-verificado (órfão), limpa e prossegue.
     const { data: existingCPF } = await supabase
       .from('seller_profiles')
-      .select('id')
+      .select('id, user_id')
       .eq('cpf', cpf)
       .maybeSingle()
     if (existingCPF) {
-      return jsonResponse({ success: false, error: 'Este CPF já está cadastrado no sistema.' }, 409)
+      const { data: cpfOwner } = await supabase
+        .from('users').select('id, is_email_verified').eq('id', existingCPF.user_id).maybeSingle()
+      if (cpfOwner?.is_email_verified) {
+        return jsonResponse({ success: false, error: 'Este CPF já está cadastrado no sistema.' }, 409)
+      }
+      // Órfão não-verificado — limpar
+      console.log('[create-seller-user] Limpando órfão por CPF duplicado:', existingCPF.user_id)
+      await supabase.from('seller_addresses').delete().eq('seller_id', existingCPF.id)
+      await supabase.from('seller_profiles').delete().eq('id', existingCPF.id)
+      if (cpfOwner) {
+        await supabase.from('users').delete().eq('id', cpfOwner.id)
+        await supabase.auth.admin.deleteUser(cpfOwner.id)
+      }
     }
 
     const { data: existingCNPJ } = await supabase
       .from('seller_profiles')
-      .select('id')
+      .select('id, user_id')
       .eq('cnpj', cnpj)
       .maybeSingle()
     if (existingCNPJ) {
-      return jsonResponse({ success: false, error: 'Este CNPJ já está cadastrado no sistema.' }, 409)
+      const { data: cnpjOwner } = await supabase
+        .from('users').select('id, is_email_verified').eq('id', existingCNPJ.user_id).maybeSingle()
+      if (cnpjOwner?.is_email_verified) {
+        return jsonResponse({ success: false, error: 'Este CNPJ já está cadastrado no sistema.' }, 409)
+      }
+      // Órfão não-verificado — limpar
+      console.log('[create-seller-user] Limpando órfão por CNPJ duplicado:', existingCNPJ.user_id)
+      await supabase.from('seller_addresses').delete().eq('seller_id', existingCNPJ.id)
+      await supabase.from('seller_profiles').delete().eq('id', existingCNPJ.id)
+      if (cnpjOwner) {
+        await supabase.from('users').delete().eq('id', cnpjOwner.id)
+        await supabase.auth.admin.deleteUser(cnpjOwner.id)
+      }
     }
 
     // --- Checar telefone duplicado ---
@@ -359,8 +384,20 @@ serve(async (req) => {
       .select('id, is_email_verified')
       .eq('phone', phone)
       .maybeSingle()
-    if (existingPhone?.is_email_verified) {
-      return jsonResponse({ success: false, error: 'Este telefone já está cadastrado no sistema.' }, 409)
+    if (existingPhone) {
+      if (existingPhone.is_email_verified) {
+        return jsonResponse({ success: false, error: 'Este telefone já está cadastrado no sistema.' }, 409)
+      }
+      // Órfão não-verificado — limpar
+      console.log('[create-seller-user] Limpando órfão por telefone duplicado:', existingPhone.id)
+      const { data: phoneProfile } = await supabase
+        .from('seller_profiles').select('id').eq('user_id', existingPhone.id).maybeSingle()
+      if (phoneProfile?.id) {
+        await supabase.from('seller_addresses').delete().eq('seller_id', phoneProfile.id)
+        await supabase.from('seller_profiles').delete().eq('user_id', existingPhone.id)
+      }
+      await supabase.from('users').delete().eq('id', existingPhone.id)
+      await supabase.auth.admin.deleteUser(existingPhone.id)
     }
 
     // --- Step 1: Criar em auth.users ---
