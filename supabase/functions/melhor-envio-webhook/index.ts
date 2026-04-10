@@ -11,6 +11,7 @@ import { sellerShipmentConfirmedTemplate } from '../_shared/email/templates/sell
 import { buyerOrderDeliveredTemplate } from '../_shared/email/templates/buyer-order-delivered.ts';
 import { sellerOrderDeliveredTemplate } from '../_shared/email/templates/seller-order-delivered.ts';
 import { APP_URL } from '../_shared/email/layout.ts';
+import { insertNotification } from '../_shared/notifications.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -166,6 +167,18 @@ Deno.serve(async (req: Request) => {
           if (s11Err) console.error('[melhor-envio-webhook] S11 send error:', s11Err);
         }
       }
+
+      // Notificações in-app: shipped
+      await insertNotification(supabase, {
+        user_id: order.user_id,
+        type: 'order_shipped',
+        title: `Pedido #${order.order_number} enviado!`,
+        body: `Acompanhe pelo código: ${trackingCode || 'em breve'}`,
+        action_url: `/user/orders/${order.id}`,
+        metadata: { order_id: order.id, order_number: order.order_number, tracking_code: trackingCode },
+        idempotency_key: `shipped_${order.id}`,
+      });
+
       return new Response(JSON.stringify({ success: true, sent: ['B6', 'S11'] }), { status: 200, headers: getCorsHeaders() });
     }
 
@@ -205,6 +218,29 @@ Deno.serve(async (req: Request) => {
           if (s12Err) console.error('[melhor-envio-webhook] S12 send error:', s12Err);
         }
       }
+
+      // Notificações in-app: delivered (buyer + seller)
+      await insertNotification(supabase, {
+        user_id: order.user_id,
+        type: 'order_delivered',
+        title: `Pedido #${order.order_number} entregue!`,
+        body: `Entregue em ${dataEntrega}. Avalie sua compra!`,
+        action_url: `/user/orders/${order.id}`,
+        metadata: { order_id: order.id, order_number: order.order_number },
+        idempotency_key: `delivered_buyer_${order.id}`,
+      });
+      if (seller?.user_id) {
+        await insertNotification(supabase, {
+          user_id: seller.user_id,
+          type: 'order_delivered',
+          title: `Pedido #${order.order_number} entregue`,
+          body: `O cliente ${nome_cliente} recebeu o pedido`,
+          action_url: `/vendedor/pedidos?orderId=${order.id}`,
+          metadata: { order_id: order.id, order_number: order.order_number },
+          idempotency_key: `delivered_seller_${order.id}`,
+        });
+      }
+
       return new Response(JSON.stringify({ success: true, sent: ['B8', 'S12'] }), { status: 200, headers: getCorsHeaders() });
     }
 

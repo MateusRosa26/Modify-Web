@@ -8,6 +8,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { sellerTicketResolvedTemplate } from '../_shared/email/templates/seller-ticket-resolved.ts';
 import { buyerTicketResolvedTemplate } from '../_shared/email/templates/buyer-ticket-resolved.ts';
+import { insertNotification } from '../_shared/notifications.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -120,6 +121,17 @@ Deno.serve(async (req: Request) => {
       .from('support_tickets')
       .update({ resolved_email_sent_at: new Date().toISOString() })
       .eq('id', ticket_id);
+
+    // Notificação in-app
+    await insertNotification(supabase, {
+      user_id: t.user_id,
+      type: 'ticket_resolved',
+      title: `Ticket #${numero_ticket} resolvido`,
+      body: assunto_ticket,
+      action_url: isSeller ? '/vendedor/suporte' : '/minha-conta/suporte',
+      metadata: { ticket_id: String(ticket_id), ticket_number: numero_ticket },
+      idempotency_key: `ticket_resolved_${ticket_id}`,
+    });
 
     return new Response(
       JSON.stringify({ success: true, sent: true, template: isSeller ? 's19' : 'b12' }),
