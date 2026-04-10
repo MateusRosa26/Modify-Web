@@ -35,7 +35,8 @@ ecommerce-architect/
 ├── token-extractor-prompt.md       (design tokens from analysis)
 ├── schema-generator-prompt.md      (Supabase migrations via MCP)
 ├── component-inventory-prompt.md   (component list + variants + dependencies)
-├── prototype-generator-prompt.md   (React code for Tier 1 pages)
+├── prototype-scaffold-prompt.md    (project setup + shared components)
+├── prototype-pages-prompt.md       (Tier 1/2/3 page generation)
 ├── plan-formatter-prompt.md        (convert to worktree-swarm batches)
 └── references/
     ├── ecommerce-schemas.md        (base schemas: product, order, cart, etc.)
@@ -62,6 +63,13 @@ allowed-tools: >
   mcp__playwright__browser_snapshot
   mcp__supabase__list_tables
   mcp__supabase__list_migrations
+  mcp__supabase__create_branch
+  mcp__supabase__merge_branch
+  mcp__supabase__delete_branch
+  mcp__supabase__list_branches
+  mcp__supabase__get_cost
+  mcp__supabase__confirm_cost
+  mcp__supabase__generate_typescript_types
 effort: max
 argument-hint: "[reference-url-1] [reference-url-2] [reference-url-3]"
 ---
@@ -85,31 +93,31 @@ argument-hint: "[reference-url-1] [reference-url-2] [reference-url-3]"
 ```
 Briefing rapido — responda o que se aplica:
 
-CATALOGO
+CATÁLOGO
 - [ ] <50 produtos  [ ] 50-500  [ ] 500+
 
 CHECKOUT
-- [ ] Guest checkout permitido  [ ] Login obrigatorio
+- [ ] Guest checkout permitido  [ ] Login obrigatório
 
 MULTI-SELLER
-- [ ] Loja unica  [ ] Marketplace (multiplos sellers)
+- [ ] Loja única  [ ] Marketplace (múltiplos sellers)
 
-CONTEUDO
-- [ ] So produtos  [ ] Blog/editorial  [ ] Lookbooks
+CONTEÚDO
+- [ ] Só produtos  [ ] Blog/editorial  [ ] Lookbooks
 
 IDIOMA
 - [ ] pt-BR  [ ] en  [ ] Multi-idioma
 
 FUNCIONALIDADES EXTRAS (marque o que quiser)
-- [ ] Cupons/desconto  [ ] Wishlist  [ ] Reviews/avaliacoes
-- [ ] Programa de fidelidade  [ ] Comparacao de produtos
-- [ ] Chat/suporte  [ ] Notificacoes (email/push)
+- [ ] Cupons/desconto  [ ] Wishlist  [ ] Reviews/avaliações
+- [ ] Programa de fidelidade  [ ] Comparação de produtos
+- [ ] Chat/suporte  [ ] Notificações (email/push)
 
-Algo mais que nao esta listado?
+Algo mais que não está listado?
 ```
 
-3. Confirm stack: "Stack padrao e React 19 + TS + Vite + Supabase + CSS Modules. Quer alterar algo?"
-4. Collect Supabase access keys for SCHEMA step
+3. Confirm stack: "Stack padrão é React 19 + TS + Vite + Supabase + CSS Modules. Quer alterar algo?"
+4. Collect Supabase project ID — ask user for their project ID (visible in Supabase Dashboard URL). The MCP is already authenticated via its own config; no API keys are passed through template vars.
 
 **Output (template vars for next steps):**
 
@@ -118,7 +126,7 @@ Algo mais que nao esta listado?
 | `{{reference_urls}}` | List of URLs |
 | `{{briefing}}` | Checklist responses |
 | `{{stack}}` | Confirmed or altered stack |
-| `{{supabase_keys}}` | Project ref + keys |
+| `{{supabase_project_id}}` | Project ID (MCP handles auth separately) |
 | `{{features}}` | Selected features list |
 | `{{catalog_size}}` | small / medium / large |
 | `{{store_type}}` | single / marketplace |
@@ -127,7 +135,7 @@ Algo mais que nao esta listado?
 
 ### 4.2 ANALYZE (reference-analyzer-prompt.md)
 
-**Subagent (effort: max).** Heavy analysis of reference URLs.
+**Subagent (model: opus, effort: max).** Heavy analysis of reference URLs.
 
 **Input:** `{{reference_urls}}`, `{{briefing}}`
 
@@ -152,9 +160,10 @@ Algo mais que nao esta listado?
    - Cross-sell/upsell: "goes with", "also bought"
    - Filters: sidebar vs top bar, categories (color, size, price, brand)
 
-4. **Performance baseline** via Lighthouse on each home:
-   - LCP, INP, CLS
-   - Serves as baseline: "reference X loads in Ns, we aim to beat it"
+4. **Performance baseline** via Bash (`npx lighthouse <url> --output=json --quiet`):
+   - LCP, INP, CLS, Performance score
+   - Serves as baseline: "reference X scores N/100, we aim to beat it"
+   - Note: Lighthouse runs via CLI, not Playwright. The subagent uses Bash for this step.
 
 5. **Comparative analysis** across references:
    - Common patterns (validated niche patterns)
@@ -168,7 +177,7 @@ Algo mais que nao esta listado?
 | `{{layout_patterns}}` | Grid, nav, hero, cards, footer (consensus) |
 | `{{ux_patterns}}` | Purchase flow, trust signals, conversion |
 | `{{divergences}}` | Differences between refs + recommendation |
-| `{{performance_baseline}}` | Lighthouse metrics per ref |
+| `{{performance_baseline}}` | Lighthouse scores + core metrics per ref |
 | `{{color_candidates}}` | Extracted palettes (hex codes) |
 | `{{typography_candidates}}` | Detected fonts + sizes |
 | `{{screenshots_summary}}` | Textual descriptions of screenshots (no images returned) |
@@ -179,7 +188,7 @@ Algo mais que nao esta listado?
 
 ### 4.3 TOKENS (token-extractor-prompt.md)
 
-**Lightweight subagent (model: sonnet or haiku).** Converts visual analysis into concrete design tokens.
+**Lightweight subagent (model: haiku).** Converts visual analysis into concrete design tokens. Mechanical conversion task — haiku is sufficient.
 
 **Input:** `{{color_candidates}}`, `{{typography_candidates}}`, `{{layout_patterns}}`, `{{briefing}}`
 
@@ -221,13 +230,15 @@ No approval checkpoint — tokens are derived from user-provided references.
 
 ### 4.4 SCHEMA (schema-generator-prompt.md)
 
-**Subagent with side effects.** Generates and executes database schema via Supabase MCP.
+**Subagent (model: opus) with side effects.** Generates database schema and applies via Supabase branch workflow.
 
-**Input:** `{{briefing}}`, `{{features}}`, `{{catalog_size}}`, `{{store_type}}`, `{{supabase_keys}}`
+**Input:** `{{briefing}}`, `{{features}}`, `{{catalog_size}}`, `{{store_type}}`, `{{supabase_project_id}}`
 
 **Process:**
 
-1. **Read reference doc** `references/ecommerce-schemas.md` and adapt per briefing:
+1. **Create Supabase branch** via MCP (`create_branch`) — all schema changes happen on a dev branch, never directly on production. This enables clean rollback: if user rejects, delete the branch. If approved, merge to production.
+
+2. **Read reference doc** `references/ecommerce-schemas.md` and adapt per briefing:
 
    **Core entities (always present):**
    - `profiles` — user data, addresses
@@ -246,23 +257,25 @@ No approval checkpoint — tokens are derived from user-provided references.
    - marketplace → `stores` + `store_settings` + commissions
    - blog → `blog_posts` + `blog_categories`
 
-2. **Generate SQL migrations** per entity:
+3. **Generate SQL migrations** per entity:
    - `CREATE TABLE` with correct types
    - Indexes on search fields and FKs
    - RLS policies (user sees/edits own data, products public for all)
    - Triggers (auto updated_at, stock decrement on order)
 
-3. **Configure Auth** via Supabase MCP:
+4. **Apply migrations to branch** — write migration files locally, then push to branch via Supabase CLI (`supabase db push --linked`). The branch's `project_ref` (returned by `create_branch`) is used for targeting.
+
+5. **Configure Auth** on the branch:
    - Email/password enabled (PKCE flow)
    - Trigger `on_auth_user_created` → insert into `profiles`
    - Auth RLS policies
 
-4. **Configure Storage** — buckets:
+6. **Configure Storage** — buckets:
    - `product-images` — public, max 5MB, WebP/JPEG/PNG
    - `avatars` — public, max 2MB
    - `store-assets` — public (if marketplace)
 
-5. **Execute via MCP** — apply everything to user's Supabase
+7. **Generate TypeScript types** via MCP (`generate_typescript_types`) from the branch schema.
 
 **Output:**
 
@@ -273,11 +286,15 @@ No approval checkpoint — tokens are derived from user-provided references.
 | `{{rls_policies}}` | Summary of applied policies |
 | `{{storage_buckets}}` | Created buckets |
 | `{{auth_config}}` | Auth configuration applied |
+| `{{supabase_branch_id}}` | Branch ID (for merge or delete) |
+| `{{supabase_types}}` | Generated TypeScript types |
 
 **CHECKPOINT 1 — User approval:**
-> "Schema criado com X tabelas: [list]. Auth configurado com email/senha + PKCE. Storage com X buckets. Revise no Supabase Dashboard antes de continuar. Aprovado?"
+> "Schema criado em branch de desenvolvimento com X tabelas: [list]. Auth configurado com email/senha + PKCE. Storage com X buckets. Revise no Supabase Dashboard (branch: [name]). Aprovado para merge na produção?"
 
-If user requests changes, adjust and reapply. Only proceed to INVENTORY after approval.
+- **If approved:** merge branch via MCP (`merge_branch`)
+- **If rejected:** delete branch via MCP (`delete_branch`), adjust schema, create new branch, reapply
+- Only proceed to INVENTORY after merge is complete
 
 ---
 
@@ -338,11 +355,15 @@ If user requests changes, adjust and reapply. Only proceed to INVENTORY after ap
 
 ---
 
-### 4.6 PROTOTYPE (prototype-generator-prompt.md)
+### 4.6 PROTOTYPE (two subagents)
 
-**Heavy subagent.** Generates real React code for Tier 1 pages + shared components.
+Split into two subagents to avoid context overload. Each runs sequentially.
 
-**Input:** `{{component_inventory}}`, `{{design_tokens}}`, `{{layout_patterns}}`, `{{ux_patterns}}`, `{{stack}}`, `{{entities_created}}`
+#### 4.6a SCAFFOLD (prototype-scaffold-prompt.md)
+
+**Subagent (model: opus).** Project setup + shared components.
+
+**Input:** `{{component_inventory}}`, `{{design_tokens}}`, `{{stack}}`, `{{entities_created}}`, `{{supabase_types}}`
 
 **Process:**
 
@@ -351,35 +372,55 @@ If user requests changes, adjust and reapply. Only proceed to INVENTORY after ap
    - Apply `variables.css` with design tokens
    - Configure path aliases, Supabase client
    - Install dependencies (react-router, tanstack-query, etc.)
+   - Copy generated TypeScript types from SCHEMA step
 
-2. **Generate shared components first:**
+2. **Generate shared components:**
    - Each component in its own file + `.module.css`
    - Props typed with local interfaces
    - Inline mocked data (no API dependency yet)
+   - All components from `{{shared_components}}` list
 
-3. **Generate Tier 1 pages:**
-   - Composition of shared components
-   - Responsive layout (mobile-first)
-   - Mocked data reflecting real schema
-   - Routing configured
-
-4. **Generate Tier 2 and 3 pages:**
-   - Generic functional templates without polish
-   - Correct structure, mocked data fetching
-
-5. **Start dev server** — user views at `localhost:5173`
+3. **Configure routing** — base routes for all Tier 1/2/3 pages (placeholder pages ok)
 
 **Output:**
 
 | Variable | Description |
 |----------|-------------|
-| `{{prototype_files}}` | List of created files |
+| `{{project_root}}` | Path to scaffolded project |
+| `{{shared_components_created}}` | List of shared components generated |
+
+#### 4.6b PAGES (prototype-pages-prompt.md)
+
+**Subagent (model: opus).** Generates page code using the shared components from 4.6a.
+
+**Input:** `{{project_root}}`, `{{shared_components_created}}`, `{{layout_patterns}}`, `{{ux_patterns}}`, `{{page_component_map}}`
+
+**Process:**
+
+1. **Generate Tier 1 pages:**
+   - Composition of shared components (already exist from 4.6a)
+   - Responsive layout (mobile-first)
+   - Mocked data reflecting real schema
+   - Connect to routing
+
+2. **Generate Tier 2 and 3 pages:**
+   - Generic functional templates without polish
+   - Correct structure, mocked data fetching
+
+3. **Start dev server** — user views at `localhost:5173`
+
+**Output:**
+
+| Variable | Description |
+|----------|-------------|
+| `{{prototype_dir}}` | Project root path |
+| `{{prototype_files}}` | List of all created files (from both 4.6a and 4.6b) |
 | `{{dev_server_url}}` | Dev server URL |
 
 **CHECKPOINT 2 — User approval:**
-> "Prototipo rodando em localhost:5173. Navegue pelas paginas Tier 1 (Home, PLP, PDP, Cart, Checkout) e me diga o que quer ajustar. Quando aprovar, gero o plano de execucao final."
+> "Protótipo rodando em localhost:5173. Navegue pelas páginas Tier 1 (Home, PLP, PDP, Cart, Checkout) e me diga o que quer ajustar. Quando aprovar, gero o plano de execução final."
 
-If user requests changes, re-run prototype-generator with feedback. May iterate 2-3 times.
+If user requests changes, re-run prototype-pages with feedback (shared components from 4.6a persist). May iterate 2-3 times.
 
 ---
 
@@ -444,7 +485,7 @@ If user requests changes, re-run prototype-generator with feedback. May iterate 
    - Create: `src/components/product/__tests__/ProductCard.test.tsx`
 
    **Prototype reference:**
-   Base code generated in prototype at {{prototype_files}}/ProductCard.tsx.
+   Base code generated in prototype at `{{prototype_dir}}/src/components/product/ProductCard.tsx`.
    Connect with real Supabase data (tables: products + product_variants).
 
    **Acceptance criteria:**
@@ -516,15 +557,16 @@ Default stack configuration. Contains:
 
 ## 6. Subagent Model Selection
 
-| Step | Model | Rationale |
-|------|-------|-----------|
-| INTAKE | Main context | Interactive Q&A, no subagent |
-| ANALYZE | opus (effort: max) | Complex visual + UX analysis |
-| TOKENS | sonnet or haiku | Mechanical conversion, low complexity |
-| SCHEMA | opus | Database design requires deep reasoning |
-| INVENTORY | sonnet | Classification task, moderate complexity |
-| PROTOTYPE | opus | Full React code generation |
-| PLAN | sonnet | Formatting and organizing, pattern-based |
+| Step | Model | Effort | Rationale |
+|------|-------|--------|-----------|
+| INTAKE | Main context | — | Interactive Q&A, no subagent |
+| ANALYZE | opus | max | Complex visual + UX analysis |
+| TOKENS | haiku | — | Mechanical conversion, low complexity |
+| SCHEMA | opus | high | Database design requires deep reasoning |
+| INVENTORY | sonnet | — | Classification task, moderate complexity |
+| SCAFFOLD | opus | high | Project setup + component generation |
+| PAGES | opus | max | Full page code generation |
+| PLAN | sonnet | — | Formatting and organizing, pattern-based |
 
 ---
 
@@ -558,16 +600,19 @@ All subagents report one of:
 
 The plan output is designed to be directly consumable by `orchestrating-worktree-swarm`:
 
-| Plan field | Swarm field |
-|------------|-------------|
-| `Branch:` per task | `{{branch_name}}` |
-| `Complexity:` per task | `{{complexity}}` |
-| `Files:` per task | `{{impacted_files}}` |
-| `Batch:` per task | Batch ordering |
-| Task title | `{{task_title}}` |
-| Task body | `{{task_description}}` |
+| Plan field | Swarm field | Notes |
+|------------|-------------|-------|
+| `Branch:` per task | `{{branch_name}}` | |
+| `Complexity:` per task | `{{complexity}}` | |
+| `Files:` per task | `{{impacted_files}}` | |
+| `Batch:` per task | Batch ordering | |
+| Task title | `{{task_title}}` | |
+| Task body | `{{task_description}}` | |
+| (not applicable) | `{{todo_id}}` | Set to `"none"` — architect does not use To-Do |
+| (not applicable) | `{{todo_list_id}}` | Set to `"none"` |
+| (from config) | `{{reports_dir}}` | Uses swarm default: `docs/reports/` |
 
-The swarm's dependency-analyzer step can be **skipped** when using architect output, since batches and dependencies are already resolved.
+The swarm's dependency-analyzer step can be **skipped** when using architect output, since batches and dependencies are already resolved. This is only valid for greenfield projects. If adding to an existing codebase, run the analyzer to validate file paths against existing files.
 
 ---
 
@@ -580,7 +625,7 @@ The swarm's dependency-analyzer step can be **skipped** when using architect out
 | Prototype visualization | Dev server (localhost) | Most token-efficient, interactive |
 | Default stack | React 19 + TS + Vite + Supabase | Proven stack, configurable at intake |
 | Payment/shipping | Interfaces + mocks only | Each e-commerce uses different providers |
-| Database schema | Real migrations via Supabase MCP | User provides keys at intake |
+| Database schema | Supabase branch workflow (create → apply → merge) | Safe rollback via branch delete |
 | Auth | Included by default (PKCE + email) | Every e-commerce needs auth |
 | Approval checkpoints | 2: after SCHEMA and PROTOTYPE | Critical decisions only |
 | Plan output | writing-plans format, batched for swarm | Direct consumption, no intermediary |
