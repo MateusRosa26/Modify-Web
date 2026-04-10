@@ -14,7 +14,7 @@ function jsonResponse(body: object, status: number): Response {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
-// Todas as 10 transportadoras — chaves em lowercase exato
+// Todas as 9 transportadoras — chaves em lowercase exato
 const CARRIER_MAP: Record<
   string,
   {
@@ -72,12 +72,6 @@ const CARRIER_MAP: Record<
     searchUrl: "https://www.buslog.com.br",
     fallbackLabel: "Buscar ponto Buslog",
   },
-  tnt: {
-    companyId: null,
-    label: "TNT",
-    searchUrl: "https://www.tnt.com/express/pt_br/site/home.html",
-    fallbackLabel: "Buscar ponto TNT",
-  },
   "via brasil": {
     companyId: null,
     label: "Via Brasil",
@@ -104,10 +98,28 @@ interface CarrierData {
   maps_search_url: string;
 }
 
+interface FreightService {
+  carrier: string;
+  carrier_label: string;
+  service_name: string;
+  price: number;
+  delivery_days: { min: number; max: number };
+  has_pickup: boolean;
+}
+
+interface FreightSimulation {
+  destination_cep: string;
+  destination_label: string;
+  package_description: string;
+  services: FreightService[];
+}
+
 interface NearbyAgenciesPayload {
   fetched_at: string;
   origin_cep: string;
   carriers: Record<string, CarrierData>;
+  pickup_available: Record<string, boolean>;
+  freight_simulation: FreightSimulation;
 }
 
 // --- Main handler ---
@@ -190,7 +202,7 @@ Deno.serve(async (req) => {
         ? "https://melhorenvio.com.br"
         : "https://sandbox.melhorenvio.com.br";
 
-    // 5. Buscar agências para TODAS as 10 transportadoras em paralelo
+    // 5. Buscar agências para TODAS as 9 transportadoras em paralelo
     const carrierEntries = Object.entries(CARRIER_MAP);
 
     const carrierResults = await Promise.all(
@@ -283,10 +295,156 @@ Deno.serve(async (req) => {
       carriersRecord[key] = data;
     }
 
+    // 6. Simulação de frete via /calculate (Modify SP como destino fixo)
+    const pickupAvailable: Record<string, boolean> = {
+      sequoia: false,
+      "via brasil": false,
+      loggi: false,
+    };
+
+    const freightSimulation: FreightSimulation = {
+      destination_cep: "01310200",
+      destination_label: "Modify SP",
+      package_description: "500g, 15x15x15cm",
+      services: [],
+    };
+
+    const CALCULATE_CARRIER_MAP: Record<string, string> = {
+      correios: "correios",
+      jadlog: "jadlog",
+      loggi: "loggi",
+      "azul cargo": "azul cargo",
+      "latam cargo": "latam cargo",
+      sequoia: "sequoia",
+      "j&t": "j&t express",
+      buslog: "buslog",
+      "via brasil": "via brasil",
+    };
+
+    if (accessToken) {
+      try {
+        const calcRes = await fetch(
+          `${baseUrl}/api/v2/me/shipment/calculate`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+              Accept: "application/json",
+              "User-Agent": "Modify-Web/1.0 (contato@modifybr.com.br)",
+            },
+            body: JSON.stringify({
+              from: { postal_code: postalCode },
+              to: { postal_code: "01310200" },
+              products: [
+                {
+                  width: 15,
+                  height: 15,
+                  length: 15,
+                  weight: 0.5,
+                  insurance_value: 50,
+                  quantity: 1,
+                },
+              ],
+            }),
+          },
+        );
+
+        if (calcRes.ok) {
+          const calcData = await calcRes.json();
+          const services: unknown[] = Array.isArray(calcData)
+            ? calcData
+            : calcData?.data && Array.isArray(calcData.data)
+              ? calcData.data
+              : [];
+
+          for (const svc of services as Record<string, unknown>[]) {
+            if (svc.error) continue;
+
+            const price = parseFloat(
+              (svc.custom_price as string) ?? (svc.price as string) ?? "0",
+            );
+            if (price <= 0) continue;
+
+            const company = svc.company as Record<string, unknown> | undefined;
+            const companyName = String(company?.name ?? "").toLowerCase();
+            const serviceName = String(svc.name ?? "");
+
+            // Determine carrier key
+            let carrierKey: string | null = null;
+            for (const [pattern, key] of Object.entries(CALCULATE_CARRIER_MAP)) {
+              if (companyName.includes(pattern)) {
+                carrierKey = key;
+                break;
+              }
+            }
+            if (!carrierKey) continue;
+
+            const carrierLabel =
+              CARRIER_MAP[carrierKey]?.label ?? serviceName;
+
+            // Detect pickup availability
+            if (companyName.includes("sequoia")) {
+              pickupAvailable["sequoia"] = true;
+            }
+            if (companyName.includes("via brasil")) {
+              pickupAvailable["via brasil"] = true;
+            }
+            if (
+              companyName.includes("loggi") &&
+              serviceName.toLowerCase().includes("coleta")
+            ) {
+              pickupAvailable["loggi"] = true;
+            }
+
+            const deliveryRange = svc.delivery_range as
+              | Record<string, number>
+              | undefined;
+            const minDays =
+              deliveryRange?.min ?? (svc.delivery_time as number) ?? 0;
+            const maxDays = deliveryRange?.max ?? minDays;
+
+            const hasPickup =
+              (carrierKey === "sequoia" && pickupAvailable["sequoia"]) ||
+              (carrierKey === "via brasil" && pickupAvailable["via brasil"]) ||
+              (carrierKey === "loggi" &&
+                serviceName.toLowerCase().includes("coleta"));
+
+            freightSimulation.services.push({
+              carrier: carrierKey,
+              carrier_label: carrierLabel,
+              service_name: serviceName,
+              price,
+              delivery_days: { min: minDays, max: maxDays },
+              has_pickup: hasPickup,
+            });
+          }
+
+          // Sort by price ascending
+          freightSimulation.services.sort((a, b) => a.price - b.price);
+
+          console.log(
+            `[me-carrier-agencies] /calculate: ${freightSimulation.services.length} serviço(s) válido(s)`,
+          );
+        } else {
+          console.warn(
+            `[me-carrier-agencies] /calculate: HTTP ${calcRes.status}`,
+          );
+        }
+      } catch (calcErr) {
+        console.warn(
+          "[me-carrier-agencies] Erro no /calculate (ignorado):",
+          calcErr,
+        );
+      }
+    }
+
     const payload: NearbyAgenciesPayload = {
       fetched_at: new Date().toISOString(),
       origin_cep: postalCode,
       carriers: carriersRecord,
+      pickup_available: pickupAvailable,
+      freight_simulation: freightSimulation,
     };
 
     // 7. Gravar em seller_addresses.nearby_agencies (endereço padrão ativo)
