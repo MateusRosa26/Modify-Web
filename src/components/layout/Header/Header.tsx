@@ -14,11 +14,12 @@ import { useAuth } from '@hooks/auth';
 import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
-  FiUser, FiLogOut, FiBell, FiHeart,
+  FiUser, FiLogOut, FiHeart,
   FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown, FiBarChart2, FiShield, FiAlertCircle, FiCheckCircle
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import { BsGenderFemale, BsGenderMale } from 'react-icons/bs';
+import { NotificationBell } from '@components/notifications/NotificationBell';
 import modifyLogo from '@assets/Logos/LOGO_MODIFAY_FINAL.png';
 import s from './Header.module.css';
 
@@ -415,15 +416,10 @@ export const Header: React.FC = () => {
             ) : (
               /* ── B) Comprador logado  C) Vendedor logado (mesmo layout, avatar diferente) ── */
               <>
-                {/* Avisos */}
-                <button
-                  type="button"
-                  className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
-                  aria-label="Avisos"
-                >
-                  <FiBell size={20} />
-                  <span className={s['cta-label']}>Avisos</span>
-                </button>
+                {/* Avisos — NotificationBell */}
+                <div className={s['header-cta-btn--desktop-only']}>
+                  <NotificationBell />
+                </div>
 
                 {/* Favoritos — ícone preenchido quando há itens */}
                 <Link
