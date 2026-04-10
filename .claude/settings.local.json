@@ -181,7 +181,8 @@
       "Bash(xargs cat:*)",
       "Skill(update-config)",
       "Bash(wc:*)",
-      "WebFetch(domain:docs.anthropic.com)"
+      "WebFetch(domain:docs.anthropic.com)",
+      "Bash(cp /tmp/original_create_seller.ts /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/functions/create-seller-user/index.ts)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
