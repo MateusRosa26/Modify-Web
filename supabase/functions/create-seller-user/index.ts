@@ -330,17 +330,33 @@ serve(async (req) => {
       if (authErr) console.warn('[create-seller-user] Cleanup auth.users:', authErr.message)
     }
     // Limpeza pré-emptiva: órfãos que existem APENAS em auth.users (sem public.users).
+    // Em vez de deletar (GoTrue não propaga imediatamente), REUSAMOS o auth user existente.
     try {
       const { data: listData, error: listError } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
       if (!listError && listData?.users) {
         const authOrphan = listData.users.find((u: any) => u.email === email)
         if (authOrphan) {
-          // Existe em auth.users — verificar se tem entrada em public.users
           const { data: publicEntry } = await supabase.from('users').select('id').eq('id', authOrphan.id).maybeSingle()
           if (!publicEntry) {
-            // Órfão auth-only: deletar para permitir recriação
-            console.log('[create-seller-user] Limpando órfão auth-only:', authOrphan.id)
-            await supabase.auth.admin.deleteUser(authOrphan.id)
+            // Órfão auth-only: reusar atualizando senha e metadata
+            console.log('[create-seller-user] Reusando órfão auth-only:', authOrphan.id)
+            const { error: updateErr } = await supabase.auth.admin.updateUserById(authOrphan.id, {
+              password,
+              email_confirm: true,
+              user_metadata: {
+                user_type: 'SELLER',
+                first_name: firstName,
+                last_name: lastName,
+                phone: body.phone,
+                cpf: body.cpf,
+              },
+            })
+            if (updateErr) {
+              console.error('[create-seller-user] Erro ao reusar órfão:', updateErr.message)
+            } else {
+              userId = authOrphan.id
+              console.log('[create-seller-user] Órfão auth-only reusado com sucesso:', userId)
+            }
           }
         }
       } else if (listError) {
@@ -416,86 +432,64 @@ serve(async (req) => {
       await supabase.auth.admin.deleteUser(existingPhone.id)
     }
 
-    // --- Step 1: Criar em auth.users ---
-    const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true, // Confirma no Supabase Auth (email real verificado via nosso fluxo)
-      user_metadata: {
-        user_type: 'SELLER',
-        first_name: firstName,
-        last_name: lastName,
-        phone: body.phone,
-        cpf: body.cpf,
-      },
-    })
-
-    if (authError) {
-      const msg = authError.message || 'Erro ao criar conta.'
-      const isDuplicate = msg.toLowerCase().includes('already') || msg.toLowerCase().includes('registered')
-
-      if (isDuplicate) {
-        // Órfão auth-only: existe em auth.users mas não em public.users (cleanup acima não o encontrou).
-        // Buscar por email via listUsers e deletar para permitir recriação.
-        console.log('[create-seller-user] Órfão auth-only detectado, buscando por email para limpar...')
-        try {
-          const { data: listData, error: listErr } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
-          if (listErr) console.error('[create-seller-user] listUsers error:', listErr.message)
-          const orphan = listData?.users?.find((u: any) => u.email === email)
-          if (orphan) {
-            console.log('[create-seller-user] Órfão encontrado em auth.users:', orphan.id)
-            await supabase.auth.admin.deleteUser(orphan.id)
-            console.log('[create-seller-user] Órfão deletado, recriando...')
-
-            // Recriar após limpeza
-            const { data: retryData, error: retryError } = await supabase.auth.admin.createUser({
-              email,
-              password,
-              email_confirm: true,
-              user_metadata: {
-                user_type: 'SELLER',
-                first_name: firstName,
-                last_name: lastName,
-                phone: body.phone,
-                cpf: body.cpf,
-              },
-            })
-
-            if (retryError || !retryData?.user?.id) {
-              console.error('[create-seller-user] Falha ao recriar após limpeza:', retryError)
-              return jsonResponse({
-                success: false,
-                error: 'Erro ao criar conta após limpeza. Tente novamente em alguns segundos.',
-              }, 500)
-            }
-
-            // Sucesso na recriação — continuar fluxo normal
-            userId = retryData.user.id
-          } else {
-            console.error('[create-seller-user] Órfão não encontrado via listUsers')
-            return jsonResponse({
-              success: false,
-              error: 'Este email já está cadastrado. Faça login ou use outro email.',
-            }, 409)
-          }
-        } catch (cleanupErr) {
-          console.error('[create-seller-user] Erro ao limpar órfão auth-only:', cleanupErr)
-          return jsonResponse({
-            success: false,
-            error: 'Este email já está cadastrado. Faça login ou use outro email.',
-          }, 409)
-        }
-      } else {
-        return jsonResponse({ success: false, error: msg }, 400)
-      }
-    }
-
-    if (!userId && !authData?.user?.id) {
-      return jsonResponse({ success: false, error: 'Usuário não foi criado no sistema de autenticação.' }, 500)
-    }
-
+    // --- Step 1: Criar em auth.users (ou reusar se já resolvido pelo pre-check) ---
     if (!userId) {
-      userId = authData!.user!.id
+      const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          user_type: 'SELLER',
+          first_name: firstName,
+          last_name: lastName,
+          phone: body.phone,
+          cpf: body.cpf,
+        },
+      })
+
+      if (authError) {
+        const msg = authError.message || 'Erro ao criar conta.'
+        const isDuplicate = msg.toLowerCase().includes('already') || msg.toLowerCase().includes('registered')
+
+        if (isDuplicate) {
+          // Fallback: órfão auth-only não detectado pelo pre-check. Reusar via updateUserById.
+          console.log('[create-seller-user] Fallback: reusando auth user existente...')
+          try {
+            const { data: listData } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
+            const orphan = listData?.users?.find((u: any) => u.email === email)
+            if (orphan) {
+              const { error: updateErr } = await supabase.auth.admin.updateUserById(orphan.id, {
+                password,
+                email_confirm: true,
+                user_metadata: {
+                  user_type: 'SELLER',
+                  first_name: firstName,
+                  last_name: lastName,
+                  phone: body.phone,
+                  cpf: body.cpf,
+                },
+              })
+              if (updateErr) {
+                console.error('[create-seller-user] Falha ao reusar auth user:', updateErr.message)
+                return jsonResponse({ success: false, error: 'Erro ao criar conta. Tente novamente.' }, 500)
+              }
+              userId = orphan.id
+              console.log('[create-seller-user] Auth user reusado via fallback:', userId)
+            } else {
+              return jsonResponse({ success: false, error: 'Este email já está cadastrado. Faça login ou use outro email.' }, 409)
+            }
+          } catch (cleanupErr) {
+            console.error('[create-seller-user] Erro no fallback:', cleanupErr)
+            return jsonResponse({ success: false, error: 'Erro ao criar conta. Tente novamente.' }, 500)
+          }
+        } else {
+          return jsonResponse({ success: false, error: msg }, 400)
+        }
+      } else if (!authData?.user?.id) {
+        return jsonResponse({ success: false, error: 'Usuário não foi criado no sistema de autenticação.' }, 500)
+      } else {
+        userId = authData.user.id
+      }
     }
 
     // --- Step 2: INSERT public.users ---

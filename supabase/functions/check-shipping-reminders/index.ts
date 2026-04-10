@@ -10,6 +10,7 @@ import { sellerShippingLabelReminderTemplate } from '../_shared/email/templates/
 import { sellerPostReminderTemplate } from '../_shared/email/templates/seller-post-reminder.ts';
 import { sellerPostReminderUrgentTemplate } from '../_shared/email/templates/seller-post-reminder-urgent.ts';
 import { APP_URL } from '../_shared/email/layout.ts';
+import { insertNotification } from '../_shared/notifications.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -101,7 +102,18 @@ Deno.serve(async (req: Request) => {
         const { error: e } = await supabase.functions.invoke('send-email', {
           body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
         });
-        if (!e) s8Sent++;
+        if (!e) {
+          s8Sent++;
+          await insertNotification(supabase, {
+            user_id: seller.user_id,
+            type: 'shipping_reminder',
+            title: `Gere a etiqueta do pedido #${order.order_number}`,
+            body: 'O pedido foi confirmado há 12h. Gere a etiqueta para enviar.',
+            action_url: orderUrl,
+            metadata: { order_id: order.id, order_number: order.order_number },
+            idempotency_key: `ship_remind_12h_${order.id}`,
+          });
+        }
       }
 
       if (!hasLabel.has(order.id)) {
@@ -111,7 +123,18 @@ Deno.serve(async (req: Request) => {
           const { error: e } = await supabase.functions.invoke('send-email', {
             body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
           });
-          if (!e) s9Sent++;
+          if (!e) {
+            s9Sent++;
+            await insertNotification(supabase, {
+              user_id: seller.user_id,
+              type: 'shipping_reminder',
+              title: `Poste o pedido #${order.order_number}`,
+              body: 'O pedido foi confirmado há 30h. Prazo de postagem está se esgotando.',
+              action_url: orderUrl,
+              metadata: { order_id: order.id, order_number: order.order_number },
+              idempotency_key: `ship_remind_30h_${order.id}`,
+            });
+          }
         }
         if (updatedAt <= t44max && updatedAt > t44min) {
           const email = sellerPostReminderUrgentTemplate({ nome_seller, numero_pedido: order.order_number, orderUrl });
