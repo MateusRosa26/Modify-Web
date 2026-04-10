@@ -248,6 +248,11 @@ const DEPOSIT_CARRIERS = ['correios', 'jadlog', 'loggi', 'azul cargo', 'latam ca
 // Transportadoras que oferecem coleta no endereco
 const PICKUP_CARRIERS = ['sequoia', 'via brasil', 'loggi'] as const;
 
+// Labels customizados para a secao de coleta (override do CARRIERS.label)
+const PICKUP_LABELS: Record<string, string> = {
+  loggi: 'Loggi Coleta',
+};
+
 // Copy descritivo por transportadora (deposito)
 const DEPOSIT_DESCRIPTIONS: Record<string, string> = {
   correios: 'Leve o pacote até qualquer agência dos Correios',
@@ -322,7 +327,34 @@ interface NearbyAgencies {
 }
 ```
 
-- [ ] **Step 3: Add FiPackage and FiHome icons to imports**
+- [ ] **Step 3: Fix blocked_carriers to filter out stale TNT entries**
+
+The `blocked` set is initialized from `sellerProfile.blocked_carriers` which may contain "tnt" from before removal. This corrupts `enabledCount` and the last-enabled guard. Fix the useEffect and the enabledCount calculation:
+
+Find:
+```typescript
+  useEffect(() => {
+    if (sellerProfile?.blocked_carriers) {
+      setBlocked(new Set(sellerProfile.blocked_carriers));
+    }
+  }, [sellerProfile?.blocked_carriers]);
+
+  const enabledCount = CARRIERS.length - blocked.size;
+```
+
+Replace with:
+```typescript
+  useEffect(() => {
+    if (sellerProfile?.blocked_carriers) {
+      const validKeys = new Set(CARRIERS.map(c => c.value));
+      setBlocked(new Set(sellerProfile.blocked_carriers.filter(k => validKeys.has(k))));
+    }
+  }, [sellerProfile?.blocked_carriers]);
+
+  const enabledCount = CARRIERS.filter(c => !blocked.has(c.value)).length;
+```
+
+- [ ] **Step 4: Add FiPackage and FiHome icons to imports**
 
 Update the react-icons import:
 
@@ -335,7 +367,7 @@ import {
 } from 'react-icons/fi';
 ```
 
-- [ ] **Step 4: Replace the agencies section JSX — deposit carriers only**
+- [ ] **Step 5: Replace the agencies section JSX — deposit carriers only**
 
 Replace the entire `{/* Pontos de Deposito por Transportadora */}` block. The deposit section now filters to only DEPOSIT_CARRIERS and adds a descriptive line per carrier:
 
@@ -352,6 +384,17 @@ Replace the entire `{/* Pontos de Deposito por Transportadora */}` block. The de
               <span className={s['agencies-hint']}>
                 Transportadoras onde você leva o pacote até um ponto de entrega
               </span>
+              {nearbyAgencies && (
+                <button
+                  className={s['pickup-edit-btn']}
+                  onClick={fetchAgenciesOnDemand}
+                  disabled={isFetchingAgencies}
+                  title="Atualizar dados de transportadoras"
+                >
+                  <FiRefreshCw className={isFetchingAgencies ? s['spinning'] : ''} />
+                  Atualizar
+                </button>
+              )}
             </div>
           </div>
 
@@ -437,7 +480,7 @@ Replace the entire `{/* Pontos de Deposito por Transportadora */}` block. The de
       )}
 ```
 
-- [ ] **Step 5: Add the pickup section JSX**
+- [ ] **Step 6: Add the pickup section JSX**
 
 After the deposit section closing tag, add:
 
@@ -471,7 +514,7 @@ After the deposit section closing tag, add:
                   className={`${s['pickup-carrier-card']}${!isEnabled ? ` ${s['agency-carrier--disabled']}` : ''}`}
                 >
                   <div className={s['pickup-carrier-header']}>
-                    <span className={s['agency-carrier-name']}>{carrier.label}</span>
+                    <span className={s['agency-carrier-name']}>{PICKUP_LABELS[carrierKey] ?? carrier.label}</span>
                     <span className={isAvailable ? s['pickup-badge--available'] : s['pickup-badge--unavailable']}>
                       {isAvailable ? 'Disponível no seu CEP' : 'Indisponível no seu CEP'}
                     </span>
@@ -494,7 +537,7 @@ After the deposit section closing tag, add:
       )}
 ```
 
-- [ ] **Step 6: Add the simulator section JSX**
+- [ ] **Step 7: Add the simulator section JSX**
 
 After the pickup section, add:
 
@@ -562,7 +605,7 @@ After the pickup section, add:
       )}
 ```
 
-- [ ] **Step 7: Remove the old loading/refresh for agencies section**
+- [ ] **Step 8: Move the loading spinner above the new sections**
 
 The loading spinner and refresh button were part of the old unified agencies section. The loading spinner should now appear above both deposit and pickup sections. Replace the old loading block:
 
@@ -590,12 +633,12 @@ Move it to just before the deposit section (but after the pickup-card and messag
       )}
 ```
 
-- [ ] **Step 8: Verify TypeScript compiles**
+- [ ] **Step 9: Verify TypeScript compiles**
 
 Run: `npx tsc --noEmit --pretty 2>&1 | head -20`
 Expected: No errors.
 
-- [ ] **Step 9: Commit**
+- [ ] **Step 10: Commit**
 
 ```bash
 git add src/pages/seller/settings/ShippingSettings.tsx
