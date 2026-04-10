@@ -243,6 +243,50 @@
   font-size: 0.9rem;
 }
 
+:where(.form-group) input:not([type="radio"]):not([type="checkbox"]),
+:where(.form-group) textarea,
+:where(.form-group) select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: #1f2937;
+  background: white;
+  transition: border-color 0.2s ease;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+:where(.form-group) select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23374151' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+:where(.form-group) input:not([type="radio"]):not([type="checkbox"]):focus,
+:where(.form-group) textarea:focus,
+:where(.form-group) select:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+}
+
+:where(.form-group) textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+:where(.form-group) input::placeholder,
+:where(.form-group) textarea::placeholder {
+  color: #9ca3af;
+}
+
 .form-label {
   font-weight: 600;
   color: #374151;
