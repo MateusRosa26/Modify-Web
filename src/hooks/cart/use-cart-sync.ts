@@ -126,20 +126,26 @@ export function useCartSync(userId: string | undefined) {
   // Full sync: replace server items with current local state
   // Note: delete+insert is not atomic, but localStorage is the source of truth.
   // If this fails mid-way, the next login merge will reconcile.
-  const syncToServer = useCallback(async (items: CartItem[]) => {
+  const syncToServer = useCallback(async (items: CartItem[]): Promise<{ success: boolean; error?: string }> => {
     const cartId = await ensureCart();
-    if (!cartId) return;
+    if (!cartId) return { success: false, error: 'No cart ID' };
 
-    await supabase
+    const { error: delError } = await supabase
       .from('shopping_cart_items')
       .delete()
       .eq('cart_id', cartId);
 
+    if (delError) return { success: false, error: delError.message };
+
     if (items.length > 0) {
-      await supabase
+      const { error: insertError } = await supabase
         .from('shopping_cart_items')
         .insert(items.map(item => cartItemToRow(item, cartId)));
+
+      if (insertError) return { success: false, error: insertError.message };
     }
+
+    return { success: true };
   }, [ensureCart]);
 
   /** Aplica filtros nullable (color_name, size) corretamente: .is(null) para vazio, .eq() para valor */
@@ -152,9 +158,9 @@ export function useCartSync(userId: string | undefined) {
   };
 
   // Upsert a single item
-  const upsertItem = useCallback(async (item: CartItem) => {
+  const upsertItem = useCallback(async (item: CartItem): Promise<{ success: boolean; error?: string }> => {
     const cartId = await ensureCart();
-    if (!cartId) return;
+    if (!cartId) return { success: false, error: 'No cart ID' };
 
     // Delete existing with same product+color+size, then insert
     const deleteQuery = supabase
@@ -163,18 +169,29 @@ export function useCartSync(userId: string | undefined) {
       .eq('cart_id', cartId)
       .eq('product_id', item.productId);
     const { error: delError } = await applyNullableFilters(deleteQuery, item);
-    if (delError) console.error('[CartSync] upsertItem delete failed:', delError.message);
+    if (delError) {
+      console.error('[CartSync] upsertItem delete failed:', delError.message);
+      return { success: false, error: delError.message };
+    }
 
-    await supabase
+    const { error: insertError } = await supabase
       .from('shopping_cart_items')
       .insert(cartItemToRow(item, cartId));
+
+    if (insertError) {
+      console.error('[CartSync] upsertItem insert failed:', insertError.message);
+      return { success: false, error: insertError.message };
+    }
+
+    return { success: true };
   }, [ensureCart]);
 
   // Remove a single item (with retry)
-  const removeItem = useCallback(async (item: CartItem) => {
+  const removeItem = useCallback(async (item: CartItem): Promise<{ success: boolean; error?: string }> => {
     const cartId = await ensureCart();
-    if (!cartId) return;
+    if (!cartId) return { success: false, error: 'No cart ID' };
 
+    let lastError: string | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       const deleteQuery = supabase
         .from('shopping_cart_items')
@@ -183,21 +200,54 @@ export function useCartSync(userId: string | undefined) {
         .eq('product_id', item.productId);
       const { error } = await applyNullableFilters(deleteQuery, item);
 
-      if (!error) return; // sucesso
+      if (!error) return { success: true }; // sucesso
+      lastError = error.message;
       console.error(`[CartSync] removeItem attempt ${attempt + 1} failed:`, error.message);
       if (attempt === 0) await new Promise(r => setTimeout(r, 500)); // espera antes de retry
     }
+    return { success: false, error: lastError };
   }, [ensureCart]);
 
   // Clear all items
-  const clearServerCart = useCallback(async () => {
+  const clearServerCart = useCallback(async (): Promise<{ success: boolean; error?: string }> => {
     const cartId = await ensureCart();
-    if (!cartId) return;
+    if (!cartId) return { success: false, error: 'No cart ID' };
 
-    await supabase
+    const { error } = await supabase
       .from('shopping_cart_items')
       .delete()
       .eq('cart_id', cartId);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  }, [ensureCart]);
+
+  // Insert local items not yet on server, return merged list
+  const addLocalItemsToServer = useCallback(async (
+    localItems: CartItem[],
+    serverItems: CartItem[],
+  ): Promise<{ merged: CartItem[]; success: boolean; error?: string }> => {
+    const serverIds = new Set(serverItems.map(i => i.id));
+    const toInsert = localItems.filter(i => !serverIds.has(i.id));
+
+    if (toInsert.length === 0) {
+      return { merged: mergeCartItems(localItems, serverItems), success: true };
+    }
+
+    const cartId = await ensureCart();
+    if (!cartId) {
+      return { merged: mergeCartItems(localItems, serverItems), success: false, error: 'No cart ID' };
+    }
+
+    const { error } = await supabase
+      .from('shopping_cart_items')
+      .insert(toInsert.map(item => cartItemToRow(item, cartId)));
+
+    if (error) {
+      return { merged: mergeCartItems(localItems, serverItems), success: false, error: error.message };
+    }
+
+    return { merged: mergeCartItems(localItems, serverItems), success: true };
   }, [ensureCart]);
 
   // Recovery: fetch items by token
@@ -224,6 +274,7 @@ export function useCartSync(userId: string | undefined) {
     upsertItem,
     removeItem,
     clearServerCart,
+    addLocalItemsToServer,
     recoverCart,
   };
 }

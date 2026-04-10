@@ -21,7 +21,10 @@ export const ShippingSettings: React.FC = () => {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
+    console.log('🔧 [ShippingSettings] sellerProfile?.blocked_carriers:', sellerProfile?.blocked_carriers);
+    console.log('🔧 [ShippingSettings] typeof:', typeof sellerProfile?.blocked_carriers, 'isArray:', Array.isArray(sellerProfile?.blocked_carriers));
     if (sellerProfile?.blocked_carriers) {
+      console.log('🔧 [ShippingSettings] Setting blocked to:', sellerProfile.blocked_carriers);
       setBlocked(new Set(sellerProfile.blocked_carriers));
     }
   }, [sellerProfile?.blocked_carriers]);

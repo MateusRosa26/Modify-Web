@@ -123,6 +123,9 @@ export const Header: React.FC = () => {
           localStorage.removeItem(key);
         }
       });
+      // Cart cleanup (server-authoritative — local cache must go)
+      localStorage.removeItem('modify_cart');
+      localStorage.removeItem('modify:shipping-selection');
       sessionStorage.clear();
 
       setIsProfileDropdownOpen(false);
