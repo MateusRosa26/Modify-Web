@@ -180,7 +180,8 @@
       "mcp__playwright__browser_wait_for",
       "Bash(xargs cat:*)",
       "Skill(update-config)",
-      "Bash(wc:*)"
+      "Bash(wc:*)",
+      "WebFetch(domain:docs.anthropic.com)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
