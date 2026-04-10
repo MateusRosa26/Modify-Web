@@ -2,7 +2,7 @@ import { useEffect, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAuth } from '@hooks/auth';
-import type { Notification } from '@types/notification';
+import type { Notification } from '@/types/notification';
 
 const NOTIFICATIONS_KEY = ['notifications'] as const;
 const NOTIFICATIONS_LIMIT = 30;
