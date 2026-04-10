@@ -7,7 +7,7 @@ import { supabase } from '@lib/supabase';
 import {
   FiArrowLeft, FiAlertTriangle, FiTruck, FiCheck,
   FiMapPin, FiEdit2, FiChevronDown, FiChevronUp,
-  FiExternalLink, FiNavigation, FiRefreshCw,
+  FiExternalLink, FiRefreshCw,
   FiPackage, FiHome,
 } from 'react-icons/fi';
 import s from './ShippingSettings.module.css';
@@ -202,8 +202,8 @@ export const ShippingSettings: React.FC = () => {
 
   useEffect(() => {
     if (sellerProfile?.blocked_carriers) {
-      const validKeys = new Set(CARRIERS.map(c => c.value));
-      setBlocked(new Set(sellerProfile.blocked_carriers.filter(k => validKeys.has(k))));
+      const validKeys = new Set<string>(CARRIERS.map(c => c.value));
+      setBlocked(new Set(sellerProfile.blocked_carriers.filter((k: string) => validKeys.has(k))));
     }
   }, [sellerProfile?.blocked_carriers]);
 
