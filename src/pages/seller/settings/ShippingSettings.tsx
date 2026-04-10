@@ -215,7 +215,7 @@ export const ShippingSettings: React.FC = () => {
       if (next.has(carrierValue)) {
         next.delete(carrierValue);
       } else {
-        const currentEnabled = CARRIERS.length - prev.size;
+        const currentEnabled = CARRIERS.filter(c => !prev.has(c.value)).length;
         if (currentEnabled <= 1) return prev;
         next.add(carrierValue);
       }

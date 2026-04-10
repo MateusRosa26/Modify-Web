@@ -338,6 +338,7 @@ Deno.serve(async (req) => {
               to: { postal_code: "01310200" },
               products: [
                 {
+                  id: "simulator",
                   width: 15,
                   height: 15,
                   length: 15,
