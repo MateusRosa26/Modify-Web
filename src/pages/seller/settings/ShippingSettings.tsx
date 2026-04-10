@@ -292,24 +292,24 @@ export const ShippingSettings: React.FC = () => {
         </div>
       </div>
 
-      {/* Pontos de Deposito por Transportadora */}
+      {/* Pontos de Depósito por Transportadora */}
       {personalData?.address && (
         <div className={s['agencies-section']}>
           <div className={s['agencies-section-header']}>
             <div className={s['pickup-title-group']}>
               <FiNavigation className={s['pickup-icon']} />
-              <h2>Pontos de Deposito</h2>
+              <h2>Pontos de Depósito</h2>
             </div>
             <div className={s['agencies-header-actions']}>
               <span className={s['agencies-hint']}>
-                Locais proximos ao seu endereco para despachar pacotes
+                Locais próximos ao seu endereço para despachar pacotes
               </span>
               {nearbyAgencies && (
                 <button
                   className={s['pickup-edit-btn']}
                   onClick={fetchAgenciesOnDemand}
                   disabled={isFetchingAgencies}
-                  title="Atualizar pontos de deposito"
+                  title="Atualizar pontos de depósito"
                 >
                   <FiRefreshCw className={isFetchingAgencies ? s['spinning'] : ''} />
                   Atualizar
@@ -321,7 +321,7 @@ export const ShippingSettings: React.FC = () => {
           {(isLoadingAgencies || isFetchingAgencies) && !nearbyAgencies && (
             <div className={s['agencies-loading']}>
               <div className="loading-spinner" />
-              <span>Buscando pontos de deposito...</span>
+              <span>Buscando pontos de depósito...</span>
             </div>
           )}
 
