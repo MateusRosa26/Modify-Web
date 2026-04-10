@@ -8,6 +8,7 @@ import {
   FiArrowLeft, FiAlertTriangle, FiTruck, FiCheck,
   FiMapPin, FiEdit2, FiChevronDown, FiChevronUp,
   FiExternalLink, FiNavigation, FiRefreshCw,
+  FiPackage, FiHome,
 } from 'react-icons/fi';
 import s from './ShippingSettings.module.css';
 
@@ -20,9 +21,81 @@ const CARRIERS = [
   { label: 'Sequoia', value: 'sequoia' },
   { label: 'J&T Express', value: 'j&t express' },
   { label: 'Buslog', value: 'buslog' },
-  { label: 'TNT', value: 'tnt' },
+
   { label: 'Via Brasil', value: 'via brasil' },
 ] as const;
+
+// Transportadoras que exigem deposito em agencia
+const DEPOSIT_CARRIERS = ['correios', 'jadlog', 'loggi', 'azul cargo', 'latam cargo', 'j&t express', 'buslog'] as const;
+
+// Transportadoras que oferecem coleta no endereco
+const PICKUP_CARRIERS = ['sequoia', 'via brasil', 'loggi'] as const;
+
+// Labels customizados para a secao de coleta
+const PICKUP_LABELS: Record<string, string> = {
+  loggi: 'Loggi Coleta',
+};
+
+// Copy descritivo por transportadora (deposito)
+const DEPOSIT_DESCRIPTIONS: Record<string, string> = {
+  correios: 'Leve o pacote até qualquer agência dos Correios',
+  jadlog: 'Leve o pacote até a filial da Jadlog mais próxima',
+  loggi: 'Leve o pacote até um ponto Loggi ou Pegaki',
+  'azul cargo': 'Leve o pacote aberto (sem lacrar) até a unidade da Azul Cargo para inspeção de segurança',
+  'latam cargo': 'Leve o pacote até o terminal de carga da LATAM no aeroporto',
+  'j&t express': 'Leve o pacote até uma unidade J&T ou ponto parceiro Pegaki',
+  buslog: 'Leve o pacote até a unidade Buslog designada',
+};
+
+// Copy detalhado por transportadora (coleta)
+const PICKUP_COPY: Record<string, { title: string; bullets: string[] }> = {
+  sequoia: {
+    title: 'Coleta automática e gratuita',
+    bullets: [
+      'Ao imprimir a etiqueta pelo Melhor Envio, a coleta é agendada automaticamente',
+      'Etiqueta impressa antes das 11h: coleta no mesmo dia, até as 20h',
+      'Etiqueta impressa após as 11h: coleta no próximo dia útil',
+      'São feitas até 3 tentativas de coleta em dias úteis consecutivos',
+      'Tenha o pacote pronto e identificado com a etiqueta antes do horário de coleta',
+      'Requer CNPJ e Nota Fiscal (não aceita declaração de conteúdo)',
+    ],
+  },
+  'via brasil': {
+    title: 'Coleta automática e gratuita',
+    bullets: [
+      'Ao imprimir a etiqueta pelo Melhor Envio, a coleta é agendada automaticamente para o próximo dia útil',
+      'São feitas até 3 tentativas de coleta em dias úteis consecutivos',
+      'Tenha o pacote pronto e identificado com a etiqueta antes do horário de coleta',
+      'Se as 3 tentativas falharem, a etiqueta é cancelada',
+    ],
+  },
+  loggi: {
+    title: 'Coleta automática e gratuita (Loggi Coleta)',
+    bullets: [
+      'Ao imprimir a etiqueta com o serviço Loggi Coleta, a coleta é agendada automaticamente',
+      'Etiqueta impressa antes das 11h: coleta entre 13h e 18h do mesmo dia',
+      'Etiqueta impressa após as 11h: coleta no próximo dia útil',
+      'São feitas até 3 tentativas de coleta em dias úteis consecutivos',
+      'Tenha o pacote pronto e identificado com a etiqueta antes do horário de coleta',
+    ],
+  },
+};
+
+interface FreightService {
+  carrier: string;
+  carrier_label: string;
+  service_name: string;
+  price: number;
+  delivery_days: { min: number; max: number };
+  has_pickup: boolean;
+}
+
+interface FreightSimulation {
+  destination_cep: string;
+  destination_label: string;
+  package_description: string;
+  services: FreightService[];
+}
 
 interface NormalizedAgency {
   name: string;
@@ -44,6 +117,8 @@ interface NearbyAgencies {
   fetched_at: string;
   origin_cep: string;
   carriers: Record<string, CarrierData>;
+  pickup_available?: Record<string, boolean>;
+  freight_simulation?: FreightSimulation;
 }
 
 export const ShippingSettings: React.FC = () => {
@@ -127,11 +202,12 @@ export const ShippingSettings: React.FC = () => {
 
   useEffect(() => {
     if (sellerProfile?.blocked_carriers) {
-      setBlocked(new Set(sellerProfile.blocked_carriers));
+      const validKeys = new Set(CARRIERS.map(c => c.value));
+      setBlocked(new Set(sellerProfile.blocked_carriers.filter(k => validKeys.has(k))));
     }
   }, [sellerProfile?.blocked_carriers]);
 
-  const enabledCount = CARRIERS.length - blocked.size;
+  const enabledCount = CARRIERS.filter(c => !blocked.has(c.value)).length;
 
   const handleToggle = (carrierValue: string) => {
     setBlocked(prev => {
@@ -292,24 +368,34 @@ export const ShippingSettings: React.FC = () => {
         </div>
       </div>
 
-      {/* Pontos de Depósito por Transportadora */}
-      {personalData?.address && (
+      {/* Loading transportadoras */}
+      {personalData?.address && (isLoadingAgencies || isFetchingAgencies) && !nearbyAgencies && (
+        <div className={s['agencies-section']}>
+          <div className={s['agencies-loading']}>
+            <div className="loading-spinner" />
+            <span>Buscando informações de transportadoras...</span>
+          </div>
+        </div>
+      )}
+
+      {/* Depósito em Agência */}
+      {personalData?.address && nearbyAgencies?.carriers && (
         <div className={s['agencies-section']}>
           <div className={s['agencies-section-header']}>
             <div className={s['pickup-title-group']}>
-              <FiNavigation className={s['pickup-icon']} />
-              <h2>Pontos de Depósito</h2>
+              <FiPackage className={s['pickup-icon']} />
+              <h2>Depósito em Agência</h2>
             </div>
             <div className={s['agencies-header-actions']}>
               <span className={s['agencies-hint']}>
-                Locais próximos ao seu endereço para despachar pacotes
+                Transportadoras onde você leva o pacote até um ponto de entrega
               </span>
               {nearbyAgencies && (
                 <button
                   className={s['pickup-edit-btn']}
                   onClick={fetchAgenciesOnDemand}
                   disabled={isFetchingAgencies}
-                  title="Atualizar pontos de depósito"
+                  title="Atualizar dados de transportadoras"
                 >
                   <FiRefreshCw className={isFetchingAgencies ? s['spinning'] : ''} />
                   Atualizar
@@ -318,91 +404,197 @@ export const ShippingSettings: React.FC = () => {
             </div>
           </div>
 
-          {(isLoadingAgencies || isFetchingAgencies) && !nearbyAgencies && (
-            <div className={s['agencies-loading']}>
-              <div className="loading-spinner" />
-              <span>Buscando pontos de depósito...</span>
-            </div>
-          )}
-
-          {nearbyAgencies?.carriers && (
-            <div className={s['agencies-list']}>
-              {CARRIERS.map((carrier) => {
-                const data = nearbyAgencies.carriers[carrier.value];
-                if (!data) return null;
-                const isExpanded = expandedCarrier === carrier.value;
-                const isEnabled = !blocked.has(carrier.value);
-                return (
-                  <div
-                    key={carrier.value}
-                    className={`${s['agency-carrier']}${!isEnabled ? ` ${s['agency-carrier--disabled']}` : ''}`}
+          <div className={s['agencies-list']}>
+            {DEPOSIT_CARRIERS.map((carrierKey) => {
+              const carrier = CARRIERS.find(c => c.value === carrierKey);
+              const data = nearbyAgencies.carriers[carrierKey];
+              if (!carrier || !data) return null;
+              const isExpanded = expandedCarrier === carrierKey;
+              const isEnabled = !blocked.has(carrierKey);
+              const description = DEPOSIT_DESCRIPTIONS[carrierKey];
+              return (
+                <div
+                  key={carrierKey}
+                  className={`${s['agency-carrier']}${!isEnabled ? ` ${s['agency-carrier--disabled']}` : ''}`}
+                >
+                  <button
+                    className={s['agency-carrier-header']}
+                    onClick={() => setExpandedCarrier(isExpanded ? null : carrierKey)}
+                    type="button"
                   >
-                    <button
-                      className={s['agency-carrier-header']}
-                      onClick={() => setExpandedCarrier(isExpanded ? null : carrier.value)}
-                      type="button"
-                    >
-                      <div className={s['agency-carrier-info']}>
-                        <span className={s['agency-carrier-name']}>{carrier.label}</span>
-                        <span className={s['agency-carrier-count']}>
-                          {data.agencies.length > 0
-                            ? `${data.agencies.length} ponto${data.agencies.length > 1 ? 's' : ''} encontrado${data.agencies.length > 1 ? 's' : ''}`
-                            : 'Buscar pontos manualmente'}
-                        </span>
-                      </div>
-                      {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
-                    </button>
+                    <div className={s['agency-carrier-info']}>
+                      <span className={s['agency-carrier-name']}>{carrier.label}</span>
+                      <span className={s['agency-carrier-count']}>
+                        {data.agencies.length > 0
+                          ? `${data.agencies.length} ponto${data.agencies.length > 1 ? 's' : ''} encontrado${data.agencies.length > 1 ? 's' : ''}`
+                          : 'Buscar pontos manualmente'}
+                      </span>
+                    </div>
+                    {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
+                  </button>
 
-                    {isExpanded && (
-                      <div className={s['agency-carrier-body']}>
-                        {data.agencies.length > 0 ? (
-                          <ul className={s['agency-items']}>
-                            {data.agencies.map((agency, idx) => (
-                              <li key={idx} className={s['agency-item']}>
-                                <span className={s['agency-name']}>{agency.name}</span>
-                                <span className={s['agency-addr']}>
-                                  {agency.address}
-                                  {agency.city && ` \u2014 ${agency.city}`}
-                                  {agency.state && `/${agency.state}`}
-                                  {agency.postal_code && ` \u2022 CEP ${formatCep(agency.postal_code)}`}
-                                </span>
-                                {agency.phone && !/^0+$/.test(agency.phone) && (
-                                  <span className={s['agency-phone']}>{agency.phone}</span>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className={s['agency-no-results']}>
-                            Pontos de depósito não disponíveis automaticamente. Use os links abaixo para encontrar o ponto mais próximo.
-                          </p>
-                        )}
+                  {isExpanded && (
+                    <div className={s['agency-carrier-body']}>
+                      {description && (
+                        <p className={s['agency-description']}>{description}</p>
+                      )}
 
-                        <div className={s['agency-links']}>
-                          <a
-                            href={data.maps_search_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={s['agency-link']}
-                          >
-                            <FiMapPin /> Ver no Google Maps
-                          </a>
-                          <a
-                            href={data.fallback_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={s['agency-link']}
-                          >
-                            <FiExternalLink /> {data.fallback_label}
-                          </a>
-                        </div>
+                      {data.agencies.length > 0 ? (
+                        <ul className={s['agency-items']}>
+                          {data.agencies.map((agency, idx) => (
+                            <li key={idx} className={s['agency-item']}>
+                              <span className={s['agency-name']}>{agency.name}</span>
+                              <span className={s['agency-addr']}>
+                                {agency.address}
+                                {agency.city && ` \u2014 ${agency.city}`}
+                                {agency.state && `/${agency.state}`}
+                                {agency.postal_code && ` \u2022 CEP ${formatCep(agency.postal_code)}`}
+                              </span>
+                              {agency.phone && !/^0+$/.test(agency.phone) && (
+                                <span className={s['agency-phone']}>{agency.phone}</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className={s['agency-no-results']}>
+                          Pontos de depósito não disponíveis automaticamente. Use os links abaixo para encontrar o ponto mais próximo.
+                        </p>
+                      )}
+
+                      {carrierKey === 'loggi' && nearbyAgencies.pickup_available?.loggi && (
+                        <p className={s['agency-pickup-note']}>
+                          <FiHome /> A Loggi também oferece coleta no seu endereço — veja a seção abaixo.
+                        </p>
+                      )}
+
+                      <div className={s['agency-links']}>
+                        <a href={data.maps_search_url} target="_blank" rel="noopener noreferrer" className={s['agency-link']}>
+                          <FiMapPin /> Ver no Google Maps
+                        </a>
+                        <a href={data.fallback_url} target="_blank" rel="noopener noreferrer" className={s['agency-link']}>
+                          <FiExternalLink /> {data.fallback_label}
+                        </a>
                       </div>
-                    )}
-                  </div>
-                );
-              })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Coleta no Endereço */}
+      {personalData?.address && nearbyAgencies?.carriers && (
+        <div className={s['agencies-section']}>
+          <div className={s['agencies-section-header']}>
+            <div className={s['pickup-title-group']}>
+              <FiHome className={s['pickup-icon']} />
+              <h2>Coleta no Endereço</h2>
             </div>
-          )}
+            <div className={s['agencies-header-actions']}>
+              <span className={s['agencies-hint']}>
+                Essas transportadoras buscam o pacote no seu endereço automaticamente após a impressão da etiqueta
+              </span>
+            </div>
+          </div>
+
+          <div className={s['pickup-carriers-list']}>
+            {PICKUP_CARRIERS.map((carrierKey) => {
+              const carrier = CARRIERS.find(c => c.value === carrierKey);
+              if (!carrier) return null;
+              const isEnabled = !blocked.has(carrierKey);
+              const copy = PICKUP_COPY[carrierKey];
+              const isAvailable = nearbyAgencies.pickup_available?.[carrierKey] ?? false;
+
+              return (
+                <div
+                  key={carrierKey}
+                  className={`${s['pickup-carrier-card']}${!isEnabled ? ` ${s['agency-carrier--disabled']}` : ''}`}
+                >
+                  <div className={s['pickup-carrier-header']}>
+                    <span className={s['agency-carrier-name']}>{PICKUP_LABELS[carrierKey] ?? carrier.label}</span>
+                    <span className={isAvailable ? s['pickup-badge--available'] : s['pickup-badge--unavailable']}>
+                      {isAvailable ? 'Disponível no seu CEP' : 'Indisponível no seu CEP'}
+                    </span>
+                  </div>
+                  {copy && (
+                    <div className={s['pickup-carrier-body']}>
+                      <p className={s['pickup-carrier-title']}>{copy.title}</p>
+                      <ul className={s['pickup-carrier-bullets']}>
+                        {copy.bullets.map((bullet, idx) => (
+                          <li key={idx}>{bullet}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Simulador de Frete */}
+      {personalData?.address && nearbyAgencies?.freight_simulation?.services && nearbyAgencies.freight_simulation.services.length > 0 && (
+        <div className={s['agencies-section']}>
+          <div className={s['agencies-section-header']}>
+            <div className={s['pickup-title-group']}>
+              <FiTruck className={s['pickup-icon']} />
+              <h2>Simulador de Frete</h2>
+            </div>
+            <div className={s['agencies-header-actions']}>
+              <button
+                className={s['pickup-edit-btn']}
+                onClick={fetchAgenciesOnDemand}
+                disabled={isFetchingAgencies}
+                title="Atualizar simulação"
+              >
+                <FiRefreshCw className={isFetchingAgencies ? s['spinning'] : ''} />
+                Atualizar
+              </button>
+            </div>
+          </div>
+
+          <div className={s['simulator-body']}>
+            <p className={s['simulator-description']}>
+              Estimativa para um pacote padrão (500g, 15x15x15cm) enviado do seu endereço para São Paulo, SP.
+              Use como referência para comparar preços e prazos entre transportadoras. Os valores reais variam conforme o peso, dimensões e destino de cada pedido.
+            </p>
+
+            <div className={s['simulator-table-wrapper']}>
+              <table className={s['simulator-table']}>
+                <thead>
+                  <tr>
+                    <th>Transportadora</th>
+                    <th>Serviço</th>
+                    <th>Preço</th>
+                    <th>Prazo</th>
+                    <th>Coleta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {nearbyAgencies.freight_simulation.services.map((svc, idx) => {
+                    const isEnabled = !blocked.has(svc.carrier);
+                    return (
+                      <tr key={idx} className={!isEnabled ? s['simulator-row--disabled'] : ''}>
+                        <td>{svc.carrier_label}</td>
+                        <td>{svc.service_name}</td>
+                        <td>R$ {svc.price.toFixed(2).replace('.', ',')}</td>
+                        <td>
+                          {svc.delivery_days.min === svc.delivery_days.max
+                            ? `${svc.delivery_days.min} dias`
+                            : `${svc.delivery_days.min}-${svc.delivery_days.max} dias`}
+                        </td>
+                        <td>{svc.has_pickup ? 'Sim' : ''}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
     </div>
