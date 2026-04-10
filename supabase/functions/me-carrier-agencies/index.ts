@@ -370,7 +370,7 @@ function normalizeAgency(raw: Record<string, unknown>): NormalizedAgency {
     city,
     state,
     postal_code: String(addr.postal_code ?? addr.zip ?? "").replace(/\D/g, ""),
-    ...(phone ? { phone } : {}),
+    ...(phone && !/^0+$/.test(phone) ? { phone } : {}),
   };
 }
 
