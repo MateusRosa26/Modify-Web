@@ -172,7 +172,15 @@
       "Bash(ls /tmp/chrome-extract/opt/google/chrome/chrome)",
       "Bash(/home/mateus/.cache/ms-playwright/chromium-1217/chrome-linux64/chrome:*)",
       "Bash(gh auth:*)",
-      "Bash(cat /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/migrations/*.sql)"
+      "Bash(cat /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/supabase/migrations/*.sql)",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_snapshot",
+      "mcp__playwright__browser_fill_form",
+      "mcp__playwright__browser_click",
+      "mcp__playwright__browser_wait_for",
+      "Bash(xargs cat:*)",
+      "Skill(update-config)",
+      "Bash(wc:*)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
