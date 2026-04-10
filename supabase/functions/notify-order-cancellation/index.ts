@@ -10,6 +10,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { sellerOrderCancellationTemplate } from '../_shared/email/templates/seller-order-cancellation.ts';
 import { buyerOrderUpdateCancellationTemplate } from '../_shared/email/templates/buyer-order-update-cancellation.ts';
 import { APP_URL } from '../_shared/email/layout.ts';
+import { insertNotification } from '../_shared/notifications.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -116,6 +117,26 @@ Deno.serve(async (req: Request) => {
         },
       });
     }
+
+    // Notificações in-app
+    if (seller?.user_id) {
+      await insertNotification(supabase, {
+        user_id: seller.user_id,
+        type: 'order_cancelled',
+        title: `Pedido #${order.order_number} ${isCancelled ? 'cancelado' : 'em devolução'}`,
+        action_url: `/vendedor/pedidos?orderId=${order.id}`,
+        metadata: { order_id: order.id, order_number: order.order_number },
+        idempotency_key: `cancel_seller_${order.id}`,
+      });
+    }
+    await insertNotification(supabase, {
+      user_id: order.user_id,
+      type: 'order_cancelled',
+      title: `Pedido #${order.order_number} ${isCancelled ? 'cancelado' : 'em devolução'}`,
+      action_url: `/user/orders/${order.id}`,
+      metadata: { order_id: order.id, order_number: order.order_number },
+      idempotency_key: `cancel_buyer_${order.id}`,
+    });
 
     return new Response(JSON.stringify({ success: true, sent: ['S13', 'B9'] }), {
       status: 200,
