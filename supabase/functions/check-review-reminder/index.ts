@@ -8,6 +8,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { buyerReviewReminderTemplate } from '../_shared/email/templates/buyer-review-reminder.ts';
 import { APP_URL } from '../_shared/email/layout.ts';
+import { insertNotification } from '../_shared/notifications.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
