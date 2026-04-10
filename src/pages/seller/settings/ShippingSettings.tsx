@@ -347,7 +347,7 @@ export const ShippingSettings: React.FC = () => {
                         <span className={s['agency-carrier-count']}>
                           {data.agencies.length > 0
                             ? `${data.agencies.length} ponto${data.agencies.length > 1 ? 's' : ''} encontrado${data.agencies.length > 1 ? 's' : ''}`
-                            : 'Sem pontos na API'}
+                            : 'Buscar pontos manualmente'}
                         </span>
                       </div>
                       {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
@@ -374,7 +374,7 @@ export const ShippingSettings: React.FC = () => {
                           </ul>
                         ) : (
                           <p className={s['agency-no-results']}>
-                            Nenhum ponto encontrado via Melhor Envio para esta transportadora.
+                            Pontos de depósito não disponíveis automaticamente. Use os links abaixo para encontrar o ponto mais próximo.
                           </p>
                         )}
 
