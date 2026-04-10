@@ -366,7 +366,7 @@ export const ShippingSettings: React.FC = () => {
                                   {agency.state && `/${agency.state}`}
                                   {agency.postal_code && ` \u2022 CEP ${formatCep(agency.postal_code)}`}
                                 </span>
-                                {agency.phone && (
+                                {agency.phone && !/^0+$/.test(agency.phone) && (
                                   <span className={s['agency-phone']}>{agency.phone}</span>
                                 )}
                               </li>
