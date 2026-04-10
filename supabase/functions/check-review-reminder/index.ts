@@ -81,7 +81,18 @@ Deno.serve(async (req: Request) => {
       const { error: sendErr } = await supabase.functions.invoke('send-email', {
         body: { to: buyer.email, subject: email.subject, html: email.html, text: email.text },
       });
-      if (!sendErr) sent++;
+      if (!sendErr) {
+        sent++;
+        await insertNotification(supabase, {
+          user_id: order.user_id,
+          type: 'review_reminder',
+          title: `Avalie sua compra na ${nome_marca}`,
+          body: `Como foi o pedido #${order.order_number}? Sua opinião ajuda outros compradores.`,
+          action_url: reviewUrl,
+          metadata: { order_id: order.id, order_number: order.order_number, brand_name: nome_marca },
+          idempotency_key: `review_${order.id}`,
+        });
+      }
     }
 
     return new Response(

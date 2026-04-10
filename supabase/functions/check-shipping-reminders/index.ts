@@ -141,7 +141,18 @@ Deno.serve(async (req: Request) => {
           const { error: e } = await supabase.functions.invoke('send-email', {
             body: { to: user.email, subject: email.subject, html: email.html, text: email.text },
           });
-          if (!e) s10Sent++;
+          if (!e) {
+            s10Sent++;
+            await insertNotification(supabase, {
+              user_id: seller.user_id,
+              type: 'shipping_reminder',
+              title: `URGENTE: Poste o pedido #${order.order_number}`,
+              body: 'Faltam apenas 4h para o prazo de postagem vencer!',
+              action_url: orderUrl,
+              metadata: { order_id: order.id, order_number: order.order_number },
+              idempotency_key: `ship_remind_44h_${order.id}`,
+            });
+          }
         }
       }
     }
