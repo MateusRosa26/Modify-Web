@@ -61,7 +61,7 @@ export const useSellerAnalyticsAdapter = (period: '7d' | '30d' | '60d' = '30d') 
   
   // Buscar seller_profile
   const { data: sellerProfile } = useQuery({
-    queryKey: ['seller-profile', user?.id],
+    queryKey: ['seller-profile-id', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
       const { data, error } = await supabase
