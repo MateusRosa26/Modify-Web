@@ -329,10 +329,26 @@ serve(async (req) => {
       const { error: authErr } = await supabase.auth.admin.deleteUser(existingUser.id)
       if (authErr) console.warn('[create-seller-user] Cleanup auth.users:', authErr.message)
     }
-    // Nota: órfãos que existem apenas em auth.users (sem public.users) serão
-    // detectados quando admin.createUser() retornar erro de duplicata.
-    // Nesse caso, tentamos deletar e recriar. Evita listUsers() que carrega
-    // todos os usuários na memória.
+    // Limpeza pré-emptiva: órfãos que existem APENAS em auth.users (sem public.users).
+    try {
+      const { data: listData, error: listError } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
+      if (!listError && listData?.users) {
+        const authOrphan = listData.users.find((u: any) => u.email === email)
+        if (authOrphan) {
+          // Existe em auth.users — verificar se tem entrada em public.users
+          const { data: publicEntry } = await supabase.from('users').select('id').eq('id', authOrphan.id).maybeSingle()
+          if (!publicEntry) {
+            // Órfão auth-only: deletar para permitir recriação
+            console.log('[create-seller-user] Limpando órfão auth-only:', authOrphan.id)
+            await supabase.auth.admin.deleteUser(authOrphan.id)
+          }
+        }
+      } else if (listError) {
+        console.warn('[create-seller-user] Erro ao listar auth users:', listError.message)
+      }
+    } catch (preCheckErr) {
+      console.warn('[create-seller-user] Erro no pre-check auth orphan:', preCheckErr)
+    }
 
     // --- Checar CPF/CNPJ duplicados em seller_profiles ---
     // Se o dono do CPF/CNPJ for um usuário não-verificado (órfão), limpa e prossegue.
@@ -423,7 +439,8 @@ serve(async (req) => {
         // Buscar por email via listUsers e deletar para permitir recriação.
         console.log('[create-seller-user] Órfão auth-only detectado, buscando por email para limpar...')
         try {
-          const { data: listData } = await supabase.auth.admin.listUsers({ page: 1, perPage: 50 })
+          const { data: listData, error: listErr } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 })
+          if (listErr) console.error('[create-seller-user] listUsers error:', listErr.message)
           const orphan = listData?.users?.find((u: any) => u.email === email)
           if (orphan) {
             console.log('[create-seller-user] Órfão encontrado em auth.users:', orphan.id)
