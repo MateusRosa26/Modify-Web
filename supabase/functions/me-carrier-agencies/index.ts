@@ -339,18 +339,38 @@ Deno.serve(async (req) => {
 function normalizeAgency(raw: Record<string, unknown>): NormalizedAgency {
   const addr = (raw.address as Record<string, unknown>) ?? {};
 
-  // Flatten address to a single string
-  const street = String(
-    addr.address ?? addr.street ?? addr.street_address ?? "",
-  );
+  // ME API retorna city/state como objetos: { city: { city: "Nome" }, state: { abbreviation: "UF" } }
+  const cityObj = addr.city as Record<string, unknown> | string | null;
+  const stateObj = addr.state as Record<string, unknown> | string | null;
+  const phoneObj = raw.phone as Record<string, unknown> | string | null;
+
+  // Extrair street + number
+  const street = String(addr.address ?? addr.street ?? addr.street_address ?? "");
+  const number = addr.number ? String(addr.number) : "";
+  const fullAddress = number ? `${street}, ${number}` : street;
+
+  // Extrair city (pode ser objeto ou string)
+  const city = typeof cityObj === "object" && cityObj !== null
+    ? String(cityObj.city ?? cityObj.name ?? "")
+    : String(cityObj ?? "");
+
+  // Extrair state (pode ser objeto ou string)
+  const state = typeof stateObj === "object" && stateObj !== null
+    ? String(stateObj.abbreviation ?? stateObj.state_abbr ?? stateObj.uf ?? "")
+    : String(stateObj ?? "");
+
+  // Extrair phone (pode ser objeto ou string)
+  const phone = typeof phoneObj === "object" && phoneObj !== null
+    ? String(phoneObj.number ?? phoneObj.phone ?? "")
+    : typeof phoneObj === "string" ? phoneObj : "";
 
   return {
     name: String(raw.name ?? raw.company_name ?? "Agência"),
-    address: street,
-    city: String(addr.city ?? ""),
-    state: String(addr.state ?? addr.state_abbr ?? addr.province_code ?? ""),
+    address: fullAddress,
+    city,
+    state,
     postal_code: String(addr.postal_code ?? addr.zip ?? "").replace(/\D/g, ""),
-    ...(raw.phone ? { phone: String(raw.phone) } : {}),
+    ...(phone ? { phone } : {}),
   };
 }
 
