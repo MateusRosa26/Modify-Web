@@ -271,6 +271,26 @@
   color: #6b7280;
 }
 
+.carrier-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.carrier-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: #9ca3af;
+}
+
+.carrier-note svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
 .shipping-card-footer {
   padding: 20px 28px;
   border-top: 2px solid #f3f4f6;
@@ -501,6 +521,49 @@
   color: #9ca3af;
 }
 
+.agency-carrier-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.carrier-badge--deposit {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: #4a5568;
+  background: #f3f4f6;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.carrier-badge--pickup {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #065f46;
+  background: #ecfdf5;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.carrier-badge--both {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #1e40af;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.carrier-badge--unavailable {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: #991b1b;
+  background: #fef2f2;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
 .agency-carrier-body {
   padding: 0 28px 16px;
 }
@@ -680,6 +743,56 @@
   line-height: 1.5;
 }
 
+.pickup-block-separator {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #e5e5e5;
+}
+
+.pickup-block-label {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.pickup-summary {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: #4a5568;
+  line-height: 1.55;
+}
+
+.pickup-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #E6A57E;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pickup-details-toggle:hover {
+  color: #d4956a;
+}
+
+.pickup-details-toggle svg {
+  width: 12px;
+  height: 12px;
+}
+
+.pickup-unavailable-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #9ca3af;
+  font-style: italic;
+}
+
 /* =============================================
    SIMULADOR DE FRETE
    ============================================= */
@@ -738,6 +851,26 @@
 .simulator-row--disabled td {
   text-decoration: line-through;
   color: #9ca3af;
+}
+
+.th-toggle {
+  text-align: center;
+  width: 60px;
+}
+
+.td-carrier {
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.td-toggle {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.td-muted {
+  color: #9ca3af;
+  text-align: center;
 }
 
 /* =============================================
@@ -849,6 +982,32 @@
   .simulator-table th,
   .simulator-table td {
     padding: 8px 10px;
+  }
+
+  .carrier-header-actions {
+    gap: 8px;
+  }
+
+  .carrier-header-actions .btn-save {
+    padding: 8px 16px;
+    font-size: 0.75rem;
+  }
+
+  .td-carrier {
+    min-width: 90px;
+  }
+
+  .th-toggle,
+  .td-toggle {
+    position: sticky;
+    right: 0;
+    background: #fff;
+    z-index: 1;
+    box-shadow: -2px 0 4px rgba(0,0,0,0.05);
+  }
+
+  .simulator-table thead .th-toggle {
+    background: #f9fafb;
   }
 }
 

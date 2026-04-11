@@ -8,7 +8,7 @@ import {
   FiArrowLeft, FiAlertTriangle, FiTruck, FiCheck,
   FiMapPin, FiEdit2, FiChevronDown, FiChevronUp,
   FiExternalLink, FiRefreshCw,
-  FiPackage, FiHome,
+  FiPackage, FiInfo,
 } from 'react-icons/fi';
 import s from './ShippingSettings.module.css';
 
@@ -233,6 +233,75 @@ export const ShippingSettings: React.FC = () => {
     }
   };
 
+  // Agrupar servicos da simulacao por carrier + adicionar carriers sem dados
+  const buildTableRows = () => {
+    const services = nearbyAgencies?.freight_simulation?.services ?? [];
+    const carriersWithServices = new Set(services.map(s => s.carrier));
+
+    // Servicos agrupados por carrier (mantém ordem por preço que já vem da API)
+    const rows: Array<FreightService & { isFirstOfGroup: boolean; groupSize: number }> = [];
+    let currentCarrier = '';
+    let groupStart = 0;
+
+    services.forEach((svc) => {
+      if (svc.carrier !== currentCarrier) {
+        // Anotar tamanho do grupo anterior
+        if (rows.length > 0 && groupStart < rows.length) {
+          rows[groupStart].groupSize = rows.length - groupStart;
+        }
+        currentCarrier = svc.carrier;
+        groupStart = rows.length;
+        rows.push({ ...svc, isFirstOfGroup: true, groupSize: 1 });
+      } else {
+        rows.push({ ...svc, isFirstOfGroup: false, groupSize: 0 });
+      }
+    });
+    // Finalizar último grupo
+    if (rows.length > 0 && groupStart < rows.length) {
+      rows[groupStart].groupSize = rows.length - groupStart;
+    }
+
+    // Carriers sem dados de simulação — adicionar linhas placeholder
+    const missingCarriers = CARRIERS.filter(c => !carriersWithServices.has(c.value));
+
+    return { rows, missingCarriers };
+  };
+
+  // Determinar badge para cada carrier na seção Pontos de Entrega
+  const getCarrierBadge = (carrierKey: string): { text: string; type: 'deposit' | 'pickup' | 'both' | 'unavailable' } => {
+    const hasAgencies = (nearbyAgencies?.carriers[carrierKey]?.agencies?.length ?? 0) > 0;
+    const isPickupCarrier = (PICKUP_CARRIERS as readonly string[]).includes(carrierKey);
+    const pickupAvailable = nearbyAgencies?.pickup_available?.[carrierKey] ?? false;
+
+    if (hasAgencies && isPickupCarrier && pickupAvailable) {
+      return { text: 'Depósito + Coleta', type: 'both' };
+    }
+    if (isPickupCarrier && pickupAvailable) {
+      return { text: 'Coleta disponível', type: 'pickup' };
+    }
+    if (isPickupCarrier && !pickupAvailable) {
+      return { text: 'Coleta indisponível no seu CEP', type: 'unavailable' };
+    }
+    return { text: 'Depósito em agência', type: 'deposit' };
+  };
+
+  // Coleta copy resumido
+  const getPickupSummary = (carrierKey: string): string => {
+    switch (carrierKey) {
+      case 'sequoia':
+        return 'Coleta automática e gratuita. Etiqueta antes das 11h = coleta no mesmo dia. 3 tentativas. Requer CNPJ e NF.';
+      case 'via brasil':
+        return 'Coleta automática e gratuita. Agendada pro próximo dia útil. 3 tentativas.';
+      case 'loggi':
+        return 'Coleta automática e gratuita. Etiqueta antes das 11h = coleta 13h-18h. 3 tentativas.';
+      default:
+        return '';
+    }
+  };
+
+  // Estado para expandir detalhes de coleta
+  const [expandedPickupDetails, setExpandedPickupDetails] = useState<string | null>(null);
+
   if (isLoading) {
     return (
       <div className={s['shipping-page']}>
@@ -244,9 +313,16 @@ export const ShippingSettings: React.FC = () => {
     );
   }
 
+  const { rows: tableRows, missingCarriers } = nearbyAgencies?.freight_simulation
+    ? buildTableRows()
+    : { rows: [], missingCarriers: [...CARRIERS] };
+
+  // Ordem dos carriers na secao de pontos de entrega: deposito primeiro, depois coleta-only
+  const ALL_CARRIERS_ORDERED = [...DEPOSIT_CARRIERS, ...PICKUP_CARRIERS.filter(k => !(DEPOSIT_CARRIERS as readonly string[]).includes(k))] as string[];
+
   return (
     <div className={s['shipping-page']}>
-      {/* Header — mesmo padrão das outras páginas do vendedor */}
+      {/* Header */}
       <div className={s['shipping-header']}>
         <button className="btn-back" onClick={() => navigate('/vendedor')}>
           <FiArrowLeft /> Voltar
@@ -266,18 +342,12 @@ export const ShippingSettings: React.FC = () => {
         </div>
       </div>
 
-      {/* Alerta */}
-      <div className={s['shipping-alert']}>
-        <FiAlertTriangle className={s['shipping-alert-icon']} />
-        <span>Bloquear muitas transportadoras pode fazer com que alguns compradores não tenham opção de frete disponível.</span>
-      </div>
-
-      {/* Local de Coleta */}
+      {/* Seu Endereço */}
       <div className={s['pickup-card']}>
         <div className={s['pickup-card-header']}>
           <div className={s['pickup-title-group']}>
             <FiMapPin className={s['pickup-icon']} />
-            <h2>Local de Coleta</h2>
+            <h2>Seu Endereço</h2>
           </div>
           <button
             className={s['pickup-edit-btn']}
@@ -304,7 +374,7 @@ export const ShippingSettings: React.FC = () => {
             </>
           ) : (
             <div className={s['pickup-empty']}>
-              <p>Nenhum endereço de coleta cadastrado.</p>
+              <p>Nenhum endereço cadastrado.</p>
               <button
                 className={s['pickup-add-btn']}
                 onClick={() => navigate('/vendedor/configuracoes/dados-pessoais')}
@@ -325,50 +395,157 @@ export const ShippingSettings: React.FC = () => {
         </div>
       )}
 
-      {/* Lista de transportadoras */}
+      {/* Seção 2 — Transportadoras (simulador + toggles integrados) */}
       <div className={s['shipping-card']}>
         <div className={s['shipping-card-header']}>
           <h2>Transportadoras</h2>
-          <span className={s['shipping-card-count']}>{enabledCount} habilitadas</span>
-        </div>
-        <div className={s['carrier-list']}>
-          {CARRIERS.map(carrier => {
-            const isEnabled = !blocked.has(carrier.value);
-            const isLastEnabled = isEnabled && enabledCount <= 1;
-            return (
-              <div
-                key={carrier.value}
-                className={`${s['carrier-row']}${!isEnabled ? ` ${s['carrier-row--off']}` : ''}`}
+          <div className={s['carrier-header-actions']}>
+            <span className={s['shipping-card-count']}>{enabledCount} habilitadas</span>
+            {nearbyAgencies && (
+              <button
+                className={s['pickup-edit-btn']}
+                onClick={fetchAgenciesOnDemand}
+                disabled={isFetchingAgencies}
+                title="Atualizar dados"
               >
-                <span className={s['carrier-name']}>{carrier.label}</span>
-                <button
-                  type="button"
-                  className={`${s['toggle']}${isEnabled ? ` ${s['toggle--on']}` : ''}${isLastEnabled ? ` ${s['toggle--locked']}` : ''}`}
-                  onClick={() => handleToggle(carrier.value)}
-                  disabled={isLastEnabled}
-                  title={isLastEnabled ? 'Mantenha ao menos uma transportadora ativa' : ''}
-                  aria-label={`${isEnabled ? 'Desabilitar' : 'Habilitar'} ${carrier.label}`}
-                >
-                  <span className={s['toggle-knob']} />
-                </button>
-              </div>
-            );
-          })}
+                <FiRefreshCw className={isFetchingAgencies ? s['spinning'] : ''} />
+              </button>
+            )}
+            <button
+              className={s['btn-save']}
+              onClick={handleSave}
+              disabled={isUpdating}
+            >
+              {isUpdating ? 'Salvando...' : 'Salvar Preferências'}
+            </button>
+          </div>
         </div>
 
-        {/* Botão salvar dentro do card */}
+        {/* Tabela integrada com simulador + toggles */}
+        {tableRows.length > 0 ? (
+          <>
+            <div className={s['simulator-body']}>
+              <p className={s['simulator-description']}>
+                Compare preços e prazos para decidir quais transportadoras ativar.
+                Estimativa para um pacote padrão (500g, 15x15x15cm) enviado para São Paulo, SP.
+                Valores reais variam conforme peso, dimensões e destino.
+              </p>
+            </div>
+            <div className={s['simulator-table-wrapper']}>
+              <table className={s['simulator-table']}>
+                <thead>
+                  <tr>
+                    <th>Transportadora</th>
+                    <th>Serviço</th>
+                    <th>Preço</th>
+                    <th>Prazo</th>
+                    <th>Coleta</th>
+                    <th className={s['th-toggle']}>Ativa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableRows.map((svc, idx) => {
+                    const isEnabled = !blocked.has(svc.carrier);
+                    const isLastEnabled = isEnabled && enabledCount <= 1;
+                    return (
+                      <tr key={idx} className={!isEnabled ? s['simulator-row--disabled'] : ''}>
+                        {svc.isFirstOfGroup && (
+                          <td rowSpan={svc.groupSize} className={s['td-carrier']}>
+                            {svc.carrier_label}
+                          </td>
+                        )}
+                        <td>{svc.service_name}</td>
+                        <td>R$ {svc.price.toFixed(2).replace('.', ',')}</td>
+                        <td>
+                          {svc.delivery_days.min === svc.delivery_days.max
+                            ? `${svc.delivery_days.min} dias`
+                            : `${svc.delivery_days.min}-${svc.delivery_days.max} dias`}
+                        </td>
+                        <td>{svc.has_pickup ? 'Sim' : ''}</td>
+                        {svc.isFirstOfGroup && (
+                          <td rowSpan={svc.groupSize} className={s['td-toggle']}>
+                            <button
+                              type="button"
+                              className={`${s['toggle']}${isEnabled ? ` ${s['toggle--on']}` : ''}${isLastEnabled ? ` ${s['toggle--locked']}` : ''}`}
+                              onClick={() => handleToggle(svc.carrier)}
+                              disabled={isLastEnabled}
+                              title={isLastEnabled ? 'Mantenha ao menos uma transportadora ativa' : ''}
+                              aria-label={`${isEnabled ? 'Desabilitar' : 'Habilitar'} ${svc.carrier_label}`}
+                            >
+                              <span className={s['toggle-knob']} />
+                            </button>
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                  {/* Carriers sem dados de simulação */}
+                  {missingCarriers.map((carrier) => {
+                    const isEnabled = !blocked.has(carrier.value);
+                    const isLastEnabled = isEnabled && enabledCount <= 1;
+                    return (
+                      <tr key={carrier.value} className={!isEnabled ? s['simulator-row--disabled'] : ''}>
+                        <td className={s['td-carrier']}>{carrier.label}</td>
+                        <td className={s['td-muted']}>{'\u2014'}</td>
+                        <td className={s['td-muted']}>{'\u2014'}</td>
+                        <td className={s['td-muted']}>{'\u2014'}</td>
+                        <td></td>
+                        <td className={s['td-toggle']}>
+                          <button
+                            type="button"
+                            className={`${s['toggle']}${isEnabled ? ` ${s['toggle--on']}` : ''}${isLastEnabled ? ` ${s['toggle--locked']}` : ''}`}
+                            onClick={() => handleToggle(carrier.value)}
+                            disabled={isLastEnabled}
+                            title={isLastEnabled ? 'Mantenha ao menos uma transportadora ativa' : ''}
+                            aria-label={`${isEnabled ? 'Desabilitar' : 'Habilitar'} ${carrier.label}`}
+                          >
+                            <span className={s['toggle-knob']} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
+        ) : (
+          /* Fallback: grid de toggles sem dados de simulação */
+          <div className={s['carrier-list']}>
+            {CARRIERS.map(carrier => {
+              const isEnabled = !blocked.has(carrier.value);
+              const isLastEnabled = isEnabled && enabledCount <= 1;
+              return (
+                <div
+                  key={carrier.value}
+                  className={`${s['carrier-row']}${!isEnabled ? ` ${s['carrier-row--off']}` : ''}`}
+                >
+                  <span className={s['carrier-name']}>{carrier.label}</span>
+                  <button
+                    type="button"
+                    className={`${s['toggle']}${isEnabled ? ` ${s['toggle--on']}` : ''}${isLastEnabled ? ` ${s['toggle--locked']}` : ''}`}
+                    onClick={() => handleToggle(carrier.value)}
+                    disabled={isLastEnabled}
+                    title={isLastEnabled ? 'Mantenha ao menos uma transportadora ativa' : ''}
+                    aria-label={`${isEnabled ? 'Desabilitar' : 'Habilitar'} ${carrier.label}`}
+                  >
+                    <span className={s['toggle-knob']} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Nota sutil sobre bloqueio */}
         <div className={s['shipping-card-footer']}>
-          <button
-            className={s['btn-save']}
-            onClick={handleSave}
-            disabled={isUpdating}
-          >
-            {isUpdating ? 'Salvando...' : 'Salvar Preferências'}
-          </button>
+          <span className={s['carrier-note']}>
+            <FiInfo /> Bloquear muitas transportadoras pode limitar as opções de frete dos compradores.
+          </span>
         </div>
       </div>
 
-      {/* Loading transportadoras */}
+      {/* Loading */}
       {personalData?.address && (isLoadingAgencies || isFetchingAgencies) && !nearbyAgencies && (
         <div className={s['agencies-section']}>
           <div className={s['agencies-loading']}>
@@ -378,40 +555,35 @@ export const ShippingSettings: React.FC = () => {
         </div>
       )}
 
-      {/* Depósito em Agência */}
+      {/* Seção 3 — Pontos de Entrega (depósito + coleta unificados) */}
       {personalData?.address && nearbyAgencies?.carriers && (
         <div className={s['agencies-section']}>
           <div className={s['agencies-section-header']}>
             <div className={s['pickup-title-group']}>
               <FiPackage className={s['pickup-icon']} />
-              <h2>Depósito em Agência</h2>
+              <h2>Pontos de Entrega</h2>
             </div>
             <div className={s['agencies-header-actions']}>
               <span className={s['agencies-hint']}>
-                Transportadoras onde você leva o pacote até um ponto de entrega
+                Como despachar seus pacotes por cada transportadora
               </span>
-              {nearbyAgencies && (
-                <button
-                  className={s['pickup-edit-btn']}
-                  onClick={fetchAgenciesOnDemand}
-                  disabled={isFetchingAgencies}
-                  title="Atualizar dados de transportadoras"
-                >
-                  <FiRefreshCw className={isFetchingAgencies ? s['spinning'] : ''} />
-                  Atualizar
-                </button>
-              )}
             </div>
           </div>
 
           <div className={s['agencies-list']}>
-            {DEPOSIT_CARRIERS.map((carrierKey) => {
+            {ALL_CARRIERS_ORDERED.map((carrierKey) => {
               const carrier = CARRIERS.find(c => c.value === carrierKey);
               const data = nearbyAgencies.carriers[carrierKey];
-              if (!carrier || !data) return null;
+              if (!carrier) return null;
               const isExpanded = expandedCarrier === carrierKey;
               const isEnabled = !blocked.has(carrierKey);
-              const description = DEPOSIT_DESCRIPTIONS[carrierKey];
+              const badge = getCarrierBadge(carrierKey);
+              const isDepositCarrier = (DEPOSIT_CARRIERS as readonly string[]).includes(carrierKey);
+              const isPickupCarrier = (PICKUP_CARRIERS as readonly string[]).includes(carrierKey);
+              const pickupAvailable = nearbyAgencies.pickup_available?.[carrierKey] ?? false;
+              const pickupCopy = PICKUP_COPY[carrierKey];
+              const depositDescription = DEPOSIT_DESCRIPTIONS[carrierKey];
+
               return (
                 <div
                   key={carrierKey}
@@ -424,176 +596,107 @@ export const ShippingSettings: React.FC = () => {
                   >
                     <div className={s['agency-carrier-info']}>
                       <span className={s['agency-carrier-name']}>{carrier.label}</span>
-                      <span className={s['agency-carrier-count']}>
-                        {data.agencies.length > 0
-                          ? `${data.agencies.length} ponto${data.agencies.length > 1 ? 's' : ''} encontrado${data.agencies.length > 1 ? 's' : ''}`
-                          : 'Buscar pontos manualmente'}
-                      </span>
+                      <div className={s['agency-carrier-meta']}>
+                        <span className={s[`carrier-badge--${badge.type}`]}>{badge.text}</span>
+                        {data && data.agencies.length > 0 && (
+                          <span className={s['agency-carrier-count']}>
+                            {data.agencies.length} ponto{data.agencies.length > 1 ? 's' : ''}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
                   </button>
 
                   {isExpanded && (
                     <div className={s['agency-carrier-body']}>
-                      {description && (
-                        <p className={s['agency-description']}>{description}</p>
+                      {/* Bloco de depósito */}
+                      {isDepositCarrier && (
+                        <>
+                          {depositDescription && (
+                            <p className={s['agency-description']}>{depositDescription}</p>
+                          )}
+
+                          {data && data.agencies.length > 0 ? (
+                            <ul className={s['agency-items']}>
+                              {data.agencies.map((agency, idx) => (
+                                <li key={idx} className={s['agency-item']}>
+                                  <span className={s['agency-name']}>{agency.name}</span>
+                                  <span className={s['agency-addr']}>
+                                    {agency.address}
+                                    {agency.city && ` \u2014 ${agency.city}`}
+                                    {agency.state && `/${agency.state}`}
+                                    {agency.postal_code && ` \u2022 CEP ${formatCep(agency.postal_code)}`}
+                                  </span>
+                                  {agency.phone && !/^0+$/.test(agency.phone) && (
+                                    <span className={s['agency-phone']}>{agency.phone}</span>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : data ? (
+                            <p className={s['agency-no-results']}>
+                              Pontos de depósito não disponíveis automaticamente. Use os links abaixo para encontrar o ponto mais próximo.
+                            </p>
+                          ) : null}
+
+                          {data && (
+                            <div className={s['agency-links']}>
+                              <a href={data.maps_search_url} target="_blank" rel="noopener noreferrer" className={s['agency-link']}>
+                                <FiMapPin /> Ver no Google Maps
+                              </a>
+                              <a href={data.fallback_url} target="_blank" rel="noopener noreferrer" className={s['agency-link']}>
+                                <FiExternalLink /> {data.fallback_label}
+                              </a>
+                            </div>
+                          )}
+                        </>
                       )}
 
-                      {data.agencies.length > 0 ? (
-                        <ul className={s['agency-items']}>
-                          {data.agencies.map((agency, idx) => (
-                            <li key={idx} className={s['agency-item']}>
-                              <span className={s['agency-name']}>{agency.name}</span>
-                              <span className={s['agency-addr']}>
-                                {agency.address}
-                                {agency.city && ` \u2014 ${agency.city}`}
-                                {agency.state && `/${agency.state}`}
-                                {agency.postal_code && ` \u2022 CEP ${formatCep(agency.postal_code)}`}
-                              </span>
-                              {agency.phone && !/^0+$/.test(agency.phone) && (
-                                <span className={s['agency-phone']}>{agency.phone}</span>
+                      {/* Bloco de coleta */}
+                      {isPickupCarrier && pickupCopy && (
+                        <div className={isDepositCarrier ? s['pickup-block-separator'] : undefined}>
+                          {isDepositCarrier && <p className={s['pickup-block-label']}>Coleta:</p>}
+
+                          {pickupAvailable ? (
+                            <>
+                              <p className={s['pickup-summary']}>{getPickupSummary(carrierKey)}</p>
+                              <button
+                                className={s['pickup-details-toggle']}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setExpandedPickupDetails(expandedPickupDetails === carrierKey ? null : carrierKey);
+                                }}
+                                type="button"
+                              >
+                                {expandedPickupDetails === carrierKey ? 'Ocultar detalhes' : 'Ver detalhes completos'}
+                                {expandedPickupDetails === carrierKey ? <FiChevronUp /> : <FiChevronDown />}
+                              </button>
+                              {expandedPickupDetails === carrierKey && (
+                                <div className={s['pickup-carrier-body']}>
+                                  <p className={s['pickup-carrier-title']}>{pickupCopy.title}</p>
+                                  <ul className={s['pickup-carrier-bullets']}>
+                                    {pickupCopy.bullets.map((bullet, idx) => (
+                                      <li key={idx}>{bullet}</li>
+                                    ))}
+                                  </ul>
+                                </div>
                               )}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className={s['agency-no-results']}>
-                          Pontos de depósito não disponíveis automaticamente. Use os links abaixo para encontrar o ponto mais próximo.
-                        </p>
+                            </>
+                          ) : (
+                            <p className={s['pickup-unavailable-note']}>
+                              {isDepositCarrier
+                                ? `${PICKUP_LABELS[carrierKey] ?? carrier.label} não está disponível na sua região.`
+                                : `Coleta não disponível na sua região. ${getPickupSummary(carrierKey)}`}
+                            </p>
+                          )}
+                        </div>
                       )}
-
-                      {carrierKey === 'loggi' && nearbyAgencies.pickup_available?.loggi && (
-                        <p className={s['agency-pickup-note']}>
-                          <FiHome /> A Loggi também oferece coleta no seu endereço — veja a seção abaixo.
-                        </p>
-                      )}
-
-                      <div className={s['agency-links']}>
-                        <a href={data.maps_search_url} target="_blank" rel="noopener noreferrer" className={s['agency-link']}>
-                          <FiMapPin /> Ver no Google Maps
-                        </a>
-                        <a href={data.fallback_url} target="_blank" rel="noopener noreferrer" className={s['agency-link']}>
-                          <FiExternalLink /> {data.fallback_label}
-                        </a>
-                      </div>
                     </div>
                   )}
                 </div>
               );
             })}
-          </div>
-        </div>
-      )}
-
-      {/* Coleta no Endereço */}
-      {personalData?.address && nearbyAgencies?.carriers && (
-        <div className={s['agencies-section']}>
-          <div className={s['agencies-section-header']}>
-            <div className={s['pickup-title-group']}>
-              <FiHome className={s['pickup-icon']} />
-              <h2>Coleta no Endereço</h2>
-            </div>
-            <div className={s['agencies-header-actions']}>
-              <span className={s['agencies-hint']}>
-                Essas transportadoras buscam o pacote no seu endereço automaticamente após a impressão da etiqueta
-              </span>
-            </div>
-          </div>
-
-          <div className={s['pickup-carriers-list']}>
-            {PICKUP_CARRIERS.map((carrierKey) => {
-              const carrier = CARRIERS.find(c => c.value === carrierKey);
-              if (!carrier) return null;
-              const isEnabled = !blocked.has(carrierKey);
-              const copy = PICKUP_COPY[carrierKey];
-              const isAvailable = nearbyAgencies.pickup_available?.[carrierKey] ?? false;
-
-              return (
-                <div
-                  key={carrierKey}
-                  className={`${s['pickup-carrier-card']}${!isEnabled ? ` ${s['agency-carrier--disabled']}` : ''}`}
-                >
-                  <div className={s['pickup-carrier-header']}>
-                    <span className={s['agency-carrier-name']}>{PICKUP_LABELS[carrierKey] ?? carrier.label}</span>
-                    <span className={isAvailable ? s['pickup-badge--available'] : s['pickup-badge--unavailable']}>
-                      {isAvailable ? 'Disponível no seu CEP' : 'Indisponível no seu CEP'}
-                    </span>
-                  </div>
-                  {copy && (
-                    <div className={s['pickup-carrier-body']}>
-                      <p className={s['pickup-carrier-title']}>{copy.title}</p>
-                      <ul className={s['pickup-carrier-bullets']}>
-                        {copy.bullets.map((bullet, idx) => (
-                          <li key={idx}>{bullet}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Simulador de Frete */}
-      {personalData?.address && nearbyAgencies?.freight_simulation?.services && nearbyAgencies.freight_simulation.services.length > 0 && (
-        <div className={s['agencies-section']}>
-          <div className={s['agencies-section-header']}>
-            <div className={s['pickup-title-group']}>
-              <FiTruck className={s['pickup-icon']} />
-              <h2>Simulador de Frete</h2>
-            </div>
-            <div className={s['agencies-header-actions']}>
-              <button
-                className={s['pickup-edit-btn']}
-                onClick={fetchAgenciesOnDemand}
-                disabled={isFetchingAgencies}
-                title="Atualizar simulação"
-              >
-                <FiRefreshCw className={isFetchingAgencies ? s['spinning'] : ''} />
-                Atualizar
-              </button>
-            </div>
-          </div>
-
-          <div className={s['simulator-body']}>
-            <p className={s['simulator-description']}>
-              Estimativa para um pacote padrão (500g, 15x15x15cm) enviado do seu endereço para São Paulo, SP.
-              Use como referência para comparar preços e prazos entre transportadoras. Os valores reais variam conforme o peso, dimensões e destino de cada pedido.
-            </p>
-
-            <div className={s['simulator-table-wrapper']}>
-              <table className={s['simulator-table']}>
-                <thead>
-                  <tr>
-                    <th>Transportadora</th>
-                    <th>Serviço</th>
-                    <th>Preço</th>
-                    <th>Prazo</th>
-                    <th>Coleta</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {nearbyAgencies.freight_simulation.services.map((svc, idx) => {
-                    const isEnabled = !blocked.has(svc.carrier);
-                    return (
-                      <tr key={idx} className={!isEnabled ? s['simulator-row--disabled'] : ''}>
-                        <td>{svc.carrier_label}</td>
-                        <td>{svc.service_name}</td>
-                        <td>R$ {svc.price.toFixed(2).replace('.', ',')}</td>
-                        <td>
-                          {svc.delivery_days.min === svc.delivery_days.max
-                            ? `${svc.delivery_days.min} dias`
-                            : `${svc.delivery_days.min}-${svc.delivery_days.max} dias`}
-                        </td>
-                        <td>{svc.has_pickup ? 'Sim' : ''}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
           </div>
         </div>
       )}
