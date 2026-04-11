@@ -37,7 +37,15 @@ Uma tabela única que combina o simulador de frete com os toggles de ativar/desa
 - Manter a regra de mínimo 1 transportadora ativa (último toggle locked)
 - A coluna "Coleta" mostra "Sim" para serviços com coleta no endereço
 
-**Fallback sem dados de simulação:**
+**Carriers sem dados de simulação:**
+Nem todas as transportadoras aparecem na resposta do /calculate (depende da rota CEP origem → destino). Carriers que estão em CARRIERS mas não têm serviços em `freight_simulation.services` aparecem na tabela com uma linha extra no final, com traços nas colunas de preço/prazo e o toggle normalmente:
+```
+| Azul Cargo  | —    | —    | —       |     | [ON] |
+| J&T Express | —    | —    | —       |     | [ON] |
+```
+Isso garante que todos os 9 carriers SEMPRE têm toggle visível na tabela.
+
+**Fallback total (sem nenhum dado de simulação):**
 Se `freight_simulation` é null/vazio (primeiro load antes do fetch), mostra o grid de toggles atual (2 colunas com toggle por transportadora) sem a tabela de preços.
 
 **Alerta de bloqueio:**
