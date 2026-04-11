@@ -4,6 +4,7 @@ import { useShippingCalculation } from '@hooks/checkout/useShippingCalculation';
 import { useFreeShippingRule } from '@hooks/checkout/useFreeShippingRule';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
 import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
+import { useCart } from '@contexts/CartContext';
 import { formatCurrency } from '@utils/formatters';
 import { formatDeliveryDate } from './CheckoutDeliveryDate';
 import s from './CheckoutShippingSection.module.css';
@@ -35,6 +36,7 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
   const hasFreeShippingCoupon = couponDiscountType === 'free_shipping';
 
   const { getSelection } = useShippingSelection();
+  const { checkoutItems } = useCart();
   const { addresses } = useUserAddresses();
   const hasAutoSelected = useRef(false);
   const hasCouponAutoSelected = useRef(false);
@@ -71,7 +73,8 @@ export const CheckoutShippingSection: React.FC<CheckoutShippingSectionProps> = (
     if (hasFreeShippingCoupon) return;
     if (hasAutoSelected.current || isLoading || !ruleLoaded || shippingOptions.length === 0 || !sellerId || selectedShippingId) return;
 
-    const saved = getSelection(sellerId);
+    const sellerCheckoutItems = checkoutItems.filter(i => i.sellerId === sellerId);
+    const saved = getSelection(sellerId, sellerCheckoutItems);
     if (!saved) return;
 
     // Validate CEP matches

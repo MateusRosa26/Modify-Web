@@ -549,6 +549,61 @@
   outline-color: #e53e3e;
 }
 
+/* Aviso de cadastro incompleto — dropdown desktop */
+.dropdown-incomplete-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  margin-bottom: 0.25rem;
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  color: #9a3412;
+  line-height: 1.4;
+}
+
+.dropdown-incomplete-notice svg {
+  flex-shrink: 0;
+  color: #ea580c;
+}
+
+.dropdown-item-resume {
+  color: #ea580c;
+  font-weight: 600;
+}
+
+.dropdown-item-resume:hover {
+  background-color: #fff7ed;
+  color: #9a3412;
+}
+
+/* Aviso de cadastro incompleto — drawer mobile */
+.drawer-incomplete-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0.5rem 0.5rem;
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  color: #9a3412;
+  line-height: 1.4;
+}
+
+.drawer-incomplete-notice svg {
+  flex-shrink: 0;
+  color: #ea580c;
+}
+
+.header-drawer-item--resume {
+  color: #ea580c;
+  font-weight: 600;
+}
+
 /* ================================================================
    Drawer mobile (mantido sem alterações)
    ================================================================ */

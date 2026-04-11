@@ -15,7 +15,7 @@ import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 import {
   FiShoppingBag, FiMapPin, FiHelpCircle, FiBook,
   FiUser, FiLogOut, FiBell, FiHeart,
-  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown, FiBarChart2, FiShield
+  FiHome, FiStar, FiMenu, FiTruck, FiTag, FiZap, FiChevronDown, FiBarChart2, FiShield, FiAlertCircle, FiCheckCircle
 } from 'react-icons/fi';
 import { RiShirtLine } from 'react-icons/ri';
 import { BsGenderFemale, BsGenderMale } from 'react-icons/bs';
@@ -55,7 +55,7 @@ export const Header: React.FC = () => {
       if (!user?.id) return null;
       const { data, error } = await supabase
         .from('users')
-        .select('first_name, last_name, user_type')
+        .select('first_name, last_name, user_type, is_email_verified, mp_connected')
         .eq('id', user.id)
         .single();
       if (error) throw error;
@@ -81,6 +81,18 @@ export const Header: React.FC = () => {
   // Verificar se é vendedor ou admin
   const isSeller = userData?.user_type === 'SELLER';
   const isAdmin = userData?.user_type === 'ADMIN';
+
+  // Seller com cadastro incompleto (email não verificado OU MP não conectado)
+  const sellerNeedsEmailVerification = isSeller && userData?.is_email_verified === false;
+  const sellerNeedsMPConnection = isSeller && userData?.is_email_verified === true && userData?.mp_connected === false;
+  const sellerSignupIncomplete = sellerNeedsEmailVerification || sellerNeedsMPConnection;
+
+  // URL para retomar o cadastro
+  const sellerResumeUrl = sellerNeedsEmailVerification
+    ? '/vender/verificar-email'
+    : sellerNeedsMPConnection
+      ? '/vender?step=3'
+      : '/vendedor';
 
   const chipName = isSeller
     ? (userData?.brand_name || userData?.first_name || 'Loja')
@@ -111,6 +123,9 @@ export const Header: React.FC = () => {
           localStorage.removeItem(key);
         }
       });
+      // Cart cleanup (server-authoritative — local cache must go)
+      localStorage.removeItem('modify_cart');
+      localStorage.removeItem('modify:shipping-selection');
       sessionStorage.clear();
 
       setIsProfileDropdownOpen(false);
@@ -492,6 +507,24 @@ export const Header: React.FC = () => {
                               <span>Painel admin</span>
                             </button>
                           </>
+                        ) : isSeller && sellerSignupIncomplete ? (
+                          <>
+                            <div className={s['dropdown-incomplete-notice']}>
+                              <FiAlertCircle size={16} />
+                              <span>
+                                {sellerNeedsEmailVerification
+                                  ? 'Verifique seu email para continuar'
+                                  : 'Conecte o Mercado Pago para finalizar'}
+                              </span>
+                            </div>
+                            <button
+                              className={`${s['dropdown-item']} ${s['dropdown-item-resume']}`}
+                              onClick={() => { setIsProfileDropdownOpen(false); navigate(sellerResumeUrl); }}
+                            >
+                              <FiCheckCircle size={18} />
+                              <span>Completar cadastro</span>
+                            </button>
+                          </>
                         ) : isSeller ? (
                           <>
                             <button className={s['dropdown-item']} onClick={handleNavigateToSellerDashboard}>
@@ -681,7 +714,25 @@ export const Header: React.FC = () => {
                       <FiHome size={20} /> Painel admin
                     </button>
                   )}
-                  {isSeller && (
+                  {isSeller && sellerSignupIncomplete && (
+                    <>
+                      <div className={s['drawer-incomplete-notice']}>
+                        <FiAlertCircle size={16} />
+                        <span>
+                          {sellerNeedsEmailVerification
+                            ? 'Verifique seu email para continuar'
+                            : 'Conecte o Mercado Pago para finalizar'}
+                        </span>
+                      </div>
+                      <button
+                        className={`${s['header-drawer-item']} ${s['header-drawer-item--resume']}`}
+                        onClick={() => { setIsMobileMenuOpen(false); navigate(sellerResumeUrl); }}
+                      >
+                        <FiCheckCircle size={20} /> Completar cadastro
+                      </button>
+                    </>
+                  )}
+                  {isSeller && !sellerSignupIncomplete && (
                     <>
                       <button className={s['header-drawer-item']} onClick={() => { setIsMobileMenuOpen(false); handleNavigateToSellerDashboard(); }}>
                         <FiHome size={20} /> Início

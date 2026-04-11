@@ -4,7 +4,7 @@ import { useCanTrackMetaPixel } from '../hooks/analytics/use-can-track-meta-pixe
 import { supabase } from '../lib/supabase';
 import { trackMetaPixelEvent } from '../utils/meta-pixel';
 import { useAuth } from './AuthContext';
-import { useCartSync, mergeCartItems } from '@hooks/cart/use-cart-sync';
+import { useCartSync } from '@hooks/cart/use-cart-sync';
 
 export interface CartItem {
   id: string; // unique identifier: productId-color-size
@@ -35,34 +35,45 @@ interface CartContextType {
   totalPrice: number;
   checkoutTotalItems: number;
   checkoutTotalPrice: number;
+  isLoading: boolean;
   isCartOpen: boolean;
   setIsCartOpen: (isOpen: boolean) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const MERGE_FLAG_KEY = 'modify_cart_merged';
+const CART_CACHE_KEY = 'modify_cart';
+const SHIPPING_SELECTION_KEY = 'modify:shipping-selection';
 
-// Função helper para carregar carrinho do localStorage de forma síncrona
-const loadCartFromStorage = (): CartItem[] => {
+const readCartCache = (): CartItem[] => {
   try {
-    const savedCart = localStorage.getItem('modify_cart');
-    if (savedCart) {
-      const parsed = JSON.parse(savedCart);
-      // Validar que é um array
-      if (Array.isArray(parsed)) {
-        return parsed;
-      }
-    }
+    const raw = localStorage.getItem(CART_CACHE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { return []; }
+};
+
+const writeCartCache = (items: CartItem[]) => {
+  try {
+    localStorage.setItem(CART_CACHE_KEY, JSON.stringify(items));
   } catch (error) {
-    console.error('Failed to load cart from localStorage:', error);
+    console.error('Failed to write cart cache:', error);
   }
-  return [];
+};
+
+const clearCartStorage = () => {
+  try {
+    localStorage.removeItem(CART_CACHE_KEY);
+    localStorage.removeItem(SHIPPING_SELECTION_KEY);
+    sessionStorage.removeItem('modify_cart_merged');
+  } catch { /* ignore */ }
 };
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Inicializar estado diretamente do localStorage
-  const [cartItems, setCartItems] = useState<CartItem[]>(() => loadCartFromStorage());
+  // Inicializar estado do cache local para exibição instantânea
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => readCartCache());
+  const [isLoading, setIsLoading] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   /** IDs dos itens que estão no fluxo de checkout (uma loja por vez). null = todo o carrinho. */
   const [checkoutScope, setCheckoutScopeState] = useState<string[] | null>(null);
@@ -70,10 +81,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { user } = useAuth();
   const {
     fetchServerItems,
-    syncToServer,
     upsertItem,
     removeItem: removeServerItem,
     clearServerCart,
+    addLocalItemsToServer,
     recoverCart,
   } = useCartSync(user?.id);
 
@@ -166,39 +177,49 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [trackEvent, getSellerIdFromProduct]);
 
-  const hasRunMerge = useRef(sessionStorage.getItem(MERGE_FLAG_KEY) === 'true');
-  const prevUserRef = useRef<string | null | undefined>(undefined); // undefined = never set
+  const prevUserRef = useRef<string | null | undefined>(undefined);
+  const hasRunInitialFetch = useRef(false);
 
-  // Reset merge flag only on REAL logout (user was set, then became null)
-  // Not on initial load where user starts as null during auth loading
+  // === LOGOUT: clear everything ===
   useEffect(() => {
     if (!user && prevUserRef.current) {
-      // Real logout: user was truthy, now null
-      hasRunMerge.current = false;
-      sessionStorage.removeItem(MERGE_FLAG_KEY);
+      setCartItems([]);
+      setCheckoutScopeState(null);
+      clearCartStorage();
+      hasRunInitialFetch.current = false;
     }
     prevUserRef.current = user?.id ?? null;
   }, [user]);
 
+  // === LOGIN: fetch from server (source of truth) ===
   useEffect(() => {
-    if (!user || hasRunMerge.current) return;
-    hasRunMerge.current = true;
-    sessionStorage.setItem(MERGE_FLAG_KEY, 'true');
+    if (!user || hasRunInitialFetch.current) return;
+    hasRunInitialFetch.current = true;
 
-    const runMerge = async () => {
+    const loadServerCart = async () => {
+      setIsLoading(true);
       try {
         const serverItems = await fetchServerItems();
-        const merged = mergeCartItems(cartItems, serverItems);
-        setCartItems(merged);
-        // localStorage is updated by the existing effect on cartItems change
-        await syncToServer(merged);
+        const localItems = cartItems; // may have anonymous session items
+
+        if (localItems.length > 0) {
+          // Anonymous → Login: add local items to server, never subtract
+          const { merged } = await addLocalItemsToServer(localItems, serverItems);
+          setCartItems(merged);
+          writeCartCache(merged);
+        } else {
+          setCartItems(serverItems);
+          writeCartCache(serverItems);
+        }
       } catch (err) {
-        console.error('Cart merge failed:', err);
+        console.error('Failed to load server cart:', err);
+      } finally {
+        setIsLoading(false);
       }
     };
 
-    runMerge();
-  }, [user]);
+    loadServerCart();
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Recovery flow: restore cart from recovery token in URL
   useEffect(() => {
@@ -232,43 +253,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     recover();
   }, [user, recoverCart]);
 
-  // Sincronizar com localStorage quando outras abas mudarem o carrinho
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'modify_cart' && e.newValue) {
-        try {
-          const newCart = JSON.parse(e.newValue);
-          if (Array.isArray(newCart)) {
-            setCartItems(newCart);
-          }
-        } catch (error) {
-          console.error('Failed to parse cart from storage event:', error);
-        }
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
-
-  // Save cart to localStorage whenever it changes
-  useEffect(() => {
-    try {
-      localStorage.setItem('modify_cart', JSON.stringify(cartItems));
-    } catch (error) {
-      console.error('Failed to save cart to localStorage:', error);
-      // Se o localStorage estiver cheio, tentar limpar dados antigos
-      if (error instanceof DOMException && error.code === 22) {
-        console.warn('LocalStorage is full. Consider clearing old data.');
-      }
-    }
-  }, [cartItems]);
-
   const addToCart = useCallback((item: Omit<CartItem, 'quantity' | 'id'>, options?: { skipDrawer?: boolean }) => {
     const itemId = `${item.productId}-${item.color.name}-${item.size}`;
     let isNewItem = true;
     let finalQuantity = 1;
 
+    // Snapshot for rollback
+    const snapshot = cartItems;
+
+    // Optimistic update
     setCartItems(prevItems => {
       const existingItem = prevItems.find(i => i.id === itemId);
       if (existingItem) {
@@ -282,7 +275,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return [...prevItems, { ...item, id: itemId, quantity: 1 }];
     });
 
-    // Tracking fora do updater para evitar side-effects em renders duplos (StrictMode)
+    // Tracking (non-blocking)
     trackCartAdd(item, 1, isNewItem);
     trackMetaPixelEvent(canTrackMetaPixel, 'AddToCart', {
       content_ids: [item.productId],
@@ -292,73 +285,104 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       num_items: 1,
     });
 
-    // Server sync (fire-and-forget) — quantity captured inside setCartItems updater
+    // Server sync — only for logged-in users
     if (user) {
-      upsertItem({ ...item, id: itemId, quantity: finalQuantity }).catch(console.error);
+      const cartItem: CartItem = { ...item, id: itemId, quantity: finalQuantity };
+      upsertItem(cartItem).then(result => {
+        if (result.success) {
+          setCartItems(current => {
+            writeCartCache(current);
+            return current;
+          });
+        } else {
+          console.error('[Cart] addToCart server sync failed:', result.error);
+          setCartItems(snapshot);
+        }
+      });
     }
 
     if (!options?.skipDrawer) {
       setIsCartOpen(true);
     }
-  }, [trackCartAdd, canTrackMetaPixel, user, upsertItem]);
+  }, [cartItems, trackCartAdd, canTrackMetaPixel, user, upsertItem]);
 
   const removeFromCart = useCallback((itemId: string) => {
-    let itemToRemove: CartItem | undefined;
+    const snapshot = cartItems;
+    const itemToRemove = cartItems.find(item => item.id === itemId);
 
-    setCartItems(prevItems => {
-      itemToRemove = prevItems.find(item => item.id === itemId);
-      return prevItems.filter(item => item.id !== itemId);
-    });
+    setCartItems(prevItems => prevItems.filter(item => item.id !== itemId));
 
-    // Tracking fora do updater
     if (itemToRemove) {
       trackCartRemove(itemToRemove, 'removed');
     }
 
-    // Server sync (fire-and-forget)
     if (user && itemToRemove) {
-      removeServerItem(itemToRemove).catch(console.error);
+      removeServerItem(itemToRemove).then(result => {
+        if (result.success) {
+          setCartItems(current => {
+            writeCartCache(current);
+            return current;
+          });
+        } else {
+          console.error('[Cart] removeFromCart server sync failed:', result.error);
+          setCartItems(snapshot);
+        }
+      });
     }
-  }, [trackCartRemove, user, removeServerItem]);
+  }, [cartItems, trackCartRemove, user, removeServerItem]);
 
   const updateQuantity = useCallback((itemId: string, quantity: number) => {
     if (quantity < 1) return;
 
+    const snapshot = cartItems;
+    const item = cartItems.find(i => i.id === itemId);
+    if (!item) return;
+
     let removedItem: (CartItem & { quantity: number }) | undefined;
+    if (item.quantity > quantity) {
+      removedItem = { ...item, quantity: item.quantity - quantity };
+    }
 
     setCartItems(prevItems =>
-      prevItems.map(item => {
-        if (item.id === itemId) {
-          if (item.quantity > quantity) {
-            removedItem = { ...item, quantity: item.quantity - quantity };
-          }
-          return { ...item, quantity };
-        }
-        return item;
-      })
+      prevItems.map(i => i.id === itemId ? { ...i, quantity } : i)
     );
 
-    // Tracking fora do updater
     if (removedItem) {
       trackCartRemove(removedItem, 'quantity_decreased');
     }
 
-    // Server sync (fire-and-forget)
     if (user) {
-      const item = cartItems.find(i => i.id === itemId);
-      if (item) {
-        upsertItem({ ...item, quantity }).catch(console.error);
-      }
+      upsertItem({ ...item, quantity }).then(result => {
+        if (result.success) {
+          setCartItems(current => {
+            writeCartCache(current);
+            return current;
+          });
+        } else {
+          console.error('[Cart] updateQuantity server sync failed:', result.error);
+          setCartItems(snapshot);
+        }
+      });
     }
-  }, [trackCartRemove, user, cartItems, upsertItem]);
+  }, [cartItems, trackCartRemove, user, upsertItem]);
 
   const clearCart = useCallback(() => {
+    const snapshot = cartItems;
+
     setCartItems([]);
     setCheckoutScopeState(null);
+
     if (user) {
-      clearServerCart().catch(console.error);
+      clearServerCart().then(result => {
+        if (result.success) {
+          writeCartCache([]);
+        } else {
+          console.error('[Cart] clearCart server sync failed:', result.error);
+          setCartItems(snapshot);
+        }
+      });
     }
-  }, [user, clearServerCart]);
+  }, [cartItems, user, clearServerCart]);
 
   const setCheckoutScope = useCallback((itemIds: string[] | null) => {
     setCheckoutScopeState(itemIds);
@@ -404,6 +428,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       totalPrice,
       checkoutTotalItems,
       checkoutTotalPrice,
+      isLoading,
       isCartOpen,
       setIsCartOpen
     }}>

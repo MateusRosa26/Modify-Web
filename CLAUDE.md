@@ -68,6 +68,13 @@ Chunks manuais isolam código pesado do bundle principal. Ao mover arquivos, res
 - **App chunks:** `dashboard` (components/dashboard + hooks/dashboard + utils/insights), `seller-admin` (pages/seller + pages/admin + components/analytics), `blog` (pages/blog + components/blog + hooks/blog).
 - **Regra:** Não mover componentes entre esses paths sem considerar o impacto no bundling. Componentes pesados que só um perfil acessa (seller, admin) devem ficar nos seus chunks isolados.
 
+### Convenções de Código
+- **Componentes:** `React.FC<Props>` com arrow function. Props definidas como `interface` local ao arquivo. Named exports sempre (`export const`, nunca `export default`).
+- **Arquivos de componente:** PascalCase (`LoginForm.tsx`). Estilos co-localizados (`LoginForm.module.css`).
+- **Arquivos de hooks:** camelCase com prefixo `use` (`useAuth.ts`, `useShippingCalculation.ts`). Hooks em kebab-case são legado — novos hooks devem ser camelCase.
+- **Barrel exports (`index.ts`):** Criar apenas em pastas com 2+ exports. Componente solo importa direto do arquivo.
+- **Tipos:** Domain types (Product, Order, User) centralizados em `src/types/` organizados por feature. Props de componente ficam locais no arquivo. Se uma interface é usada por 3+ arquivos sem relação hierárquica, mover para `src/types/`.
+
 ### Language
 UI is in Brazilian Portuguese (pt-BR). All user-facing strings, labels, and SEO metadata should be in Portuguese.
 
