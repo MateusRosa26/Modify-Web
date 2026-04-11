@@ -63,9 +63,12 @@ export async function safeCreateSellerV2(
     )
 
     if (fnError) {
+      // supabase.functions.invoke retorna fnError genérico para non-2xx,
+      // mas o body real com a mensagem específica vem em fnData
+      const specificError = fnData?.error
       return {
         success: false,
-        error: fnError.message || 'Erro ao criar conta. Tente novamente.',
+        error: specificError || fnError.message || 'Erro ao criar conta. Tente novamente.',
       }
     }
 

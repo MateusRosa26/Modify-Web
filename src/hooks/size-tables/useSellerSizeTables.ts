@@ -37,7 +37,7 @@ export function useSellerSizeTables() {
 
   // Buscar seller_profile.id do usuário autenticado
   const { data: sellerProfile } = useQuery({
-    queryKey: ['seller-profile', user?.id],
+    queryKey: ['seller-profile-id', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
       

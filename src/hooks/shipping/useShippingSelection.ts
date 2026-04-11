@@ -4,6 +4,18 @@ import { useState, useCallback } from 'react';
 const STORAGE_KEY = 'modify:shipping-selection';
 const EXPIRY_MS = 30 * 60 * 1000; // 30 minutes
 
+export function computeCartHash(items: Array<{ id: string; quantity: number }>): string {
+  const key = items
+    .map(i => `${i.id}:${i.quantity}`)
+    .sort()
+    .join('|');
+  try {
+    return btoa(key).slice(0, 16);
+  } catch {
+    return String(key.length) + '-' + String(key.split('|').length);
+  }
+}
+
 export interface ShippingSelectionEntry {
   sellerId: string;
   source: 'product' | 'cart';
@@ -15,6 +27,7 @@ export interface ShippingSelectionEntry {
   estimatedDays: number;
   cep: string;
   savedAt: number;
+  cartHash: string; // hash of seller's cart items at selection time
 }
 
 export function readStorage(): ShippingSelectionEntry[] {
@@ -39,11 +52,15 @@ function writeStorage(entries: ShippingSelectionEntry[]) {
 export function useShippingSelection() {
   const [selections, setSelections] = useState<ShippingSelectionEntry[]>(() => readStorage());
 
-  const getSelection = useCallback((sellerId: string): ShippingSelectionEntry | null => {
+  const getSelection = useCallback((
+    sellerId: string,
+    currentSellerItems?: Array<{ id: string; quantity: number }>
+  ): ShippingSelectionEntry | null => {
     const now = Date.now();
     const entry = selections.find(e => e.sellerId === sellerId);
     if (!entry) return null;
     if (now - entry.savedAt >= EXPIRY_MS) return null;
+    if (currentSellerItems && entry.cartHash !== computeCartHash(currentSellerItems)) return null;
     return entry;
   }, [selections]);
 
@@ -81,5 +98,12 @@ export function useShippingSelection() {
     setSelections([]);
   }, []);
 
-  return { selections, getSelection, selectShipping, clearSelection, clearAll };
+  const clearOnLogout = useCallback(() => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch { /* ignore */ }
+    setSelections([]);
+  }, []);
+
+  return { selections, getSelection, selectShipping, clearSelection, clearAll, clearOnLogout };
 }

@@ -56,6 +56,9 @@ export const SellerSidebar: React.FC<SellerSidebarProps> = ({ isOpen = false, on
           localStorage.removeItem(key);
         }
       });
+      // Cart cleanup (server-authoritative — local cache must go)
+      localStorage.removeItem('modify_cart');
+      localStorage.removeItem('modify:shipping-selection');
       sessionStorage.clear();
 
       navigate('/');
