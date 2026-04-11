@@ -304,8 +304,8 @@ Deno.serve(async (req) => {
 
     const freightSimulation: FreightSimulation = {
       destination_cep: "01310200",
-      destination_label: "Modify SP",
-      package_description: "500g, 15x15x15cm",
+      destination_label: "São Paulo, SP",
+      package_description: "Pacote de 500g (15x15x15cm)",
       services: [],
     };
 
