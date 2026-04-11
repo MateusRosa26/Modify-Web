@@ -428,7 +428,7 @@ export const ShippingSettings: React.FC = () => {
             <div className={s['simulator-body']}>
               <p className={s['simulator-description']}>
                 Compare preços e prazos para decidir quais transportadoras ativar.
-                Estimativa para um pacote padrão (500g, 15x15x15cm) enviado para São Paulo, SP.
+                Estimativa para um pacote padrão (250g, 15x15x15cm) enviado para São Paulo, SP.
                 Valores reais variam conforme peso, dimensões e destino.
               </p>
             </div>
