@@ -1,23 +1,63 @@
+import { lazy } from 'react'
 import { Route, Navigate } from 'react-router-dom'
 import { UserProtectedRoute } from '@components/routes/UserProtectedRoute'
 import { AuthProtectedRoute } from '@components/routes/AuthProtectedRoute'
 import { UserLayout } from '@components/layout/UserLayout'
-import { UserOrders } from '@pages/user/orders/UserOrders'
-import { UserOrderDetail } from '@pages/user/orders/UserOrderDetail'
-import { UserOrderStatus } from '@pages/user/orders/UserOrderStatus'
-import { UserAddresses } from '@pages/user/addresses/UserAddresses'
-import { UserAddressForm } from '@pages/user/addresses/UserAddressForm'
-import { UserPersonalData } from '@pages/user/personal-data/UserPersonalData'
-import { UserSupport } from '@pages/user/support/UserSupport'
-import { UserSupportTickets } from '@pages/user/support/UserSupportTickets'
-import { UserNewTicket } from '@pages/user/support/UserNewTicket'
-import { UserGuide } from '@pages/user/guide/UserGuide'
-import WishlistPage from '@pages/user/WishlistPage'
-import { CheckoutPageV2 } from '@pages/checkout/CheckoutPageV2'
-import { AffiliateSignupPage } from '@pages/user/affiliate/AffiliateSignupPage'
-import { AffiliateDashboardPage } from '@pages/user/affiliate/AffiliateDashboardPage'
-import { AffiliateSettingsPage } from '@pages/user/affiliate/AffiliateSettingsPage'
-import { UserReferralPage } from '@pages/user/referrals/UserReferralPage'
+
+// Lazy load de todas as páginas da área logada do usuário (reduz bundle inicial).
+// <Suspense> fallback provido no topo em routes/index.tsx.
+const UserOrders = lazy(() =>
+  import('@pages/user/orders/UserOrders').then(m => ({ default: m.UserOrders }))
+)
+const UserOrderDetail = lazy(() =>
+  import('@pages/user/orders/UserOrderDetail').then(m => ({ default: m.UserOrderDetail }))
+)
+const UserOrderStatus = lazy(() =>
+  import('@pages/user/orders/UserOrderStatus').then(m => ({ default: m.UserOrderStatus }))
+)
+const UserAddresses = lazy(() =>
+  import('@pages/user/addresses/UserAddresses').then(m => ({ default: m.UserAddresses }))
+)
+const UserAddressForm = lazy(() =>
+  import('@pages/user/addresses/UserAddressForm').then(m => ({ default: m.UserAddressForm }))
+)
+const UserPersonalData = lazy(() =>
+  import('@pages/user/personal-data/UserPersonalData').then(m => ({ default: m.UserPersonalData }))
+)
+const UserSupport = lazy(() =>
+  import('@pages/user/support/UserSupport').then(m => ({ default: m.UserSupport }))
+)
+const UserSupportTickets = lazy(() =>
+  import('@pages/user/support/UserSupportTickets').then(m => ({ default: m.UserSupportTickets }))
+)
+const UserNewTicket = lazy(() =>
+  import('@pages/user/support/UserNewTicket').then(m => ({ default: m.UserNewTicket }))
+)
+const UserGuide = lazy(() =>
+  import('@pages/user/guide/UserGuide').then(m => ({ default: m.UserGuide }))
+)
+const WishlistPage = lazy(() => import('@pages/user/WishlistPage'))
+const CheckoutPageV2 = lazy(() =>
+  import('@pages/checkout/CheckoutPageV2').then(m => ({ default: m.CheckoutPageV2 }))
+)
+const AffiliateSignupPage = lazy(() =>
+  import('@pages/user/affiliate/AffiliateSignupPage').then(m => ({
+    default: m.AffiliateSignupPage,
+  }))
+)
+const AffiliateDashboardPage = lazy(() =>
+  import('@pages/user/affiliate/AffiliateDashboardPage').then(m => ({
+    default: m.AffiliateDashboardPage,
+  }))
+)
+const AffiliateSettingsPage = lazy(() =>
+  import('@pages/user/affiliate/AffiliateSettingsPage').then(m => ({
+    default: m.AffiliateSettingsPage,
+  }))
+)
+const UserReferralPage = lazy(() =>
+  import('@pages/user/referrals/UserReferralPage').then(m => ({ default: m.UserReferralPage }))
+)
 
 /**
  * Rotas protegidas do usuario - apenas usuarios que nao sao SELLER
