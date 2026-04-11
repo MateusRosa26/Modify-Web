@@ -283,7 +283,14 @@ export const CartDrawer: React.FC = () => {
                     {items.map((item) => (
                       <div key={item.id} className={s['cart-item']}>
                         <div className={s['item-image']}>
-                          <img src={item.image} alt={item.name} />
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            width={80}
+                            height={100}
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </div>
                         <div className={s['item-details']}>
                           <div className={s['item-header']}>

@@ -132,6 +132,8 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
             src={productThumbnail}
             alt={product.name}
             className={s['product-image']}
+            width={300}
+            height={390}
             loading="lazy"
             decoding="async"
           />
