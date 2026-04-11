@@ -52,6 +52,8 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
           className={`${s['seller-banner-slide']}${i === current ? ` ${s['seller-banner-slide--active']}` : ''}`}
           loading={i === 0 ? 'eager' : 'lazy'}
           decoding="async"
+          // Primeiro slide é o LCP element no mobile — prioriza o download.
+          fetchPriority={i === 0 ? 'high' : 'low'}
         />
       ))}
 
