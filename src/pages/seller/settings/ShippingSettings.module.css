@@ -866,9 +866,6 @@
   white-space: nowrap;
 }
 
-.simulator-table th:first-child {
-  text-align: left;
-}
 
 .simulator-table td {
   padding: 10px 14px;
@@ -902,7 +899,6 @@
 .td-carrier {
   font-weight: 600;
   vertical-align: middle;
-  text-align: left !important;
 }
 
 .td-toggle {
