@@ -336,6 +336,11 @@ export const Header: React.FC = () => {
                   src={modifyLogo}
                   alt="MODIFY"
                   className={s['logo-image']}
+                  width={110}
+                  height={39}
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;
                     target.style.display = 'none';
@@ -474,7 +479,7 @@ export const Header: React.FC = () => {
                     <div className={`${s['header-profile-avatar']}${isSeller ? ` ${s['header-profile-avatar--seller']}` : ''}${isSeller && userData?.profile_image ? ` ${s['header-profile-avatar--logo']}` : ''}`}>
                       {isSeller ? (
                         userData?.profile_image ? (
-                          <img src={userData.profile_image} alt={chipName} className={s['header-profile-avatar__img']} />
+                          <img src={userData.profile_image} alt={chipName} className={s['header-profile-avatar__img']} width={28} height={28} loading="lazy" decoding="async" />
                         ) : (
                           <FiHome size={14} color="#ffffff" />
                         )

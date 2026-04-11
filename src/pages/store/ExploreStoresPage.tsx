@@ -142,6 +142,8 @@ export const ExploreStoresPage: React.FC = () => {
                         src={store.vertical_banner}
                         alt={`${store.brand_name || 'Loja'} — moda independente brasileira`}
                         className={s['store-vertical-banner']}
+                        width={240}
+                        height={200}
                         loading="lazy"
                         decoding="async"
                       />
@@ -150,6 +152,8 @@ export const ExploreStoresPage: React.FC = () => {
                         src={store.cover_image}
                         alt={`${store.brand_name || 'Loja'} — moda independente brasileira`}
                         className={s['store-main-image']}
+                        width={240}
+                        height={200}
                         loading="lazy"
                         decoding="async"
                       />
@@ -169,6 +173,8 @@ export const ExploreStoresPage: React.FC = () => {
                             src={store.profile_image}
                             alt={`Logo ${store.brand_name || 'Loja'}`}
                             className={s['store-avatar-small']}
+                            width={48}
+                            height={48}
                             loading="lazy"
                             decoding="async"
                           />
@@ -241,7 +247,7 @@ export const ExploreStoresPage: React.FC = () => {
                             >
                               {primaryImage ? (
                                 <div className={s['product-preview-img']}>
-                                  <img src={primaryImage.image} alt={product.name} />
+                                  <img src={primaryImage.image} alt={product.name} width={100} height={100} loading="lazy" decoding="async" />
                                   {hasDiscount && (
                                     <span className={s['product-discount-tag']}>
                                       -{Math.round(((product.price - product.sale_price!) / product.price) * 100)}%
