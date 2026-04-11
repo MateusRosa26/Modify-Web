@@ -743,6 +743,42 @@
   line-height: 1.5;
 }
 
+/* Card inline de coleta dentro do accordion */
+.pickup-card-inline {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+}
+
+.pickup-card-inline--unavailable {
+  background: #fefce8;
+  border-color: #fde68a;
+}
+
+.pickup-card-inline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pickup-card-inline-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.pickup-card-inline-summary {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: #4a5568;
+  line-height: 1.55;
+}
+
 .pickup-block-separator {
   margin-top: 16px;
   padding-top: 16px;

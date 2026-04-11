@@ -267,24 +267,6 @@ export const ShippingSettings: React.FC = () => {
     return { rows, missingCarriers };
   };
 
-  // Determinar badge para cada carrier na seção Pontos de Entrega
-  const getCarrierBadge = (carrierKey: string): { text: string; type: 'deposit' | 'pickup' | 'both' | 'unavailable' } => {
-    const hasAgencies = (nearbyAgencies?.carriers[carrierKey]?.agencies?.length ?? 0) > 0;
-    const isPickupCarrier = (PICKUP_CARRIERS as readonly string[]).includes(carrierKey);
-    const pickupAvailable = nearbyAgencies?.pickup_available?.[carrierKey] ?? false;
-
-    if (hasAgencies && isPickupCarrier && pickupAvailable) {
-      return { text: 'Depósito + Coleta', type: 'both' };
-    }
-    if (isPickupCarrier && pickupAvailable) {
-      return { text: 'Coleta disponível', type: 'pickup' };
-    }
-    if (isPickupCarrier && !pickupAvailable) {
-      return { text: 'Coleta indisponível no seu CEP', type: 'unavailable' };
-    }
-    return { text: 'Depósito em agência', type: 'deposit' };
-  };
-
   // Coleta copy resumido
   const getPickupSummary = (carrierKey: string): string => {
     switch (carrierKey) {
@@ -596,12 +578,21 @@ export const ShippingSettings: React.FC = () => {
               if (!carrier) return null;
               const isExpanded = expandedCarrier === carrierKey;
               const isEnabled = !blocked.has(carrierKey);
-              const badge = getCarrierBadge(carrierKey);
               const isDepositCarrier = (DEPOSIT_CARRIERS as readonly string[]).includes(carrierKey);
               const isPickupCarrier = (PICKUP_CARRIERS as readonly string[]).includes(carrierKey);
-              const pickupAvailable = nearbyAgencies.pickup_available?.[carrierKey] ?? false;
+              const pickupAvail = nearbyAgencies.pickup_available?.[carrierKey] ?? false;
               const pickupCopy = PICKUP_COPY[carrierKey];
               const depositDescription = DEPOSIT_DESCRIPTIONS[carrierKey];
+              const hasAgencies = data && data.agencies.length > 0;
+
+              // Header: tipo principal + pontos
+              const headerSubtext = isDepositCarrier && hasAgencies
+                ? `Depósito em agência \u00B7 ${data.agencies.length} ponto${data.agencies.length > 1 ? 's' : ''}`
+                : isDepositCarrier
+                  ? 'Depósito em agência'
+                  : pickupAvail
+                    ? 'Coleta no endereço'
+                    : 'Coleta indisponível no seu CEP';
 
               return (
                 <div
@@ -615,14 +606,7 @@ export const ShippingSettings: React.FC = () => {
                   >
                     <div className={s['agency-carrier-info']}>
                       <span className={s['agency-carrier-name']}>{carrier.label}</span>
-                      <div className={s['agency-carrier-meta']}>
-                        <span className={s[`carrier-badge--${badge.type}`]}>{badge.text}</span>
-                        {data && data.agencies.length > 0 && (
-                          <span className={s['agency-carrier-count']}>
-                            {data.agencies.length} ponto{data.agencies.length > 1 ? 's' : ''}
-                          </span>
-                        )}
-                      </div>
+                      <span className={s['agency-carrier-count']}>{headerSubtext}</span>
                     </div>
                     {isExpanded ? <FiChevronUp /> : <FiChevronDown />}
                   </button>
@@ -636,7 +620,7 @@ export const ShippingSettings: React.FC = () => {
                             <p className={s['agency-description']}>{depositDescription}</p>
                           )}
 
-                          {data && data.agencies.length > 0 ? (
+                          {hasAgencies ? (
                             <ul className={s['agency-items']}>
                               {data.agencies.map((agency, idx) => (
                                 <li key={idx} className={s['agency-item']}>
@@ -672,20 +656,18 @@ export const ShippingSettings: React.FC = () => {
                         </>
                       )}
 
-                      {/* Bloco de coleta */}
+                      {/* Card de coleta */}
                       {isPickupCarrier && pickupCopy && (
-                        <div className={isDepositCarrier ? s['pickup-block-separator'] : undefined}>
-                          {isDepositCarrier && <p className={s['pickup-block-label']}>Coleta:</p>}
-
-                          {!pickupAvailable && (
-                            <p className={s['pickup-unavailable-note']}>
-                              {isDepositCarrier
-                                ? `${PICKUP_LABELS[carrierKey] ?? carrier.label} não está disponível na sua região no momento.`
-                                : 'Coleta não disponível na sua região no momento.'}
-                            </p>
-                          )}
-
-                          <p className={s['pickup-summary']}>{getPickupSummary(carrierKey)}</p>
+                        <div className={`${s['pickup-card-inline']}${pickupAvail ? '' : ` ${s['pickup-card-inline--unavailable']}`}`}>
+                          <div className={s['pickup-card-inline-header']}>
+                            <span className={s['pickup-card-inline-title']}>
+                              {PICKUP_LABELS[carrierKey] ?? `${carrier.label} Coleta`}
+                            </span>
+                            <span className={pickupAvail ? s['pickup-badge--available'] : s['pickup-badge--unavailable']}>
+                              {pickupAvail ? 'Disponível no seu CEP' : 'Indisponível no seu CEP'}
+                            </span>
+                          </div>
+                          <p className={s['pickup-card-inline-summary']}>{getPickupSummary(carrierKey)}</p>
                           <button
                             className={s['pickup-details-toggle']}
                             onClick={(e) => {
@@ -698,14 +680,11 @@ export const ShippingSettings: React.FC = () => {
                             {expandedPickupDetails === carrierKey ? <FiChevronUp /> : <FiChevronDown />}
                           </button>
                           {expandedPickupDetails === carrierKey && (
-                            <div className={s['pickup-carrier-body']}>
-                              <p className={s['pickup-carrier-title']}>{pickupCopy.title}</p>
-                              <ul className={s['pickup-carrier-bullets']}>
-                                {pickupCopy.bullets.map((bullet, idx) => (
-                                  <li key={idx}>{bullet}</li>
-                                ))}
-                              </ul>
-                            </div>
+                            <ul className={s['pickup-carrier-bullets']}>
+                              {pickupCopy.bullets.map((bullet, idx) => (
+                                <li key={idx}>{bullet}</li>
+                              ))}
+                            </ul>
                           )}
                         </div>
                       )}
