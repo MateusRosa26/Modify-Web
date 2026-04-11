@@ -1047,6 +1047,23 @@
     min-width: 90px;
   }
 
+  .toggle {
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+  }
+
+  .toggle-knob {
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .toggle--on .toggle-knob {
+    left: 18px;
+  }
+
   .th-toggle,
   .td-toggle {
     position: sticky;
