@@ -821,7 +821,7 @@
 }
 
 .simulator-table th {
-  text-align: left;
+  text-align: center;
   padding: 10px 14px;
   font-weight: 600;
   color: #4a5568;
@@ -830,10 +830,19 @@
   white-space: nowrap;
 }
 
+.simulator-table th:first-child {
+  text-align: left;
+}
+
 .simulator-table td {
   padding: 10px 14px;
   color: #1a202c;
   border-bottom: 1px solid #f3f4f6;
+  text-align: center;
+}
+
+.simulator-table td:first-child {
+  text-align: left;
 }
 
 .simulator-table tbody tr:last-child td {
@@ -861,16 +870,16 @@
 .td-carrier {
   font-weight: 600;
   vertical-align: middle;
+  text-align: left !important;
 }
 
 .td-toggle {
-  text-align: center;
+  text-align: center !important;
   vertical-align: middle;
 }
 
 .td-muted {
   color: #9ca3af;
-  text-align: center;
 }
 
 /* =============================================
@@ -931,7 +940,6 @@
   }
 
   .btn-save {
-    width: 100%;
     justify-content: center;
   }
 
@@ -985,12 +993,26 @@
   }
 
   .carrier-header-actions {
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .carrier-header-actions .btn-save {
-    padding: 8px 16px;
+    padding: 7px 14px;
     font-size: 0.75rem;
+  }
+
+  .shipping-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .simulator-table th,
+  .simulator-table td {
+    padding: 8px 8px;
+    font-size: 0.7rem;
   }
 
   .td-carrier {

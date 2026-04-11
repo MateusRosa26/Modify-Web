@@ -317,8 +317,27 @@ export const ShippingSettings: React.FC = () => {
     ? buildTableRows()
     : { rows: [], missingCarriers: [...CARRIERS] };
 
-  // Ordem dos carriers na secao de pontos de entrega: deposito primeiro, depois coleta-only
-  const ALL_CARRIERS_ORDERED = [...DEPOSIT_CARRIERS, ...PICKUP_CARRIERS.filter(k => !(DEPOSIT_CARRIERS as readonly string[]).includes(k))] as string[];
+  // Ordem dos carriers na secao de pontos de entrega: mesma ordem da tabela de simulação
+  // Se tem simulação, usa a ordem dos services (por preço). Senão, usa CARRIERS.
+  const ALL_CARRIERS_ORDERED = (() => {
+    const services = nearbyAgencies?.freight_simulation?.services ?? [];
+    const seen = new Set<string>();
+    const ordered: string[] = [];
+    // Primeiro: carriers na ordem que aparecem na simulação
+    for (const svc of services) {
+      if (!seen.has(svc.carrier)) {
+        seen.add(svc.carrier);
+        ordered.push(svc.carrier);
+      }
+    }
+    // Depois: carriers que não apareceram na simulação
+    for (const c of CARRIERS) {
+      if (!seen.has(c.value)) {
+        ordered.push(c.value);
+      }
+    }
+    return ordered;
+  })();
 
   return (
     <div className={s['shipping-page']}>
@@ -489,7 +508,7 @@ export const ShippingSettings: React.FC = () => {
                         <td className={s['td-muted']}>{'\u2014'}</td>
                         <td className={s['td-muted']}>{'\u2014'}</td>
                         <td className={s['td-muted']}>{'\u2014'}</td>
-                        <td></td>
+                        <td>{nearbyAgencies?.pickup_available?.[carrier.value] ? 'Sim' : ''}</td>
                         <td className={s['td-toggle']}>
                           <button
                             type="button"
@@ -658,37 +677,35 @@ export const ShippingSettings: React.FC = () => {
                         <div className={isDepositCarrier ? s['pickup-block-separator'] : undefined}>
                           {isDepositCarrier && <p className={s['pickup-block-label']}>Coleta:</p>}
 
-                          {pickupAvailable ? (
-                            <>
-                              <p className={s['pickup-summary']}>{getPickupSummary(carrierKey)}</p>
-                              <button
-                                className={s['pickup-details-toggle']}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setExpandedPickupDetails(expandedPickupDetails === carrierKey ? null : carrierKey);
-                                }}
-                                type="button"
-                              >
-                                {expandedPickupDetails === carrierKey ? 'Ocultar detalhes' : 'Ver detalhes completos'}
-                                {expandedPickupDetails === carrierKey ? <FiChevronUp /> : <FiChevronDown />}
-                              </button>
-                              {expandedPickupDetails === carrierKey && (
-                                <div className={s['pickup-carrier-body']}>
-                                  <p className={s['pickup-carrier-title']}>{pickupCopy.title}</p>
-                                  <ul className={s['pickup-carrier-bullets']}>
-                                    {pickupCopy.bullets.map((bullet, idx) => (
-                                      <li key={idx}>{bullet}</li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              )}
-                            </>
-                          ) : (
+                          {!pickupAvailable && (
                             <p className={s['pickup-unavailable-note']}>
                               {isDepositCarrier
-                                ? `${PICKUP_LABELS[carrierKey] ?? carrier.label} não está disponível na sua região.`
-                                : `Coleta não disponível na sua região. ${getPickupSummary(carrierKey)}`}
+                                ? `${PICKUP_LABELS[carrierKey] ?? carrier.label} não está disponível na sua região no momento.`
+                                : 'Coleta não disponível na sua região no momento.'}
                             </p>
+                          )}
+
+                          <p className={s['pickup-summary']}>{getPickupSummary(carrierKey)}</p>
+                          <button
+                            className={s['pickup-details-toggle']}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setExpandedPickupDetails(expandedPickupDetails === carrierKey ? null : carrierKey);
+                            }}
+                            type="button"
+                          >
+                            {expandedPickupDetails === carrierKey ? 'Ocultar detalhes' : 'Ver detalhes completos'}
+                            {expandedPickupDetails === carrierKey ? <FiChevronUp /> : <FiChevronDown />}
+                          </button>
+                          {expandedPickupDetails === carrierKey && (
+                            <div className={s['pickup-carrier-body']}>
+                              <p className={s['pickup-carrier-title']}>{pickupCopy.title}</p>
+                              <ul className={s['pickup-carrier-bullets']}>
+                                {pickupCopy.bullets.map((bullet, idx) => (
+                                  <li key={idx}>{bullet}</li>
+                                ))}
+                              </ul>
+                            </div>
                           )}
                         </div>
                       )}
