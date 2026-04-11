@@ -462,7 +462,7 @@ export const ShippingSettings: React.FC = () => {
                             ? `${svc.delivery_days.min} dias`
                             : `${svc.delivery_days.min}-${svc.delivery_days.max} dias`}
                         </td>
-                        <td>{svc.has_pickup ? 'Sim' : ''}</td>
+                        <td>{svc.has_pickup ? 'Sim' : 'Não'}</td>
                         {svc.isFirstOfGroup && (
                           <td rowSpan={svc.groupSize} className={s['td-toggle']}>
                             <button
@@ -490,7 +490,13 @@ export const ShippingSettings: React.FC = () => {
                         <td className={s['td-muted']}>{'\u2014'}</td>
                         <td className={s['td-muted']}>{'\u2014'}</td>
                         <td className={s['td-muted']}>{'\u2014'}</td>
-                        <td>{nearbyAgencies?.pickup_available?.[carrier.value] ? 'Sim' : ''}</td>
+                        <td>
+                          {nearbyAgencies?.pickup_available?.[carrier.value]
+                            ? 'Sim'
+                            : (PICKUP_CARRIERS as readonly string[]).includes(carrier.value)
+                              ? 'Indisponível'
+                              : 'Não'}
+                        </td>
                         <td className={s['td-toggle']}>
                           <button
                             type="button"
