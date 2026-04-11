@@ -877,10 +877,6 @@
   text-align: center;
 }
 
-.simulator-table td:first-child {
-  text-align: left;
-}
-
 .simulator-table tbody tr:last-child td {
   border-bottom: none;
 }

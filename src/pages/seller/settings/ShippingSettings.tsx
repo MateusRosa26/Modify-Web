@@ -586,13 +586,11 @@ export const ShippingSettings: React.FC = () => {
               const hasAgencies = data && data.agencies.length > 0;
 
               // Header: tipo principal + pontos
-              const headerSubtext = isDepositCarrier && hasAgencies
-                ? `Depósito em agência \u00B7 ${data.agencies.length} ponto${data.agencies.length > 1 ? 's' : ''}`
-                : isDepositCarrier
-                  ? 'Depósito em agência'
-                  : pickupAvail
-                    ? 'Coleta no endereço'
-                    : 'Coleta indisponível no seu CEP';
+              const headerSubtext = isDepositCarrier
+                ? 'Depósito em agência'
+                : pickupAvail
+                  ? 'Coleta no endereço'
+                  : 'Coleta indisponível no seu CEP';
 
               return (
                 <div
