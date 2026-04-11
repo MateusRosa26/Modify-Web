@@ -1,22 +1,50 @@
 import { Route } from 'react-router-dom'
-import { lazy, Suspense } from 'react'
-import { HomePage } from '@pages/home/HomePage'
+import { lazy } from 'react'
 import { MarketplacePage } from '@pages/home/MarketplacePage'
-import { UserSignupPage } from '@pages/auth/user/SignupPage'
-import { UserVerifyEmailPage } from '@pages/auth/user/VerifyEmailPage'
-import { LoginPage } from '@pages/auth/login/LoginPage'
-import { EmailPreviewPage } from '@pages/dev/EmailPreviewPage'
-import { CheckoutPreviewPage } from '@pages/dev/CheckoutPreviewPage'
-import { CheckoutLayoutMockup } from '@pages/dev/CheckoutLayoutMockup'
 import { MarketplaceLayout } from '@components/layout/MarketplaceLayout'
 import { BlogErrorBoundary } from '@components/blog/BlogErrorBoundary'
-import { FAQPage } from '@pages/faq/FAQPage'
-import { ExchangePolicyPage } from '@pages/legal/ExchangePolicyPage'
-import { ContactPage } from '@pages/contact/ContactPage'
 
-const PageFallback = () => <div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>
+// MarketplacePage permanece eager (rota inicial / LCP).
+// Todo o restante é lazy para reduzir o bundle inicial.
+// O <Suspense> fallback é fornecido no topo em routes/index.tsx.
 
-// Lazy load das páginas do marketplace (reduz bundle inicial)
+// Auth pages
+const LoginPage = lazy(() =>
+  import('@pages/auth/login/LoginPage').then(m => ({ default: m.LoginPage }))
+)
+const UserSignupPage = lazy(() =>
+  import('@pages/auth/user/SignupPage').then(m => ({ default: m.UserSignupPage }))
+)
+const UserVerifyEmailPage = lazy(() =>
+  import('@pages/auth/user/VerifyEmailPage').then(m => ({ default: m.UserVerifyEmailPage }))
+)
+
+// Home / institucional
+const HomePage = lazy(() =>
+  import('@pages/home/HomePage').then(m => ({ default: m.HomePage }))
+)
+const FAQPage = lazy(() =>
+  import('@pages/faq/FAQPage').then(m => ({ default: m.FAQPage }))
+)
+const ExchangePolicyPage = lazy(() =>
+  import('@pages/legal/ExchangePolicyPage').then(m => ({ default: m.ExchangePolicyPage }))
+)
+const ContactPage = lazy(() =>
+  import('@pages/contact/ContactPage').then(m => ({ default: m.ContactPage }))
+)
+
+// Dev previews
+const EmailPreviewPage = lazy(() =>
+  import('@pages/dev/EmailPreviewPage').then(m => ({ default: m.EmailPreviewPage }))
+)
+const CheckoutPreviewPage = lazy(() =>
+  import('@pages/dev/CheckoutPreviewPage').then(m => ({ default: m.CheckoutPreviewPage }))
+)
+const CheckoutLayoutMockup = lazy(() =>
+  import('@pages/dev/CheckoutLayoutMockup').then(m => ({ default: m.CheckoutLayoutMockup }))
+)
+
+// Lazy load das páginas do marketplace
 const ProductDetailsPage = lazy(() =>
   import('@pages/product/ProductDetailsPage').then(m => ({ default: m.ProductDetailsPage }))
 )
@@ -52,29 +80,29 @@ export const publicRoutes = (
     <Route element={<MarketplaceLayout />}>
       {/* 1. Rotas estáticas primeiro */}
       <Route path="/" element={<MarketplacePage />} />
-      <Route path="/blog" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogListPage /></Suspense></BlogErrorBoundary>} />
-      <Route path="/blog/:slug" element={<BlogErrorBoundary><Suspense fallback={<PageFallback />}><BlogPostPage /></Suspense></BlogErrorBoundary>} />
+      <Route path="/blog" element={<BlogErrorBoundary><BlogListPage /></BlogErrorBoundary>} />
+      <Route path="/blog/:slug" element={<BlogErrorBoundary><BlogPostPage /></BlogErrorBoundary>} />
       <Route path="/faq" element={<FAQPage />} />
       <Route path="/politica-de-trocas" element={<ExchangePolicyPage />} />
       <Route path="/contato" element={<ContactPage />} />
-      <Route path="/busca" element={<Suspense fallback={<PageFallback />}><SearchPage /></Suspense>} />
-      <Route path="/novidades" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
-      <Route path="/tendencias" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
-      <Route path="/promocoes" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
-      <Route path="/afiliados" element={<Suspense fallback={<PageFallback />}><AffiliateLandingPage /></Suspense>} />
+      <Route path="/busca" element={<SearchPage />} />
+      <Route path="/novidades" element={<ExploreProductsPage />} />
+      <Route path="/tendencias" element={<ExploreProductsPage />} />
+      <Route path="/promocoes" element={<ExploreProductsPage />} />
+      <Route path="/afiliados" element={<AffiliateLandingPage />} />
 
       {/* 2. Rotas de lojas */}
-      <Route path="/lojas" element={<Suspense fallback={<PageFallback />}><ExploreStoresPage /></Suspense>} />
-      <Route path="/lojas/:style" element={<Suspense fallback={<PageFallback />}><ExploreStoresPage /></Suspense>} />
-      <Route path="/loja/:slug" element={<Suspense fallback={<PageFallback />}><StorePage /></Suspense>} />
-      <Route path="/loja/:slug/:category" element={<Suspense fallback={<PageFallback />}><StorePage /></Suspense>} />
-      <Route path="/loja/:slug/:category/:subcategory" element={<Suspense fallback={<PageFallback />}><StorePage /></Suspense>} />
+      <Route path="/lojas" element={<ExploreStoresPage />} />
+      <Route path="/lojas/:style" element={<ExploreStoresPage />} />
+      <Route path="/loja/:slug" element={<StorePage />} />
+      <Route path="/loja/:slug/:category" element={<StorePage />} />
+      <Route path="/loja/:slug/:category/:subcategory" element={<StorePage />} />
 
       {/* 3. Rotas dinâmicas de catálogo por último */}
-      <Route path="/:gender" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
-      <Route path="/:gender/:category" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
-      <Route path="/:gender/:category/:subcategory" element={<Suspense fallback={<PageFallback />}><ExploreProductsPage /></Suspense>} />
-      <Route path="/:gender/:category/:subcategory/:productSlug" element={<Suspense fallback={<PageFallback />}><ProductDetailsPage /></Suspense>} />
+      <Route path="/:gender" element={<ExploreProductsPage />} />
+      <Route path="/:gender/:category" element={<ExploreProductsPage />} />
+      <Route path="/:gender/:category/:subcategory" element={<ExploreProductsPage />} />
+      <Route path="/:gender/:category/:subcategory/:productSlug" element={<ProductDetailsPage />} />
     </Route>
 
     {/* Rotas sem MarketplaceLayout */}
@@ -86,7 +114,7 @@ export const publicRoutes = (
     <Route path="/cadastro/verificar-email" element={<UserVerifyEmailPage />} />
 
     {/* Pagamento */}
-    <Route path="/pedido/:orderId/pix" element={<Suspense fallback={<PageFallback />}><PixPaymentPage /></Suspense>} />
+    <Route path="/pedido/:orderId/pix" element={<PixPaymentPage />} />
 
     {/* Dev: preview de templates de email (só em desenvolvimento) */}
     <Route path="/dev/email-preview" element={<EmailPreviewPage />} />
