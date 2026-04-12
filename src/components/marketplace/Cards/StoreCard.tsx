@@ -50,12 +50,28 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
     <div className="store-card-marketplace" onClick={onClick}>
       <div className="store-image-wrapper">
         {cardImage ? (
-          <img src={cardImage} alt={`${displayName} — loja de moda independente`} className="store-cover" loading="lazy" decoding="async" />
+          <img
+            src={cardImage}
+            alt={`${displayName} — loja de moda independente`}
+            className="store-cover"
+            width={360}
+            height={180}
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <div className="store-cover-placeholder">🏪</div>
         )}
         {profileImage && (
-          <img src={profileImage} alt={`Logo ${displayName}`} className="store-avatar" loading="lazy" decoding="async" />
+          <img
+            src={profileImage}
+            alt={`Logo ${displayName}`}
+            className="store-avatar"
+            width={80}
+            height={80}
+            loading="lazy"
+            decoding="async"
+          />
         )}
         <button
           className={`favorite-button store-favorite-left ${favorited ? 'active' : ''}`}
