@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiClock, FiXCircle, FiAlertTriangle, FiDollarSign, FiUsers, FiTrendingUp } from 'react-icons/fi';
 import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 import { useAffiliateDashboardStats } from '@hooks/referral/use-affiliate-dashboard-stats';
 import { useAffiliateCommissions } from '@hooks/referral/use-affiliate-commissions';
 import { BASE_URL } from '@config/seo';
+import { SignupScreen } from '@components/affiliate/SignupScreen';
+import { SignupSuccessScreen } from '@components/affiliate/SignupSuccessScreen';
+import { PendingScreen } from '@components/affiliate/PendingScreen';
+import { RejectedScreen } from '@components/affiliate/RejectedScreen';
+import { SuspendedScreen } from '@components/affiliate/SuspendedScreen';
 import s from './AffiliateDashboardPage.module.css';
 
 const formatBRL = (value: number) =>
@@ -29,171 +33,6 @@ const statusBadgeClass: Record<CommissionStatus, string> = {
   cancelled: s.badgeCancelled,
 };
 
-/* ─── Pending Review Screen ─── */
-const PendingScreen: React.FC<{ createdAt?: string }> = ({ createdAt }) => (
-  <div className={s.statusScreen}>
-    <div className={s.statusIconPending}>
-      <FiClock />
-    </div>
-    <h2 className={s.statusTitle}>Cadastro em análise</h2>
-    <p className={s.statusDescription}>
-      Seu cadastro como afiliado está sendo analisado pela equipe Modify.
-      Você receberá um e-mail assim que for aprovado.
-    </p>
-    <div className={s.statusCard}>
-      <span className={s.statusBadgePending}>
-        <FiClock size={14} /> Em análise
-      </span>
-      <div className={s.statusDetailRow}>
-        <span className={s.statusDetailLabel}>Status</span>
-        <span className={s.statusDetailValue}>Aguardando aprovação</span>
-      </div>
-      {createdAt && (
-        <div className={s.statusDetailRow}>
-          <span className={s.statusDetailLabel}>Data do cadastro</span>
-          <span className={s.statusDetailValue}>{formatDate(createdAt)}</span>
-        </div>
-      )}
-      <div className={s.statusDetailRow}>
-        <span className={s.statusDetailLabel}>Prazo estimado</span>
-        <span className={s.statusDetailValue}>Até 48h úteis</span>
-      </div>
-    </div>
-    <p className={s.statusHint}>
-      Enquanto isso, você pode explorar o marketplace e conhecer os produtos que poderá divulgar.
-    </p>
-  </div>
-);
-
-/* ─── Rejected Screen ─── */
-const RejectedScreen: React.FC = () => (
-  <div className={s.statusScreen}>
-    <div className={s.statusIconRejected}>
-      <FiXCircle />
-    </div>
-    <h2 className={s.statusTitle}>Cadastro não aprovado</h2>
-    <p className={s.statusDescription}>
-      Infelizmente seu cadastro não foi aprovado neste momento.
-      Caso tenha dúvidas, entre em contato com nosso suporte.
-    </p>
-    <div className={s.statusCard}>
-      <span className={s.statusBadgeRejected}>
-        <FiXCircle size={14} /> Não aprovado
-      </span>
-      <div className={s.statusDetailRow}>
-        <span className={s.statusDetailLabel}>Status</span>
-        <span className={s.statusDetailValue}>Recusado</span>
-      </div>
-    </div>
-    <Link to="/user/support/new" className={s.btnBack}>
-      Falar com suporte
-    </Link>
-  </div>
-);
-
-/* ─── Suspended Screen ─── */
-const SuspendedScreen: React.FC = () => (
-  <div className={s.statusScreen}>
-    <div className={s.statusIconSuspended}>
-      <FiAlertTriangle />
-    </div>
-    <h2 className={s.statusTitle}>Conta suspensa</h2>
-    <p className={s.statusDescription}>
-      Sua conta de afiliado foi suspensa. Entre em contato com nosso suporte para mais informações.
-    </p>
-    <div className={s.statusCard}>
-      <span className={s.statusBadgeSuspended}>
-        <FiAlertTriangle size={14} /> Suspensa
-      </span>
-      <div className={s.statusDetailRow}>
-        <span className={s.statusDetailLabel}>Status</span>
-        <span className={s.statusDetailValue}>Suspensa</span>
-      </div>
-    </div>
-    <Link to="/user/support/new" className={s.btnBack}>
-      Falar com suporte
-    </Link>
-  </div>
-);
-
-/* ─── Signup Screen (no profile yet) ─── */
-const SignupScreen: React.FC<{
-  tiers: Array<{ id: string; name: string; commission_percent: number; min_sales_count: number }>;
-  onSignup: () => void;
-  isSigningUp: boolean;
-  error: string;
-}> = ({ tiers, onSignup, isSigningUp, error }) => (
-  <div className={s.statusScreen}>
-    <div className={s.statusIconSignup}>
-      <FiDollarSign />
-    </div>
-    <h2 className={s.statusTitle}>Programa de Afiliados</h2>
-    <p className={s.statusDescription}>
-      Ganhe comissões indicando produtos da Modify para seus seguidores e amigos.
-    </p>
-
-    <div className={s.signupCard}>
-      <div className={s.signupFeatures}>
-        <div className={s.featureItem}>
-          <div className={s.featureIcon}><FiDollarSign /></div>
-          <p className={s.featureLabel}>Comissão por cada venda gerada</p>
-        </div>
-        <div className={s.featureItem}>
-          <div className={s.featureIcon}><FiUsers /></div>
-          <p className={s.featureLabel}>Link exclusivo para compartilhar</p>
-        </div>
-        <div className={s.featureItem}>
-          <div className={s.featureIcon}><FiTrendingUp /></div>
-          <p className={s.featureLabel}>Suba de nível e ganhe mais</p>
-        </div>
-      </div>
-
-      {tiers.length > 0 && (
-        <div className={s.tiersPreview}>
-          <p className={s.tiersPreviewTitle}>Níveis de comissão</p>
-          {tiers.map((tier) => (
-            <div key={tier.id} className={s.tierRow}>
-              <span className={s.tierName}>{tier.name}</span>
-              <span className={s.tierDetail}>
-                {tier.commission_percent}% — a partir de {tier.min_sales_count} vendas
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <button
-        onClick={onSignup}
-        disabled={isSigningUp}
-        className={s.btnSignup}
-      >
-        {isSigningUp ? 'Enviando...' : 'Quero ser afiliado'}
-      </button>
-      {error && <p className={s.signupError}>{error}</p>}
-      <p className={s.signupHint}>
-        Sua chave PIX será solicitada após a aprovação do cadastro.
-      </p>
-    </div>
-  </div>
-);
-
-/* ─── Success Screen (just signed up) ─── */
-const SignupSuccessScreen: React.FC = () => (
-  <div className={s.statusScreen}>
-    <div className={s.statusIconPending}>
-      <FiClock />
-    </div>
-    <h2 className={s.statusTitle}>Cadastro enviado!</h2>
-    <p className={s.statusDescription}>
-      Seu cadastro como afiliado foi enviado para análise. Você receberá um e-mail quando for aprovado.
-    </p>
-    <Link to="/user/personal-data" className={s.btnBack}>
-      Voltar para minha conta
-    </Link>
-  </div>
-);
-
-/* ─── Main Component ─── */
 export const AffiliateDashboardPage: React.FC = () => {
   const { profile, isLoading: profileLoading, isApproved, tiers, signup, isSigningUp } = useAffiliateProfile();
   const { stats, isLoading: statsLoading } = useAffiliateDashboardStats();
@@ -223,7 +62,7 @@ export const AffiliateDashboardPage: React.FC = () => {
     }
   };
 
-  /* ─── Non-approved states ─── */
+  /* Non-approved states */
   if (!isApproved) {
     let content: React.ReactNode;
 
@@ -260,7 +99,7 @@ export const AffiliateDashboardPage: React.FC = () => {
     );
   }
 
-  /* ─── Approved: full dashboard ─── */
+  /* Approved: full dashboard */
   const referralCode = profile?.referral_code ?? '';
   const referralLink = `${BASE_URL}?ref=${referralCode}`;
 
@@ -294,6 +133,11 @@ export const AffiliateDashboardPage: React.FC = () => {
     }
   };
 
+  const progressPercent =
+    stats?.nextTierMinSales && stats.nextTierMinSales > 0
+      ? Math.min(100, Math.round(((stats.totalSalesCount ?? 0) / stats.nextTierMinSales) * 100))
+      : 100;
+
   return (
     <div className={s.page}>
       <div className={s.container}>
@@ -305,16 +149,34 @@ export const AffiliateDashboardPage: React.FC = () => {
           </Link>
         </div>
 
-        {/* Stats Cards */}
+        {/* Share Card */}
+        <div className={s.shareCard}>
+          <p className={s.shareLabel}>Seu link de afiliado</p>
+          <div className={s.shareRow}>
+            <div className={s.linkDisplay}>{referralLink}</div>
+            <button onClick={handleCopyCode} className={s.btnCopy}>
+              {copied ? 'Copiado!' : 'Copiar código'}
+            </button>
+            <button onClick={handleShare} className={s.btnShare}>
+              Compartilhar
+            </button>
+          </div>
+          <p className={s.shareHint}>
+            Compartilhe e ganhe comissão a cada compra!
+          </p>
+          <p className={s.shareCode}>
+            Código: <span>{referralCode}</span>
+          </p>
+        </div>
+
+        {/* Stats Grid */}
         <div className={s.statsGrid}>
           <div className={s.statCard}>
             <p className={s.statLabel}>Saldo disponível</p>
             {statsLoading ? (
               <div className={s.skeletonValue} />
             ) : (
-              <p className={s.statValueGreen}>
-                {formatBRL(stats?.balance ?? 0)}
-              </p>
+              <p className={s.statValueGreen}>{formatBRL(stats?.balance ?? 0)}</p>
             )}
           </div>
 
@@ -323,9 +185,7 @@ export const AffiliateDashboardPage: React.FC = () => {
             {statsLoading ? (
               <div className={s.skeletonValue} />
             ) : (
-              <p className={s.statValuePeach}>
-                {formatBRL(stats?.pendingBalance ?? 0)}
-              </p>
+              <p className={s.statValuePeach}>{formatBRL(stats?.pendingBalance ?? 0)}</p>
             )}
           </div>
 
@@ -334,54 +194,39 @@ export const AffiliateDashboardPage: React.FC = () => {
             {statsLoading ? (
               <div className={s.skeletonValue} />
             ) : (
-              <p className={s.statValue}>
-                {stats?.monthlySales ?? 0}
-              </p>
+              <p className={s.statValue}>{stats?.monthlySales ?? 0}</p>
             )}
           </div>
 
           <div className={s.statCard}>
-            <p className={s.statLabel}>Nível</p>
+            <div className={s.tierHeader}>
+              <p className={s.statLabel}>Nível</p>
+              <span className={s.tierPercent}>{stats?.commissionPercent ?? 0}% comissão</span>
+            </div>
             {statsLoading ? (
               <div className={s.skeletonValue} />
             ) : (
               <>
-                <p className={s.statValue}>
-                  {stats?.tierName ?? '—'}
-                </p>
-                <p className={s.statSub}>
-                  {stats?.commissionPercent ?? 0}% de comissão
-                </p>
-                {stats?.nextTierName && (
-                  <p className={s.statSub}>
-                    Próximo: {stats.nextTierName} ({stats.nextTierMinSales} vendas)
-                  </p>
+                <p className={s.statValue}>{stats?.tierName ?? '—'}</p>
+                {stats?.nextTierName && stats.nextTierMinSales ? (
+                  <div className={s.tierProgress}>
+                    <div className={s.tierProgressText}>
+                      <span>{stats.totalSalesCount ?? 0} / {stats.nextTierMinSales} vendas para {stats.nextTierName}</span>
+                      <span>{progressPercent}%</span>
+                    </div>
+                    <div className={s.tierProgressBar}>
+                      <div
+                        className={s.tierProgressFill}
+                        style={{ width: `${progressPercent}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <p className={s.tierMax}>Você está no tier máximo!</p>
                 )}
               </>
             )}
           </div>
-        </div>
-
-        {/* Share Card */}
-        <div className={s.shareCard}>
-          <h2 className={s.shareTitle}>Seu link de afiliado</h2>
-          <div className={s.shareRow}>
-            <div className={s.linkDisplay}>{referralLink}</div>
-            <div className={s.shareButtons}>
-              <button onClick={handleCopyCode} className={s.btnCopy}>
-                {copied ? 'Copiado!' : 'Copiar código'}
-              </button>
-              <button onClick={handleShare} className={s.btnShare}>
-                Compartilhar
-              </button>
-            </div>
-          </div>
-          <p className={s.shareHint}>
-            Compartilhe seu link. Quando alguém se cadastrar e fizer a primeira compra, você ganha comissão!
-          </p>
-          <p className={s.shareCode}>
-            Código: <span>{referralCode}</span>
-          </p>
         </div>
 
         {/* Recent Commissions */}

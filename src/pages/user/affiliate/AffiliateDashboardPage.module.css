@@ -61,33 +61,128 @@
   font-size: 0.95rem;
 }
 
-/* Stats Grid */
+/* Share Card (gradient) */
+.shareCard {
+  background: linear-gradient(135deg, #e6a57e, #d4926a);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  color: #fff;
+}
+
+.shareLabel {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.6rem 0;
+}
+
+.shareRow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.linkDisplay {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 0.55rem 0.875rem;
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+}
+
+.btnCopy {
+  flex-shrink: 0;
+  padding: 0.55rem 1rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.btnCopy:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.btnShare {
+  flex-shrink: 0;
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.btnShare:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.shareHint {
+  margin: 0.6rem 0 0 0;
+  font-size: 0.7rem;
+  opacity: 0.75;
+  line-height: 1.5;
+}
+
+.shareCode {
+  margin: 0.25rem 0 0 0;
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
+.shareCode span {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 500;
+}
+
+/* Stats Grid (2x2) */
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
   margin-bottom: 2rem;
 }
 
 .statCard {
   background: #fff;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid #e2e8f0;
-  padding: 1.25rem;
+  padding: 1rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .statLabel {
-  font-size: 0.75rem;
+  font-size: 0.6rem;
   font-weight: 600;
   color: #718096;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin: 0 0 0.375rem 0;
+  margin: 0 0 0.3rem 0;
 }
 
 .statValue {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: #1a202c;
   margin: 0;
@@ -103,12 +198,53 @@
   color: #e6a57e;
 }
 
-.statSub {
-  font-size: 0.75rem;
+/* Tier card extras */
+.tierHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tierPercent {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: #e6a57e;
+}
+
+.tierProgress {
+  margin-top: 0.5rem;
+}
+
+.tierProgressText {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6rem;
   color: #a0aec0;
+  margin-bottom: 0.2rem;
+}
+
+.tierProgressBar {
+  height: 4px;
+  background: #f1f5f9;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.tierProgressFill {
+  height: 100%;
+  background: #e6a57e;
+  border-radius: 9999px;
+  transition: width 0.5s ease;
+}
+
+.tierMax {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #e6a57e;
   margin: 0.25rem 0 0 0;
 }
 
+/* Skeleton */
 .skeleton {
   background: #f1f5f9;
   border-radius: 6px;
@@ -130,109 +266,6 @@
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
-}
-
-/* Share Card */
-.shareCard {
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  margin-bottom: 2rem;
-}
-
-.shareTitle {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #1a202c;
-  margin: 0 0 1rem 0;
-}
-
-.shareRow {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.linkDisplay {
-  flex: 1;
-  min-width: 0;
-  background: #f7fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.875rem;
-  color: #4a5568;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.shareButtons {
-  display: flex;
-  gap: 0.5rem;
-  flex-shrink: 0;
-}
-
-.btnCopy {
-  flex-shrink: 0;
-  padding: 0.75rem 1rem;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
-  background: #fff;
-  color: #4a5568;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
-  white-space: nowrap;
-}
-
-.btnCopy:hover {
-  border-color: #e6a57e;
-  color: #e6a57e;
-  background: #fef7f2;
-}
-
-.btnShare {
-  flex-shrink: 0;
-  padding: 0.75rem 1rem;
-  border: none;
-  border-radius: 8px;
-  background: #e6a57e;
-  color: #fff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  font-family: inherit;
-  white-space: nowrap;
-}
-
-.btnShare:hover {
-  background: #d4946d;
-}
-
-.shareHint {
-  margin: 0.75rem 0 0 0;
-  font-size: 0.75rem;
-  color: #a0aec0;
-  line-height: 1.5;
-}
-
-.shareCode {
-  margin: 0.25rem 0 0 0;
-  font-size: 0.75rem;
-  color: #a0aec0;
-}
-
-.shareCode span {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-weight: 500;
-  color: #4a5568;
 }
 
 /* Commissions Table */
@@ -364,280 +397,6 @@
   margin: 0.375rem 0 0 0;
 }
 
-/* ============================================
-   Status States (pending, rejected, suspended, no profile)
-   ============================================ */
-
-.statusScreen {
-  max-width: 560px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.statusIcon {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 1.5rem;
-  font-size: 2rem;
-  line-height: 1;
-}
-
-.statusIconPending {
-  composes: statusIcon;
-  background: #f0f4f8;
-  color: #64748b;
-}
-
-.statusIconRejected {
-  composes: statusIcon;
-  background: #f1f5f9;
-  color: #475569;
-}
-
-.statusIconSuspended {
-  composes: statusIcon;
-  background: #f1f5f9;
-  color: #475569;
-}
-
-.statusIconSignup {
-  composes: statusIcon;
-  background: #fef7f2;
-  color: #e6a57e;
-}
-
-.statusTitle {
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: #1a202c;
-  margin: 0 0 0.5rem 0;
-}
-
-.statusDescription {
-  font-size: 0.9375rem;
-  color: #718096;
-  line-height: 1.6;
-  margin: 0 0 1.5rem 0;
-}
-
-.statusCard {
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  text-align: left;
-  margin-bottom: 1.5rem;
-}
-
-.statusBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.875rem;
-  border-radius: 9999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
-}
-
-.statusBadgePending {
-  composes: statusBadge;
-  background: #f0f4f8;
-  color: #475569;
-}
-
-.statusBadgeRejected {
-  composes: statusBadge;
-  background: #f1f5f9;
-  color: #64748b;
-}
-
-.statusBadgeSuspended {
-  composes: statusBadge;
-  background: #f1f5f9;
-  color: #64748b;
-}
-
-.statusDetailRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.625rem 0;
-  border-bottom: 1px solid #f1f5f9;
-}
-
-.statusDetailRow:last-child {
-  border-bottom: none;
-}
-
-.statusDetailLabel {
-  font-size: 0.8125rem;
-  color: #718096;
-}
-
-.statusDetailValue {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #1a202c;
-}
-
-.statusHint {
-  font-size: 0.8125rem;
-  color: #a0aec0;
-  margin: 0;
-  line-height: 1.5;
-}
-
-/* Signup CTA */
-.signupCard {
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  padding: 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-
-.signupFeatures {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  margin-bottom: 2rem;
-  text-align: center;
-}
-
-.featureItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.featureIcon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: #fef7f2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  color: #e6a57e;
-}
-
-.featureLabel {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: #4a5568;
-  margin: 0;
-  line-height: 1.4;
-}
-
-.tiersPreview {
-  background: #f7fafc;
-  border-radius: 10px;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
-  text-align: left;
-}
-
-.tiersPreviewTitle {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #4a5568;
-  margin: 0 0 0.75rem 0;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.tierRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.375rem 0;
-  font-size: 0.875rem;
-}
-
-.tierName {
-  color: #1a202c;
-  font-weight: 500;
-}
-
-.tierDetail {
-  color: #718096;
-  font-weight: 500;
-}
-
-.btnSignup {
-  width: 100%;
-  padding: 0.875rem;
-  border: none;
-  border-radius: 10px;
-  background: #e6a57e;
-  color: #fff;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  font-family: inherit;
-}
-
-.btnSignup:hover {
-  background: #d4946d;
-}
-
-.btnSignup:disabled {
-  background: #d1d5db;
-  cursor: not-allowed;
-}
-
-.signupError {
-  font-size: 0.75rem;
-  color: #dc2626;
-  margin: 0.5rem 0 0 0;
-}
-
-.signupHint {
-  font-size: 0.75rem;
-  color: #a0aec0;
-  margin: 1rem 0 0 0;
-}
-
-/* Success state after signup */
-.successCard {
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  padding: 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  text-align: center;
-}
-
-.btnBack {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 8px;
-  background: #e6a57e;
-  color: #fff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-  font-family: inherit;
-  text-decoration: none;
-}
-
-.btnBack:hover {
-  background: #d4946d;
-}
-
 /* Skeleton Loading */
 .commissionsLoading {
   padding: 1.5rem;
@@ -690,10 +449,6 @@
     margin-left: 0;
     margin-right: 0;
   }
-
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 @media (max-width: 768px) {
@@ -719,13 +474,10 @@
     flex-direction: column;
   }
 
-  .shareButtons {
-    width: 100%;
-  }
-
   .btnCopy,
   .btnShare {
-    flex: 1;
+    width: 100%;
+    text-align: center;
   }
 
   /* Mobile: commission cards instead of table */
@@ -786,34 +538,23 @@
   }
 
   .statsGrid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 0.75rem;
   }
 
   .statValue,
   .statValueGreen,
   .statValuePeach {
-    font-size: 1.25rem;
+    font-size: 1.1rem;
   }
 
-  .shareButtons {
+  .shareRow {
     flex-direction: column;
   }
 
-  .signupFeatures {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .featureItem {
-    flex-direction: row;
-    text-align: left;
-  }
-
-  .featureIcon {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    font-size: 1rem;
+  .btnCopy,
+  .btnShare {
+    width: 100%;
+    text-align: center;
   }
 }
