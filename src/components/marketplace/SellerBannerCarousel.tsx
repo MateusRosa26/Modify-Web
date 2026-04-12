@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { StoreBannerItem } from '@hooks/store/use-store-banners';
 import s from './SellerBannerCarousel.module.css';
@@ -7,6 +7,9 @@ interface SellerBannerCarouselProps {
   banners: StoreBannerItem[];
   autoRotateMs?: number;
 }
+
+/** Max number of dot indicators rendered; rest are represented by a "..." indicator */
+const MAX_DOTS = 7;
 
 export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
   banners,
@@ -33,6 +36,30 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
     return () => clearInterval(id);
   }, [count, paused, autoRotateMs]);
 
+  // Only render current slide + immediate neighbours (prev/next) in the DOM.
+  // This keeps the DOM at 3 <img> elements max regardless of banner count.
+  const visibleIndices = useMemo(() => {
+    if (count <= 3) return banners.map((_, i) => i);
+    return [
+      (current - 1 + count) % count,
+      current,
+      (current + 1) % count,
+    ];
+  }, [current, count, banners]);
+
+  // Windowed dots: show at most MAX_DOTS, centred around current
+  const dotIndices = useMemo(() => {
+    if (count <= MAX_DOTS) return banners.map((_, i) => i);
+    const half = Math.floor(MAX_DOTS / 2);
+    let start = current - half;
+    let end = current + half;
+    if (start < 0) { start = 0; end = MAX_DOTS - 1; }
+    if (end >= count) { end = count - 1; start = count - MAX_DOTS; }
+    const indices: number[] = [];
+    for (let i = start; i <= end; i++) indices.push(i);
+    return indices;
+  }, [current, count, banners]);
+
   if (count === 0) return null;
 
   const activeBanner = banners[current];
@@ -43,17 +70,20 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      {banners.map((banner, i) => (
-        <img
-          key={banner.storeId}
-          src={banner.imageUrl}
-          alt=""
-          aria-hidden="true"
-          className={`${s['seller-banner-slide']}${i === current ? ` ${s['seller-banner-slide--active']}` : ''}`}
-          loading={i === 0 ? 'eager' : 'lazy'}
-          decoding="async"
-        />
-      ))}
+      {visibleIndices.map((i) => {
+        const banner = banners[i];
+        return (
+          <img
+            key={banner.storeId}
+            src={banner.imageUrl}
+            alt=""
+            aria-hidden="true"
+            className={`${s['seller-banner-slide']}${i === current ? ` ${s['seller-banner-slide--active']}` : ''}`}
+            loading={i === current ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        );
+      })}
 
       {/* Zonas de clique invisíveis para navegação */}
       {count > 1 && (
@@ -119,7 +149,10 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
 
       {count > 1 && (
         <div className={s['seller-banner-dots']}>
-          {banners.map((_, i) => (
+          {dotIndices[0] > 0 && (
+            <span className={s['seller-banner-dot-ellipsis']} aria-hidden="true" />
+          )}
+          {dotIndices.map((i) => (
             <button
               key={i}
               type="button"
@@ -128,6 +161,9 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
               aria-label={`Ir para banner ${i + 1}`}
             />
           ))}
+          {dotIndices[dotIndices.length - 1] < count - 1 && (
+            <span className={s['seller-banner-dot-ellipsis']} aria-hidden="true" />
+          )}
         </div>
       )}
     </div>
