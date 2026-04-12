@@ -296,22 +296,21 @@ Deno.serve(async (req)=>{
       }
     }
 
-    // 11. Cotação por VOLUMES (doc: parâmetro "volumes"; OpenAPI: heigth, lenght, insurance_value).
-    // 1 produto = 1 volume; 2 produtos = 2 volumes. Preço total = soma dos preços por pacote na resposta.
-    const volumesPayload: { width: number; heigth: number; lenght: number; weight: number; insurance_value: number }[] = [];
-    for (const product of products) {
-      const weightInKg = Number(product.weight) / 1000;
-      const productIdStr = String(product.id);
-      const quantity = Math.max(1, quantityByProductId.get(productIdStr) ?? 1);
-      const vol = {
-        width: Number(product.package_width),
-        heigth: Number(product.package_height),
-        lenght: Number(product.package_length),
+    // 11. Cotação por PRODUCTS — ME calcula empacotamento automaticamente
+    // (soma alturas, max largura/comprimento, soma pesos → 1 pacote consolidado)
+    const productsPayload = products.map((p) => {
+      const weightInKg = Number(p.weight) / 1000;
+      const qty = Math.max(1, quantityByProductId.get(String(p.id)) ?? 1);
+      return {
+        id: String(p.id),
+        width: Number(p.package_width),
+        height: Number(p.package_height),
+        length: Number(p.package_length),
         weight: weightInKg,
         insurance_value: 0,
+        quantity: qty
       };
-      for (let i = 0; i < quantity; i++) volumesPayload.push(vol);
-    }
+    });
 
     const headers = {
       'Accept': 'application/json',
@@ -319,38 +318,14 @@ Deno.serve(async (req)=>{
       'Authorization': `Bearer ${accessToken}`,
       'User-Agent': 'Modify (contato@modifybr.com.br)'
     };
-    let payload: Record<string, unknown> = {
+    const payload = {
       from: { postal_code: cepOrigin },
       to: { postal_code: cepClean },
-      volumes: volumesPayload,
+      products: productsPayload,
       options: { receipt: false, own_hand: false }
     };
-    let meResponse = await fetch(calculateUrl, { method: 'POST', headers, body: JSON.stringify(payload) });
-    let meData = await meResponse.json();
-    if (!meResponse.ok && meResponse.status === 400 && (meData?.message?.includes('product') || meData?.error?.includes('product'))) {
-      const productsPayload = products.map((p) => {
-        const weightInKg = Number(p.weight) / 1000;
-        const qty = Math.max(1, quantityByProductId.get(String(p.id)) ?? 1);
-        return {
-          id: String(p.id),
-          width: Number(p.package_width),
-          height: Number(p.package_height),
-          length: Number(p.package_length),
-          weight: weightInKg,
-          insurance_value: 0,
-          quantity: qty
-        };
-      });
-      payload = {
-        from: { postal_code: cepOrigin },
-        to: { postal_code: cepClean },
-        products: productsPayload,
-        volumes: volumesPayload,
-        options: { receipt: false, own_hand: false }
-      };
-      meResponse = await fetch(calculateUrl, { method: 'POST', headers, body: JSON.stringify(payload) });
-      meData = await meResponse.json();
-    }
+    const meResponse = await fetch(calculateUrl, { method: 'POST', headers, body: JSON.stringify(payload) });
+    const meData = await meResponse.json();
     if (!meResponse.ok) {
       console.error('❌ Erro na API do Melhor Envio:', meData);
       return new Response(JSON.stringify({
