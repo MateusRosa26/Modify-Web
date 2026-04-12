@@ -89,6 +89,7 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
             className={`${s['seller-banner-slide']}${i === current ? ` ${s['seller-banner-slide--active']}` : ''}`}
             loading={i === current ? 'eager' : 'lazy'}
             decoding="async"
+            fetchPriority={i === current ? 'high' : 'low'}
           />
         );
       })}
