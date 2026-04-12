@@ -1,0 +1,366 @@
+- generic [ref=e2]:
+  - banner [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - img [ref=e8]
+        - text: Frete grátis acima de R$400
+      - generic [ref=e14]:
+        - img [ref=e15]
+        - text: Cupom BEMVINDO10 — 10% na primeira compra
+      - generic [ref=e18]:
+        - img [ref=e19]
+        - text: Garantia Modify em todas as compras
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - link "MODIFY" [ref=e25] [cursor=pointer]:
+          - /url: /
+          - img "MODIFY" [ref=e26]
+        - search [ref=e28]:
+          - textbox "Campo de busca" [ref=e29]:
+            - /placeholder: Buscar por peça, marca ou estilo...
+          - button "Buscar" [ref=e30] [cursor=pointer]:
+            - img [ref=e31]
+        - generic [ref=e35]:
+          - button "Vender" [ref=e36] [cursor=pointer]
+          - button "Favoritos" [ref=e38] [cursor=pointer]:
+            - img [ref=e39]
+            - generic [ref=e41]: Favoritos
+          - button "Carrinho" [ref=e42] [cursor=pointer]:
+            - img [ref=e43]
+            - generic [ref=e46]: Carrinho
+          - button "Entrar" [ref=e47] [cursor=pointer]:
+            - img [ref=e48]
+            - generic [ref=e51]: Entrar
+      - navigation [ref=e52]:
+        - generic [ref=e53]:
+          - button "Recomendados" [ref=e54] [cursor=pointer]
+          - button "Promoções" [ref=e55] [cursor=pointer]
+          - button "Masculino" [ref=e56] [cursor=pointer]
+          - button "Feminino" [ref=e57] [cursor=pointer]
+          - button "Categorias" [ref=e59] [cursor=pointer]:
+            - text: Categorias
+            - img [ref=e60]
+          - button "Marcas" [ref=e63] [cursor=pointer]:
+            - text: Marcas
+            - img [ref=e64]
+          - button "Estilos" [ref=e67] [cursor=pointer]:
+            - text: Estilos
+            - img [ref=e68]
+  - main [ref=e71]:
+    - heading "Marketplace de Moda Independente - Comprar Roupas Online de Marcas Brasileiras" [level=1] [ref=e72]
+    - generic [ref=e214]:
+      - img [ref=e215]
+      - img [ref=e216]
+      - img [ref=e217]
+      - img [ref=e218]
+      - button "Banner anterior" [ref=e219] [cursor=pointer]
+      - button "Próximo banner" [ref=e220] [cursor=pointer]
+      - link "Visitar loja Vestal" [ref=e444] [cursor=pointer]:
+        - /url: /loja/vestal
+        - img "Vestal" [ref=e445]
+        - generic [ref=e447]: Vestal
+        - img [ref=e448]
+      - generic [ref=e227]:
+        - button "Ir para banner 1" [ref=e228] [cursor=pointer]
+        - button "Ir para banner 2" [ref=e229] [cursor=pointer]
+        - button "Ir para banner 3" [ref=e230] [cursor=pointer]
+        - button "Ir para banner 4" [active] [ref=e231] [cursor=pointer]
+    - generic [ref=e77]:
+      - generic [ref=e78]:
+        - heading "Lojas" [level=2] [ref=e79]
+        - button "Ver todos" [ref=e80] [cursor=pointer]
+      - generic [ref=e232]:
+        - generic [ref=e233] [cursor=pointer]:
+          - generic [ref=e234]:
+            - img "Vestal — loja de moda independente" [ref=e235]
+            - img "Logo Vestal" [ref=e236]
+            - button "Adicionar aos favoritos" [ref=e237]:
+              - img
+          - generic [ref=e238]:
+            - heading "Vestal" [level=3] [ref=e239]
+            - generic [ref=e240]:
+              - generic [ref=e241]:
+                - img [ref=e242]
+                - generic [ref=e244]: "0.0"
+                - generic [ref=e245]: (0)
+              - generic [ref=e246]:
+                - generic [ref=e247]: Streetwear
+                - generic [ref=e248]: Minimalista
+        - generic [ref=e249] [cursor=pointer]:
+          - generic [ref=e250]:
+            - img "Tarpe — loja de moda independente" [ref=e251]
+            - img "Logo Tarpe" [ref=e252]
+            - button "Adicionar aos favoritos" [ref=e253]:
+              - img
+          - generic [ref=e254]:
+            - heading "Tarpe" [level=3] [ref=e255]
+            - generic [ref=e256]:
+              - generic [ref=e257]:
+                - img [ref=e258]
+                - generic [ref=e260]: "0.0"
+                - generic [ref=e261]: (0)
+              - generic [ref=e262]:
+                - generic [ref=e263]: Streetwear
+                - generic [ref=e264]: Casual
+        - generic [ref=e265] [cursor=pointer]:
+          - generic [ref=e266]:
+            - img "Frambô — loja de moda independente" [ref=e267]
+            - img "Logo Frambô" [ref=e268]
+            - button "Adicionar aos favoritos" [ref=e269]:
+              - img
+          - generic [ref=e270]:
+            - heading "Frambô" [level=3]
+            - generic [ref=e271]:
+              - generic [ref=e272]:
+                - img [ref=e273]
+                - generic [ref=e275]: "0.0"
+                - generic [ref=e276]: (0)
+              - generic [ref=e277]:
+                - generic [ref=e278]: Íntima
+                - generic [ref=e279]: Casual
+                - generic [ref=e280]: Loungewear
+        - generic [ref=e281] [cursor=pointer]:
+          - generic [ref=e282]:
+            - img "VIHE — loja de moda independente" [ref=e283]
+            - img "Logo VIHE" [ref=e284]
+            - button "Adicionar aos favoritos" [ref=e285]:
+              - img
+          - generic [ref=e286]:
+            - heading "VIHE" [level=3]
+            - generic [ref=e287]:
+              - generic [ref=e288]:
+                - img [ref=e289]
+                - generic [ref=e291]: "0.0"
+                - generic [ref=e292]: (0)
+              - generic [ref=e293]:
+                - generic [ref=e294]: Streetwear
+                - generic [ref=e295]: Casual
+                - generic [ref=e296]: Sustentável
+    - generic [ref=e107]:
+      - generic [ref=e108]:
+        - heading "Favoritos" [level=2] [ref=e109]
+        - button "Ver todos" [ref=e110] [cursor=pointer]
+      - generic [ref=e297]:
+        - generic [ref=e298]:
+          - link "Eclipse Duo Adicionar aos favoritos Tarpe Eclipse Duo R$ 139,00 Opções de cor" [ref=e299] [cursor=pointer]:
+            - /url: /moda-masculina/camisetas-tops/camiseta/eclipse-duo-bcb64c6f
+            - generic [ref=e300]:
+              - img "Eclipse Duo" [ref=e301]
+              - button "Adicionar aos favoritos" [ref=e302]:
+                - img
+            - generic [ref=e303]:
+              - button "Tarpe" [ref=e304]
+              - heading "Eclipse Duo" [level=3] [ref=e305]
+              - generic [ref=e307]: R$ 139,00
+              - generic "Opções de cor" [ref=e308]:
+                - button "Selecionar cor preto" [ref=e309]
+          - link "Shortdoll Basic Adicionar aos favoritos -5% Frambô Shortdoll Basic R$ 170,91 R$ 179,90 Opções de cor" [ref=e310] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/shortdoll-basic-e5dc7df4
+            - generic [ref=e311]:
+              - img "Shortdoll Basic" [ref=e312]
+              - button "Adicionar aos favoritos" [ref=e313]:
+                - img
+              - generic: "-5%"
+            - generic [ref=e314]:
+              - button "Frambô" [ref=e315]
+              - heading "Shortdoll Basic" [level=3] [ref=e316]
+              - generic [ref=e317]:
+                - generic [ref=e318]: R$ 170,91
+                - generic [ref=e319]: R$ 179,90
+              - generic "Opções de cor" [ref=e320]:
+                - button "Selecionar cor azul" [ref=e321]
+                - button "Selecionar cor laranja" [ref=e322]
+                - button "Selecionar cor Amarelo" [ref=e323]
+          - link "Pijama Curto Classic Adicionar aos favoritos -5% Frambô Pijama Curto Classic R$ 265,91 R$ 279,90 Opções de cor" [ref=e324] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/pijama-curto-classic-1348f99c
+            - generic [ref=e325]:
+              - img "Pijama Curto Classic" [ref=e326]
+              - button "Adicionar aos favoritos" [ref=e327]:
+                - img
+              - generic: "-5%"
+            - generic [ref=e328]:
+              - button "Frambô" [ref=e329]
+              - heading "Pijama Curto Classic" [level=3] [ref=e330]
+              - generic [ref=e331]:
+                - generic [ref=e332]: R$ 265,91
+                - generic [ref=e333]: R$ 279,90
+              - generic "Opções de cor" [ref=e334]:
+                - button "Selecionar cor azul" [ref=e335]
+                - button "Selecionar cor laranja" [ref=e336]
+                - button "Selecionar cor Amarelo" [ref=e337]
+          - link "HERBARIUM Adicionar aos favoritos VIHE HERBARIUM R$ 199,00 Opções de cor" [ref=e338] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/herbarium-38165057
+            - generic [ref=e339]:
+              - img "HERBARIUM" [ref=e340]
+              - button "Adicionar aos favoritos" [ref=e341]:
+                - img
+            - generic [ref=e342]:
+              - button "VIHE" [ref=e343]
+              - heading "HERBARIUM" [level=3] [ref=e344]
+              - generic [ref=e346]: R$ 199,00
+              - generic "Opções de cor" [ref=e347]:
+                - button "Selecionar cor marrom" [ref=e348]
+                - button "Selecionar cor preto" [ref=e349]
+                - button "Selecionar cor branco" [ref=e350]
+          - link "Camisola Sabrina Adicionar aos favoritos -10% Frambô Camisola Sabrina R$ 206,91 R$ 229,90 Opções de cor" [ref=e351] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/camisola-sabrina-b137e046
+            - generic [ref=e352]:
+              - img "Camisola Sabrina" [ref=e353]
+              - button "Adicionar aos favoritos" [ref=e354]:
+                - img
+              - generic: "-10%"
+            - generic [ref=e355]:
+              - button "Frambô" [ref=e356]
+              - heading "Camisola Sabrina" [level=3] [ref=e357]
+              - generic [ref=e358]:
+                - generic [ref=e359]: R$ 206,91
+                - generic [ref=e360]: R$ 229,90
+              - generic "Opções de cor" [ref=e361]:
+                - button "Selecionar cor laranja" [ref=e362]
+                - button "Selecionar cor azul" [ref=e363]
+                - button "Selecionar cor Amarelo" [ref=e364]
+          - link "SPREAD YOUR WINGS Adicionar aos favoritos VIHE SPREAD YOUR WINGS R$ 199,00 Opções de cor" [ref=e365] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/spread-your-wings-19f3217e
+            - generic [ref=e366]:
+              - img "SPREAD YOUR WINGS" [ref=e367]
+              - button "Adicionar aos favoritos" [ref=e368]:
+                - img
+            - generic [ref=e369]:
+              - button "VIHE" [ref=e370]
+              - heading "SPREAD YOUR WINGS" [level=3] [ref=e371]
+              - generic [ref=e373]: R$ 199,00
+              - generic "Opções de cor" [ref=e374]:
+                - button "Selecionar cor marrom" [ref=e375]
+                - button "Selecionar cor preto" [ref=e376]
+                - button "Selecionar cor branco" [ref=e377]
+          - link "ONÇA Adicionar aos favoritos VIHE ONÇA R$ 199,00 Opções de cor" [ref=e378] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/onca-b7b1a101
+            - generic [ref=e379]:
+              - img "ONÇA" [ref=e380]
+              - button "Adicionar aos favoritos" [ref=e381]:
+                - img
+            - generic [ref=e382]:
+              - button "VIHE" [ref=e383]
+              - heading "ONÇA" [level=3] [ref=e384]
+              - generic [ref=e386]: R$ 199,00
+              - generic "Opções de cor" [ref=e387]:
+                - button "Selecionar cor branco" [ref=e388]
+                - button "Selecionar cor marrom" [ref=e389]
+                - button "Selecionar cor preto" [ref=e390]
+          - link "TROPICAL ECOSYSTEMS Adicionar aos favoritos VIHE TROPICAL ECOSYSTEMS R$ 199,00 Opções de cor" [ref=e391] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/tropical-ecosystems-9befec5b
+            - generic [ref=e392]:
+              - img "TROPICAL ECOSYSTEMS" [ref=e393]
+              - button "Adicionar aos favoritos" [ref=e394]:
+                - img
+            - generic [ref=e395]:
+              - button "VIHE" [ref=e396]
+              - heading "TROPICAL ECOSYSTEMS" [level=3] [ref=e397]
+              - generic [ref=e399]: R$ 199,00
+              - generic "Opções de cor" [ref=e400]:
+                - button "Selecionar cor marrom" [ref=e401]
+                - button "Selecionar cor preto" [ref=e402]
+                - button "Selecionar cor branco" [ref=e403]
+          - link "Tokyo Tire Adicionar aos favoritos Tarpe Tokyo Tire R$ 139,00 Opções de cor" [ref=e404] [cursor=pointer]:
+            - /url: /moda-masculina/camisetas-tops/camiseta/tokyo-tire-bb09e533
+            - generic [ref=e405]:
+              - img "Tokyo Tire" [ref=e406]
+              - button "Adicionar aos favoritos" [ref=e407]:
+                - img
+            - generic [ref=e408]:
+              - button "Tarpe" [ref=e409]
+              - heading "Tokyo Tire" [level=3] [ref=e410]
+              - generic [ref=e412]: R$ 139,00
+              - generic "Opções de cor" [ref=e413]:
+                - button "Selecionar cor preto" [ref=e414]
+          - link "Conturn Black Adicionar aos favoritos Tarpe Conturn Black R$ 139,00 Opções de cor" [ref=e415] [cursor=pointer]:
+            - /url: /moda-masculina/camisetas-tops/camiseta/conturn-black-3b266a33
+            - generic [ref=e416]:
+              - img "Conturn Black" [ref=e417]
+              - button "Adicionar aos favoritos" [ref=e418]:
+                - img
+            - generic [ref=e419]:
+              - button "Tarpe" [ref=e420]
+              - heading "Conturn Black" [level=3] [ref=e421]
+              - generic [ref=e423]: R$ 139,00
+              - generic "Opções de cor" [ref=e424]:
+                - button "Selecionar cor preto" [ref=e425]
+        - button "Próximo" [ref=e426] [cursor=pointer]:
+          - img [ref=e427]
+    - generic [ref=e142]:
+      - heading "Novo na Modify" [level=2] [ref=e143]
+      - button "Ver todos" [ref=e144] [cursor=pointer]
+    - generic [ref=e430]:
+      - generic [ref=e431]:
+        - heading "Categorias" [level=2] [ref=e432]
+        - button "Ver todas" [ref=e433] [cursor=pointer]
+      - generic [ref=e434]:
+        - button "Camisetas e Tops" [ref=e435] [cursor=pointer]:
+          - img [ref=e436]
+          - generic [ref=e437]: Camisetas e Tops
+        - button "Shorts e Bermudas" [ref=e438] [cursor=pointer]:
+          - img [ref=e439]
+          - generic [ref=e440]: Shorts e Bermudas
+        - button "Íntima e Homewear" [ref=e441] [cursor=pointer]:
+          - img [ref=e442]
+          - generic [ref=e443]: Íntima e Homewear
+  - contentinfo [ref=e174]:
+    - generic [ref=e175]:
+      - generic [ref=e176]:
+        - generic [ref=e177]:
+          - heading "Modify" [level=4] [ref=e178]
+          - paragraph [ref=e179]: Moda única com transparência
+          - navigation "Links de redes sociais" [ref=e180]:
+            - link "Siga-nos no Instagram" [ref=e181] [cursor=pointer]:
+              - /url: https://www.instagram.com/modifybr/?hl=en
+              - text: Instagram
+            - link "Siga-nos no TikTok" [ref=e182] [cursor=pointer]:
+              - /url: https://www.tiktok.com/@modifybr
+              - text: TikTok
+            - link "Siga-nos no YouTube" [ref=e183] [cursor=pointer]:
+              - /url: https://www.youtube.com/@modifybr
+              - text: YouTube
+        - navigation "Links do rodapé" [ref=e184]:
+          - generic [ref=e185]:
+            - heading "Empresa" [level=5] [ref=e186]
+            - link "Sobre a Modify" [ref=e187] [cursor=pointer]:
+              - /url: /sobre
+              - text: Sobre Nós
+            - link "Blog da Modify" [ref=e188] [cursor=pointer]:
+              - /url: /blog
+              - text: Blog
+            - link "Trabalhe conosco na Modify - Criar conta de vendedor" [ref=e189] [cursor=pointer]:
+              - /url: /vender
+              - text: Trabalhe Conosco
+          - generic [ref=e190]:
+            - heading "Suporte" [level=5] [ref=e191]
+            - link "Perguntas frequentes" [ref=e192] [cursor=pointer]:
+              - /url: /faq
+              - text: FAQ
+            - link "Entre em contato conosco" [ref=e193] [cursor=pointer]:
+              - /url: /contato
+              - text: Contato
+          - generic [ref=e194]:
+            - heading "Legal" [level=5] [ref=e195]
+            - button "Termo de uso para usuários" [ref=e196] [cursor=pointer]: Termo de Uso - Usuário
+            - button "Termo de uso para vendedores" [ref=e197] [cursor=pointer]: Termo de Uso - Vendedor
+            - button "Política de privacidade" [ref=e198] [cursor=pointer]: Política de Privacidade
+            - link "Política de trocas e devoluções" [ref=e199] [cursor=pointer]:
+              - /url: /politica-de-trocas
+              - text: Política de Trocas
+          - generic [ref=e200]:
+            - heading "Fale Conosco" [level=5] [ref=e201]
+            - generic [ref=e202]:
+              - generic [ref=e203]:
+                - text: "Email:"
+                - link "contato@modifybr.com" [ref=e204] [cursor=pointer]:
+                  - /url: mailto:contato@modifybr.com
+              - generic [ref=e205]:
+                - text: "Whatsapp:"
+                - link "(21) 93618-2394" [ref=e206] [cursor=pointer]:
+                  - /url: https://wa.me/5521936182394
+      - generic [ref=e209]:
+        - paragraph [ref=e210]: © 2025 Modify. Todos os direitos reservados.
+        - paragraph [ref=e211]: "CNPJ: 62.671.289/0001-28"
+        - paragraph [ref=e212]: "Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200"
+        - paragraph [ref=e213]: Feito com ♥ para quem valoriza moda autoral

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mockup — PostPurchaseRecommendations</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, -apple-system, sans-serif; background: linear-gradient(135deg, #fdf6f0 0%, #f5f0eb 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+
+    /* ── Status Container ── */
+    .status-container {
+      background: white;
+      border-radius: 20px;
+      padding: 3rem 2.5rem;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      text-align: center;
+      border-top: 4px solid #22c55e;
+    }
+
+    .status-icon { margin-bottom: 1.5rem; display: flex; justify-content: center; color: #22c55e; }
+    .status-icon svg { width: 56px; height: 56px; }
+
+    .status-title { font-size: 1.875rem; font-weight: 700; margin-bottom: 0.5rem; color: #1a1a1a; }
+    .status-message { font-size: 1.0625rem; color: #374151; margin-bottom: 0.5rem; font-weight: 500; }
+    .status-description { font-size: 0.9375rem; color: #6b7280; margin-bottom: 2rem; line-height: 1.6; }
+
+    /* Próximos Passos */
+    .next-steps { background: #fdf6f0; border: 1px solid #fde8d4; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.75rem; text-align: left; }
+    .next-steps-title { font-size: 0.9375rem; font-weight: 700; color: #c47d4a; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+    .next-steps-list { list-style: none; display: flex; flex-direction: column; gap: 0.875rem; }
+    .next-step-item { display: flex; align-items: flex-start; gap: 0.875rem; }
+    .next-step-icon { font-size: 1.375rem; flex-shrink: 0; line-height: 1.4; }
+    .next-step-text { display: flex; flex-direction: column; gap: 0.125rem; }
+    .next-step-text strong { font-size: 0.9375rem; color: #1a1a1a; }
+    .next-step-text span { font-size: 0.8125rem; color: #6b7280; line-height: 1.4; }
+
+    /* Order info */
+    .order-info { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; text-align: left; }
+    .info-item { display: flex; justify-content: space-between; align-items: center; padding: 0.625rem 0; border-bottom: 1px solid #e5e7eb; }
+    .info-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-item:first-child { padding-top: 0; }
+    .info-label { font-weight: 600; color: #374151; font-size: 0.875rem; }
+    .info-value { color: #6b7280; font-size: 0.8125rem; font-family: 'Courier New', monospace; }
+
+    /* Actions */
+    .status-actions { display: flex; flex-direction: column; gap: 0.75rem; align-items: center; }
+    .btn-primary, .btn-secondary, .btn-text { padding: 0.875rem 2rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 600; cursor: pointer; border: none; width: 100%; max-width: 360px; transition: all 0.2s; }
+    .btn-primary { background: #e6a57e; color: white; }
+    .btn-primary:hover { background: #d4895f; }
+    .btn-secondary { background: white; color: #e6a57e; border: 2px solid #e6a57e; }
+    .btn-text { background: transparent; color: #9ca3af; font-size: 0.875rem; font-weight: 500; }
+
+    /* ──────────────────────────────────────────
+       PostPurchaseRecommendations
+       Exatamente como está no componente:
+       style={{ marginTop: '2rem', borderTop: '1px solid #eee', paddingTop: '1.5rem' }}
+    ────────────────────────────────────────── */
+    .post-purchase-wrapper {
+      margin-top: 2rem;
+      border-top: 1px solid #eee;
+      padding-top: 1.5rem;
+      text-align: left;
+    }
+
+    /* ── ProductRecommendationStrip ── */
+    .recommendation-strip { padding: 1rem 0; }
+    .recommendation-strip__title { font-size: 1rem; font-weight: 700; color: #1a1a1a; margin: 0 0 0.75rem; }
+
+    .recommendation-strip__scroll {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 0.25rem;
+    }
+    .recommendation-strip__scroll::-webkit-scrollbar { display: none; }
+
+    .recommendation-strip__item { position: relative; flex: 0 0 160px; scroll-snap-align: start; }
+
+    /* Skeleton */
+    .recommendation-strip__skeleton {
+      flex: 0 0 160px;
+      height: 220px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: skeleton-shimmer 1.4s infinite;
+      scroll-snap-align: start;
+    }
+    @keyframes skeleton-shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── ProductCard ── */
+    .product-card-marketplace {
+      width: 100%;
+      background: transparent;
+      overflow: visible;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+    }
+    .product-card-marketplace:hover { transform: translateY(-2px); }
+
+    .product-image-wrapper {
+      position: relative;
+      width: 100%;
+      padding-top: 130%;
+      background: #f5f5f5;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+    .product-image {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.3s ease;
+      display: block;
+    }
+    .product-card-marketplace:hover .product-image { transform: scale(1.05); }
+
+    .product-image-placeholder {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      background: #f0ece8;
+      color: #9ca3af;
+    }
+
+    .favorite-button {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      color: #666;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      font-size: 1rem;
+    }
+
+    .discount-badge {
+      position: absolute;
+      top: 0.75rem; left: 0.75rem;
+      background: #fefefe;
+      color: #e31b23;
+      padding: 0.375rem 0.625rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      z-index: 1;
+    }
+
+    .product-info { padding: 0.25rem 0.5rem 0; display: flex; flex-direction: column; gap: 0; }
+    .product-card-marketplace .product-info { padding-left: 6px; text-align: left; }
+
+    .product-seller { font-size: 0.85rem; color: #6b7280; margin: 0 0 0.4rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1; }
+
+    .product-name {
+      font-size: 0.8125rem; font-weight: 600; color: #1a1a1a; margin: 0 0 0.15rem;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.2;
+    }
+
+    .product-price { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: -0.1rem; }
+    .price-current { font-size: 0.875rem; font-weight: 700; color: #1a1a1a; }
+    .price-current.price-discounted { color: #15803d; }
+    .price-original { font-size: 0.75rem; color: #9ca3af; text-decoration: line-through; }
+
+    .product-color-options { display: flex; align-items: center; gap: 6px; margin-top: 0.5rem; flex-wrap: wrap; }
+    .product-color-swatch {
+      width: 14px; height: 14px; border-radius: 50%; border: none; padding: 0; cursor: pointer; display: block;
+      outline: 1.5px solid transparent; outline-offset: 0; transition: opacity 0.15s, outline-color 0.15s;
+    }
+    .product-color-swatch.selected { outline-color: #1a1a1a; }
+
+    /* ── Legenda de simulação ── */
+    .mockup-label {
+      position: fixed;
+      top: 12px; right: 12px;
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+
+  <span class="mockup-label">Mockup — Estado atual</span>
+
+  <div class="status-container">
+
+    <!-- Status icon -->
+    <div class="status-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+    </div>
+
+    <h1 class="status-title">Pedido Confirmado!</h1>
+    <p class="status-message">Seu pedido foi aprovado com sucesso.</p>
+    <p class="status-description">Em breve você receberá um e-mail com os detalhes e o código de rastreamento.</p>
+
+    <!-- Próximos Passos -->
+    <div class="next-steps">
+      <p class="next-steps-title">O que acontece agora?</p>
+      <ul class="next-steps-list">
+        <li class="next-step-item">
+          <span class="next-step-icon">📦</span>
+          <div class="next-step-text">
+            <strong>Preparando seu pedido</strong>
+            <span>A loja separará e embalará seus itens com cuidado.</span>
+          </div>
+        </li>
+        <li class="next-step-item">
+          <span class="next-step-icon">🚚</span>
+          <div class="next-step-text">
+            <strong>Envio em breve</strong>
+            <span>Você receberá o código de rastreamento por e-mail.</span>
+          </div>
+        </li>
+        <li class="next-step-item">
+          <span class="next-step-icon">🎉</span>
+          <div class="next-step-text">
+            <strong>Entrega na sua porta</strong>
+            <span>Estimativa de 3 a 7 dias úteis após o envio.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Informações do pedido -->
+    <div class="order-info">
+      <div class="info-item">
+        <span class="info-label">Nº do Pedido</span>
+        <span class="info-value">#ORD-20482</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Status</span>
+        <span class="info-value">Aprovado</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Total</span>
+        <span class="info-value">R$ 289,90</span>
+      </div>
+    </div>
+
+    <!-- ─────────────────────────────────────────────────────────
+         PostPurchaseRecommendations
+         Renderizado aqui quando statusConfig.showNextSteps = true
+         ───────────────────────────────────────────────────────── -->
+    <div class="post-purchase-wrapper">
+
+      <!-- ProductRecommendationStrip: title="Descubra Mais" -->
+      <div class="recommendation-strip">
+        <h3 class="recommendation-strip__title">Descubra Mais</h3>
+
+        <div class="recommendation-strip__scroll">
+
+          <!-- Produto 1 — com desconto -->
+          <div class="recommendation-strip__item">
+            <a class="product-card-marketplace" href="#">
+              <div class="product-image-wrapper">
+                <div class="product-image-placeholder">👗</div>
+                <button class="favorite-button">♡</button>
+                <span class="discount-badge">-20%</span>
+              </div>
+              <div class="product-info">
+                <p class="product-seller">Studio Vibe</p>
+                <h3 class="product-name">Vestido Midi Floral Manga Longa</h3>
+                <div class="product-price">
+                  <span class="price-current price-discounted">R$ 159,20</span>
+                  <span class="price-original">R$ 199,00</span>
+                </div>
+                <div class="product-color-options">
+                  <button class="product-color-swatch selected" style="background:#f5c2a0"></button>
+                  <button class="product-color-swatch" style="background:#4a4a6a"></button>
+                  <button class="product-color-swatch" style="background:#2d5016"></button>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Produto 2 — preço cheio -->
+          <div class="recommendation-strip__item">
+            <a class="product-card-marketplace" href="#">
+              <div class="product-image-wrapper">
+                <div class="product-image-placeholder">👕</div>
+                <button class="favorite-button">♡</button>
+              </div>
+              <div class="product-info">
+                <p class="product-seller">Loft Modas</p>
+                <h3 class="product-name">Blusa Cropped Canelada Premium</h3>
+                <div class="product-price">
+                  <span class="price-current">R$ 89,90</span>
+                </div>
+                <div class="product-color-options">
+                  <button class="product-color-swatch selected" style="background:#e8d5c4"></button>
+                  <button class="product-color-swatch" style="background:#1a1a1a"></button>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Produto 3 — com desconto -->
+          <div class="recommendation-strip__item">
+            <a class="product-card-marketplace" href="#">
+              <div class="product-image-wrapper">
+                <div class="product-image-placeholder">🧥</div>
+                <button class="favorite-button">♡</button>
+                <span class="discount-badge">-15%</span>
+              </div>
+              <div class="product-info">
+                <p class="product-seller">Alma Boa</p>
+                <h3 class="product-name">Casaco Oversized Lã Italiana</h3>
+                <div class="product-price">
+                  <span class="price-current price-discounted">R$ 339,15</span>
+                  <span class="price-original">R$ 399,00</span>
+                </div>
+                <div class="product-color-options">
+                  <button class="product-color-swatch selected" style="background:#c4b5a0"></button>
+                  <button class="product-color-swatch" style="background:#8b6f47"></button>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Produto 4 — preço cheio -->
+          <div class="recommendation-strip__item">
+            <a class="product-card-marketplace" href="#">
+              <div class="product-image-wrapper">
+                <div class="product-image-placeholder">👖</div>
+                <button class="favorite-button">♡</button>
+              </div>
+              <div class="product-info">
+                <p class="product-seller">Denim Co.</p>
+                <h3 class="product-name">Calça Wide Leg Jeans Delavê</h3>
+                <div class="product-price">
+                  <span class="price-current">R$ 219,90</span>
+                </div>
+                <div class="product-color-options">
+                  <button class="product-color-swatch selected" style="background:#6b8cba"></button>
+                  <button class="product-color-swatch" style="background:#2d3a4a"></button>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Produto 5 — com desconto -->
+          <div class="recommendation-strip__item">
+            <a class="product-card-marketplace" href="#">
+              <div class="product-image-wrapper">
+                <div class="product-image-placeholder">🥿</div>
+                <button class="favorite-button">♡</button>
+                <span class="discount-badge">-30%</span>
+              </div>
+              <div class="product-info">
+                <p class="product-seller">Essência</p>
+                <h3 class="product-name">Sapatilha Bailarina Couro Legítimo</h3>
+                <div class="product-price">
+                  <span class="price-current price-discounted">R$ 174,30</span>
+                  <span class="price-original">R$ 249,00</span>
+                </div>
+                <div class="product-color-options">
+                  <button class="product-color-swatch selected" style="background:#c8a882"></button>
+                  <button class="product-color-swatch" style="background:#1a1a1a"></button>
+                  <button class="product-color-swatch" style="background:#e8e8e8"></button>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Produto 6 — preço cheio -->
+          <div class="recommendation-strip__item">
+            <a class="product-card-marketplace" href="#">
+              <div class="product-image-wrapper">
+                <div class="product-image-placeholder">👜</div>
+                <button class="favorite-button">♡</button>
+              </div>
+              <div class="product-info">
+                <p class="product-seller">House Bag</p>
+                <h3 class="product-name">Bolsa Transversal Couro Sintético</h3>
+                <div class="product-price">
+                  <span class="price-current">R$ 134,90</span>
+                </div>
+                <div class="product-color-options">
+                  <button class="product-color-swatch selected" style="background:#8b4513"></button>
+                  <button class="product-color-swatch" style="background:#1a1a1a"></button>
+                </div>
+              </div>
+            </a>
+          </div>
+
+        </div><!-- /.recommendation-strip__scroll -->
+      </div><!-- /.recommendation-strip -->
+
+    </div><!-- /.post-purchase-wrapper -->
+
+    <!-- Actions -->
+    <div class="status-actions">
+      <button class="btn-primary">Ver Meus Pedidos</button>
+      <button class="btn-secondary">Continuar Comprando</button>
+      <button class="btn-text">Voltar para o início</button>
+    </div>
+
+  </div><!-- /.status-container -->
+
+</body>
+</html>

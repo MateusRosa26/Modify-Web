@@ -1,0 +1,258 @@
+/* User Addresses Styles */
+.user-addresses {
+  background: #f7fafc;
+  padding: 24px;
+  font-family: inherit;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.user-addresses h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 32px 0;
+}
+
+/* Addresses Card */
+.addresses-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 32px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.section-header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.section-icon {
+  color: #e6a57e;
+  flex-shrink: 0;
+  margin-top: 4.5px;
+}
+
+.btn-add-address {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #e6a57e;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-add-address:hover {
+  background: #d4946e;
+}
+
+/* Addresses List */
+.addresses-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.address-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.address-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.address-item:first-child {
+  padding-top: 0;
+}
+
+.address-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.address-label-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.address-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.default-badge {
+  display: inline-block;
+  background: #d1fae5;
+  color: #065f46;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-set-default {
+  display: inline-block;
+  background: none;
+  color: #e6a57e;
+  border: 1px solid #e6a57e;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-set-default:hover {
+  background: #e6a57e;
+  color: #ffffff;
+}
+
+/* Address Details */
+.address-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.address-line {
+  font-size: 14px;
+  color: #4a5568;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.address-recipient {
+  font-size: 13px;
+  color: #718096;
+  margin: 4px 0 0 0;
+  font-weight: 500;
+}
+
+/* Address Actions */
+.address-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: #f7fafc;
+  color: #4a5568;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-icon:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+}
+
+.btn-icon-danger {
+  color: #e53e3e;
+}
+
+.btn-icon-danger:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+
+/* Empty State */
+.empty-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 64px 32px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.empty-icon {
+  color: #cbd5e0;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 8px 0;
+}
+
+.empty-text {
+  font-size: 15px;
+  color: #718096;
+  margin: 0 0 24px 0;
+}
+
+.btn-add-first {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #e6a57e;
+  color: #ffffff;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-add-first:hover {
+  background: #d4946e;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .user-addresses {
+    padding: 16px;
+  }
+
+  .addresses-card {
+    padding: 24px 20px;
+  }
+
+  .address-item {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .address-actions {
+    align-self: flex-end;
+  }
+}

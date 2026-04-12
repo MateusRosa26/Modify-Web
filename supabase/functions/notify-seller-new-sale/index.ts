@@ -9,6 +9,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { sellerNewSaleTemplate } from '../_shared/email/templates/seller-new-sale.ts';
 import { buyerOrderConfirmationTemplate } from '../_shared/email/templates/buyer-order-confirmation.ts';
 import { APP_URL } from '../_shared/email/layout.ts';
+import { insertNotification } from '../_shared/notifications.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -194,6 +195,17 @@ Deno.serve(async (req: Request) => {
 
     console.log('[notify-seller-new-sale] Email enviado ao vendedor.');
 
+    // Notificação in-app para o vendedor
+    await insertNotification(supabase, {
+      user_id: seller.user_id,
+      type: 'new_order',
+      title: `Nova venda! Pedido #${order.order_number}`,
+      body: `${items.length} ${items.length === 1 ? 'item' : 'itens'} — R$ ${order.total_amount.toFixed(2).replace('.', ',')}`,
+      action_url: `/vendedor/pedidos?orderId=${order.id}`,
+      metadata: { order_id: order.id, order_number: order.order_number },
+      idempotency_key: `order_${order.id}`,
+    });
+
     // B4: Enviar confirmação de pedido ao comprador (mesmo gatilho)
     const buyerEmail = customerUser?.email;
     if (buyerEmail) {
@@ -233,6 +245,17 @@ Deno.serve(async (req: Request) => {
       });
       if (b4Error) console.error('[notify-seller-new-sale] Erro ao enviar B4 ao comprador:', b4Error);
       else console.log('[notify-seller-new-sale] B4 enviado ao comprador.');
+
+      // Notificação in-app para o comprador
+      await insertNotification(supabase, {
+        user_id: order.user_id,
+        type: 'payment_confirmed',
+        title: `Pedido #${order.order_number} confirmado!`,
+        body: `Sua compra na ${seller.brand_name || 'Loja'} foi confirmada`,
+        action_url: `/user/orders/${order.id}`,
+        metadata: { order_id: order.id, order_number: order.order_number, brand_name: seller.brand_name },
+        idempotency_key: `order_${order.id}`,
+      });
     }
 
     return new Response(

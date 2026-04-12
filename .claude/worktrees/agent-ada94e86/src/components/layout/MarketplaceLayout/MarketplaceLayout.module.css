@@ -1,0 +1,12 @@
+/* Wrapper para Header + Nav em linha única */
+.marketplace-header-wrapper {
+  background: white;
+}
+
+/* Responsividade: evitar overflow horizontal só em telas menores (desktop intocado) */
+@media (max-width: 1024px) {
+  .marketplace-header-wrapper {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+}

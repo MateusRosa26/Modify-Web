@@ -1,0 +1,439 @@
+/* ============================================
+   SELLER DASHBOARD - Redesign 2026
+   ============================================ */
+
+.page {
+  min-height: 100vh;
+  background: #F5F4EF;
+  width: 100%;
+}
+
+/* Header */
+.header {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 20px 32px;
+  height: 72px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+}
+
+.headerTitle {
+  font-size: 22px;
+  font-weight: 700;
+  color: #171717;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.headerSubtitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: #737373;
+  margin: 2px 0 0;
+}
+
+.headerControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Period Selector */
+.periodSelector {
+  display: flex;
+  background: #f3f4f6;
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.periodBtn {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: #737373;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.periodBtn:hover {
+  color: #171717;
+}
+
+.periodBtnActive {
+  background: #fff;
+  color: #171717;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+
+/* Dashboard Body */
+.body {
+  padding: 24px 32px 60px;
+}
+
+/* KPI Grid */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kpiGridSecondary {
+  margin-top: 24px;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* Freshness indicator */
+.freshness {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.freshnessText {
+  font-size: 12px;
+  color: #a3a3a3;
+  white-space: nowrap;
+}
+
+.refreshBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  color: #737373;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.refreshBtn:hover {
+  background: #f3f4f6;
+  color: #171717;
+}
+
+.refreshBtn:focus-visible {
+  outline: 2px solid #E6A57E;
+  outline-offset: 2px;
+}
+
+.refreshing {
+  pointer-events: none;
+}
+
+.refreshing svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Insights Grid */
+.insightsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+/* Mini KPI Grid (Operacional) */
+.miniKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.miniKpi {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.miniKpiLabel {
+  font-size: 11px;
+  color: #a3a3a3;
+  font-weight: 500;
+  display: block;
+}
+
+.miniKpiValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: #171717;
+  display: block;
+  margin: 4px 0;
+}
+
+.miniKpiSub {
+  font-size: 11px;
+  color: #737373;
+  display: block;
+}
+
+/* Behavior Subsections (Dispositivos, Tráfego) */
+.behaviorSubsection {
+  margin-top: 20px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.subsectionTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
+  margin: 0 0 12px;
+}
+
+/* Visitors in header */
+.visitorsHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #737373;
+  margin-top: 4px;
+}
+
+.vhStat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vhDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.vhNum {
+  font-weight: 700;
+  color: #525252;
+}
+
+.vhPct {
+  color: #a3a3a3;
+}
+
+.vhSep {
+  color: #d4d4d4;
+}
+
+@media (max-width: 768px) {
+  .visitorsHeader {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .vhSep {
+    display: none;
+  }
+}
+
+/* Device Bars */
+.deviceBars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.deviceBarRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.deviceBarIcon {
+  flex: 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deviceBarName {
+  flex: 0 0 60px;
+  font-size: 12px;
+  color: #525252;
+}
+
+.deviceBarTrack {
+  flex: 1;
+  height: 8px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.deviceBarFill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease-out;
+}
+
+.deviceBarPct {
+  flex: 0 0 36px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #171717;
+  text-align: right;
+}
+
+/* Traffic Rows */
+.trafficRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.trafficIcon {
+  flex: 0 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a3a3a3;
+}
+
+.trafficLabel {
+  flex: 0 0 90px;
+  font-size: 12px;
+  color: #525252;
+}
+
+.trafficBarBg {
+  flex: 1;
+  height: 8px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.trafficBarFill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease-out;
+}
+
+.trafficPct {
+  font-size: 12px;
+  font-weight: 600;
+  width: 36px;
+  text-align: right;
+  color: #171717;
+}
+
+/* ============================================
+   RESPONSIVIDADE
+   ============================================ */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .body {
+    padding: 24px 16px;
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    height: auto;
+    padding: 16px;
+  }
+
+  .headerControls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .body {
+    padding: 16px 12px 40px;
+  }
+
+  .kpiGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .miniKpiGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .freshness {
+    order: -1;
+    width: 100%;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .header {
+    padding: 12px;
+  }
+
+  .headerTitle {
+    font-size: 18px;
+  }
+
+  .headerSubtitle {
+    font-size: 12px;
+  }
+
+  .freshnessText {
+    font-size: 11px;
+  }
+
+  .periodBtn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .body {
+    padding: 12px 8px 32px;
+  }
+
+  .kpiGrid {
+    gap: 8px;
+  }
+
+  .miniKpiGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .trafficLabel {
+    flex: 0 0 60px;
+    font-size: 11px;
+  }
+}

@@ -324,7 +324,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
         // Adiciona parágrafo com ícone de lâmpada
         parts.push(
           <p key={parts.length} className={s['guide-tip-with-icon']}>
-            <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} />
+            <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} width={22} height={22} loading="lazy" decoding="async" />
             {formatTextWithLinks(tipMatch[1])}
           </p>
         );
@@ -618,7 +618,7 @@ export const SellerGuideSection: React.FC<SellerGuideSectionProps> = ({ searchQu
                                       <div className={s['guide-section-note-icon']}></div>
                                       {section.note.match(/^\[TIP\]\s*(.+)$/i) ? (
                                         <p className={s['guide-tip-with-icon']}>
-                                          <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} />
+                                          <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} width={22} height={22} loading="lazy" decoding="async" />
                                           {formatTextWithLinks(section.note.replace(/^\[TIP\]\s*/i, ''))}
                                         </p>
                                       ) : (

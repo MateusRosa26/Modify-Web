@@ -54,6 +54,14 @@
   background: rgba(255, 255, 255, 0.65);
 }
 
+.seller-banner-dot-ellipsis {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  flex-shrink: 0;
+}
+
 /* ── Zonas de navegação invisíveis ───────── */
 
 .seller-banner-zone {

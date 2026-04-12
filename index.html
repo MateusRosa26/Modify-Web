@@ -48,15 +48,24 @@
     <!-- Theme Color -->
     <meta name="theme-color" content="#e6a57e" />
     
-    <!-- Google Fonts - Inter + Cormorant Garamond -->
-    <!-- Preconnect para melhor performance -->
+    <!-- Google Fonts - Inter (crítica) + Cormorant Garamond (não-crítica) -->
+    <!-- Preconnect para reduzir handshake TLS -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Preload da fonte para reduzir FOIT (Flash of Invisible Text) -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" as="style" />
+    <!-- Inter: fonte principal, carregada como stylesheet crítico com display=swap (evita FOIT) -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" as="style" fetchpriority="high" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <!-- Cormorant Garamond: tipografia editorial para banners de cupom -->
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+    <!-- Cormorant Garamond: tipografia editorial usada apenas em banners de cupom (não-crítica).
+         Carregado de forma async (media swap) para não bloquear o primeiro render. -->
+    <link
+      rel="preload"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap"
+      as="style"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

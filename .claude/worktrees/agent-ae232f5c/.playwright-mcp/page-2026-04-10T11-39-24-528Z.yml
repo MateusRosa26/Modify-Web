@@ -1,0 +1,110 @@
+- generic [ref=e4]:
+  - generic [ref=e5]:
+    - generic [ref=e6]:
+      - button "Voltar" [ref=e7] [cursor=pointer]:
+        - img [ref=e8]
+      - heading "MODIFY" [level=1] [ref=e10]
+    - paragraph [ref=e11]: Marketplace de Moda Único
+  - generic [ref=e13]:
+    - generic [ref=e14]:
+      - heading "Dados Pessoais" [level=3] [ref=e15]
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e18]: Nome *
+          - textbox "Nome *" [ref=e19]:
+            - /placeholder: Seu nome
+        - generic [ref=e20]:
+          - generic [ref=e21]: Sobrenome *
+          - textbox "Sobrenome *" [ref=e22]:
+            - /placeholder: Seu sobrenome
+      - generic [ref=e24]:
+        - generic [ref=e25]: Email *
+        - textbox "Email *" [ref=e26]:
+          - /placeholder: seu@email.com
+      - generic [ref=e28]:
+        - generic [ref=e29]: Senha *
+        - textbox "Senha *" [ref=e30]:
+          - /placeholder: Sua senha
+      - generic [ref=e32]:
+        - generic [ref=e33]: Confirmar Senha *
+        - textbox "Confirmar Senha *" [ref=e34]:
+          - /placeholder: Confirme sua senha
+      - generic [ref=e35]:
+        - generic [ref=e36]:
+          - generic [ref=e37]: Telefone *
+          - textbox "Telefone *" [ref=e38]:
+            - /placeholder: (00) 00000-0000
+        - generic [ref=e39]:
+          - generic [ref=e40]: CPF *
+          - textbox "CPF *" [ref=e41]:
+            - /placeholder: 000.000.000-00
+      - generic [ref=e42]:
+        - generic [ref=e43]:
+          - generic [ref=e44]: Data de Nascimento *
+          - textbox "Data de Nascimento *" [ref=e45]
+        - generic [ref=e46]:
+          - generic [ref=e47]: Gênero
+          - combobox "Gênero" [ref=e48]:
+            - option "Selecione" [selected]
+            - option "Masculino"
+            - option "Feminino"
+            - option "Prefiro não informar"
+      - generic [ref=e50]:
+        - generic [ref=e51]: Instagram Opcional
+        - textbox "Instagram Opcional" [ref=e52]:
+          - /placeholder: "@seuusuario"
+    - generic [ref=e53]:
+      - heading "Endereço" [level=3] [ref=e54]
+      - generic [ref=e56]:
+        - generic [ref=e57]: CEP *
+        - textbox "CEP *" [ref=e58]:
+          - /placeholder: 00000-000
+      - generic [ref=e60]:
+        - generic [ref=e61]: Endereço *
+        - textbox "Endereço *" [ref=e62]:
+          - /placeholder: Rua, Avenida, etc.
+      - generic [ref=e63]:
+        - generic [ref=e64]:
+          - generic [ref=e65]: Número *
+          - textbox "Número *" [ref=e66]:
+            - /placeholder: "123"
+        - generic [ref=e67]:
+          - generic [ref=e68]: Complemento
+          - textbox "Complemento" [ref=e69]:
+            - /placeholder: Apto, Bloco
+      - generic [ref=e70]:
+        - generic [ref=e71]:
+          - generic [ref=e72]: Cidade *
+          - textbox "Cidade *" [ref=e73]:
+            - /placeholder: Sua cidade
+        - generic [ref=e74]:
+          - generic [ref=e75]: Estado *
+          - textbox "Estado *" [ref=e76]:
+            - /placeholder: SP
+    - generic [ref=e79]:
+      - generic [ref=e80]: Codigo de indicacao Opcional
+      - textbox "Codigo de indicacao Opcional" [ref=e81]:
+        - /placeholder: "Ex: JOAO1234"
+    - generic [ref=e82]:
+      - generic [ref=e83]:
+        - checkbox [ref=e84] [cursor=pointer]
+        - generic [ref=e85] [cursor=pointer]:
+          - text: Eu aceito os
+          - button "Termos de Uso do Consumidor" [ref=e86]
+          - text: "*"
+      - generic [ref=e87]:
+        - checkbox [ref=e88] [cursor=pointer]
+        - generic [ref=e89] [cursor=pointer]:
+          - text: Eu aceito a
+          - button "Política de Privacidade" [ref=e90]
+          - text: "*"
+    - button "Criar Conta" [ref=e91] [cursor=pointer]
+  - generic [ref=e92]:
+    - generic [ref=e93]:
+      - generic [ref=e94]: Já tem uma conta?
+      - link "Faça login" [ref=e95] [cursor=pointer]:
+        - /url: /entrar
+    - generic [ref=e96]:
+      - generic [ref=e97]: É vendedor?
+      - link "Cadastre-se como vendedor" [ref=e98] [cursor=pointer]:
+        - /url: /vender

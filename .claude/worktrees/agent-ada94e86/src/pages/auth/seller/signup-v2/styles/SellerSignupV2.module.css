@@ -1,0 +1,819 @@
+/* =====================================================
+   ESTILOS DO WIZARD DE CADASTRO DE VENDEDOR - WEB
+   Redesign v2: Layout limpo, section cards, grid forms
+   ===================================================== */
+
+/* =====================================================
+   CONTAINER
+   ===================================================== */
+
+.seller-signup-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.seller-signup-content {
+  max-width: 720px;
+  width: 100%;
+  background: white;
+  border-radius: 16px;
+  padding: 36px 40px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+
+.signup-header {
+  text-align: center;
+  margin-bottom: 28px;
+  position: relative;
+  padding-top: 12px;
+}
+
+.signup-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.back-arrow {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #a0aec0;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.back-arrow:hover:not(:disabled) {
+  color: #718096;
+  background: #f7fafc;
+}
+
+.back-arrow:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.signup-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+}
+
+.signup-subtitle {
+  font-size: 14px;
+  color: #718096;
+  margin-top: 4px;
+}
+
+/* =====================================================
+   TAB BAR STEPPER
+   ===================================================== */
+
+.tab-stepper {
+  display: flex;
+  align-items: stretch;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid #e2e8f0;
+  margin-bottom: 32px;
+}
+
+.tab-step {
+  flex: 1;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
+  cursor: default;
+  position: relative;
+}
+
+/* Separadores verticais */
+.tab-step-separator::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 24px;
+  background: #e2e8f0;
+}
+
+/* Estados */
+.tab-step-completed {
+  border-bottom-color: #d4b8a0;
+  background: #fdfaf7;
+}
+
+.tab-step-active {
+  border-bottom-color: #e6a57e;
+  background: #fffcf9;
+}
+
+.tab-step-inactive {
+  background: #fafbfc;
+}
+
+/* Círculos */
+.tab-step-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.tab-step-completed .tab-step-circle {
+  background: #d4b8a0;
+  color: white;
+}
+
+.tab-step-active .tab-step-circle {
+  background: #e6a57e;
+  color: white;
+}
+
+.tab-step-inactive .tab-step-circle {
+  background: #e2e8f0;
+  color: #a0aec0;
+}
+
+/* Labels */
+.tab-step-label {
+  font-size: 13px;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.tab-step-completed .tab-step-label {
+  color: #b8956f;
+}
+
+.tab-step-active .tab-step-label {
+  color: #c2784a;
+}
+
+.tab-step-inactive .tab-step-label {
+  color: #a0aec0;
+  font-weight: 500;
+}
+
+/* =====================================================
+   CONTAINER DE PASSOS
+   ===================================================== */
+
+.step-container {
+  margin-bottom: 32px;
+}
+
+.seller-signup-step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeIn 0.3s ease;
+}
+
+/* Centraliza o botão "Verificar Código" na página de verificação de email */
+.seller-signup-step .verify-email-step-actions {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.seller-signup-step .verify-email-step-actions .btn-primary {
+  width: 100%;
+  max-width: 100%;
+}
+
+.step-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0 0 8px 0;
+}
+
+.step-description {
+  font-size: 14px;
+  color: #718096;
+  margin: -16px 0 0 0;
+}
+
+/* =====================================================
+   SECTION CARDS
+   ===================================================== */
+
+.section-card {
+  background: #f8fafb;
+  border: 1px solid #e8ecf1;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e6a57e;
+}
+
+/* =====================================================
+   FORM GRID
+   ===================================================== */
+
+.form-row {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.form-row:last-child {
+  margin-bottom: 0;
+}
+
+.cols-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.cols-2-1 {
+  grid-template-columns: 2fr 1fr;
+}
+
+.cols-1 {
+  grid-template-columns: 1fr;
+}
+
+/* =====================================================
+   FORMULÁRIO - INPUTS
+   ===================================================== */
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4a5568;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.form-input {
+  padding: 10px 14px;
+  border: 1px solid #d2d6dc;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #2d3748;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.1);
+}
+
+.form-input-error {
+  border-color: #e53e3e;
+}
+
+.form-hint {
+  font-size: 11px;
+  color: #a0aec0;
+  margin-top: 4px;
+}
+
+.optional {
+  color: #a0aec0;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+/* =====================================================
+   INPUT COM ÍCONE (PASSWORD TOGGLE)
+   ===================================================== */
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-with-icon .form-input {
+  padding-right: 48px;
+}
+
+.input-icon-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #718096;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: color 0.2s ease;
+}
+
+.input-icon-btn:hover {
+  color: #2d3748;
+}
+
+/* =====================================================
+   INPUT COM BOTÃO (CEP + BUSCAR)
+   ===================================================== */
+
+.input-with-button {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.input-with-button .form-input {
+  flex: 1;
+}
+
+.btn-search {
+  padding: 10px 16px;
+  background: #e6a57e;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+
+.btn-search:hover:not(:disabled) {
+  background: #d4946e;
+}
+
+.btn-search:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* =====================================================
+   INFO BOXES
+   ===================================================== */
+
+.seller-signup-container .info-box {
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid;
+  text-align: left;
+}
+
+.seller-signup-container .info-primary {
+  background: #f0f9ff;
+  border-color: #93c5fd;
+}
+
+.seller-signup-container .info-success {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.seller-signup-container .info-warning {
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.seller-signup-container .info-neutral {
+  background: #f9fafb;
+  border-color: #e5e7eb;
+}
+
+.seller-signup-container .info-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.seller-signup-container .info-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seller-signup-container .info-icon svg {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+
+.seller-signup-container .info-primary .info-icon {
+  color: #3b82f6;
+}
+
+.seller-signup-container .info-success .info-icon {
+  color: #10b981;
+}
+
+.seller-signup-container .info-warning .info-icon {
+  color: #f59e0b;
+}
+
+.seller-signup-container .info-neutral .info-icon {
+  color: #6b7280;
+}
+
+.seller-signup-container .info-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  padding: 0;
+  padding-left: 8px;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.seller-signup-container .info-primary .info-title {
+  color: #1e40af;
+}
+
+.seller-signup-container .info-success .info-title {
+  color: #059669;
+}
+
+.seller-signup-container .info-warning .info-title {
+  color: #d97706;
+}
+
+.seller-signup-container .info-neutral .info-title {
+  color: #374151;
+}
+
+.seller-signup-container .info-text {
+  font-size: 14px;
+  margin: 0 0 12px 0;
+  line-height: 1.5;
+}
+
+.seller-signup-container .info-primary .info-text {
+  color: #1e3a8a;
+}
+
+.seller-signup-container .info-success .info-text {
+  color: #065f46;
+}
+
+.seller-signup-container .info-warning .info-text {
+  color: #92400e;
+}
+
+.seller-signup-container .info-neutral .info-text {
+  color: #4b5563;
+}
+
+.seller-signup-container .info-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seller-signup-container .info-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.seller-signup-container .check-icon {
+  color: #10b981;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   BOTÕES
+   ===================================================== */
+
+.step-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-primary {
+  padding: 12px 32px;
+  background: #e6a57e;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #d4946e;
+  transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  padding: 12px 24px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   FOOTER
+   ===================================================== */
+
+.signup-footer {
+  text-align: center;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.footer-text {
+  font-size: 14px;
+  color: #718096;
+}
+
+.footer-link {
+  background: none;
+  border: none;
+  color: #e6a57e;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.footer-link:hover {
+  color: #d4946e;
+}
+
+/* =====================================================
+   CHECKBOX DE TERMOS DE USO
+   ===================================================== */
+
+.terms-checkbox-group {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.terms-checkbox-group input[type="checkbox"] {
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.terms-text {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  padding-left: 10px;
+  cursor: pointer;
+}
+
+.terms-link {
+  background: none;
+  border: none;
+  color: #e6a57e;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  display: inline;
+  margin: 0;
+}
+
+.terms-link:hover {
+  color: #d4946e;
+}
+
+/* =====================================================
+   ANIMAÇÕES
+   ===================================================== */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =====================================================
+   RESPONSIVIDADE - TABLET (≤ 768px)
+   ===================================================== */
+
+@media (max-width: 768px) {
+  .seller-signup-container {
+    padding: 20px 16px;
+  }
+
+  .seller-signup-content {
+    padding: 28px 24px;
+  }
+
+  .signup-title {
+    font-size: 22px;
+  }
+
+  .step-title {
+    font-size: 20px;
+  }
+
+  /* Tab stepper tablet */
+  .tab-step {
+    padding: 12px 10px;
+  }
+
+  .tab-step-circle {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+
+  .tab-step-label {
+    font-size: 12px;
+  }
+
+  /* Form grids to single column */
+  .cols-2,
+  .cols-2-1 {
+    grid-template-columns: 1fr;
+  }
+
+  /* Section cards */
+  .section-card {
+    padding: 20px;
+  }
+
+  /* Buttons stack */
+  .step-actions {
+    flex-direction: column;
+  }
+
+  .step-actions .btn-primary,
+  .step-actions .btn-secondary {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Terms */
+  .terms-text {
+    font-size: 13px;
+  }
+
+  .terms-link {
+    font-size: 13px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVIDADE - MOBILE (≤ 480px)
+   ===================================================== */
+
+@media (max-width: 480px) {
+  .seller-signup-container {
+    padding: 12px 8px;
+    align-items: flex-start;
+  }
+
+  .seller-signup-content {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .signup-title {
+    font-size: 20px;
+  }
+
+  /* Section cards mobile */
+  .section-card {
+    padding: 16px;
+  }
+
+  .section-title {
+    font-size: 14px;
+  }
+
+  /* Inputs - prevent iOS zoom */
+  .form-input {
+    font-size: 16px;
+  }
+
+  /* Tab stepper mobile - stack vertically */
+  .tab-stepper {
+    flex-direction: column;
+  }
+
+  .tab-step {
+    flex-direction: column;
+    padding: 10px 8px;
+    gap: 4px;
+  }
+
+  .tab-step-label {
+    font-size: 11px;
+  }
+
+  /* Remove vertical separators in column layout */
+  .tab-step-separator::before {
+    display: none;
+  }
+
+  /* Terms mobile */
+  .terms-text {
+    font-size: 12px;
+    padding-left: 2px;
+  }
+
+  .terms-link {
+    font-size: 12px;
+  }
+}

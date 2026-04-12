@@ -181,7 +181,17 @@
       "Bash(xargs cat:*)",
       "Skill(update-config)",
       "Bash(wc:*)",
-      "WebFetch(domain:docs.anthropic.com)"
+      "WebFetch(domain:docs.anthropic.com)",
+      "Bash(git branch:*)",
+      "Bash(wait)",
+      "Bash(:)",
+      "Bash(kill 61503)",
+      "Bash(wait 49920)",
+      "Bash(kill 68607 68658)",
+      "Bash(ln -sf /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/node_modules node_modules)",
+      "Bash(ln -s /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/node_modules node_modules)",
+      "Bash(xxd /tmp/claude-1000/-mnt-c-Users-mateu-OneDrive-Desktop-ModifyWeb-Modify-Web/e5d502f8-6ca0-4dfe-87b1-fc8b76aa6349/tasks/b36zfmk6m.output)",
+      "Bash(identify /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/.claude/worktrees/agent-a278098a/src/assets/Logos/LOGO_MODIFAY_FINAL.png)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

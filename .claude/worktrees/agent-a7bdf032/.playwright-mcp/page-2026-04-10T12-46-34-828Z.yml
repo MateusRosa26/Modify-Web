@@ -1,0 +1,156 @@
+- generic [ref=e5]:
+  - complementary [ref=e6]:
+    - button "MODIFY" [ref=e8] [cursor=pointer]:
+      - img "MODIFY" [ref=e9]
+    - navigation [ref=e10]:
+      - generic [ref=e11]:
+        - heading "Visão geral" [level=3] [ref=e12]
+        - generic [ref=e13]:
+          - button "Início" [ref=e14] [cursor=pointer]:
+            - img [ref=e16]
+            - generic [ref=e19]: Início
+          - button "Dashboard" [ref=e20] [cursor=pointer]:
+            - img [ref=e22]
+            - generic [ref=e23]: Dashboard
+      - generic [ref=e24]:
+        - heading "Vendas" [level=3] [ref=e25]
+        - generic [ref=e26]:
+          - button "Pedidos" [ref=e27] [cursor=pointer]:
+            - img [ref=e29]
+            - generic [ref=e33]: Pedidos
+          - button "Avaliações" [ref=e34] [cursor=pointer]:
+            - img [ref=e36]
+            - generic [ref=e38]: Avaliações
+          - button "Cupons" [ref=e39] [cursor=pointer]:
+            - img [ref=e41]
+            - generic [ref=e43]: Cupons
+      - generic [ref=e44]:
+        - heading "Minha loja" [level=3] [ref=e45]
+        - generic [ref=e46]:
+          - button "Produtos" [ref=e47] [cursor=pointer]:
+            - img [ref=e49]
+            - generic [ref=e51]: Produtos
+          - button "Estoque" [ref=e52] [cursor=pointer]:
+            - img [ref=e54]
+            - generic [ref=e57]: Estoque
+          - button "Seções" [ref=e58] [cursor=pointer]:
+            - img [ref=e60]
+            - generic [ref=e65]: Seções
+          - button "Tabelas de Tamanho" [ref=e66] [cursor=pointer]:
+            - img [ref=e68]
+            - generic [ref=e72]: Tabelas de Tamanho
+          - button "Minha Loja" [ref=e73] [cursor=pointer]:
+            - img [ref=e75]
+            - generic [ref=e78]: Minha Loja
+          - button "Configurações de Frete" [ref=e79] [cursor=pointer]:
+            - img [ref=e81]
+            - generic [ref=e86]: Configurações de Frete
+          - button "Integrações" [ref=e87] [cursor=pointer]:
+            - img [ref=e89]
+            - generic [ref=e92]: Integrações
+      - generic [ref=e93]:
+        - heading "Suporte" [level=3] [ref=e94]
+        - generic [ref=e95]:
+          - button "Meus dados" [ref=e96] [cursor=pointer]:
+            - img [ref=e98]
+            - generic [ref=e101]: Meus dados
+          - button "Guia" [ref=e102] [cursor=pointer]:
+            - img [ref=e104]
+            - generic [ref=e107]: Guia
+          - button "Suporte" [ref=e108] [cursor=pointer]:
+            - img [ref=e110]
+            - generic [ref=e112]: Suporte
+    - button "Sair" [ref=e114] [cursor=pointer]:
+      - img [ref=e115]
+      - generic [ref=e118]: Sair
+  - main [ref=e119]:
+    - generic [ref=e121]:
+      - generic [ref=e122]:
+        - button "Voltar" [ref=e123] [cursor=pointer]:
+          - img [ref=e124]
+          - text: Voltar
+        - heading "Central de Ajuda" [level=1] [ref=e128]
+      - generic [ref=e130]:
+        - img [ref=e131]
+        - textbox "Como posso te ajudar hoje?" [ref=e134]
+      - generic [ref=e135]:
+        - heading "Perguntas Frequentes" [level=2] [ref=e136]
+        - generic [ref=e137]:
+          - button "Prazos importantes" [ref=e139] [cursor=pointer]:
+            - img [ref=e141]
+            - generic [ref=e144]: Prazos importantes
+            - img [ref=e146]
+          - button "Conta e Loja" [ref=e149] [cursor=pointer]:
+            - img [ref=e151]
+            - generic [ref=e154]: Conta e Loja
+            - img [ref=e156]
+          - button "Produtos" [ref=e159] [cursor=pointer]:
+            - img [ref=e161]
+            - generic [ref=e165]: Produtos
+            - img [ref=e167]
+          - button "Pedidos e Envio" [ref=e170] [cursor=pointer]:
+            - img [ref=e172]
+            - generic [ref=e177]: Pedidos e Envio
+            - img [ref=e179]
+          - button "Devoluções e Trocas" [ref=e182] [cursor=pointer]:
+            - img [ref=e184]
+            - generic [ref=e187]: Devoluções e Trocas
+            - img [ref=e189]
+          - button "Pagamentos e Repasses" [ref=e192] [cursor=pointer]:
+            - img [ref=e194]
+            - generic [ref=e196]: Pagamentos e Repasses
+            - img [ref=e198]
+          - button "Atendimento" [ref=e201] [cursor=pointer]:
+            - img [ref=e203]
+            - generic [ref=e205]: Atendimento
+            - img [ref=e207]
+          - button "Regras" [ref=e210] [cursor=pointer]:
+            - img [ref=e212]
+            - generic [ref=e214]: Regras
+            - img [ref=e216]
+          - button "Suporte" [ref=e219] [cursor=pointer]:
+            - img [ref=e221]
+            - generic [ref=e224]: Suporte
+            - img [ref=e226]
+      - heading "Meus Tickets" [level=2] [ref=e228]
+      - generic [ref=e229]:
+        - generic [ref=e230]:
+          - button "Todos" [ref=e231] [cursor=pointer]
+          - button "Abertos" [ref=e232] [cursor=pointer]
+          - button "Em Andamento" [ref=e233] [cursor=pointer]
+          - button "Resolvidos" [ref=e234] [cursor=pointer]
+        - button "Ver Todos" [ref=e235] [cursor=pointer]:
+          - img [ref=e236]
+          - text: Ver Todos
+        - button "Criar Novo Ticket" [ref=e237] [cursor=pointer]:
+          - img [ref=e238]
+          - text: Criar Novo Ticket
+      - generic [ref=e239]:
+        - generic [ref=e240] [cursor=pointer]:
+          - generic [ref=e241]:
+            - generic [ref=e242]:
+              - heading "Medaw Bunda Cagada" [level=3] [ref=e243]
+              - paragraph [ref=e244]: "#T202602191771511266"
+            - generic [ref=e245]: Aberto
+          - paragraph [ref=e246]: Cheiro ta foda.
+          - generic [ref=e247]:
+            - generic [ref=e249]: Conta e Plano
+            - generic [ref=e250]: 19/02/2026, 11:27
+        - generic [ref=e251] [cursor=pointer]:
+          - generic [ref=e252]:
+            - generic [ref=e253]:
+              - heading "asdasdas" [level=3] [ref=e254]
+              - paragraph [ref=e255]: "#T202511161763316565"
+            - generic [ref=e256]: Aberto
+          - paragraph [ref=e257]: asdasdas
+          - generic [ref=e258]:
+            - generic [ref=e260]: Gestão de Produtos
+            - generic [ref=e261]: 16/11/2025, 15:09
+        - generic [ref=e262] [cursor=pointer]:
+          - generic [ref=e263]:
+            - generic [ref=e264]:
+              - heading "tt" [level=3] [ref=e265]
+              - paragraph [ref=e266]: "#T202511161763314125"
+            - generic [ref=e267]: Fechado
+          - paragraph [ref=e268]: ttt
+          - generic [ref=e270]: 16/11/2025, 14:28

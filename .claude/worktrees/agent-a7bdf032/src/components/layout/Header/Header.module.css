@@ -1,0 +1,1114 @@
+/* ================================================================
+   Header — 3-level redesign
+   Level 1: .header-promo-bar    (non-sticky)
+   Level 2: .header-main-row     (inside sticky wrapper)
+   Level 3: MarketplaceNavigation (inside sticky wrapper)
+   ================================================================ */
+
+/* ================================================================
+   Z-Index Strategy
+   10000 — sticky header wrapper
+   10001 — profile dropdown (above sticky)
+   10002 — mobile drawer overlay (above dropdown)
+   10003 — mobile drawer (above overlay)
+   10004 — mobile category sheet overlay (above drawer)
+   10005 — mobile category sheet (topmost)
+   ================================================================ */
+
+/* ── Top-level container ──
+   display: contents remove a caixa do <header> do fluxo de layout,
+   fazendo .header-promo-bar e .header-sticky-wrapper participarem
+   diretamente do contêiner raiz da página — isso é necessário para
+   que position: sticky funcione por toda a extensão do scroll. */
+.marketplace-header {
+  display: contents;
+}
+
+/* ================================================================
+   NÍVEL 1 — Barra de Promoções
+   ================================================================ */
+.header-promo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  height: 30px;
+  background: #f5ede6;
+  overflow: hidden;
+}
+
+.promo-items {
+  display: flex;
+  align-items: center;
+}
+
+.promo-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 16px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #a0673a;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.promo-item svg {
+  color: #c0845a;
+  flex-shrink: 0;
+}
+
+.promo-sep {
+  width: 1px;
+  height: 10px;
+  background: #e0c4b0;
+  flex-shrink: 0;
+}
+
+/* ================================================================
+   STICKY WRAPPER — Níveis 2+3 colam no topo
+   ================================================================ */
+.header-sticky-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 10000;
+  background: #ffffff;
+  border-bottom: 1px solid #f0f0f0;
+  transition: box-shadow 0.2s ease;
+}
+
+.header-sticky-wrapper.is-stuck {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Comprime o padding da linha principal quando o header está colado */
+.header-sticky-wrapper.is-stuck .header-main-row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  transition: padding 0.2s ease;
+}
+
+/* ================================================================
+   NÍVEL 2 — Linha Principal
+   ================================================================ */
+.header-main-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px;
+  gap: 16px;
+  background: #ffffff;
+  border-bottom: 1px solid #f2f2f2;
+}
+
+/* ── Logo ── */
+.marketplace-logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.marketplace-logo-link {
+  color: #1a1a1a;
+  text-decoration: none;
+  display: inline-block;
+  transition: opacity 0.2s;
+}
+
+.marketplace-logo-link:hover {
+  opacity: 0.75;
+}
+
+.marketplace-logo-link .logo-image {
+  max-width: 110px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.marketplace-logo-link .logo-text {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1a1a1a;
+  letter-spacing: 2px;
+}
+
+/* ── Colunas esquerda / direita da linha principal ── */
+.header-main-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.header-main-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* ── Barra de busca (pill) — centralizada ── */
+.header-search-pill {
+  flex: 0 0 480px;
+  width: 480px;
+  height: 40px;
+  border-radius: 22px;
+  background: #f4f4f2;
+  border: 1.5px solid transparent;
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 18px;
+  gap: 0;
+  cursor: text;
+  transition: border-color 0.2s ease;
+}
+
+.header-search-pill:hover {
+  border-color: #e8e8e5;
+}
+
+.header-search-pill:focus-within {
+  border-color: #e0e0e0;
+}
+
+.header-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  color: #1a1a1a;
+  min-width: 0;
+}
+
+.header-search-input::placeholder {
+  color: #c0c0bc;
+  font-weight: 400;
+}
+
+.header-search-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #e6a57e;
+  transition: color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.header-search-icon-btn:hover {
+  color: #d4936a;
+}
+
+/* ── Spacer (empurra CTAs para a direita) ── */
+.header-spacer {
+  flex: 0 0 8px;
+  min-width: 8px;
+}
+
+/* ── Grupo de CTAs ── */
+.header-cta-group {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+}
+
+/* Ícone-botão base (Favoritos, Carrinho, Avisos, Entrar) */
+.header-cta-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  color: #1a1a1a;
+  transition: background 0.15s ease;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.header-cta-btn:hover {
+  background: #f5f5f3;
+}
+
+.cta-label {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #888888;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Badge (contador) */
+.header-cta-badge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  font-size: 8px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #ffffff;
+  padding: 0 3px;
+  line-height: 1;
+}
+
+.header-cta-badge--dark {
+  background: #1a1a1a;
+  color: #ffffff;
+}
+
+.header-cta-badge--peach {
+  background: #e6a57e;
+  color: #ffffff;
+}
+
+/* Divisor vertical entre ícones e Vender/chip */
+.header-cta-divider {
+  width: 1px;
+  height: 24px;
+  background: #ebebeb;
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
+/* Botão Vender (visitante deslogado apenas) */
+.header-btn-sell {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  color: #c4824f;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 8px 18px;
+  border-radius: 22px;
+  border: 1.5px solid #e6a57e;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.header-btn-sell:hover {
+  background: #fdf2ec;
+  color: #b07040;
+}
+
+/* Chip de perfil (comprador/vendedor logado) */
+.header-profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 22px;
+  border: 1.5px solid #e8e8e8;
+  background: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  position: relative;
+}
+
+.header-profile-chip:hover {
+  border-color: #cccccc;
+  background: #fafafa;
+}
+
+/* Avatar do comprador — fundo peach */
+.header-profile-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e6a57e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+/* Avatar do vendedor — fundo escuro */
+.header-profile-avatar--seller {
+  background: #1a1a1a;
+}
+
+/* Avatar com logo real — fundo branco para PNGs transparentes */
+.header-profile-avatar--logo {
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.header-profile-avatar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 3px;
+}
+
+.header-profile-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a1a1a;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-profile-chevron {
+  color: #bbbbbb;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.header-profile-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* ── Ícones mobile (carrinho + favoritos, visíveis ≤1024px) ── */
+.header-mobile-icons {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-mobile-icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none;
+}
+
+.header-mobile-icon-btn:hover {
+  background: #f0f0f0;
+}
+
+/* ── Hamburguer (mobile) ── */
+.header-hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1a1a1a;
+  cursor: pointer;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.header-hamburger:hover {
+  background: #f0f0f0;
+}
+
+/* ── Focus-visible states for keyboard navigation (WCAG 2.1 AA) ── */
+.header-cta-btn:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+.header-search-icon-btn:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+.header-btn-sell:focus-visible {
+  outline: 2px solid #d4936a;
+  outline-offset: 2px;
+}
+
+.header-profile-chip:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+.header-hamburger:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+.header-search-input:focus-visible {
+  outline: none;
+}
+
+/* ── Favoritos preenchido (quando há itens) ── */
+.header-cta-btn--heart-active {
+  color: #e6a57e;
+}
+
+.header-cta-btn--heart-active .cta-label {
+  color: #e6a57e;
+}
+
+/* ================================================================
+   Profile Dropdown (mantido sem alterações visuais)
+   ================================================================ */
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 10001;
+  min-width: 250px;
+  max-width: 300px;
+  overflow: hidden;
+}
+
+.dropdown-header {
+  padding: 1rem 1.25rem 0.4rem 1.25rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.dropdown-header h3 {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 0.5rem 0;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  background: none;
+  border: none;
+  color: #4a5568;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  width: 100%;
+}
+
+.dropdown-item:hover {
+  background-color: #f7fafc;
+  color: #1a1a1a;
+}
+
+.dropdown-item span {
+  flex: 1;
+}
+
+.dropdown-item-logout {
+  border-top: 1px solid #f0f0f0;
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  color: #e53e3e;
+}
+
+.dropdown-item-logout:hover {
+  background-color: #fed7d7;
+  color: #c53030;
+}
+
+.dropdown-item:focus {
+  outline: 2px solid #e6a57e;
+  outline-offset: -2px;
+}
+
+.dropdown-item-logout:focus {
+  outline-color: #e53e3e;
+}
+
+/* Aviso de cadastro incompleto — dropdown desktop */
+.dropdown-incomplete-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  margin-bottom: 0.25rem;
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 0.375rem;
+  font-size: 0.8125rem;
+  color: #9a3412;
+  line-height: 1.4;
+}
+
+.dropdown-incomplete-notice svg {
+  flex-shrink: 0;
+  color: #ea580c;
+}
+
+.dropdown-item-resume {
+  color: #ea580c;
+  font-weight: 600;
+}
+
+.dropdown-item-resume:hover {
+  background-color: #fff7ed;
+  color: #9a3412;
+}
+
+/* Aviso de cadastro incompleto — drawer mobile */
+.drawer-incomplete-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0.5rem 0.5rem;
+  background-color: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  color: #9a3412;
+  line-height: 1.4;
+}
+
+.drawer-incomplete-notice svg {
+  flex-shrink: 0;
+  color: #ea580c;
+}
+
+.header-drawer-item--resume {
+  color: #ea580c;
+  font-weight: 600;
+}
+
+/* ================================================================
+   Drawer mobile (mantido sem alterações)
+   ================================================================ */
+.header-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 10002;
+  animation: headerDrawerFadeIn 0.2s ease;
+}
+
+.header-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(320px, 85vw);
+  max-width: 100%;
+  background: #fff;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.12);
+  z-index: 10003;
+  display: flex;
+  flex-direction: column;
+  animation: headerDrawerSlideIn 0.25s ease;
+}
+
+@keyframes headerDrawerFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes headerDrawerSlideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.header-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem 0.75rem 1.25rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.header-drawer-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #9ca3af;
+}
+
+.header-drawer-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.header-drawer-close:hover {
+  background: #f3f4f6;
+  color: #1a1a1a;
+}
+
+.header-drawer-body {
+  flex: 1;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ── CTAs lado a lado (visitante) ── */
+.header-drawer-cta-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1.25rem;
+}
+
+.header-drawer-cta {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.header-drawer-cta--enter {
+  background: #1a1a1a;
+  color: #ffffff;
+  border: none;
+}
+
+.header-drawer-cta--enter:hover {
+  background: #333333;
+}
+
+.header-drawer-cta--sell {
+  background: transparent;
+  color: #c4824f;
+  border: 1.5px solid #e6a57e;
+}
+
+.header-drawer-cta--sell:hover {
+  background: #fdf2ec;
+}
+
+/* ── Label de seção ── */
+.header-drawer-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: #9ca3af;
+  margin: 0 0 0.25rem 0;
+  padding: 0;
+}
+
+/* ── Links de navegação ── */
+.header-drawer-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.75rem 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #f3f4f6;
+  color: #374151;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.header-drawer-nav-item:last-of-type {
+  border-bottom: none;
+}
+
+.header-drawer-nav-item:hover {
+  color: #1a1a1a;
+}
+
+.header-drawer-nav-item span {
+  flex: 1;
+}
+
+.header-drawer-nav-chevron {
+  transform: rotate(-90deg);
+  color: #d1d5db;
+  flex-shrink: 0;
+}
+
+/* ── Itens do menu logado ── */
+.header-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 0;
+  background: none;
+  border: none;
+  border-bottom: 1px solid #f3f4f6;
+  color: #374151;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.header-drawer-item:last-of-type {
+  border-bottom: none;
+}
+
+.header-drawer-item:hover {
+  color: #1a1a1a;
+}
+
+.header-drawer-item.logout {
+  color: #dc2626;
+  border-bottom: none;
+  margin-top: 0.5rem;
+  border-top: 1px solid #f3f4f6;
+  padding-top: 1rem;
+}
+
+.header-drawer-item.logout:hover {
+  color: #b91c1c;
+}
+
+.header-drawer-user {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  padding: 0 0 0.75rem 0;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* ================================================================
+   RESPONSIVIDADE
+   ≤480px   mobile pequeno
+   ≤768px   mobile
+   ≤1024px  tablet — navbar oculta, hamburguer aparece
+   >1024px  desktop — layout completo
+   ================================================================ */
+
+/* Tablet/laptop ≤1024px */
+@media (max-width: 1024px) {
+  /* Ocultar elementos desktop */
+  .header-cta-group .header-cta-btn--desktop-only,
+  .header-cta-divider,
+  .header-btn-sell,
+  .header-profile-chip {
+    display: none !important;
+  }
+
+  /* Mostrar ícones mobile + hamburguer */
+  .header-mobile-icons {
+    display: flex;
+  }
+
+  .header-hamburger {
+    display: flex;
+  }
+
+  /* Barra de busca: volta a ser fluida em tablet */
+  .header-search-pill {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  /* Padding reduzido */
+  .header-main-row {
+    padding: 10px 16px;
+    gap: 12px;
+  }
+
+  /* Labels dos ícones ocultas no mobile */
+  .cta-label {
+    display: none;
+  }
+
+  /* Ícones sem label: altura menor */
+  .header-cta-btn {
+    height: 44px;
+  }
+}
+
+/* Mobile ≤768px */
+@media (max-width: 768px) {
+  .header-main-row {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+
+  .marketplace-logo-link .logo-image {
+    max-width: 80px;
+    height: auto;
+    vertical-align: middle;
+  }
+
+  .marketplace-logo {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Busca menor no mobile */
+  .header-search-pill {
+    height: 34px;
+    border-radius: 18px;
+    padding: 0 6px 0 14px;
+  }
+
+  .header-search-input {
+    font-size: 12px;
+  }
+
+  /* Icones mobile menores */
+  .header-mobile-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-mobile-icon-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .header-mobile-icon-btn .header-cta-badge {
+    top: 2px;
+    right: 2px;
+    min-width: 14px;
+    height: 14px;
+    font-size: 7px;
+    border-width: 1px;
+    padding: 0 2px;
+  }
+
+  /* Hamburguer nao cortado */
+  .header-hamburger {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  .header-promo-bar {
+    display: none;
+  }
+}
+
+/* Mobile pequeno ≤480px */
+@media (max-width: 480px) {
+  .header-main-row {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
+  .marketplace-logo-link .logo-image {
+    max-width: 70px;
+  }
+
+  .header-search-pill {
+    height: 32px;
+    padding: 0 4px 0 12px;
+  }
+
+  .header-search-input {
+    font-size: 11px;
+  }
+
+  .header-mobile-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header-mobile-icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .header-mobile-icon-btn .header-cta-badge {
+    top: 1px;
+    right: 0px;
+    min-width: 13px;
+    height: 13px;
+    font-size: 6.5px;
+    border-width: 1px;
+    padding: 0 2px;
+  }
+
+  .header-hamburger {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header-hamburger svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* ================================================================
+   Mobile Category Sheet (bottom sheet)
+   z-index: overlay 10004, sheet 10005 (acima do drawer 10003)
+   ================================================================ */
+.mobile-cat-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 10004;
+  animation: headerDrawerFadeIn 0.2s ease;
+}
+
+.mobile-cat-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.12);
+  z-index: 10005;
+  max-height: 75dvh;
+  display: flex;
+  flex-direction: column;
+  animation: mobileCatSheetSlideUp 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@keyframes mobileCatSheetSlideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.mobile-cat-sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: #d1d5db;
+  border-radius: 2px;
+  margin: 0.75rem auto 0 auto;
+  flex-shrink: 0;
+}
+
+.mobile-cat-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem 0.5rem 1.25rem;
+  flex-shrink: 0;
+}
+
+.mobile-cat-sheet-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mobile-cat-sheet-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  background: #f3f4f6;
+  color: #374151;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.mobile-cat-sheet-body {
+  overflow-y: auto;
+  padding: 0.5rem 1.25rem 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-cat-sheet-all {
+  display: block;
+  padding: 0.875rem 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-decoration: none;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 1rem;
+}
+
+.mobile-cat-sheet-all:hover {
+  color: #e6a57e;
+}
+
+.mobile-cat-sheet-section {
+  margin-bottom: 1rem;
+}
+
+.mobile-cat-sheet-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #9ca3af;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.mobile-cat-sheet-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-cat-sheet-link {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 0;
+  font-size: 0.9375rem;
+  color: #374151;
+  text-decoration: none;
+  border-bottom: 1px solid #f3f4f6;
+  min-height: 44px;
+}
+
+.mobile-cat-sheet-link:hover {
+  color: #1a1a1a;
+}

@@ -1,0 +1,525 @@
+/* ===== Container ===== */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* ===== Breadcrumb ===== */
+.breadcrumb {
+  font-size: 0.85rem;
+  color: #888;
+  margin-bottom: 1rem;
+}
+
+.breadcrumbLink {
+  color: #888;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.breadcrumbLink:hover {
+  color: #e6a57e;
+}
+
+.breadcrumbSep {
+  margin: 0 0.25rem;
+}
+
+.breadcrumbCurrent {
+  color: #1a1a2e;
+  font-weight: 500;
+}
+
+/* ===== Header ===== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.headerLinks {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.headerLink {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  color: #555;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.headerLink:hover {
+  background: #f9f9f9;
+  border-color: #ccc;
+}
+
+/* ===== Status Filter Buttons ===== */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.filterBtn {
+  border-radius: 20px;
+  padding: 0.4rem 1rem;
+  border: 1px solid #ddd;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: #fff;
+  color: #666;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.filterBtn:hover {
+  border-color: #e6a57e;
+  color: #e6a57e;
+}
+
+.filterBtnActive {
+  background: #e6a57e;
+  color: #fff;
+  border-color: #e6a57e;
+}
+
+.filterBtnActive:hover {
+  background: #d9945e;
+  border-color: #d9945e;
+  color: #fff;
+}
+
+/* ===== Loading & Error ===== */
+.loading {
+  text-align: center;
+  color: #888;
+  padding: 3rem 0;
+}
+
+.error {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  color: #c00;
+  background: #fff0f0;
+  border: 1px solid #fcc;
+  border-radius: 8px;
+}
+
+/* ===== Table Wrap ===== */
+.tableWrap {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+.table th {
+  font-weight: 600;
+  color: #555;
+  background: #f9f9f9;
+}
+
+.thRight,
+.tdRight {
+  text-align: right;
+}
+
+.thCenter,
+.tdCenter {
+  text-align: center;
+}
+
+.table tbody tr:hover {
+  background: #fafafa;
+}
+
+.tdName {
+  font-weight: 500;
+  color: #1a1a2e;
+}
+
+.tdEmail {
+  color: #666;
+}
+
+.tdType {
+  color: #666;
+  text-transform: capitalize;
+}
+
+.codeTag {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  font-family: monospace;
+  font-size: 0.8rem;
+  background: #f2f2f2;
+  border-radius: 4px;
+  color: #555;
+}
+
+.salesSub {
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  color: #999;
+}
+
+.pendingBalance {
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  color: #ca8a04;
+}
+
+/* ===== Status Badges ===== */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.badgePending {
+  background: #fef9c3;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.badgeApproved {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.badgeRejected {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.badgeSuspended {
+  background: #f3f4f6;
+  color: #4b5563;
+  border-color: #d1d5db;
+}
+
+/* ===== Action Buttons ===== */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btnApprove {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #fff;
+  background: #22c55e;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btnApprove:hover {
+  background: #16a34a;
+}
+
+.btnReject {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #fff;
+  background: #ef4444;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btnReject:hover {
+  background: #dc2626;
+}
+
+.btnSuspend {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #666;
+  background: transparent;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.btnSuspend:hover {
+  background: #f5f5f5;
+  border-color: #ccc;
+}
+
+.btnApprove:disabled,
+.btnReject:disabled,
+.btnSuspend:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== Empty State ===== */
+.empty {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: #999;
+}
+
+.emptyTitle {
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin: 0 0 0.25rem;
+}
+
+.emptySub {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* ===== Modal ===== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 480px;
+  width: 90%;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.modalTitle {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin: 0 0 0.25rem;
+}
+
+.modalSubtitle {
+  font-size: 0.875rem;
+  color: #888;
+  margin: 0 0 1rem;
+}
+
+.modalForm {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fieldLabel {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #555;
+}
+
+.fieldHint {
+  font-weight: 400;
+  color: #999;
+}
+
+.fieldInput {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+
+.fieldInput:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 2px rgba(230, 165, 126, 0.2);
+}
+
+.modalActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.btnCancel {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #555;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btnCancel:hover {
+  background: #f9f9f9;
+}
+
+.btnConfirm {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #fff;
+  background: #22c55e;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btnConfirm:hover {
+  background: #16a34a;
+}
+
+.btnCancel:disabled,
+.btnConfirm:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1280px) {
+  .container {
+    max-width: 1100px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .container {
+    max-width: 100%;
+    padding: 1.5rem 1rem;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem 0.75rem;
+  }
+
+  .header h1 {
+    font-size: 1.35rem;
+  }
+
+  .headerLinks {
+    width: 100%;
+  }
+
+  .headerLink {
+    flex: 1;
+    text-align: center;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .filters {
+    gap: 0.4rem;
+  }
+
+  .filterBtn {
+    font-size: 0.8rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .modal {
+    width: 95%;
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .header h1 {
+    font-size: 1.2rem;
+  }
+
+  .headerLinks {
+    flex-direction: column;
+  }
+
+  .filters {
+    gap: 0.3rem;
+  }
+
+  .filterBtn {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.65rem;
+  }
+
+  .table {
+    font-size: 0.8rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.5rem 0.6rem;
+  }
+}

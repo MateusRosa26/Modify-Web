@@ -1,16 +1,38 @@
+import { lazy } from 'react';
 import { Route } from 'react-router-dom';
 import { AdminProtectedRoute } from '@components/routes/AdminProtectedRoute';
 import { AdminLayout } from '@components/layout/AdminLayout';
-import { AdminDashboard } from '@pages/admin/AdminDashboard';
-import { AdminProductsPage } from '@pages/admin/AdminProductsPage';
-import { AdminSalesPage } from '@pages/admin/AdminSalesPage';
-import { AdminSellersPage } from '@pages/admin/AdminSellersPage';
-import { AdminUsersPage } from '@pages/admin/AdminUsersPage';
-import { AdminCouponsPage } from '@pages/admin/AdminCouponsPage';
-import { AdminAffiliatesPage } from '@pages/admin/AdminAffiliatesPage';
-import { AdminWithdrawalsPage } from '@pages/admin/AdminWithdrawalsPage';
-import { AdminAffiliateTiersPage } from '@pages/admin/AdminAffiliateTiersPage';
 import { ROUTES } from '@constants/routes';
+
+// Lazy load de todas as páginas admin (só carregam para user_type === 'ADMIN').
+// <Suspense> fallback provido no topo em routes/index.tsx.
+const AdminDashboard = lazy(() =>
+  import('@pages/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard }))
+);
+const AdminProductsPage = lazy(() =>
+  import('@pages/admin/AdminProductsPage').then(m => ({ default: m.AdminProductsPage }))
+);
+const AdminSalesPage = lazy(() =>
+  import('@pages/admin/AdminSalesPage').then(m => ({ default: m.AdminSalesPage }))
+);
+const AdminSellersPage = lazy(() =>
+  import('@pages/admin/AdminSellersPage').then(m => ({ default: m.AdminSellersPage }))
+);
+const AdminUsersPage = lazy(() =>
+  import('@pages/admin/AdminUsersPage').then(m => ({ default: m.AdminUsersPage }))
+);
+const AdminCouponsPage = lazy(() =>
+  import('@pages/admin/AdminCouponsPage').then(m => ({ default: m.AdminCouponsPage }))
+);
+const AdminAffiliatesPage = lazy(() =>
+  import('@pages/admin/AdminAffiliatesPage').then(m => ({ default: m.AdminAffiliatesPage }))
+);
+const AdminWithdrawalsPage = lazy(() =>
+  import('@pages/admin/AdminWithdrawalsPage').then(m => ({ default: m.AdminWithdrawalsPage }))
+);
+const AdminAffiliateTiersPage = lazy(() =>
+  import('@pages/admin/AdminAffiliateTiersPage').then(m => ({ default: m.AdminAffiliateTiersPage }))
+);
 
 /**
  * Rotas protegidas do admin - apenas user_type === 'ADMIN'

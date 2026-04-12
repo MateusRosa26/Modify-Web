@@ -1,0 +1,269 @@
+/* =====================================================
+   NUVEMSHOP IMPORT — QUALITY STEP (CSS Modules)
+   Alinhado com QualityStep.module.css do wizard
+   ===================================================== */
+
+/* ===== Modal wider for quality ===== */
+.modalWide {
+  max-width: 800px;
+}
+
+/* ===== Section ===== */
+.section {
+  background: #f9fafb;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.sectionHeader h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+/* ===== Icons ===== */
+.sectionIcon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: brightness(0);
+  flex-shrink: 0;
+}
+
+.fabricTypeIcon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: brightness(0);
+  flex-shrink: 0;
+}
+
+/* ===== Toggle button ===== */
+.toggleBtn {
+  background: none;
+  border: none;
+  color: #e6a57e;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  padding: 0;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.toggleBtn:hover {
+  text-decoration: underline;
+}
+
+/* ===== Fabric select ===== */
+.fabricSelect {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.fabricSelect:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 2px rgba(230, 165, 126, 0.15);
+}
+
+/* ===== Fabric info card ===== */
+.fabricInfo {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  border-left: 3px solid #0ea5e9;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.fabricInfo div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fabricInfo strong {
+  font-size: 0.875rem;
+  color: #1f2937;
+}
+
+.fabricInfo p {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.fabricLevel {
+  font-size: 0.75rem;
+  color: #0ea5e9;
+  font-weight: 600;
+}
+
+/* ===== Checkboxes grid ===== */
+.checkboxes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.625rem;
+  background: white;
+  border-radius: 8px;
+  border: 2px solid #e5e7eb;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.checkbox:hover {
+  border-color: #e6a57e;
+}
+
+.checkboxActive {
+  border-color: #5BA8D1;
+  background: #F0F9FF;
+}
+
+.checkbox input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: #e6a57e;
+  flex-shrink: 0;
+}
+
+.checkboxContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkboxName {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.checkboxDesc {
+  font-size: 0.75rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* ===== Validation error ===== */
+.validationError {
+  color: #dc2626;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: #fef2f2;
+  border-radius: 6px;
+}
+
+/* ===== Grammage ===== */
+.grammageHint {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  margin: 0 0 0.75rem;
+  line-height: 1.4;
+}
+
+.grammageInputs {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.grammageWeight {
+  flex: 2;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  transition: border-color 0.15s;
+}
+
+.grammageWeight:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 2px rgba(230, 165, 126, 0.15);
+}
+
+.grammageUnit {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  background: white;
+  cursor: pointer;
+}
+
+.grammageUnit:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 2px rgba(230, 165, 126, 0.15);
+}
+
+/* ===== Quality result card ===== */
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, #fdf2e9, #fef9f5);
+  border-radius: 10px;
+  border: 1px solid #e6a57e;
+  margin-top: 0.75rem;
+}
+
+.resultLevel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resultLabel {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.resultValue {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #e6a57e;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+  .grammageInputs {
+    flex-direction: column;
+  }
+
+  .result {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+}

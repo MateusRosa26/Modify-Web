@@ -242,7 +242,14 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               aria-label={`Ver imagem ${index + 1} de ${sortedImages.length}`}
               type="button"
             >
-              <img src={img.image} alt={img.alt_text || `${productName} - Imagem ${index + 1}`} loading="lazy" />
+              <img
+                src={img.image}
+                alt={img.alt_text || `${productName} - Imagem ${index + 1}`}
+                width={80}
+                height={106}
+                loading="lazy"
+                decoding="async"
+              />
             </button>
           ))}
         </div>
@@ -257,7 +264,11 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               <img
                 src={selectedImage.image}
                 alt={selectedImage.alt_text || productName}
+                width={600}
+                height={800}
                 loading="eager"
+                fetchPriority="high"
+                decoding="async"
               />
             )}
           </div>
@@ -314,6 +325,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                 src={selectedImage.image}
                 alt={selectedImage.alt_text || productName}
                 className={`${s['fullscreen-image']} ${isZoomed ? s['zoomed'] : ''}`}
+                decoding="async"
                 style={{
                   transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
                   cursor: isZoomed ? 'move' : 'zoom-in'
@@ -338,7 +350,10 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                     <img
                       src={img.image}
                       alt={img.alt_text || `${productName} - ${index + 1}`}
+                      width={60}
+                      height={80}
                       loading="lazy"
+                      decoding="async"
                     />
                   </button>
                 ))}

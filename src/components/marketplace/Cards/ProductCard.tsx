@@ -132,6 +132,8 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
             src={productThumbnail}
             alt={product.name}
             className={s['product-image']}
+            width={300}
+            height={390}
             loading="lazy"
             decoding="async"
           />
@@ -186,7 +188,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
         </div>
         {colorSwatches.length > 0 && (
           <div className={s['product-color-options']} aria-label="Opções de cor">
-            {colorSwatches.map((swatch, index) => {
+            {colorSwatches.slice(0, 4).map((swatch, index) => {
               const productUrlWithColor = `${productUrl}?color=${encodeURIComponent(swatch.name)}`;
               return (
                 <button
@@ -205,6 +207,9 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
                 />
               );
             })}
+            {colorSwatches.length > 4 && (
+              <span className={s['product-color-more']}>+{colorSwatches.length - 4}</span>
+            )}
           </div>
         )}
       </div>

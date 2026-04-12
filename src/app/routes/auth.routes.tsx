@@ -1,8 +1,14 @@
+import { lazy } from 'react'
 import { Route } from 'react-router-dom'
-import SellerSignUp from '@pages/auth/seller/signup/SignupPage'
-import SellerSignUpV2 from '@pages/auth/seller/signup-v2/SignupV2Page'
-import MercadoPagoCallback from '@pages/auth/seller/signup-callback/SignupCallbackPage'
-import VerifyEmail from '@pages/auth/seller/verify-email/VerifyEmailPage'
+
+// Lazy load do fluxo de signup do seller — nunca carregado na home.
+// <Suspense> fallback provido no topo em routes/index.tsx.
+const SellerSignUp = lazy(() => import('@pages/auth/seller/signup/SignupPage'))
+const SellerSignUpV2 = lazy(() => import('@pages/auth/seller/signup-v2/SignupV2Page'))
+const MercadoPagoCallback = lazy(
+  () => import('@pages/auth/seller/signup-callback/SignupCallbackPage')
+)
+const VerifyEmail = lazy(() => import('@pages/auth/seller/verify-email/VerifyEmailPage'))
 
 /**
  * Rotas de autenticação - fluxo de signup do seller

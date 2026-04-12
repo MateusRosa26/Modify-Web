@@ -315,6 +315,10 @@ export const MarketplacePage = () => {
                           alt=""
                           aria-hidden="true"
                           className="category-card-icon"
+                          width={36}
+                          height={36}
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             (e.target as HTMLImageElement).src = iconModaPet;
                           }}

@@ -1,0 +1,169 @@
+/* =====================================================
+   ESTILOS DA PÁGINA DE CADASTRO DE USUÁRIO
+   Redesign v2: Layout limpo, matching seller signup
+   ===================================================== */
+
+/* =====================================================
+   CONTAINER
+   ===================================================== */
+
+.signup-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.signup-content {
+  max-width: 720px;
+  width: 100%;
+  background: white;
+  border-radius: 16px;
+  padding: 36px 40px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+
+.signup-header {
+  text-align: center;
+  margin-bottom: 28px;
+  position: relative;
+  padding-top: 12px;
+}
+
+.signup-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.back-arrow {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #a0aec0;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.back-arrow:hover:not(:disabled) {
+  color: #718096;
+  background: #f7fafc;
+}
+
+.back-arrow:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.signup-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #2d3748;
+  margin: 0;
+}
+
+.signup-subtitle {
+  font-size: 14px;
+  color: #718096;
+  margin-top: 4px;
+}
+
+/* =====================================================
+   CONTENT
+   ===================================================== */
+
+.signup-body {
+  margin-bottom: 28px;
+}
+
+/* =====================================================
+   FOOTER
+   ===================================================== */
+
+.signup-footer {
+  text-align: center;
+  padding-top: 24px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.footer-text {
+  font-size: 14px;
+  color: #718096;
+}
+
+.footer-link {
+  background: none;
+  border: none;
+  color: #e6a57e;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.footer-link:hover {
+  color: #d4946e;
+}
+
+/* =====================================================
+   RESPONSIVIDADE - TABLET (≤ 768px)
+   ===================================================== */
+
+@media (max-width: 768px) {
+  .signup-container {
+    padding: 20px 16px;
+  }
+
+  .signup-content {
+    padding: 28px 24px;
+  }
+
+  .signup-title {
+    font-size: 22px;
+  }
+}
+
+/* =====================================================
+   RESPONSIVIDADE - MOBILE (≤ 480px)
+   ===================================================== */
+
+@media (max-width: 480px) {
+  .signup-container {
+    padding: 12px 8px;
+    align-items: flex-start;
+  }
+
+  .signup-content {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .signup-title {
+    font-size: 20px;
+  }
+}

@@ -280,7 +280,7 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
         
         parts.push(
           <p key={parts.length} className={s['guide-tip-with-icon']}>
-            <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} />
+            <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} width={22} height={22} loading="lazy" decoding="async" />
             {formatTextWithLinks(tipMatch[1])}
           </p>
         );
@@ -583,7 +583,7 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                                     <div className={s['guide-section-note-icon']}></div>
                                     {section.note.match(/^\[TIP\]\s*(.+)$/i) ? (
                                       <p className={s['guide-tip-with-icon']}>
-                                        <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} />
+                                        <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} width={22} height={22} loading="lazy" decoding="async" />
                                         {formatTextWithLinks(section.note.replace(/^\[TIP\]\s*/i, ''))}
                                       </p>
                                     ) : (
@@ -617,7 +617,7 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                                     {sectionId.includes('guia-visual') ? (
                                       <div className={s['guide-visual-content']}>
                                         <div className={s['guide-visual-image-container']}>
-                                          <img src={GuiaVisualImage} alt="Guia visual de medidas" />
+                                          <img src={GuiaVisualImage} alt="Guia visual de medidas" width={300} height={450} loading="lazy" decoding="async" />
                                         </div>
                                         <div className={s['guide-visual-list']}>
                                           <div className={s['guide-visual-list-item']}>
@@ -696,7 +696,7 @@ export const UserGuideSection: React.FC<UserGuideSectionProps> = ({ searchQuery 
                                         <div className={s['guide-section-note-icon']}></div>
                                         {section.note.match(/^\[TIP\]\s*(.+)$/i) ? (
                                           <p className={s['guide-tip-with-icon']}>
-                                            <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} />
+                                            <img src={DicaIcon} alt="Dica" className={s['guide-tip-icon']} width={22} height={22} loading="lazy" decoding="async" />
                                             {formatTextWithLinks(section.note.replace(/^\[TIP\]\s*/i, ''))}
                                           </p>
                                         ) : (

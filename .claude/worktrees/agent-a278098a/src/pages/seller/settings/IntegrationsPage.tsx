@@ -1,0 +1,206 @@
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useNuvemshopIntegration } from '@hooks/seller/use-nuvemshop-integration';
+import { NuvemshopImportFlow } from '@components/nuvemshop/NuvemshopImportFlow';
+import './IntegrationsPage.css';
+
+export const IntegrationsPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { integration, isLoading, isConnected, startOAuth, disconnect, isDisconnecting } =
+    useNuvemshopIntegration();
+
+  const [connectLoading, setConnectLoading] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [alert, setAlert] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [showImport, setShowImport] = useState(false);
+
+  // Handle OAuth callback params on mount
+  useEffect(() => {
+    const connected = searchParams.get('connected');
+    const errorParam = searchParams.get('error');
+
+    if (connected === 'true') {
+      setAlert({ type: 'success', text: 'Loja Nuvemshop conectada com sucesso!' });
+      const next = new URLSearchParams(searchParams);
+      next.delete('connected');
+      setSearchParams(next, { replace: true });
+    } else if (errorParam) {
+      const messages: Record<string, string> = {
+        access_denied: 'Você cancelou a conexão com a Nuvemshop.',
+        invalid_state: 'Erro de segurança na conexão. Tente novamente.',
+        token_exchange_failed: 'Falha ao obter credenciais da Nuvemshop. Tente novamente.',
+      };
+      setAlert({
+        type: 'error',
+        text: messages[errorParam] ?? `Erro ao conectar: ${errorParam}`,
+      });
+      const next = new URLSearchParams(searchParams);
+      next.delete('error');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleConnect = async () => {
+    setConnectLoading(true);
+    setConnectError(null);
+    setAlert(null);
+    try {
+      const result = await startOAuth();
+      if (result.connected) {
+        setAlert({ type: 'success', text: 'Loja Nuvemshop conectada com sucesso!' });
+      } else if (result.error) {
+        const messages: Record<string, string> = {
+          access_denied: 'Você cancelou a conexão com a Nuvemshop.',
+          invalid_state: 'Erro de segurança na conexão. Tente novamente.',
+          token_exchange_failed: 'Falha ao obter credenciais da Nuvemshop. Tente novamente.',
+        };
+        setConnectError(messages[result.error] ?? result.error);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Erro ao conectar. Tente novamente.';
+      setConnectError(msg);
+    } finally {
+      setConnectLoading(false);
+    }
+  };
+
+  const handleDisconnect = async () => {
+    const confirmed = window.confirm(
+      'Tem certeza que deseja desconectar sua loja Nuvemshop? Os produtos importados não serão removidos.'
+    );
+    if (!confirmed) return;
+
+    try {
+      await disconnect();
+      setAlert({ type: 'success', text: 'Loja Nuvemshop desconectada.' });
+    } catch {
+      setAlert({ type: 'error', text: 'Erro ao desconectar. Tente novamente.' });
+    }
+  };
+
+  const formatLastImport = (isoDate: string) => {
+    const d = new Date(isoDate);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    return `${day}/${month} às ${hours}:${minutes}`;
+  };
+
+  if (isLoading) {
+    return (
+      <div className="integrations-page">
+        <p>Carregando...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="integrations-page">
+      <h1 className="integrations-page__title">Integrações</h1>
+      <p className="integrations-page__subtitle">
+        Conecte plataformas externas para importar produtos e sincronizar seu catálogo.
+      </p>
+
+      {/* Nuvemshop Card */}
+      <div className="integration-card">
+        {/* Header */}
+        <div className="integration-card__header">
+          <div className="integration-card__header-left">
+            <div className="integration-card__logo" aria-hidden="true">
+              <span className="integration-card__logo-text">NS</span>
+            </div>
+            <div>
+              <div className="integration-card__name">
+                {isConnected && integration?.platform_store_name
+                  ? integration.platform_store_name
+                  : 'Nuvemshop'}
+              </div>
+              <div className="integration-card__platform">Plataforma de e-commerce</div>
+            </div>
+          </div>
+
+          <span
+            className={`integration-card__status integration-card__status--${isConnected ? 'connected' : 'disconnected'}`}
+          >
+            <span className="integration-card__status-dot" />
+            {isConnected ? 'Conectada' : 'Desconectada'}
+          </span>
+        </div>
+
+        {/* Body */}
+        <div className="integration-card__body">
+          {/* Alert from URL params or disconnect action */}
+          {alert && (
+            <div className={`integration-card__alert integration-card__alert--${alert.type}`}>
+              <span className="integration-card__alert-icon">
+                {alert.type === 'success' ? '✓' : '⚠'}
+              </span>
+              <span>{alert.text}</span>
+            </div>
+          )}
+
+          {/* Inline connect error */}
+          {connectError && (
+            <div className="integration-card__alert integration-card__alert--error">
+              <span className="integration-card__alert-icon">⚠</span>
+              <span>{connectError}</span>
+            </div>
+          )}
+
+          {isConnected ? (
+            <>
+              {/* Last import info */}
+              {integration?.last_import_at && (
+                <p className="integration-card__info">
+                  <span className="integration-card__info-icon">🕐</span>
+                  Última importação: {formatLastImport(integration.last_import_at)}
+                </p>
+              )}
+
+              <div className="integration-card__actions">
+                <button
+                  type="button"
+                  className="integration-card__btn integration-card__btn--primary"
+                  onClick={() => setShowImport(true)}
+                >
+                  Importar Produtos
+                </button>
+
+                {/* Disconnect */}
+                <button
+                  type="button"
+                  className="integration-card__btn integration-card__btn--danger"
+                  onClick={handleDisconnect}
+                  disabled={isDisconnecting}
+                >
+                  {isDisconnecting ? 'Desconectando...' : 'Desconectar'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="integration-card__description">
+                Conecte sua loja Nuvemshop e importe seus produtos em minutos.
+              </p>
+
+              <div className="integration-card__actions">
+                <button
+                  type="button"
+                  className="integration-card__btn integration-card__btn--primary"
+                  onClick={handleConnect}
+                  disabled={connectLoading}
+                >
+                  {connectLoading ? 'Conectando...' : 'Conectar Nuvemshop'}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {showImport && <NuvemshopImportFlow onClose={() => setShowImport(false)} />}
+    </div>
+  );
+};
