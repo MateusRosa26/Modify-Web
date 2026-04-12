@@ -136,7 +136,6 @@ export const AffiliateDashboardPage: React.FC = () => {
 
   return (
     <div className={s.page}>
-      <div className={s.container}>
         {/* Header */}
         <div className={s.header}>
           <h1 className={s.title}>Painel do Afiliado</h1>
