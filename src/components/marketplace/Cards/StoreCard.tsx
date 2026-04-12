@@ -3,6 +3,7 @@ import { useWishlist } from '@contexts/WishlistContext';
 import { FiHeart } from 'react-icons/fi';
 import { AiOutlineStar } from 'react-icons/ai';
 import { getStyleTagDisplayLabel } from '@/data/style-tooltips';
+import { getOptimizedImageUrl, IMAGE_SIZES } from '@utils/image-transform';
 
 export interface StoreCardProps {
   store: {
@@ -51,7 +52,7 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
       <div className="store-image-wrapper">
         {cardImage ? (
           <img
-            src={cardImage}
+            src={getOptimizedImageUrl(cardImage, IMAGE_SIZES.storeCover)}
             alt={`${displayName} — loja de moda independente`}
             className="store-cover"
             width={360}
@@ -64,7 +65,7 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
         )}
         {profileImage && (
           <img
-            src={profileImage}
+            src={getOptimizedImageUrl(profileImage, IMAGE_SIZES.storeAvatar)}
             alt={`Logo ${displayName}`}
             className="store-avatar"
             width={80}

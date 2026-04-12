@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { StoreBannerItem } from '@hooks/store/use-store-banners';
+import { getOptimizedImageUrl, IMAGE_SIZES } from '@utils/image-transform';
 import s from './SellerBannerCarousel.module.css';
 
 interface SellerBannerCarouselProps {
@@ -83,7 +84,7 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
         return (
           <img
             key={banner.storeId}
-            src={banner.imageUrl}
+            src={getOptimizedImageUrl(banner.imageUrl, IMAGE_SIZES.bannerHero)}
             alt=""
             aria-hidden="true"
             className={`${s['seller-banner-slide']}${i === current ? ` ${s['seller-banner-slide--active']}` : ''}`}
