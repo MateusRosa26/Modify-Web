@@ -116,6 +116,131 @@
   border: 1px solid #fecaca;
 }
 
+/* Pickup location card */
+.pickup-card {
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.pickup-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+.pickup-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pickup-title-group h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0;
+}
+
+.pickup-icon {
+  width: 18px;
+  height: 18px;
+  color: #E6A57E;
+  flex-shrink: 0;
+}
+
+.pickup-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #4a5568;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.pickup-edit-btn:hover {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.pickup-edit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pickup-edit-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.pickup-body {
+  padding: 20px 28px;
+}
+
+.pickup-loading {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
+
+.pickup-address {
+  margin: 0 0 4px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #1a202c;
+  line-height: 1.5;
+}
+
+.pickup-city {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.pickup-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pickup-empty p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
+
+.pickup-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  border: none;
+  background: #E6A57E;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.pickup-add-btn:hover {
+  background: #d4956a;
+}
+
 /* Card — container das transportadoras */
 .shipping-card {
   background: #fff;
@@ -144,6 +269,26 @@
   font-size: 0.8125rem;
   font-weight: 500;
   color: #6b7280;
+}
+
+.carrier-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.carrier-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: #9ca3af;
+}
+
+.carrier-note svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 .shipping-card-footer {
@@ -259,6 +404,513 @@
 }
 
 /* =============================================
+   PONTOS DE DEPÓSITO / AGÊNCIAS
+   ============================================= */
+
+.agencies-section {
+  margin-top: 24px;
+  background: #fff;
+  border-radius: 20px;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.agencies-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  border-bottom: 2px solid #f3f4f6;
+}
+
+.agencies-section-header h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0;
+}
+
+.agencies-hint {
+  font-size: 0.8125rem;
+  color: #9ca3af;
+}
+
+.agencies-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+.agencies-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 28px;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.agencies-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cada transportadora — accordion */
+.agency-carrier {
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.agency-carrier:last-child {
+  border-bottom: none;
+}
+
+.agency-carrier--disabled {
+  opacity: 0.5;
+}
+
+.agency-carrier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 28px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.agency-carrier-header:hover {
+  background: #fafbfc;
+}
+
+.agency-carrier-header svg {
+  width: 16px;
+  height: 16px;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.agency-carrier-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.agency-carrier-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.agency-carrier-count {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.agency-carrier-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.carrier-badge--deposit {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: #4a5568;
+  background: #f3f4f6;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.carrier-badge--pickup {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #065f46;
+  background: #ecfdf5;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.carrier-badge--both {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #1e40af;
+  background: #eff6ff;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.carrier-badge--unavailable {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: #991b1b;
+  background: #fef2f2;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.agency-carrier-body {
+  padding: 0 28px 16px;
+}
+
+/* Lista de agências */
+.agency-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.agency-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #f3f4f6;
+}
+
+.agency-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.agency-addr {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.agency-phone {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.agency-no-results {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 0.8125rem;
+  color: #9ca3af;
+}
+
+/* Links de fallback */
+.agency-links {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.agency-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #E6A57E;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.agency-link:hover {
+  color: #d4956a;
+}
+
+.agency-link svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* =============================================
+   COLETA NO ENDERECO
+   ============================================= */
+
+.pickup-carriers-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pickup-carrier-card {
+  border-bottom: 1px solid #f3f4f6;
+  padding: 20px 28px;
+}
+
+.pickup-carrier-card:last-child {
+  border-bottom: none;
+}
+
+.pickup-carrier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.pickup-badge--available {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #065f46;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.pickup-badge--unavailable {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.pickup-carrier-body {
+  padding: 0;
+}
+
+.pickup-carrier-title {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.pickup-carrier-bullets {
+  margin: 0;
+  padding: 0 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pickup-carrier-bullets li {
+  font-size: 0.8125rem;
+  color: #4a5568;
+  line-height: 1.55;
+}
+
+.agency-pickup-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #065f46;
+}
+
+.agency-pickup-note svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.agency-description {
+  margin: 0 0 12px;
+  font-size: 0.8125rem;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* Card inline de coleta dentro do accordion */
+.pickup-card-inline {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+}
+
+.pickup-card-inline--unavailable {
+  background: #fefce8;
+  border-color: #fde68a;
+}
+
+.pickup-card-inline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pickup-card-inline-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1a202c;
+}
+
+.pickup-card-inline-summary {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: #4a5568;
+  line-height: 1.55;
+}
+
+.pickup-block-separator {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #e5e5e5;
+}
+
+.pickup-block-label {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #4a5568;
+}
+
+.pickup-summary {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: #4a5568;
+  line-height: 1.55;
+}
+
+.pickup-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #E6A57E;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pickup-details-toggle:hover {
+  color: #d4956a;
+}
+
+.pickup-details-toggle svg {
+  width: 12px;
+  height: 12px;
+}
+
+.pickup-unavailable-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* =============================================
+   SIMULADOR DE FRETE
+   ============================================= */
+
+.simulator-body {
+  padding: 20px 28px;
+}
+
+.simulator-description {
+  margin: 0 0 16px;
+  font-size: 0.8125rem;
+  color: #6b7280;
+  line-height: 1.55;
+}
+
+.simulator-table-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid #f3f4f6;
+}
+
+.simulator-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.simulator-table th {
+  text-align: center;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: #4a5568;
+  background: #f9fafb;
+  border-bottom: 2px solid #f3f4f6;
+  white-space: nowrap;
+}
+
+
+.simulator-table td {
+  padding: 10px 14px;
+  color: #1a202c;
+  border-bottom: 1px solid #f3f4f6;
+  text-align: center;
+}
+
+.simulator-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.simulator-table tbody tr:hover {
+  background: #fafbfc;
+}
+
+.simulator-row--disabled {
+  opacity: 0.45;
+}
+
+.simulator-row--disabled td {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+.th-toggle {
+  text-align: center;
+  width: 60px;
+}
+
+.td-carrier {
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.td-toggle {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.td-muted {
+  color: #9ca3af;
+}
+
+/* =============================================
    RESPONSIVO
    ============================================= */
 
@@ -296,6 +948,8 @@
     margin: 0;
   }
 
+  .pickup-card-header,
+  .pickup-body,
   .shipping-card-header,
   .shipping-card-footer {
     padding: 16px 20px;
@@ -314,8 +968,113 @@
   }
 
   .btn-save {
-    width: 100%;
     justify-content: center;
+  }
+
+  .agencies-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 16px 20px;
+  }
+
+  .agencies-header-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .agency-carrier-header {
+    padding: 14px 20px;
+  }
+
+  .agency-carrier-body {
+    padding: 0 20px 16px;
+  }
+
+  .agency-links {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pickup-carrier-card {
+    padding: 16px 20px;
+  }
+
+  .pickup-carrier-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .simulator-body {
+    padding: 16px 20px;
+  }
+
+  .simulator-table {
+    font-size: 0.75rem;
+  }
+
+  .simulator-table th,
+  .simulator-table td {
+    padding: 8px 10px;
+  }
+
+  .carrier-header-actions {
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .carrier-header-actions .btn-save {
+    padding: 7px 14px;
+    font-size: 0.75rem;
+  }
+
+  .shipping-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .simulator-table th,
+  .simulator-table td {
+    padding: 8px 8px;
+    font-size: 0.7rem;
+  }
+
+  .td-carrier {
+    min-width: 90px;
+  }
+
+  .toggle {
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+  }
+
+  .toggle-knob {
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .toggle--on .toggle-knob {
+    left: 18px;
+  }
+
+  .th-toggle,
+  .td-toggle {
+    position: sticky;
+    right: 0;
+    background: #fff;
+    z-index: 1;
+    box-shadow: -2px 0 4px rgba(0,0,0,0.05);
+  }
+
+  .simulator-table thead .th-toggle {
+    background: #f9fafb;
   }
 }
 
@@ -328,8 +1087,30 @@
     padding: 12px 16px;
   }
 
+  .pickup-card-header,
+  .pickup-body,
   .shipping-card-header,
   .shipping-card-footer {
+    padding: 14px 16px;
+  }
+
+  .agencies-section-header {
+    padding: 14px 16px;
+  }
+
+  .agency-carrier-header {
+    padding: 12px 16px;
+  }
+
+  .agency-carrier-body {
+    padding: 0 16px 14px;
+  }
+
+  .pickup-carrier-card {
+    padding: 14px 16px;
+  }
+
+  .simulator-body {
     padding: 14px 16px;
   }
 }
