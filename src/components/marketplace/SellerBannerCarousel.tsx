@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { StoreBannerItem } from '@hooks/store/use-store-banners';
 import s from './SellerBannerCarousel.module.css';
@@ -17,6 +17,7 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
 }) => {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+  const prevCurrentRef = useRef(0);
   const count = banners.length;
 
   const goTo = useCallback(
@@ -36,16 +37,23 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
     return () => clearInterval(id);
   }, [count, paused, autoRotateMs]);
 
-  // Only render current slide + immediate neighbours (prev/next) in the DOM.
-  // This keeps the DOM at 3 <img> elements max regardless of banner count.
-  const visibleIndices = useMemo(() => {
-    if (count <= 3) return banners.map((_, i) => i);
-    return [
-      (current - 1 + count) % count,
-      current,
-      (current + 1) % count,
-    ];
-  }, [current, count, banners]);
+  // Render current slide + neighbours + previous current (for crossfade on dot jumps).
+  // This keeps 3–4 <img> elements in DOM max, regardless of banner count.
+  // Including prevCurrentRef ensures the outgoing slide is still mounted during the
+  // CSS opacity transition, even when jumping more than 1 step via dot navigation.
+  const visibleSet = new Set<number>();
+  visibleSet.add(prevCurrentRef.current); // outgoing slide for crossfade
+  visibleSet.add(current);
+  if (count > 2) {
+    visibleSet.add((current - 1 + count) % count);
+    visibleSet.add((current + 1) % count);
+  }
+  const visibleIndices = count <= 4 ? banners.map((_, i) => i) : Array.from(visibleSet);
+
+  // Update previous ref after render so it's available for the next transition
+  useEffect(() => {
+    prevCurrentRef.current = current;
+  }, [current]);
 
   // Windowed dots: show at most MAX_DOTS, centred around current
   const dotIndices = useMemo(() => {
