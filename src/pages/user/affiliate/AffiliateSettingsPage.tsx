@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAffiliateProfile } from '@hooks/referral/use-affiliate-profile';
 import { useAffiliateDashboardStats } from '@hooks/referral/use-affiliate-dashboard-stats';
@@ -20,7 +20,7 @@ const statusConfig = {
   rejected: { label: 'Rejeitado', className: s.badgeRejected },
 } as const;
 
-export const AffiliateSettingsPage = () => {
+export const AffiliateSettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { profile, isLoading, isApproved, updatePixKey, isUpdatingPixKey } = useAffiliateProfile();
   const { stats } = useAffiliateDashboardStats();
@@ -32,6 +32,12 @@ export const AffiliateSettingsPage = () => {
   const [showWithdrawModal, setShowWithdrawModal] = useState(false);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawError, setWithdrawError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (profile?.pix_key && !pixKeyInput) {
+      setPixKeyInput(profile.pix_key);
+    }
+  }, [profile?.pix_key]);
 
   useEffect(() => {
     if (!isLoading && !isApproved) {

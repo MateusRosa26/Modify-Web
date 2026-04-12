@@ -474,14 +474,4 @@
   .statValuePeach {
     font-size: 1.1rem;
   }
-
-  .shareRow {
-    flex-direction: column;
-  }
-
-  .btnCopy,
-  .btnShare {
-    width: 100%;
-    text-align: center;
-  }
 }
