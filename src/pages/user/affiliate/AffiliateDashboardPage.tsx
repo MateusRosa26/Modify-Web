@@ -45,9 +45,7 @@ export const AffiliateDashboardPage: React.FC = () => {
   if (profileLoading) {
     return (
       <div className={s.page}>
-        <div className={s.container}>
-          <div className={s.loading}><p>Carregando...</p></div>
-        </div>
+        <div className={s.loading}><p>Carregando...</p></div>
       </div>
     );
   }
@@ -89,12 +87,10 @@ export const AffiliateDashboardPage: React.FC = () => {
 
     return (
       <div className={s.page}>
-        <div className={s.container}>
-          <div className={s.header}>
-            <h1 className={s.title}>Painel do Afiliado</h1>
-          </div>
-          {content}
+        <div className={s.header}>
+          <h1 className={s.title}>Painel do Afiliado</h1>
         </div>
+        {content}
       </div>
     );
   }
@@ -291,6 +287,5 @@ export const AffiliateDashboardPage: React.FC = () => {
           )}
         </div>
       </div>
-    </div>
   );
 };

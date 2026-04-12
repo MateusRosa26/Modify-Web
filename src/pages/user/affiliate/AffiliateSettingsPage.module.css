@@ -1,5 +1,5 @@
 /* Page layout */
-.page { min-height: 100vh; background-color: #fafafa; }
+.page { min-height: 100vh; background-color: #f7fafc; }
 .container { max-width: 48rem; margin: 0 auto; padding: 2rem 1rem; display: flex; flex-direction: column; gap: 2rem; }
 
 /* Header */
