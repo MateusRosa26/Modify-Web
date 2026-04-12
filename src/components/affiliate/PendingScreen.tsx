@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { FiClock } from 'react-icons/fi';
 import { AffiliateTimeline } from './AffiliateTimeline';
 import s from './PendingScreen.module.css';
@@ -41,8 +42,11 @@ export const PendingScreen: React.FC<PendingScreenProps> = ({ createdAt }) => (
         <span className={s.detailValue}>Até 48h úteis</span>
       </div>
     </div>
+    <Link to="/" className={s.btnAction}>
+      Explorar marketplace
+    </Link>
     <p className={s.hint}>
-      Enquanto isso, você pode explorar o marketplace e conhecer os produtos que poderá divulgar.
+      Enquanto isso, conheça os produtos que poderá divulgar.
     </p>
   </div>
 );

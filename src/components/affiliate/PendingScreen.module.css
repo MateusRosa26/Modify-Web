@@ -78,6 +78,26 @@
   color: #1a202c;
 }
 
+.btnAction {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  background: #e6a57e;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  font-family: inherit;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.btnAction:hover {
+  background: #d4946d;
+}
+
 .hint {
   font-size: 0.8125rem;
   color: #a0aec0;
