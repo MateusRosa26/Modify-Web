@@ -42,3 +42,25 @@ Adicionalmente, os arquivos de rotas (seller.routes.tsx, admin.routes.tsx) eram 
 - Os vendor chunks (`@supabase`, `@tanstack`, `react-vendor`, `react-icons`, `recharts`, `image-tools`) foram mantidos no manualChunks pois não causam problemas de CSS render-blocking.
 - O index.js aumentou de 152KB para 206KB porque módulos compartilhados que antes eram forçados nos chunks nomeados agora ficam corretamente no bundle principal. Isso é esperado e correto — esses módulos são necessários na inicialização da app.
 - Os módulos que são exclusivos do seller/admin/dashboard/blog agora ficam em chunks individuais por página, carregados sob demanda.
+
+## Verificação Independente
+
+**Status:** VERIFIED
+**Data:** 2026-04-12
+**Verificador:** Claude Opus 4.6 (agente independente)
+
+### Checklist
+- [x] `vite.config.ts`: app-level manualChunks (dashboard, seller-admin, blog) removidos; vendor chunks mantidos intactos
+- [x] `index.tsx`: seller e admin routes lazy-loaded via `React.lazy()` com `.then(m => ({ default: m.XxxRoutesComponent }))` — correto
+- [x] `seller.routes.tsx`: `SellerRoutesComponent` exportado com `<Routes>` e paths relativos (`/`, `/pedidos`, etc.) — paths correspondem às rotas originais sem o prefixo `/vendedor`
+- [x] `admin.routes.tsx`: `AdminRoutesComponent` exportado com `<Routes>` e paths relativos — paths correspondem aos ROUTES constants (ADMIN_PRODUCTS = `/admin/produtos` -> relativo `/produtos`)
+- [x] `public.routes.tsx`: `BlogErrorBoundary` convertido para lazy import com named export pattern
+- [x] Suspense fallback: provido no topo (`RouteFallback` em index.tsx) e localmente em cada route wrapper (`PageFallback`)
+- [x] Build: `npm run build` completa sem erros (42.9s)
+- [x] TypeScript: `tsc --noEmit` sem erros
+- [x] **index.html**: contém apenas 1 `<link rel="stylesheet">` (`index-B5PVPXAN.css`). Nenhuma referência a dashboard, blog ou seller-admin CSS
+- [x] CSS lazy chunks existem em dist/ (AdminDashboard, SellerDashboard, BlogListPage, etc.) — serão carregados on-demand
+
+### Observações menores (não bloqueiam)
+- Dead code: `sellerRoutes` (export JSX) e `SellerRoutes` (component) em seller.routes.tsx, e `adminRoutes` em admin.routes.tsx não são mais usados no index.tsx. Podem ser removidos em cleanup futuro para reduzir tamanho do módulo lazy.
+- `index.js` cresceu de 152KB para 206KB conforme relatado — esperado, pois módulos compartilhados voltaram ao bundle principal.
