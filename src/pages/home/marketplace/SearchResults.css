@@ -47,14 +47,23 @@
 .search-skeleton-card {
   aspect-ratio: 3 / 4;
   border-radius: 12px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
+  background: #f0f0f0;
+  position: relative;
+  overflow: hidden;
+}
+
+.search-skeleton-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
   animation: search-skeleton-shimmer 1.4s infinite;
+  will-change: transform;
 }
 
 @keyframes search-skeleton-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 /* Empty state */
