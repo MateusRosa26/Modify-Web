@@ -1,0 +1,231 @@
+/* Marketplace Navigation — inline no header (linha única) */
+.marketplace-navigation {
+  background-color: transparent;
+  border: none;
+  position: relative;
+  z-index: auto;
+  box-shadow: none;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.marketplace-nav-container {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 8px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  height: 44px;
+  overflow-x: auto;
+  overflow-y: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.marketplace-nav-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.marketplace-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 1rem;
+  height: 44px;
+  margin-top: 0;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+  position: relative;
+}
+
+.marketplace-nav-item:hover {
+  color: #e6a57e;
+  background: none;
+}
+
+.marketplace-nav-item:active {
+  opacity: 0.8;
+}
+
+.marketplace-nav-item.active {
+  color: #e6a57e;
+  border-bottom-color: #e6a57e;
+  background: none;
+}
+
+.marketplace-nav-item-dropdown {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+}
+
+.dropdown-arrow {
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* Dropdown Menu */
+.marketplace-dropdown {
+  background-color: #ffffff;
+  border: 1px solid #ebebeb;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.06);
+  min-width: 200px;
+  max-width: 300px;
+  max-height: 500px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 10005;
+  animation: dropdownFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: auto;
+  visibility: visible;
+  opacity: 1;
+  display: block !important;
+  padding-top: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #e6a57e transparent;
+}
+
+.marketplace-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.marketplace-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.marketplace-dropdown::-webkit-scrollbar-thumb {
+  background-color: #e6a57e;
+  border-radius: 3px;
+  opacity: 0.6;
+}
+
+.marketplace-dropdown::-webkit-scrollbar-thumb:hover {
+  background-color: #d4936a;
+}
+
+/* Dropdown específico para marcas - mais largo e alto */
+.marketplace-dropdown-brands {
+  min-width: 250px;
+  max-width: 350px;
+  max-height: 600px;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.marketplace-dropdown-content {
+  padding: 0.375rem 0.5rem 0.625rem;
+}
+
+.marketplace-dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.875rem;
+  margin: 0;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  text-align: left;
+  color: #4b5563;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  border-radius: 0 6px 6px 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.marketplace-dropdown-item:hover {
+  border-left-color: #e6a57e;
+  background-color: #fdf6f1;
+  color: #1a1a1a;
+}
+
+.marketplace-dropdown-item:active {
+  background-color: #faeee5;
+}
+
+.marketplace-dropdown-item.active {
+  border-left-color: #e6a57e;
+  background-color: #fdf6f1;
+  color: #c4824f;
+  font-weight: 600;
+}
+
+.marketplace-dropdown-empty {
+  padding: 1.25rem 1rem;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Laptop (≤1280px): padding horizontal reduzido */
+@media (max-width: 1280px) {
+  .marketplace-nav-item {
+    padding: 0 0.75rem;
+  }
+}
+
+/* Tablet (≤1024px): scroll horizontal mantendo centralizado */
+@media (max-width: 1024px) {
+  .marketplace-nav-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 4px;
+  }
+
+  .marketplace-nav-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .marketplace-nav-item {
+    padding: 0 0.625rem;
+    flex-shrink: 0;
+  }
+}
+
+/* Tablet estreito (≤900px) */
+@media (max-width: 900px) {
+  .marketplace-nav-item {
+    padding: 0 0.5rem;
+    font-size: 11px;
+  }
+}
+
+/* Mobile (≤768px): flex-start evita o corte do primeiro item
+   (justify-content: center + overflow-x: auto oculta o overflow à esquerda) */
+@media (max-width: 768px) {
+  .marketplace-nav-container {
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+}

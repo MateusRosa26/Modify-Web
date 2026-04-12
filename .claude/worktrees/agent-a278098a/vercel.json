@@ -1,0 +1,76 @@
+{
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "modifybr.com.br" }],
+      "destination": "https://www.modifybr.com.br/$1",
+      "permanent": true
+    },
+    { "source": "/marketplace", "destination": "/", "permanent": true },
+    { "source": "/login", "destination": "/entrar", "permanent": true },
+    { "source": "/user/signup", "destination": "/cadastro", "permanent": true },
+    { "source": "/user/verify-email", "destination": "/cadastro/verificar-email", "permanent": true },
+    { "source": "/seller/signup", "destination": "/vender", "permanent": true },
+    { "source": "/seller/verify-email", "destination": "/vender/verificar-email", "permanent": true },
+    { "source": "/seller/signup/callback", "destination": "/vender/callback", "permanent": true },
+    { "source": "/explore/products/trending", "destination": "/tendencias", "permanent": true },
+    { "source": "/explore/products/new", "destination": "/novidades", "permanent": true },
+    { "source": "/explore/products/promotions", "destination": "/promocoes", "permanent": true },
+    { "source": "/explore/products", "destination": "/moda-feminina", "permanent": true },
+    { "source": "/explore/stores", "destination": "/lojas", "permanent": true },
+    { "source": "/search", "destination": "/busca", "permanent": true },
+    { "source": "/wishlist", "destination": "/minha-conta/favoritos", "permanent": true },
+    { "source": "/checkout", "destination": "/finalizar-compra", "permanent": true },
+    { "source": "/area-do-vendedor", "destination": "/vendedor", "permanent": true },
+    { "source": "/user/orders/:id/status", "destination": "/minha-conta/pedidos/:id/status", "permanent": true },
+    { "source": "/user/orders/:id", "destination": "/minha-conta/pedidos/:id", "permanent": true },
+    { "source": "/user/orders", "destination": "/minha-conta/pedidos", "permanent": true },
+    { "source": "/user/addresses/edit/:id", "destination": "/minha-conta/enderecos/editar/:id", "permanent": true },
+    { "source": "/user/addresses/new", "destination": "/minha-conta/enderecos/novo", "permanent": true },
+    { "source": "/user/addresses", "destination": "/minha-conta/enderecos", "permanent": true },
+    { "source": "/user/personal-data", "destination": "/minha-conta/dados-pessoais", "permanent": true },
+    { "source": "/user/support/tickets", "destination": "/minha-conta/suporte/tickets", "permanent": true },
+    { "source": "/user/support/new", "destination": "/minha-conta/suporte/novo", "permanent": true },
+    { "source": "/user/support", "destination": "/minha-conta/suporte", "permanent": true },
+    { "source": "/user/guide", "destination": "/minha-conta/guia", "permanent": true },
+    { "source": "/seller/products/edit/:id", "destination": "/vendedor/produtos/editar/:id", "permanent": true },
+    { "source": "/seller/products/new", "destination": "/vendedor/produtos/novo", "permanent": true },
+    { "source": "/seller/products", "destination": "/vendedor/produtos", "permanent": true },
+    { "source": "/seller/orders", "destination": "/vendedor/pedidos", "permanent": true },
+    { "source": "/seller/reviews", "destination": "/vendedor/avaliacoes", "permanent": true },
+    { "source": "/seller/inventory", "destination": "/vendedor/estoque", "permanent": true },
+    { "source": "/seller/cupons", "destination": "/vendedor/cupons", "permanent": true },
+    { "source": "/seller/store-settings", "destination": "/vendedor/configuracoes-da-loja", "permanent": true },
+    { "source": "/seller/shipping-settings", "destination": "/vendedor/configuracoes-de-envio", "permanent": true },
+    { "source": "/seller/integrations", "destination": "/vendedor/integracoes", "permanent": true },
+    { "source": "/seller/store-sections", "destination": "/vendedor/secoes-da-loja", "permanent": true },
+    { "source": "/seller/size-tables", "destination": "/vendedor/tabelas-de-medidas", "permanent": true },
+    { "source": "/seller/personal-data", "destination": "/vendedor/dados-pessoais", "permanent": true },
+    { "source": "/seller/analytics-pro", "destination": "/vendedor/analises", "permanent": true },
+    { "source": "/seller/support/tickets", "destination": "/vendedor/suporte/tickets", "permanent": true },
+    { "source": "/seller/support", "destination": "/vendedor/suporte", "permanent": true },
+    { "source": "/seller/guide", "destination": "/vendedor/guia", "permanent": true },
+    { "source": "/admin/products", "destination": "/admin/produtos", "permanent": true },
+    { "source": "/admin/sales", "destination": "/admin/vendas", "permanent": true },
+    { "source": "/admin/sellers", "destination": "/admin/vendedores", "permanent": true },
+    { "source": "/admin/users", "destination": "/admin/usuarios", "permanent": true },
+    { "source": "/admin/coupons", "destination": "/admin/cupons", "permanent": true },
+    { "source": "/product/:slug*", "destination": "/moda-feminina", "permanent": true },
+    { "source": "/store/:slug*", "destination": "/lojas", "permanent": true }
+  ],
+  "rewrites": [
+    {
+      "source": "/assets/(.*)",
+      "destination": "/assets/$1"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

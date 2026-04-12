@@ -1,0 +1,46 @@
+body {
+  font-family: var(--font-family-body);
+  line-height: var(--line-height-body);
+  color: #343434;
+  background: #ffffff;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  font-weight: var(--font-weight-normal);
+  overflow-x: hidden;
+}
+
+/* Sistema de Fontes - Separação entre Títulos e Texto */
+p, span, div, a, li, td, th, label, input, textarea, select, button {
+  font-family: inherit;
+}
+
+/* Fonte para títulos - mesma família mas com pesos diferentes */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-h2);
+}
+
+/* Pesos específicos para diferentes níveis de título */
+h1 {
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-h1);
+}
+
+h2 {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-h2);
+}
+
+h3, h4, h5, h6 {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-h3-h6);
+}
+
+/* Fonte monospace para código e dados técnicos */
+code, pre, .monospace, .code {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-normal);
+}

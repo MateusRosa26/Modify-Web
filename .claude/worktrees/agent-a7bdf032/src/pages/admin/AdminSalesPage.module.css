@@ -1,0 +1,384 @@
+.admin-sales {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.admin-sales-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-sales-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.admin-sales-refresh {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-sales-refresh:hover {
+  background: #2d2d44;
+}
+
+.admin-sales-loading,
+.admin-sales-error {
+  color: #666;
+  margin: 0.5rem 0;
+}
+
+.admin-sales-error {
+  color: #c00;
+}
+
+.admin-sales-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-sales-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-sales-stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.admin-sales-stat-label {
+  font-size: 0.8rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.admin-sales-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.admin-sales-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.admin-sales-table th,
+.admin-sales-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.admin-sales-table th {
+  font-weight: 600;
+  color: #555;
+  background: #f9f9f9;
+}
+
+.admin-sales-cell-mono {
+  font-family: monospace;
+  font-size: 0.85rem;
+}
+
+.admin-sales-cell-money {
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.admin-sales-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.admin-sales-badge--status {
+  background: #e8f4fd;
+  color: #0d47a1;
+}
+
+.admin-sales-status-select {
+  padding: 0.25rem 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #f9f9f9;
+  color: #1a1a2e;
+  cursor: pointer;
+  min-width: 130px;
+}
+
+.admin-sales-status-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-sales-badge--payment {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.admin-sales-toggle {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #333;
+}
+
+.admin-sales-toggle:hover {
+  background: #e0e0e0;
+}
+
+.admin-sales-table th:last-child,
+.admin-sales-table td:last-child {
+  white-space: nowrap;
+  min-width: 140px;
+}
+
+.admin-sales-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.admin-sales-refund {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  background: #dc3545;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.admin-sales-refund:hover:not(:disabled) {
+  background: #c82333;
+}
+
+.admin-sales-refund:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.admin-sales-refund-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.admin-sales-refund-error-dismiss {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+  background: transparent;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.admin-sales-refund-error-dismiss:hover {
+  background: #f5c6cb;
+}
+
+.admin-sales-empty {
+  text-align: center;
+  color: #666;
+  padding: 2rem !important;
+}
+
+.admin-sales-detail-row td {
+  padding: 0;
+  vertical-align: top;
+  border-bottom: 1px solid #eee;
+}
+
+.admin-sales-detail {
+  padding: 1rem 1.5rem;
+  background: #f9f9f9;
+}
+
+.admin-sales-detail h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 0.75rem 0;
+}
+
+.admin-sales-items-table {
+  width: 100%;
+  max-width: 600px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.admin-sales-items-table th,
+.admin-sales-items-table td {
+  padding: 0.4rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.admin-sales-items-table th {
+  font-weight: 600;
+  color: #555;
+}
+
+/* Filtros */
+.admin-sales-filters {
+  margin-bottom: 1.25rem;
+}
+
+.admin-sales-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.admin-sales-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.admin-sales-filter-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.admin-sales-select,
+.admin-sales-input {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  min-width: 140px;
+}
+
+.admin-sales-search-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.admin-sales-btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-sales-btn:hover {
+  background: #2d2d44;
+}
+
+.admin-sales-clear-filters {
+  margin-top: 0.75rem;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  background: transparent;
+  color: #666;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-sales-clear-filters:hover {
+  background: #f5f5f5;
+  color: #333;
+}
+
+/* Paginação (compartilhado) */
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.admin-pagination-info {
+  font-size: 0.875rem;
+  color: #666;
+}
+
+.admin-pagination-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.admin-pagination-btn {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  background: #1a1a2e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.admin-pagination-btn:hover:not(:disabled) {
+  background: #2d2d44;
+}
+
+.admin-pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-pagination-size {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.admin-pagination-select {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.85rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}

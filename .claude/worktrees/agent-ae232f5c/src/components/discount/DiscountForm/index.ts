@@ -1,0 +1,2 @@
+export { DiscountForm } from './DiscountForm';
+
