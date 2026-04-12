@@ -93,7 +93,11 @@ interface AffiliateTimelineProps {
 - Card com badge "Suspensa"
 - CTA: "Falar com suporte"
 
-**Também extrair:** `SignupSuccessScreen.tsx` — tela exibida logo após o cadastro (redireciona para pending na próxima visita)
+**Também extrair:** `SignupSuccessScreen.tsx` + `SignupSuccessScreen.module.css`
+- Tela exibida logo após o cadastro (`justSignedUp === true`)
+- Icone de relógio + título "Cadastro enviado!" + descrição
+- **Link:** "Voltar para minha conta" → `/user/personal-data` (preservar destino exato)
+- Na próxima visita o usuário verá PendingScreen (estado `justSignedUp` não persiste)
 
 ---
 
@@ -110,9 +114,14 @@ interface AffiliateTimelineProps {
 - **Background:** gradient brand `linear-gradient(135deg, #e6a57e, #d4926a)`
 - **Cor do texto:** branco
 - **Label:** "Seu link de afiliado" (uppercase, opacidade 0.85)
-- **Linha principal:** URL monospace (fundo rgba branco 15%) + botão "Copiar" (borda branca 50%) + botão "Compartilhar" (fundo branco 20%) — tudo na mesma linha, alinhado
+- **Linha principal:** URL monospace (fundo rgba branco 15%) + botão "Copiar código" (borda branca 50%) + botão "Compartilhar" (fundo branco 20%) — tudo na mesma linha, alinhado
+- **Comportamento dos botões (preservar exato):**
+  - "Copiar código" → `navigator.clipboard.writeText(referralCode)` — copia só o CÓDIGO, não o link. Feedback "Copiado!" por 2s via state `copied`
+  - "Compartilhar" → tenta `navigator.share({ title, text, url: referralLink })` com fallback para `navigator.clipboard.writeText(referralLink)`. Se não tem share API, copia o LINK completo + seta `copied=true`
 - **Hint:** "Compartilhe e ganhe comissão a cada compra!" (opacidade 0.75)
-- **Mobile:** URL em linha própria, botões abaixo em row
+- **Código do afiliado:** exibir abaixo do hint: "Código: {referralCode}" (monospace, cinza)
+- **Mobile (≤768px):** URL em linha própria, botões abaixo em flex row
+- **Mobile (≤480px):** botões viram coluna
 
 ### Stats Grid (2x2)
 - **Grid:** 2 colunas, gap 0.75rem
@@ -129,9 +138,11 @@ interface AffiliateTimelineProps {
 - Card branco com header "Comissões recentes"
 - Table header em #f7fafc, uppercase, letter-spacing
 - Colunas: Pedido, Data, Valor base, Comissão (com %), Status
+- **Pedido fallback:** `c.order_number ?? c.order_id.slice(0, 8).toUpperCase()` — preservar fallback exato para quando order_number é null
 - Badges de status: Pendente (#f0f4f8/#475569), Disponível (#f0fdf4/#15803d), Pago (#eff6ff/#1e60a8), Cancelado (#f9fafb/#6b7280)
-- Empty state centralizado
-- Mobile: tabela vira cards com data-label (manter pattern atual)
+- **Skeleton loading:** 4x skeleton bars enquanto `commissionsLoading`
+- Empty state centralizado com texto + subtexto
+- Mobile: tabela vira cards com `data-label` attributes (manter pattern atual)
 
 ### Responsividade
 - **≤768px:** Share card — URL em linha própria, botões abaixo em flex row
@@ -146,10 +157,12 @@ interface AffiliateTimelineProps {
 
 **Migração obrigatória:** Converter todo Tailwind inline + `style={}` para CSS Modules.
 
+**Guard (preservar):** `useEffect` redireciona para `/user/affiliate/signup` se `!isLoading && !isApproved`. Early return `null` se não aprovado.
+
 **Layout (manter estrutura atual, melhorar visual):**
 
 ### Header
-- Título "Configurações" + link "← Voltar ao painel"
+- Título "Configurações" + link "← Voltar ao painel" → `/user/affiliate`
 
 ### Seção PIX
 - Card branco (border-radius 16px como os outros)
@@ -159,15 +172,25 @@ interface AffiliateTimelineProps {
 ### Seção Saques
 - Card com saldo disponível + botão "Solicitar saque"
 - Tabela de histórico de saques (manter colunas: Data, Valor, PIX, Status)
-- Status badges com cores consistentes com o dashboard
-- Modal de saque: manter funcionalidade, migrar styling para CSS Module
+- Status badges com cores consistentes com o dashboard. Migrar `statusConfig` de Tailwind classes para CSS Module classes
+- **Modal de saque (preservar toda funcionalidade):**
+  - Overlay com backdrop-blur, click no overlay fecha modal
+  - Input de valor: aceita vírgula e ponto como separador decimal
+  - Validação em cascata: `isNaN` → `< MIN_WITHDRAWAL (R$50)` → `> balance` → `!pixKey`
+  - PIX key readonly (pre-filled do profile)
+  - Exibe `withdrawError` local OU `requestError` do hook
+  - Botão confirmar: disabled se `isRequesting || !pixKey`
+  - Botão cancelar: disabled se `isRequesting`
+  - Pre-fill do valor: `balance.toFixed(2).replace('.', ',')`
 
 ### Seção Nível
 - Card com badge do tier atual + barra de progresso
 - **Nota:** Essa info agora também aparece no dashboard (card de nível com barra). Manter aqui com mais detalhe (texto do tier máximo, etc.)
+- **Cálculo do progresso (preservar exato):** `Math.min(100, Math.round((totalSalesCount / nextTierMinSales) * 100))` — mesma fórmula no dashboard e settings
+- **PIX key input:** `useState(profile?.pix_key ?? '')` — inicializa com valor do profile no primeiro render. Comportamento existente preservado
 
 ### Responsividade
-- max-width: 768px (3xl no Tailwind atual → manter equivalente)
+- max-width equivalente ao `max-w-3xl` atual (48rem / 768px)
 - Seções empilhadas verticalmente
 
 ---
@@ -201,11 +224,35 @@ src/
 
 ---
 
-## 8. O que NÃO muda
+## 8. Arquivos NÃO alterados (preservar intactos)
 
-- Hooks (`use-affiliate-profile`, `use-affiliate-dashboard-stats`, `use-affiliate-commissions`, `use-affiliate-withdrawals`) — sem alterações
-- Rotas — mesmos paths
-- Funcionalidade — mesma lógica de signup, copy, share, withdrawal
-- Dados — mesmas queries e mutations
-- Admin pages — fora do escopo
-- Landing page pública — fora do escopo
+- **Hooks:** `use-affiliate-profile`, `use-affiliate-dashboard-stats`, `use-affiliate-commissions`, `use-affiliate-withdrawals` — sem alterações
+- **Rotas:** mesmos paths, mesmos componentes nas rotas
+- **AffiliateSignupPage.tsx:** redirect-only page (`navigate('/user/affiliate', { replace: true })`). Não mexer.
+- **Funcionalidade:** mesma lógica de signup, copy, share, withdrawal. Todos os handlers preservados com comportamento idêntico
+- **Dados:** mesmas queries, mutations e cache invalidations
+- **Admin pages:** fora do escopo
+- **Landing page pública:** fora do escopo
+
+## 9. Checklist de verificação pós-implementação
+
+- [ ] Signup: botão "Quero ser afiliado" chama `signup({})` e exibe erros
+- [ ] Signup: tabela de tiers renderiza quando `tiers.length > 0`
+- [ ] SignupSuccess: link "Voltar para minha conta" aponta para `/user/personal-data`
+- [ ] Pending: exibe `createdAt` formatado quando disponível
+- [ ] Rejected/Suspended: link "Falar com suporte" aponta para `/user/support/new`
+- [ ] Dashboard: "Copiar código" copia `referralCode` (não o link inteiro)
+- [ ] Dashboard: "Compartilhar" usa `navigator.share()` com fallback clipboard
+- [ ] Dashboard: comissão exibe `order_number ?? order_id.slice(0,8).toUpperCase()`
+- [ ] Dashboard: skeleton loaders em stats e comissões separadamente
+- [ ] Dashboard: stats grid 2x2 com barra de progresso no card de nível
+- [ ] Dashboard: empty state de comissões com texto + subtexto
+- [ ] Settings: redirect guard para não-aprovados funciona
+- [ ] Settings: PIX warning aparece quando `!pixKey`
+- [ ] Settings: modal de saque com validação em cascata completa
+- [ ] Settings: overlay click fecha modal
+- [ ] Settings: rejection_reason exibido para saques rejeitados
+- [ ] Settings: barra de progresso usa mesma fórmula do dashboard
+- [ ] Responsividade: ≤768px share card empilha, tabela vira cards
+- [ ] Responsividade: ≤480px stats grid 1 coluna
+- [ ] Todos os arquivos usam CSS Modules (zero Tailwind, zero inline styles)
