@@ -121,6 +121,7 @@ export const AffiliateSettingsPage = () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-bold text-gray-900">Configurações</h1>
+
           <Link
             to="/user/affiliate"
             className="text-sm font-medium text-[#e6a57e] hover:text-[#d4926a] transition-colors"
@@ -137,9 +138,9 @@ export const AffiliateSettingsPage = () => {
           </p>
           {!pixKey && (
             <div style={{ margin: '0 0 1.5rem', padding: '1rem', background: '#fef3c7', border: '2px solid #f59e0b', borderRadius: 8 }}>
-              <p style={{ fontWeight: 600, color: '#92400e', marginBottom: '0.25rem' }}>Chave PIX nao configurada</p>
+              <p style={{ fontWeight: 600, color: '#92400e', marginBottom: '0.25rem' }}>Chave PIX não configurada</p>
               <p style={{ fontSize: '0.875rem', color: '#92400e' }}>
-                Configure sua chave PIX abaixo para poder solicitar saques de suas comissoes.
+                Configure sua chave PIX abaixo para poder solicitar saques de suas comissões.
               </p>
             </div>
           )}
@@ -242,6 +243,7 @@ export const AffiliateSettingsPage = () => {
         {stats && (
           <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
             <h2 className="text-lg font-semibold text-gray-800">Nível de afiliado</h2>
+
 
             {/* Current tier badge */}
             <div className="flex items-center gap-3">
