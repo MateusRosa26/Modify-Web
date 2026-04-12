@@ -49,10 +49,12 @@ export default defineConfig({
             if (id.includes('browser-image-compression')) return 'image-tools';
             return 'vendor';
           }
-          // Dashboard analytics — chunk isolado (recharts, hooks, componentes pesados)
-          if (id.includes('/components/dashboard/') || id.includes('/hooks/dashboard/') || id.includes('/utils/insights/')) return 'dashboard';
-          if (id.includes('/pages/seller/') || id.includes('/pages/admin/') || id.includes('/components/analytics/')) return 'seller-admin';
-          if (id.includes('/pages/blog/') || id.includes('/components/blog/') || id.includes('/hooks/blog/')) return 'blog';
+          // App chunks removidos (dashboard, seller-admin, blog).
+          // Esses módulos agora são code-split automaticamente pelo Vite
+          // via React.lazy() nas rotas (routes/index.tsx + routes/public.routes.tsx).
+          // O manualChunks forçava módulos compartilhados (supabase client, hooks de auth,
+          // ROUTES, validações) para os chunks nomeados, criando dependências
+          // cruzadas que tornavam o CSS desses chunks render-blocking na home page.
         }
       }
     }

@@ -2,7 +2,12 @@ import { Route } from 'react-router-dom'
 import { lazy } from 'react'
 import { MarketplacePage } from '@pages/home/MarketplacePage'
 import { MarketplaceLayout } from '@components/layout/MarketplaceLayout'
-import { BlogErrorBoundary } from '@components/blog/BlogErrorBoundary'
+
+// BlogErrorBoundary lazy-loaded para evitar que o CSS do chunk blog
+// seja render-blocking na home page
+const BlogErrorBoundary = lazy(() =>
+  import('@components/blog/BlogErrorBoundary').then(m => ({ default: m.BlogErrorBoundary }))
+)
 
 // MarketplacePage permanece eager (rota inicial / LCP).
 // Todo o restante é lazy para reduzir o bundle inicial.

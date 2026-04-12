@@ -1,5 +1,5 @@
-import { lazy } from 'react';
-import { Route } from 'react-router-dom';
+import React, { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import { AdminProtectedRoute } from '@components/routes/AdminProtectedRoute';
 import { AdminLayout } from '@components/layout/AdminLayout';
 import { ROUTES } from '@constants/routes';
@@ -130,4 +130,44 @@ export const adminRoutes = (
       }
     />
   </>
+);
+
+const PageFallback = () => <div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>;
+
+/**
+ * Helper para criar rotas admin com paths relativos (usados pelo wrapper lazy).
+ */
+const adminRelativeRoute = (path: string, Page: React.ComponentType) => (
+  <Route
+    key={path}
+    path={path}
+    element={
+      <AdminProtectedRoute>
+        <AdminLayout>
+          <Suspense fallback={<PageFallback />}>
+            <Page />
+          </Suspense>
+        </AdminLayout>
+      </AdminProtectedRoute>
+    }
+  />
+);
+
+/**
+ * Componente wrapper para lazy-loading das rotas admin.
+ * Usado pelo React.lazy() em routes/index.tsx para evitar CSS render-blocking.
+ * O parent route monta em "/admin/*", aqui usamos paths relativos.
+ */
+export const AdminRoutesComponent: React.FC = () => (
+  <Routes>
+    {adminRelativeRoute('/', AdminDashboard)}
+    {adminRelativeRoute('/produtos', AdminProductsPage)}
+    {adminRelativeRoute('/vendas', AdminSalesPage)}
+    {adminRelativeRoute('/vendedores', AdminSellersPage)}
+    {adminRelativeRoute('/usuarios', AdminUsersPage)}
+    {adminRelativeRoute('/cupons', AdminCouponsPage)}
+    {adminRelativeRoute('/affiliates', AdminAffiliatesPage)}
+    {adminRelativeRoute('/affiliates/withdrawals', AdminWithdrawalsPage)}
+    {adminRelativeRoute('/affiliates/tiers', AdminAffiliateTiersPage)}
+  </Routes>
 );
