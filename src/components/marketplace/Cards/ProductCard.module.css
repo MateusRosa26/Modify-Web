@@ -260,6 +260,15 @@
   outline-color: #1a1a1a;
 }
 
+.product-card-marketplace .product-color-more {
+  font-size: 10px;
+  font-weight: 600;
+  color: #888;
+  line-height: 18px;
+  white-space: nowrap;
+  user-select: none;
+}
+
 /* ==========================================
    RESPONSIVE
    Todos scoped ao .product-card-marketplace
