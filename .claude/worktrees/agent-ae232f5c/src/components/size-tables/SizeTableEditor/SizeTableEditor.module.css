@@ -1,0 +1,878 @@
+/* =====================================================
+   ESTILOS: SizeTableEditor
+   Editor de tabela de tamanhos estilo planilha
+   ===================================================== */
+
+/* Container principal */
+.editorContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Container da tabela */
+.tableContainer {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+/* Tabela */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+
+.tableHeader {
+  background: #f9fafb;
+}
+
+.sizeHeaderCell {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  border-bottom: 2px solid #e5e7eb;
+  min-width: 120px;
+  position: sticky;
+  left: 0;
+  background: #f9fafb;
+  z-index: 1;
+}
+
+.headerLabel {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.measurementHeaderCell {
+  padding: 8px 12px;
+  text-align: center;
+  border-bottom: 2px solid #e5e7eb;
+  min-width: 160px;
+}
+
+.measurementHeader {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.measurementNameInput {
+  width: 100%;
+  max-width: 130px;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.measurementNameInput:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
+}
+
+.measurementNameInput::placeholder {
+  color: #9ca3af;
+}
+
+.removeColumnButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.removeColumnButton:hover:not(:disabled) {
+  color: #ef4444;
+  background: #fef2f2;
+}
+
+.removeColumnButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actionsHeaderCell {
+  padding: 8px 12px;
+  border-bottom: 2px solid #e5e7eb;
+  width: 60px;
+}
+
+.addColumnButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px dashed #d1d5db;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.addColumnButton:hover:not(:disabled) {
+  border-color: #6366f1;
+  color: #6366f1;
+  background: #f5f3ff;
+}
+
+.addColumnButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Linha Min/Max */
+.minMaxRow {
+  background: #f3f4f6;
+}
+
+.minMaxHeader {
+  padding: 4px 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.minMaxLabels {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.minMaxLabels span {
+  width: 60px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.minMaxLabels span:first-child {
+  margin-right: 4px;
+}
+
+.minMaxLabels span:last-child {
+  margin-left: 12px;
+}
+
+.emptyCell {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* =====================================================
+   LINHAS DE TAMANHO
+   ===================================================== */
+
+.sizeRow {
+  transition: background 0.2s;
+}
+
+.sizeRow:hover {
+  background: #f9fafb;
+}
+
+.sizeRow.rowError {
+  background: #fef2f2;
+}
+
+.sizeNameCell {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  position: sticky;
+  left: 0;
+  background: #fff;
+  z-index: 1;
+}
+
+.sizeRow:hover .sizeNameCell {
+  background: #f9fafb;
+}
+
+.sizeRow.rowError .sizeNameCell {
+  background: #fef2f2;
+}
+
+.sizeNameInput {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sizeNameInput:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
+}
+
+.sizeNameInput::placeholder {
+  color: #9ca3af;
+}
+
+/* =====================================================
+   CÉLULAS DE MEDIDAS
+   ===================================================== */
+
+.measurementCellWrapper {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.measurementCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inputGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.measurementInput {
+  width: 60px;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 13px;
+  text-align: center;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.measurementInput:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
+}
+
+.measurementInput::placeholder {
+  color: #9ca3af;
+}
+
+/* Remover setas do input number */
+.measurementInput::-webkit-outer-spin-button,
+.measurementInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.measurementInput[type=number] {
+  -moz-appearance: textfield;
+}
+
+.inputSeparator {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.cellError {
+  font-size: 10px;
+  color: #dc2626;
+  margin-top: 2px;
+}
+
+/* =====================================================
+   COLUNA DE AÇÕES
+   ===================================================== */
+
+.actionsCell {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: center;
+}
+
+.removeRowButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.removeRowButton:hover:not(:disabled) {
+  color: #ef4444;
+  background: #fef2f2;
+}
+
+.removeRowButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   AÇÕES DA TABELA
+   ===================================================== */
+
+.tableActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.actionsLeft {
+  display: flex;
+  gap: 8px;
+}
+
+.actionsRight {
+  display: flex;
+  gap: 8px;
+}
+
+.addRowButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 2px dashed #d1d5db;
+  border-radius: 6px;
+  background: transparent;
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.addRowButton:hover:not(:disabled) {
+  border-color: #6366f1;
+  color: #6366f1;
+  background: #f5f3ff;
+}
+
+.addRowButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.clearButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.clearButton:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+.clearButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.resetButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.resetButton:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.resetButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rowCount {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+/* =====================================================
+   ESTADOS DE ERRO
+   ===================================================== */
+
+.inputError {
+  border-color: #f87171 !important;
+  background-color: #fef2f2 !important;
+}
+
+.inputError:focus {
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1) !important;
+}
+
+/* =====================================================
+   ESTADO VAZIO
+   ===================================================== */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+  background: #f9fafb;
+  border: 2px dashed #e5e7eb;
+  border-radius: 8px;
+}
+
+.emptyStateIcon {
+  color: #9ca3af;
+  margin-bottom: 16px;
+}
+
+.emptyStateTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+}
+
+.emptyStateDescription {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 20px;
+  max-width: 300px;
+}
+
+.emptyStateButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #6366f1;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.emptyStateButton:hover {
+  background: #4f46e5;
+}
+
+/* =====================================================
+   ERROS GERAIS
+   ===================================================== */
+
+.generalErrors {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+}
+
+.generalError {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #dc2626;
+}
+
+.generalErrorIcon {
+  flex-shrink: 0;
+}
+
+/* =====================================================
+   RESPONSIVO
+   ===================================================== */
+
+@media (max-width: 768px) {
+  .tableContainer {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    margin: 0 -16px;
+  }
+
+  .tableActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actionsLeft,
+  .actionsRight {
+    justify-content: center;
+  }
+
+  .addRowButton,
+  .clearButton,
+  .resetButton {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .measurementInput {
+    width: 50px;
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+}
+
+/* =====================================================
+   MOBILE CARD VIEW
+   ===================================================== */
+
+.mobileContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Editor de Colunas Mobile */
+.mobileColumnEditor {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mobileColumnEditorToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.mobileColumnEditorToggle:hover {
+  background: #f3f4f6;
+}
+
+.mobileColumnList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.mobileColumnItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobileColumnInput {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.mobileColumnInput:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.mobileColumnRemove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mobileColumnRemove:hover:not(:disabled) {
+  color: #ef4444;
+  background: #fef2f2;
+}
+
+.mobileAddColumn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border: 2px dashed #d1d5db;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b7280;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mobileAddColumn:hover:not(:disabled) {
+  border-color: #6366f1;
+  color: #6366f1;
+  background: #f5f3ff;
+}
+
+/* Cards Mobile */
+.mobileCards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobileCard {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.mobileCard.mobileCardError {
+  border-color: #f87171;
+  background: #fef2f2;
+}
+
+.mobileCardHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.mobileCardToggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.mobileCardToggle:hover {
+  background: #e5e7eb;
+}
+
+.mobileCardTitle {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  background: #fff;
+  transition: border-color 0.2s;
+}
+
+.mobileCardTitle:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.mobileCardRemove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mobileCardRemove:hover:not(:disabled) {
+  color: #ef4444;
+  background: #fef2f2;
+}
+
+.mobileCardContent {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mobileMeasurement {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobileMeasurementLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.mobileMeasurementInputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobileMeasurementInput {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+
+.mobileMeasurementInput:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+/* Remover setas do input number */
+.mobileMeasurementInput::-webkit-outer-spin-button,
+.mobileMeasurementInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.mobileMeasurementInput[type=number] {
+  -moz-appearance: textfield;
+}
+
+.mobileMeasurementSeparator {
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.mobileMeasurementUnit {
+  color: #6b7280;
+  font-size: 13px;
+  min-width: 24px;
+}
+
+.mobileMeasurementError {
+  font-size: 11px;
+  color: #dc2626;
+}
+
+.mobileAddCard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  background: transparent;
+  color: #6b7280;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mobileAddCard:hover:not(:disabled) {
+  border-color: #6366f1;
+  color: #6366f1;
+  background: #f5f3ff;
+}
+
+.mobileAddCard:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   RESPONSIVE BREAKPOINTS
+   ===================================================== */
+
+/* Desktop: mostrar tabela, esconder cards */
+.desktopOnly {
+  display: block;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  /* Mobile: mostrar cards, esconder tabela */
+  .desktopOnly {
+    display: none;
+  }
+  
+  .mobileOnly {
+    display: block;
+  }
+}

@@ -1,0 +1,124 @@
+.filter-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.section-select {
+  flex-shrink: 0;
+  width: 45%;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  color: #374151;
+  background: #fff;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.section-select:focus {
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.15);
+}
+
+.product-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-list {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.product-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.product-item:hover {
+  background: #f9f9f9;
+}
+
+.product-item input[type='checkbox'] {
+  width: auto;
+  accent-color: #e6a57e;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.product-thumb {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: #f3f4f6;
+}
+
+.product-placeholder {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.product-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+.product-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-price {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.product-price-original {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+.product-hint {
+  font-size: 0.72rem;
+  color: #888;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+  .filter-row {
+    flex-direction: column;
+  }
+
+  .section-select {
+    width: 100%;
+  }
+}

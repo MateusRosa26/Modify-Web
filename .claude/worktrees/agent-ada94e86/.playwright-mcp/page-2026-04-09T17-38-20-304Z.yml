@@ -1,0 +1,309 @@
+- generic [ref=e2]:
+  - banner [ref=e4]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - img [ref=e8]
+        - text: Frete grátis acima de R$400
+      - generic [ref=e14]:
+        - img [ref=e15]
+        - text: Cupom BEMVINDO10 — 10% na primeira compra
+      - generic [ref=e18]:
+        - img [ref=e19]
+        - text: Garantia Modify em todas as compras
+    - generic [ref=e21]:
+      - generic [ref=e22]:
+        - link "MODIFY" [ref=e25] [cursor=pointer]:
+          - /url: /
+          - img "MODIFY" [ref=e26]
+        - search [ref=e28]:
+          - textbox "Campo de busca" [ref=e29]:
+            - /placeholder: Buscar por peça, marca ou estilo...
+          - button "Buscar" [ref=e30] [cursor=pointer]:
+            - img [ref=e31]
+        - generic [ref=e35]:
+          - button "Avisos" [ref=e36] [cursor=pointer]:
+            - img [ref=e37]
+            - generic [ref=e40]: Avisos
+          - link "Favoritos" [ref=e41] [cursor=pointer]:
+            - /url: /minha-conta/favoritos
+            - img [ref=e42]
+            - generic [ref=e44]: Favoritos
+          - button "Carrinho" [ref=e45] [cursor=pointer]:
+            - img [ref=e46]
+            - generic [ref=e49]: Carrinho
+          - button "Abrir menu do perfil" [ref=e52] [cursor=pointer]:
+            - generic [ref=e53]: M
+            - generic [ref=e54]: Modify
+            - img [ref=e55]
+      - navigation [ref=e57]:
+        - generic [ref=e58]:
+          - button "Recomendados" [ref=e59] [cursor=pointer]
+          - button "Promoções" [ref=e60] [cursor=pointer]
+          - button "Masculino" [ref=e61] [cursor=pointer]
+          - button "Feminino" [ref=e62] [cursor=pointer]
+          - button "Categorias" [ref=e64] [cursor=pointer]:
+            - text: Categorias
+            - img [ref=e65]
+          - button "Marcas" [ref=e68] [cursor=pointer]:
+            - text: Marcas
+            - img [ref=e69]
+          - button "Estilos" [ref=e72] [cursor=pointer]:
+            - text: Estilos
+            - img [ref=e73]
+  - generic [ref=e116]:
+    - img "Frambô — banner 1" [ref=e118]
+    - generic [ref=e121]:
+      - img "Frambô" [ref=e123]
+      - generic [ref=e124]:
+        - generic [ref=e125]:
+          - heading "Frambô" [level=1] [ref=e126]
+          - button "Ver todas as avaliações" [ref=e128] [cursor=pointer]:
+            - img [ref=e129]
+            - generic [ref=e131]: "0.0"
+            - generic [ref=e132]: (0)
+          - generic [ref=e133]:
+            - generic [ref=e135]: Casual
+            - generic [ref=e137]: Íntima
+            - generic [ref=e139]: Loungewear
+        - generic [ref=e140]:
+          - paragraph [ref=e141]: Marca de loungewear
+          - button "Ver mais" [ref=e142] [cursor=pointer]
+      - generic [ref=e143]:
+        - generic [ref=e144]:
+          - button "Ver 1 cupons disponíveis" [ref=e145] [cursor=pointer]:
+            - text: Cupons
+            - generic [ref=e146]: "1"
+          - button "Seguir loja" [ref=e147] [cursor=pointer]: Seguir
+          - button "Compartilhar loja" [ref=e149] [cursor=pointer]:
+            - img [ref=e150]
+            - generic [ref=e156]: Compartilhar
+        - generic [ref=e157]:
+          - generic [ref=e158]:
+            - img
+            - textbox "Buscar produtos..." [ref=e159]
+          - generic [ref=e162]:
+            - combobox "Ordenar produtos" [ref=e163] [cursor=pointer]:
+              - option "Recomendados" [selected]
+              - option "Novidades"
+              - option "Maiores descontos"
+              - 'option "Preço: Menor para o maior"'
+              - 'option "Preço: Maior para o menor"'
+              - option "Mais bem avaliados"
+              - option "Mais vendidos"
+            - generic:
+              - img
+    - main [ref=e164]:
+      - generic [ref=e165]:
+        - complementary [ref=e166]:
+          - generic [ref=e167]:
+            - generic [ref=e168]:
+              - button "Recolher filtros" [ref=e169] [cursor=pointer]:
+                - img [ref=e170]
+              - generic [ref=e172]: Filtros
+            - generic [ref=e174]:
+              - generic [ref=e175]:
+                - button "Colapsar seção Gênero" [expanded] [ref=e176] [cursor=pointer]:
+                  - heading "Gênero" [level=3] [ref=e177]:
+                    - img
+                    - text: Gênero
+                  - button "Colapsar Gênero" [expanded] [ref=e178]:
+                    - img [ref=e179]
+                - generic [ref=e182]:
+                  - generic [ref=e184] [cursor=pointer]: Todos
+                  - generic [ref=e186] [cursor=pointer]: Unissex
+                  - generic [ref=e188] [cursor=pointer]: Feminino
+                  - generic [ref=e190] [cursor=pointer]: Masculino
+              - generic [ref=e191]:
+                - button "Colapsar seção Preço" [expanded] [ref=e192] [cursor=pointer]:
+                  - heading "Preço" [level=3] [ref=e193]:
+                    - img
+                    - text: Preço
+                  - button "Colapsar Preço" [expanded] [ref=e194]:
+                    - img [ref=e195]
+                - generic [ref=e197]:
+                  - generic [ref=e198]:
+                    - generic [ref=e200] [cursor=pointer]: Até R$ 99
+                    - generic [ref=e202] [cursor=pointer]: R$ 100 - R$ 199
+                    - generic [ref=e204] [cursor=pointer]: R$ 200 - R$ 349
+                    - generic [ref=e206] [cursor=pointer]: R$ 350 - R$ 599
+                    - generic [ref=e208] [cursor=pointer]: Acima de R$ 600
+                  - generic [ref=e209]:
+                    - generic [ref=e210]:
+                      - generic: R$
+                      - textbox "Preço mínimo" [ref=e211]:
+                        - /placeholder: Mínimo
+                    - generic [ref=e212]: até
+                    - generic [ref=e213]:
+                      - generic: R$
+                      - textbox "Preço máximo" [ref=e214]:
+                        - /placeholder: Máximo
+              - generic [ref=e215]:
+                - button "Expandir seção Categoria" [ref=e216] [cursor=pointer]:
+                  - heading "Categoria" [level=3] [ref=e217]:
+                    - img
+                    - text: Categoria
+                  - button "Expandir Categoria" [ref=e218]:
+                    - img [ref=e219]
+                - generic:
+                  - generic:
+                    - generic:
+                      - checkbox "Íntima e Homewear3"
+                      - generic: Íntima e Homewear3
+              - generic [ref=e221]:
+                - button "Expandir seção Subcategoria" [ref=e222] [cursor=pointer]:
+                  - heading "Subcategoria" [level=3] [ref=e223]:
+                    - img
+                    - text: Subcategoria
+                  - button "Expandir Subcategoria" [ref=e224]:
+                    - img [ref=e225]
+                - generic:
+                  - paragraph: Selecione uma categoria primeiro
+              - generic [ref=e227]:
+                - button "Expandir seção Tamanho" [ref=e228] [cursor=pointer]:
+                  - heading "Tamanho" [level=3] [ref=e229]:
+                    - img
+                    - text: Tamanho
+                  - button "Expandir Tamanho" [ref=e230]:
+                    - img [ref=e231]
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Letras
+                      - generic:
+                        - generic:
+                          - generic: PP
+                        - generic:
+                          - generic: P
+                        - generic:
+                          - generic: M
+                        - generic:
+                          - generic: G
+                        - generic:
+                          - generic: GG
+              - generic [ref=e233]:
+                - button "Expandir seção Cor" [ref=e234] [cursor=pointer]:
+                  - heading "Cor" [level=3] [ref=e235]:
+                    - img
+                    - text: Cor
+                  - button "Expandir Cor" [ref=e236]:
+                    - img [ref=e237]
+                - generic:
+                  - generic:
+                    - generic: Azul
+                    - generic:
+                      - generic:
+                        - checkbox "azul"
+                        - generic "azul"
+                  - generic:
+                    - generic: Amarelo & Laranja
+                    - generic:
+                      - generic:
+                        - checkbox "laranja"
+                        - generic "laranja"
+              - generic [ref=e239]:
+                - button "Expandir seção Material" [ref=e240] [cursor=pointer]:
+                  - heading "Material" [level=3] [ref=e241]:
+                    - img
+                    - text: Material
+                  - button "Expandir Material" [ref=e242]:
+                    - img [ref=e243]
+                - generic:
+                  - generic:
+                    - generic: Celulose regenerada
+                    - generic:
+                      - generic:
+                        - checkbox "Viscose"
+                        - generic: Viscose
+                  - generic:
+                    - generic: Natural - Vegetal
+                    - generic:
+                      - generic:
+                        - checkbox "Algodão Penteado"
+                        - generic: Algodão Penteado
+              - generic [ref=e245]:
+                - button "Expandir seção Qualidade" [ref=e246] [cursor=pointer]:
+                  - heading "Qualidade" [level=3] [ref=e247]:
+                    - img
+                    - text: Qualidade
+                  - button "Expandir Qualidade" [ref=e248]:
+                    - img [ref=e249]
+                - generic:
+                  - generic:
+                    - generic:
+                      - checkbox "Básico"
+                      - generic: Básico
+                    - generic:
+                      - checkbox "Qualidade"
+                      - generic: Qualidade
+                    - generic:
+                      - checkbox "Premium"
+                      - generic: Premium
+                    - generic:
+                      - checkbox "Alta Qualidade"
+                      - generic: Alta Qualidade
+                    - generic:
+                      - checkbox "Luxo"
+                      - generic: Luxo
+        - generic [ref=e256]:
+          - heading "Loungewear" [level=2] [ref=e257]
+          - generic [ref=e258]: Loungewear
+  - contentinfo [ref=e76]:
+    - generic [ref=e77]:
+      - generic [ref=e78]:
+        - generic [ref=e79]:
+          - heading "Modify" [level=4] [ref=e80]
+          - paragraph [ref=e81]: Moda única com transparência
+          - navigation "Links de redes sociais" [ref=e82]:
+            - link "Siga-nos no Instagram" [ref=e83] [cursor=pointer]:
+              - /url: https://www.instagram.com/modifybr/?hl=en
+              - text: Instagram
+            - link "Siga-nos no TikTok" [ref=e84] [cursor=pointer]:
+              - /url: https://www.tiktok.com/@modifybr
+              - text: TikTok
+            - link "Siga-nos no YouTube" [ref=e85] [cursor=pointer]:
+              - /url: https://www.youtube.com/@modifybr
+              - text: YouTube
+        - navigation "Links do rodapé" [ref=e86]:
+          - generic [ref=e87]:
+            - heading "Empresa" [level=5] [ref=e88]
+            - link "Sobre a Modify" [ref=e89] [cursor=pointer]:
+              - /url: /sobre
+              - text: Sobre Nós
+            - link "Blog da Modify" [ref=e90] [cursor=pointer]:
+              - /url: /blog
+              - text: Blog
+            - link "Trabalhe conosco na Modify - Criar conta de vendedor" [ref=e91] [cursor=pointer]:
+              - /url: /vender
+              - text: Trabalhe Conosco
+          - generic [ref=e92]:
+            - heading "Suporte" [level=5] [ref=e93]
+            - link "Perguntas frequentes" [ref=e94] [cursor=pointer]:
+              - /url: /faq
+              - text: FAQ
+            - link "Entre em contato conosco" [ref=e95] [cursor=pointer]:
+              - /url: /contato
+              - text: Contato
+          - generic [ref=e96]:
+            - heading "Legal" [level=5] [ref=e97]
+            - button "Termo de uso para usuários" [ref=e98] [cursor=pointer]: Termo de Uso - Usuário
+            - button "Termo de uso para vendedores" [ref=e99] [cursor=pointer]: Termo de Uso - Vendedor
+            - button "Política de privacidade" [ref=e100] [cursor=pointer]: Política de Privacidade
+            - link "Política de trocas e devoluções" [ref=e101] [cursor=pointer]:
+              - /url: /politica-de-trocas
+              - text: Política de Trocas
+          - generic [ref=e102]:
+            - heading "Fale Conosco" [level=5] [ref=e103]
+            - generic [ref=e104]:
+              - generic [ref=e105]:
+                - text: "Email:"
+                - link "contato@modifybr.com" [ref=e106] [cursor=pointer]:
+                  - /url: mailto:contato@modifybr.com
+              - generic [ref=e107]:
+                - text: "Whatsapp:"
+                - link "(21) 93618-2394" [ref=e108] [cursor=pointer]:
+                  - /url: https://wa.me/5521936182394
+      - generic [ref=e111]:
+        - paragraph [ref=e112]: © 2025 Modify. Todos os direitos reservados.
+        - paragraph [ref=e113]: "CNPJ: 62.671.289/0001-28"
+        - paragraph [ref=e114]: "Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200"
+        - paragraph [ref=e115]: Feito com ♥ para quem valoriza moda autoral

@@ -1,0 +1,261 @@
+/* ------------------------------------------------------------------ */
+/*  AdminAffiliateTiersPage – CSS Module                              */
+/* ------------------------------------------------------------------ */
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 1.5rem;
+}
+
+.breadcrumb a {
+  color: #666;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: #e6a57e;
+}
+
+.breadcrumb .separator {
+  margin: 0 0.5rem;
+}
+
+.breadcrumb .current {
+  font-weight: 500;
+  color: #333;
+}
+
+/* Header */
+.header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0 0 2rem;
+}
+
+/* Section */
+.section {
+  margin-bottom: 3rem;
+}
+
+.section h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 1rem;
+}
+
+/* Error alert */
+.error {
+  background: #fff0f0;
+  color: #c00;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Table wrapper */
+.tableWrap {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Table */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.table th {
+  font-weight: 600;
+  color: #555;
+  background: #f9f9f9;
+}
+
+.table th:last-child,
+.table td:last-child {
+  text-align: right;
+}
+
+/* Table body rows */
+.table tbody tr:hover {
+  background: #fafafa;
+}
+
+/* Editing / creating row highlights */
+.rowEditing {
+  background: rgba(255, 237, 213, 0.4);
+}
+
+.rowEditing:hover {
+  background: rgba(255, 237, 213, 0.4);
+}
+
+.rowCreating {
+  background: rgba(220, 252, 231, 0.4);
+}
+
+.rowCreating:hover {
+  background: rgba(220, 252, 231, 0.4);
+}
+
+/* Empty / loading cell */
+.emptyCell {
+  text-align: center !important;
+  color: #999;
+  padding: 1.5rem 1rem !important;
+}
+
+/* Inputs in edit mode */
+.input {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+  font-size: 0.875rem;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: #e6a57e;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(230, 165, 126, 0.2);
+}
+
+/* Actions cell */
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Primary button */
+.btnPrimary {
+  background: #e6a57e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btnPrimary:hover {
+  background: #d4956e;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Secondary button */
+.btnSecondary {
+  background: transparent;
+  border: 1px solid #ddd;
+  color: #555;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btnSecondary:hover {
+  background: #f5f5f5;
+}
+
+.btnSecondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Add button spacing */
+.addBtn {
+  margin-top: 1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Responsive                                                         */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 1024px) {
+  .container {
+    padding: 1.5rem 1rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.6rem 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem 0.75rem;
+  }
+
+  .header h1 {
+    font-size: 1.35rem;
+  }
+
+  .section h2 {
+    font-size: 1.1rem;
+  }
+
+  .table {
+    font-size: 0.8rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .input {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .breadcrumb {
+    font-size: 0.8rem;
+  }
+}

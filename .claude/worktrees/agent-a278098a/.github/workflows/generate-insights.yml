@@ -1,0 +1,35 @@
+name: Generate Weekly Insights
+
+on:
+  schedule:
+    # Every Monday at 04:00 UTC
+    - cron: '0 4 * * 1'
+  workflow_dispatch: # Allow manual trigger from GitHub UI
+
+jobs:
+  generate-insights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Trigger insight generation
+        run: |
+          response=$(curl -s -w "\n%{http_code}" \
+            -X GET \
+            "${{ secrets.PRODUCTION_URL }}/api/cron/generate-insights" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}")
+
+          http_code=$(echo "$response" | tail -1)
+          body=$(echo "$response" | head -n -1)
+
+          echo "HTTP Status: $http_code"
+          echo "Response: $body"
+
+          if [ "$http_code" -ne 200 ]; then
+            echo "::error::Insight generation failed with status $http_code"
+            exit 1
+          fi
+
+      - name: Report result
+        if: failure()
+        run: echo "::warning::Weekly insight generation failed. Check the API route logs."

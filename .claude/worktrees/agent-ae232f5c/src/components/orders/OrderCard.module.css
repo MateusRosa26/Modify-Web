@@ -1,0 +1,646 @@
+/* OrderCard - estilos compartilhados (dashboard + página de pedidos) */
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.order-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.order-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Header do Card */
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.order-number {
+  font-weight: 700;
+  color: #1a202c;
+  font-size: 16px;
+}
+
+.order-date {
+  font-size: 14px;
+  color: #718096;
+}
+
+.order-date-absolute {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+/* Body do Card */
+.order-card-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.order-info-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.order-info-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.order-info-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: block;
+  width: 100%;
+}
+
+.order-info-value {
+  font-size: 14px;
+  color: #4a5568;
+  font-weight: 500;
+  display: block;
+}
+
+.order-info-value.order-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a202c;
+  display: block;
+  width: 100%;
+  text-align: left;
+  align-self: flex-start;
+}
+
+.order-products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.order-product-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #4a5568;
+  line-height: 1.4;
+}
+
+.product-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.product-thumb-placeholder {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.product-quantity {
+  font-weight: 600;
+  color: #1a202c;
+  min-width: 20px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.order-card .product-name {
+  color: #4a5568;
+  flex: 1;
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.order-status-wrapper {
+  display: flex;
+  align-items: flex-start;
+}
+
+.order-status {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Footer do Card: Valor total à esquerda, ações à direita */
+.order-card-footer {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+}
+
+.order-footer-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.order-footer-total .order-info-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.order-footer-total .order-info-value.order-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a202c;
+}
+
+.order-footer-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-attach-invoice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #10b981;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  font-size: 14px;
+}
+
+.btn-attach-invoice:hover {
+  background: #059669;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+}
+
+.btn-attach-invoice-attached {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.btn-attach-invoice-attached:hover {
+  background: #a7f3d0;
+  color: #065f46;
+  box-shadow: 0 4px 6px rgba(5, 150, 105, 0.2);
+}
+
+.btn-attach-invoice svg {
+  font-size: 16px;
+}
+
+.btn-view {
+  background: #e6a57e;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-view:hover {
+  background: #d4946b;
+  transform: translateY(-1px);
+}
+
+.btn-contextual {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  border: none;
+}
+
+.btn-contextual.btn-placeholder {
+  background: #f7fafc;
+  color: #4a5568;
+  border: 1px solid #e2e8f0;
+}
+
+.btn-contextual.btn-placeholder:hover {
+  background: #edf2f7;
+  border-color: #cbd5e0;
+  color: #2d3748;
+}
+
+/* Status do pedido (badges) */
+.status-pending_payment {
+  background: #fefce8;
+  color: #a16207;
+  border: 1px solid #fde68a;
+}
+
+.status-payment_confirmed {
+  background: #eff6ff;
+  color: #1e60a8;
+  border: 1px solid #bfdbfe;
+}
+
+.status-in_production {
+  background: #fff7ed;
+  color: #b45309;
+  border: 1px solid #fed7aa;
+}
+
+.status-ready_to_ship {
+  background: #fdf4ff;
+  color: #86198f;
+  border: 1px solid #f0abfc;
+}
+
+.status-label_generated {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.status-label_expired {
+  background: #fefce8;
+  color: #a16207;
+  border: 1px solid #fde68a;
+}
+
+.status-shipped {
+  background: #f5f3ff;
+  color: #6d28d9;
+  border: 1px solid #c4b5fd;
+}
+
+.status-delivered {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.status-completed {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.status-refunded {
+  background: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid #99f6e4;
+}
+
+.status-disputed {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.status-cancelled {
+  background: #f9fafb;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+}
+
+/* Responsivo: layout compacto em mobile */
+@media (max-width: 768px) {
+  .order-card {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .order-card:hover {
+    transform: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Header compacto */
+  .order-card-header {
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .order-number {
+    font-size: 14px;
+  }
+
+  .order-date {
+    font-size: 12px;
+  }
+
+  /* Body: status ao lado dos produtos */
+  .order-card-body {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .order-info-group {
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .order-info-item {
+    gap: 2px;
+  }
+
+  .order-info-label {
+    font-size: 10px;
+  }
+
+  .order-products-list {
+    gap: 2px;
+    margin-top: 2px;
+  }
+
+  .order-product-item {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .order-status {
+    padding: 4px 8px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  /* Footer compacto: valor + ações lado a lado */
+  .order-card-footer {
+    padding-top: 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .order-footer-total .order-info-label {
+    font-size: 10px;
+  }
+
+  .order-footer-total .order-info-value.order-value {
+    font-size: 15px;
+  }
+
+  .order-footer-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .order-card-footer .btn-attach-invoice,
+  .order-card-footer .btn-contextual,
+  .order-card-footer .btn-view,
+  .order-card-footer button {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+
+  .btn-attach-invoice svg {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .order-card {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .order-card-header {
+    padding-bottom: 6px;
+  }
+
+  .order-number {
+    font-size: 13px;
+  }
+
+  .order-date {
+    font-size: 11px;
+  }
+
+  .order-product-item {
+    font-size: 12px;
+  }
+
+  /* Botões em grid 2 colunas */
+  .order-footer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .order-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .order-card-footer .btn-attach-invoice,
+  .order-card-footer .btn-contextual,
+  .order-card-footer .btn-view,
+  .order-card-footer button {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Modal de Etiqueta de Envio */
+.label-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.label-modal-content {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.label-modal-content.label-modal-has-pdf {
+  height: 90vh;
+}
+
+.label-modal-embed-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.label-modal-iframe {
+  width: 100%;
+  flex: 1;
+  border: none;
+  display: block;
+  min-height: 0;
+}
+
+.label-modal-embed-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.btn-label-download {
+  display: inline-block;
+  background: #f7fafc;
+  color: #4a5568;
+  border: 1px solid #cbd5e0;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.btn-label-download:hover {
+  background: #edf2f7;
+}
+
+.label-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.label-modal-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a202c;
+  margin: 0;
+}
+
+.label-modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: #718096;
+  padding: 0 4px;
+  transition: color 0.15s;
+}
+
+.label-modal-close:hover {
+  color: #1a202c;
+}
+
+.label-modal-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.label-modal-external {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px;
+  text-align: center;
+}
+
+.label-modal-external p {
+  font-size: 16px;
+  color: #4a5568;
+  margin: 0;
+}
+
+.btn-label-open {
+  display: inline-block;
+  background: #e6a57e;
+  color: white;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-label-open:hover {
+  background: #d4946b;
+  transform: translateY(-1px);
+}
+
+.label-modal-error-msg {
+  font-size: 15px;
+  color: #c53030;
+  font-weight: 500;
+  margin: 0;
+}
+
+.label-modal-hint {
+  font-size: 14px;
+  color: #718096;
+  margin: 0;
+}

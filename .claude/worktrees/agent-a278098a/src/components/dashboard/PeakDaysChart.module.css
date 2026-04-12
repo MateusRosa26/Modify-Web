@@ -1,0 +1,121 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.day {
+  position: relative;
+  text-align: center;
+  padding: 12px 8px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  cursor: default;
+}
+
+.day:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.dayLabel {
+  font-size: 11px;
+  font-weight: 600;
+  display: block;
+}
+
+.dayValue {
+  font-size: 14px;
+  font-weight: 700;
+  display: block;
+  margin-top: 4px;
+}
+
+.peakBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: #c28358;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(194, 131, 88, 0.4);
+}
+
+.tooltip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #171717;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #171717;
+}
+
+.day:hover .tooltip,
+.day:focus-within .tooltip {
+  display: block;
+}
+
+.day:focus-visible {
+  outline: 2px solid #e6a57e;
+  outline-offset: 2px;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .grid {
+    gap: 4px;
+  }
+
+  .day {
+    padding: 8px 4px;
+  }
+
+  .dayLabel {
+    font-size: 10px;
+  }
+
+  .dayValue {
+    font-size: 12px;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+  .grid {
+    gap: 2px;
+  }
+
+  .day {
+    padding: 6px 2px;
+  }
+
+  .dayLabel {
+    font-size: 9px;
+  }
+
+  .dayValue {
+    font-size: 11px;
+  }
+}

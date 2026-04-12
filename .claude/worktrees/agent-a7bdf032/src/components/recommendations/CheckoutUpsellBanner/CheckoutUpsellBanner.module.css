@@ -1,0 +1,42 @@
+.checkout-upsell-banner {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  margin: 1.25rem 0;
+  overflow: hidden;
+  background: #fafafa;
+}
+
+.checkout-upsell-banner__toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-align: left;
+  gap: 0.5rem;
+}
+
+.checkout-upsell-banner__toggle:hover {
+  background: #f0f0f0;
+}
+
+.checkout-upsell-banner__chevron {
+  flex-shrink: 0;
+  color: #666;
+  transition: transform 0.25s ease;
+}
+
+.checkout-upsell-banner__chevron--open {
+  transform: rotate(180deg);
+}
+
+.checkout-upsell-banner__content {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid #e5e5e5;
+}

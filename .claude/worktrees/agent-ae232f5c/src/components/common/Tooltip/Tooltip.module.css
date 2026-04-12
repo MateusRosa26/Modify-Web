@@ -1,0 +1,49 @@
+.tooltip-trigger {
+  position: relative;
+  display: inline-flex;
+  cursor: help;
+}
+
+/* Sublinhado pontilhado para indicar que há explicação */
+.tooltip-trigger .tooltip-trigger-underline {
+  border-bottom: 1px dotted currentColor;
+}
+
+.tooltip-bubble {
+  position: absolute;
+  z-index: 1000;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: min(240px, 90vw);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: #1a1a1a;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  white-space: normal;
+  pointer-events: none;
+}
+
+/* Em dispositivos touch, permite interagir com o balão (scroll, seleção) */
+@media (hover: none) and (pointer: coarse) {
+  .tooltip-bubble {
+    pointer-events: auto;
+  }
+}
+
+
+.tooltip-bubble--top {
+  bottom: calc(100% + 8px);
+}
+
+.tooltip-bubble--bottom {
+  top: calc(100% + 8px);
+}
+
+/* Portal: posição é controlada por inline style (position: fixed); mantém aparência do balão */
+.tooltip-bubble--portal {
+  /* Estilos de posição vêm do componente */
+}

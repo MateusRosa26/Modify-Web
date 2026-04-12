@@ -1,0 +1,290 @@
+/* Health Bar */
+.healthBar {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+
+.healthBarHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.healthBarTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #171717;
+}
+
+.healthBarTotal {
+  font-size: 12px;
+  color: #a3a3a3;
+}
+
+.bar {
+  display: flex;
+  height: 28px;
+  border-radius: 6px;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.bar > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bar > div > span {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.barActive {
+  background: #86c7a0;
+}
+
+.barAttention {
+  background: #e2b97e;
+}
+
+.barRisk {
+  background: #d4897a;
+}
+
+.bar > div:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.bar > div:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.bar > div:first-child:last-child {
+  border-radius: 6px;
+}
+
+.healthLegend {
+  display: flex;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.healthLegend > span {
+  font-size: 10px;
+  color: #a3a3a3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legendDot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 16px 0;
+}
+
+/* Groups */
+.group {
+  margin-bottom: 8px;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.groupAccent {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.groupLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #404040;
+}
+
+.groupMeta {
+  font-size: 11px;
+  color: #a3a3a3;
+}
+
+/* Segment Grid */
+.segmentGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.segmentCard {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.2s;
+}
+
+.segmentCard:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.segmentHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.segmentName {
+  font-size: 12px;
+  font-weight: 600;
+  color: #404040;
+}
+
+.segmentCount {
+  font-size: 18px;
+  font-weight: 700;
+  color: #171717;
+}
+
+.segmentDesc {
+  font-size: 11px;
+  color: #a3a3a3;
+  margin: 0 0 10px;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.segmentCta {
+  font-size: 11px;
+  font-weight: 600;
+  color: #C28358;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.segmentCta:hover {
+  color: #e6a57e;
+}
+
+.segmentCtaText {
+  font-size: 11px;
+  font-weight: 600;
+  color: #C28358;
+}
+
+/* Mini KPIs */
+.miniKpis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.miniKpi {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.miniKpiLabelRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.miniKpiLabel {
+  font-size: 10px;
+  color: #a3a3a3;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.infoIcon {
+  color: #d4d4d4;
+  cursor: help;
+  flex-shrink: 0;
+}
+
+.miniKpiValue {
+  font-size: 20px;
+  font-weight: 700;
+  color: #171717;
+  display: block;
+  margin: 4px 0;
+}
+
+.miniKpiSub {
+  font-size: 10px;
+  color: #b0b0b0;
+  display: block;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .segmentGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .miniKpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .segmentGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .miniKpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .segmentCount {
+    font-size: 16px;
+  }
+
+  .miniKpiValue {
+    font-size: 16px;
+  }
+
+  .miniKpi {
+    padding: 12px;
+  }
+
+  .healthBar {
+    padding: 14px 16px;
+  }
+
+  .bar {
+    height: 24px;
+  }
+}

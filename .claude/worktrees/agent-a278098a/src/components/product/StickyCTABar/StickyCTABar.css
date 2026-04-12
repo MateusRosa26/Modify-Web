@@ -1,0 +1,114 @@
+.sticky-cta-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid #e5e5e5;
+  padding: 1rem;
+  z-index: 1000;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.sticky-cta-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.sticky-cta-price {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sticky-cta-original-price {
+  text-decoration: line-through;
+  color: #999;
+  font-size: 0.875rem;
+}
+
+.sticky-cta-current-price {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #000;
+}
+
+.sticky-cta-current-price.price-discounted {
+  color: #15803d; /* green-700 do Tailwind */
+}
+
+.sticky-cta-button {
+  flex: 0 0 auto;
+  min-width: 120px;
+  background: #000;
+  color: white;
+  border: none;
+  padding: 0.875rem 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sticky-cta-button.disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+  .sticky-cta-bar {
+    display: none;
+  }
+}
+
+/* ── Info block do produto (#6) ────────────────────────────────────────── */
+
+.sticky-cta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  margin-right: 0.5rem;
+}
+
+.sticky-cta-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.sticky-cta-variant {
+  font-size: 0.6875rem;
+  color: #888;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+/* Telas muito estreitas: reduzir padding e gap */
+@media (max-width: 380px) {
+  .sticky-cta-bar {
+    padding: 0.75rem;
+  }
+  .sticky-cta-content {
+    gap: 0.5rem;
+  }
+  .sticky-cta-button {
+    min-width: 90px;
+    padding: 0.75rem 0.625rem;
+    font-size: 0.6875rem;
+  }
+}
