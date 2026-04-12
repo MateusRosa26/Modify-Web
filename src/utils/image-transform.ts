@@ -11,8 +11,6 @@ export interface ImageTransformOptions {
   width?: number;
   height?: number;
   quality?: number;
-  /** Output format. Default: 'webp' */
-  format?: 'webp' | 'avif' | 'jpeg' | 'png';
   /** Resize mode. Default: 'cover' */
   resize?: 'cover' | 'contain' | 'fill';
 }
@@ -38,7 +36,6 @@ export function getOptimizedImageUrl(
     width,
     height,
     quality = 75,
-    format = 'webp',
     resize = 'cover',
   } = options;
 
@@ -49,7 +46,6 @@ export function getOptimizedImageUrl(
   if (width) params.set('width', String(width));
   if (height) params.set('height', String(height));
   params.set('quality', String(quality));
-  params.set('format', format);
   params.set('resize', resize);
 
   return `${transformedUrl}?${params.toString()}`;

@@ -15,7 +15,6 @@ describe('getOptimizedImageUrl', () => {
     expect(result).toContain('width=600');
     expect(result).toContain('height=780');
     expect(result).toContain('quality=75');
-    expect(result).toContain('format=webp');
     expect(result).toContain('resize=cover');
   });
 
@@ -39,28 +38,24 @@ describe('getOptimizedImageUrl', () => {
   it('handles Supabase URL that already has query params', () => {
     const urlWithParams = SUPABASE_URL + '?token=abc';
     const result = getOptimizedImageUrl(urlWithParams, { width: 300 });
-    // The function currently appends a second '?' — this test documents current behavior.
-    // Supabase storage public URLs typically have no query params, so this is acceptable.
     expect(result).toContain('/render/image/');
     expect(result).toContain('width=300');
   });
 
-  it('defaults format to webp and quality to 75 when no options given', () => {
+  it('defaults quality to 75 and resize to cover when no options given', () => {
     const result = getOptimizedImageUrl(SUPABASE_URL);
-    expect(result).toContain('format=webp');
     expect(result).toContain('quality=75');
     expect(result).toContain('resize=cover');
+    expect(result).not.toContain('format=');
   });
 
-  it('respects custom format and quality', () => {
+  it('respects custom quality and resize', () => {
     const result = getOptimizedImageUrl(SUPABASE_URL, {
       width: 400,
       quality: 90,
-      format: 'avif',
       resize: 'contain',
     });
     expect(result).toContain('quality=90');
-    expect(result).toContain('format=avif');
     expect(result).toContain('resize=contain');
   });
 
