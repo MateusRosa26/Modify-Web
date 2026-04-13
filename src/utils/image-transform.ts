@@ -61,8 +61,6 @@ export const IMAGE_SIZES = {
   storeCover: { width: 720, height: 360, quality: 75 } as ImageTransformOptions,
   /** StoreCard logo (80x80, 2x) */
   storeAvatar: { width: 160, height: 160, quality: 80 } as ImageTransformOptions,
-  /** SellerBannerCarousel hero */
-  bannerHero: { width: 1200, quality: 80 } as ImageTransformOptions,
   /** ImageGallery main image */
   productDetail: { width: 800, height: 1040, quality: 80 } as ImageTransformOptions,
   /** ImageGallery thumbnails */

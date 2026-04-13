@@ -76,7 +76,6 @@ describe('IMAGE_SIZES presets', () => {
     productThumb: { width: 400, height: 520, quality: 70 },
     storeCover: { width: 720, height: 360, quality: 75 },
     storeAvatar: { width: 160, height: 160, quality: 80 },
-    bannerHero: { width: 1200, quality: 80 },
     productDetail: { width: 800, height: 1040, quality: 80 },
     productDetailThumb: { width: 200, height: 260, quality: 70 },
   };
@@ -93,7 +92,7 @@ describe('IMAGE_SIZES presets', () => {
     });
   }
 
-  it('has exactly 7 presets', () => {
-    expect(Object.keys(IMAGE_SIZES)).toHaveLength(7);
+  it('has exactly 6 presets', () => {
+    expect(Object.keys(IMAGE_SIZES)).toHaveLength(6);
   });
 });
