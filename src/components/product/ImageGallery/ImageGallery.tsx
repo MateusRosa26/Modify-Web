@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { getOptimizedImageUrl, IMAGE_SIZES } from '@utils/image-transform';
 import s from './ImageGallery.module.css';
 
 export interface ProductImage {
@@ -243,7 +244,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               type="button"
             >
               <img
-                src={img.image}
+                src={getOptimizedImageUrl(img.image, IMAGE_SIZES.productDetailThumb)}
                 alt={img.alt_text || `${productName} - Imagem ${index + 1}`}
                 width={80}
                 height={106}
@@ -262,7 +263,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           >
             {selectedImage && (
               <img
-                src={selectedImage.image}
+                src={getOptimizedImageUrl(selectedImage.image, IMAGE_SIZES.productDetail)}
                 alt={selectedImage.alt_text || productName}
                 width={600}
                 height={800}
@@ -348,7 +349,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                     type="button"
                   >
                     <img
-                      src={img.image}
+                      src={getOptimizedImageUrl(img.image, IMAGE_SIZES.productDetailThumb)}
                       alt={img.alt_text || `${productName} - ${index + 1}`}
                       width={60}
                       height={80}
