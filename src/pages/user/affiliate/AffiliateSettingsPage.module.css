@@ -1,0 +1,87 @@
+/* Page layout */
+.page { min-height: 100vh; background-color: #f7fafc; }
+.container { max-width: 48rem; margin: 0 auto; padding: 2rem 1rem; display: flex; flex-direction: column; gap: 2rem; }
+
+/* Header */
+.header { display: flex; align-items: center; justify-content: space-between; }
+.title { font-size: 1.5rem; font-weight: 700; color: #111827; margin: 0; }
+.backLink { font-size: 0.875rem; font-weight: 500; color: #e6a57e; transition: color 0.2s; text-decoration: none; }
+.backLink:hover { color: #d4926a; }
+
+/* Section card */
+.section { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); border: 1px solid #f3f4f6; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.sectionTitle { font-size: 1.125rem; font-weight: 600; color: #1f2937; margin: 0; }
+.sectionHint { font-size: 0.875rem; color: #6b7280; margin: 0; }
+
+/* PIX warning */
+.pixWarning { margin: 0 0 0.5rem; padding: 1rem; background: #fef7f2; border: 1px solid #f0d4c0; border-radius: 8px; }
+.pixWarningTitle { font-weight: 600; color: #4a5568; margin: 0 0 0.25rem 0; }
+.pixWarningText { font-size: 0.875rem; color: #718096; margin: 0; }
+
+/* PIX input row */
+.pixRow { display: flex; gap: 0.75rem; align-items: flex-start; }
+.pixInput { flex: 1; border-radius: 8px; border: 1px solid #d1d5db; padding: 0.5rem 1rem; font-size: 0.875rem; outline: none; font-family: inherit; }
+.pixInput:focus { box-shadow: 0 0 0 2px #e6a57e; border-color: transparent; }
+
+/* Buttons */
+.btnPrimary { padding: 0.5rem 1.25rem; border-radius: 8px; background: #e6a57e; color: #fff; font-size: 0.875rem; font-weight: 500; border: none; cursor: pointer; transition: background 0.2s; white-space: nowrap; font-family: inherit; }
+.btnPrimary:hover { background: #d4926a; }
+.btnPrimary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Balance card */
+.balanceCard { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; background: #f9fafb; border-radius: 12px; }
+.balanceLabel { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+.balanceValue { font-size: 1.5rem; font-weight: 700; color: #111827; margin: 0; }
+.balanceHint { font-size: 0.75rem; color: #9ca3af; text-align: right; margin: 0; }
+
+/* Table */
+.tableWrapper { overflow-x: auto; }
+.table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+.table th { text-align: left; padding: 0.5rem 1rem 0.5rem 0; font-weight: 500; color: #6b7280; border-bottom: 1px solid #f3f4f6; }
+.table td { padding: 0.75rem 1rem 0.75rem 0; color: #374151; }
+.table tbody tr { border-bottom: 1px solid #f9fafb; }
+.cellMedium { font-weight: 500; color: #1f2937; white-space: nowrap; }
+.cellTruncate { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6b7280; }
+
+/* Status badges */
+.badgeRequested { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background: #fef9c3; color: #854d0e; }
+.badgeApproved { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background: #dbeafe; color: #1e40af; }
+.badgePaid { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background: #dcfce7; color: #166534; }
+.badgeRejected { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background: #fee2e2; color: #991b1b; }
+.rejectionReason { margin-top: 0.25rem; font-size: 0.75rem; color: #ef4444; }
+
+/* Tier section */
+.tierBadge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 9999px; background: #e6a57e; color: #fff; font-size: 0.875rem; font-weight: 600; }
+.tierBadgePercent { opacity: 0.8; }
+.tierProgressWrapper { display: flex; flex-direction: column; gap: 0.5rem; }
+.tierProgressText { display: flex; justify-content: space-between; font-size: 0.875rem; color: #6b7280; }
+.tierProgressBar { height: 0.625rem; background: #f3f4f6; border-radius: 9999px; overflow: hidden; }
+.tierProgressFill { height: 100%; background: #e6a57e; border-radius: 9999px; transition: width 0.5s ease; }
+.tierMax { font-size: 0.875rem; font-weight: 500; color: #e6a57e; margin: 0; }
+
+/* Modal overlay */
+.overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.overlayBackdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); }
+.modal { position: relative; width: 100%; max-width: 28rem; background: #fff; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.modalTitle { font-size: 1.125rem; font-weight: 600; color: #111827; margin: 0; }
+.modalFields { display: flex; flex-direction: column; gap: 1rem; }
+.fieldLabel { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem; }
+.fieldInput { width: 100%; border-radius: 8px; border: 1px solid #d1d5db; padding: 0.5rem 1rem; font-size: 0.875rem; outline: none; box-sizing: border-box; font-family: inherit; }
+.fieldInput:focus { box-shadow: 0 0 0 2px #e6a57e; border-color: transparent; }
+.fieldInputReadonly { width: 100%; border-radius: 8px; border: 1px solid #e5e7eb; background: #f9fafb; padding: 0.5rem 1rem; font-size: 0.875rem; color: #6b7280; cursor: not-allowed; box-sizing: border-box; font-family: inherit; }
+.fieldHint { margin-top: 0.25rem; font-size: 0.75rem; color: #9ca3af; }
+.fieldError { margin-top: 0.25rem; font-size: 0.75rem; color: #ef4444; }
+.errorText { font-size: 0.875rem; color: #ef4444; }
+.modalActions { display: flex; gap: 0.75rem; justify-content: flex-end; padding-top: 0.5rem; }
+.btnCancel { padding: 0.5rem 1.25rem; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.875rem; font-weight: 500; color: #374151; background: #fff; cursor: pointer; transition: background 0.2s; font-family: inherit; }
+.btnCancel:hover { background: #f9fafb; }
+.btnCancel:disabled { opacity: 0.5; }
+
+/* Empty/Loading states */
+.loadingText { font-size: 0.875rem; color: #9ca3af; }
+.emptyText { font-size: 0.875rem; color: #9ca3af; }
+
+/* Responsive */
+@media (min-width: 640px) {
+  .balanceCard { flex-direction: row; align-items: center; justify-content: space-between; }
+}
