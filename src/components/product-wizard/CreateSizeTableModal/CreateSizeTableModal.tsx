@@ -854,16 +854,11 @@ const CreateSizeTableModal: React.FC<CreateSizeTableModalProps> = ({
         }
       }
 
-      // Invalidar queries
-      if (selectedSubcategoryId) {
-        queryClient.invalidateQueries({ 
-          queryKey: ['product-size-tables', selectedSubcategoryId, selectedCategoryId, selectedGender, sellerId] 
-        });
-      } else {
-        queryClient.invalidateQueries({ 
-          queryKey: ['product-size-tables', null, selectedCategoryId, selectedGender, sellerId] 
-        });
-      }
+      // Refetch síncrono: aguarda o cache ter a tabela nova ANTES de avisar o SizeStep.
+      // Sem o await, onTableCreated disparava setPendingTableId antes do sizeTablesData
+      // atualizar, e o useEffect de auto-seleção nunca encontrava a tabela recém-criada
+      // (só aparecia depois de F5).
+      await queryClient.refetchQueries({ queryKey: ['product-size-tables'] });
       queryClient.invalidateQueries({ queryKey: ['seller-size-tables'] });
 
       onTableCreated(result.id, editingTableType || selectedTableType);

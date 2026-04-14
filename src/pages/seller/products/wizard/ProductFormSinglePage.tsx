@@ -5,7 +5,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useProductWizard } from '@hooks/product-wizard/useProductWizard';
 import { useProductCreation } from '@hooks/product/product-creation';
 import { useSellerProducts } from '@hooks/product/useSellerProducts';
@@ -41,8 +40,6 @@ import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import type { ProductQualitySelection } from '@/types/product/quality-system.types';
 import './ProductWizard.css';          // Estilos-base dos steps (cores, tamanhos, estoque, etc.)
 import './ProductFormSinglePage.css'; // Overrides responsivos — carrega depois, maior especificidade
-
-const queryClient = new QueryClient();
 
 // Definição das seções para o menu lateral
 // SECTIONS será definido dinamicamente baseado na existência de tabelas de medidas
@@ -975,350 +972,29 @@ export const ProductFormSinglePage: React.FC = () => {
   const progress = Math.round((completedCount / totalSections) * 100);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <div className="product-form-single-page">
-        {/* Header Fixo */}
-        <header className="form-header-fixed">
-          <div className="form-header-content">
-            <button 
-              onClick={handleBackToSite}
-              className="btn-back"
-            >
-              ← Voltar
-            </button>
-            <h1 className="form-header-title">Novo Produto</h1>
-            <div className="form-header-right">
-              {saveError && (
-                <div className="save-error-message">
-                  {saveError}
-                </div>
-              )}
-              {saveSuccess && (
-                <div className="save-success-message">
-                  Produto salvo com sucesso!
-                </div>
-              )}
-              <div className="form-header-actions">
-                {(!editingProductId || state.data.status === 'DRAFT') && (
-                  <button
-                    onClick={handleSaveDraft}
-                    className={`btn btn-secondary`}
-                    disabled={isSaving}
-                  >
-                    {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
-                  </button>
-                )}
-                <button
-                  onClick={handlePublish}
-                  className={`btn btn-primary`}
-                  disabled={isSaving}
-                >
-                  {isSaving
-                    ? (editingProductId && state.data.status !== 'DRAFT' ? 'Salvando alterações...' : 'Publicando...')
-                    : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
-                </button>
+    <div className="product-form-single-page">
+      {/* Header Fixo */}
+      <header className="form-header-fixed">
+        <div className="form-header-content">
+          <button 
+            onClick={handleBackToSite}
+            className="btn-back"
+          >
+            ← Voltar
+          </button>
+          <h1 className="form-header-title">Novo Produto</h1>
+          <div className="form-header-right">
+            {saveError && (
+              <div className="save-error-message">
+                {saveError}
               </div>
-            </div>
-          </div>
-          {/* Barra de progresso compacta — visível apenas em tablet/mobile */}
-          <div className="form-progress-compact">
-            <span className="progress-compact-label">
-              {SECTIONS.find(s => s.id === activeSection)?.label ?? ''}
-            </span>
-            <div className="progress-compact-track">
-              <div
-                className="progress-compact-fill"
-                style={{ width: `${Math.round((completedSections.size / (SECTIONS.length - 1)) * 100)}%` }}
-              />
-            </div>
-            <span className="progress-compact-pct">
-              {Math.round((completedSections.size / (SECTIONS.length - 1)) * 100)}%
-            </span>
-          </div>
-        </header>
-
-        <div className="form-layout">
-          {/* Menu Lateral Fixo */}
-          <aside className="form-sidebar">
-            <div className="sidebar-content">
-              <div className="sidebar-progress">
-                <div className="progress-info">
-                  <span className="progress-text">{completedCount} de {totalSections} seções</span>
-                  <div className="progress-bar-mini">
-                    <div 
-                      className="progress-bar-fill"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                </div>
+            )}
+            {saveSuccess && (
+              <div className="save-success-message">
+                Produto salvo com sucesso!
               </div>
-
-              {/* Botão toggle - visível apenas em tablet/mobile via CSS */}
-              <button
-                className="sidebar-toggle-btn"
-                onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
-                aria-expanded={isSidebarExpanded}
-              >
-                <span>Navegar pelas seções</span>
-                <span>{isSidebarExpanded ? '▲' : '▼'}</span>
-              </button>
-
-              <nav className={`sidebar-nav${!isSidebarExpanded ? ' is-collapsed' : ''}`}>
-                <ul className="sidebar-nav-list">
-                  {SECTIONS.map((section) => {
-                    const isCompleted = completedSections.has(section.id);
-                    const isActive = activeSection === section.id;
-                    
-                    const IconComponent = section.icon;
-                    return (
-                      <li key={section.id}>
-                        <button
-                          onClick={() => scrollToSection(section.id)}
-                          className={`sidebar-nav-item${isActive ? ' active' : ''} ${isCompleted ? 'completed' : ''}`}
-                        >
-                          <span className="nav-icon">
-                            <IconComponent size={18} />
-                          </span>
-                          <span className="nav-label">{section.label}</span>
-                          {isCompleted ? (
-                            <span className="nav-check">✓</span>
-                          ) : section.required ? (
-                            <span className="nav-required">*</span>
-                          ) : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            </div>
-          </aside>
-
-          {/* Conteúdo Principal */}
-          <main className="form-main-content">
-            {/* Seção: Gênero */}
-            <section 
-              id="gender"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['gender'] = el; }}
-              className="form-section form-section-gender"
-            >
-              <div className="section-content">
-                <GenderStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
-            {/* Seção: Categoria */}
-            <section 
-              id="category"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['category'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <CategoryStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
-            {/* Seção: Subcategoria */}
-            <section 
-              id="subcategory"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['subcategory'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <SubcategoryStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
-            {/* Seção: Nome e Descrição */}
-            <section 
-              id="name-description"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['name-description'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <BasicInfoStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
-            {/* Seção: Variações (Tamanhos e Cores) */}
-            <section 
-              id="variations"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['variations'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <div className="variations-grid">
-                  <div className="variation-item">
-                    <SizeStep
-                      data={state.data}
-                      onUpdate={updateData}
-                      onNext={() => {}}
-                      onPrevious={() => {}}
-                      errors={state.errors}
-                      isLoading={false}
-                    />
-                  </div>
-                  <div className="variation-item">
-                    <ColorStep
-                      data={state.data}
-                      onUpdate={updateData}
-                      onNext={() => {}}
-                      onPrevious={() => {}}
-                      errors={state.errors}
-                      isLoading={false}
-                    />
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Seção: Estoque */}
-            <section 
-              id="stock"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['stock'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <StockStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
-            {/* Seção: Fotos */}
-            <section 
-              id="photos"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['photos'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <ImageUploadStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
-            {/* Seção: Peso e Dimensões */}
-            <section 
-              id="dimensions"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['dimensions'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                <ShippingStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                />
-              </div>
-            </section>
-
-            {/* Seção: Qualidade */}
-            <section 
-              id="quality"
-              ref={(el: HTMLDivElement | null) => { sectionRefs.current['quality'] = el; }}
-              className="form-section"
-            >
-              <div className="section-content">
-                {editingProductId && (
-                  <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                    <button
-                      onClick={() => setShowDiagnostics(!showDiagnostics)}
-                      style={{
-                        padding: '8px 16px',
-                        background: showDiagnostics ? '#dc3545' : '#007bff',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                        fontSize: '14px',
-                        fontWeight: 600
-                      }}
-                    >
-                      {showDiagnostics ? '❌ Fechar Diagnóstico' : '🔍 Abrir Diagnóstico'}
-                    </button>
-                  </div>
-                )}
-                
-                {showDiagnostics && editingProductId && (
-                  <div style={{ 
-                    marginBottom: '24px', 
-                    padding: '16px', 
-                    background: '#f8f9fa', 
-                    borderRadius: '8px',
-                    border: '2px solid #007bff'
-                  }}>
-                    <QualityDiagnostics />
-                  </div>
-                )}
-                
-                <QualityStep
-                  data={state.data}
-                  onUpdate={updateData}
-                  onNext={() => {}}
-                  onPrevious={() => {}}
-                  errors={state.errors}
-                  isLoading={false}
-                  editingProductId={editingProductId}
-                  onQualitySelectionRefUpdate={setQualitySelectionRef}
-                />
-              </div>
-            </section>
-          </main>
-        </div>
-
-        {/* Footer Fixo - só aparece no step Qualidade (final do formulário) */}
-        {activeSection === 'quality' && (
-          <footer className="form-footer-fixed">
-            <div className="form-footer-content">
-              <button 
-                onClick={handleCancel}
-                className={`btn btn-secondary`}
-                disabled={isSaving}
-              >
-                Cancelar
-              </button>
+            )}
+            <div className="form-header-actions">
               {(!editingProductId || state.data.status === 'DRAFT') && (
                 <button
                   onClick={handleSaveDraft}
@@ -1338,29 +1014,348 @@ export const ProductFormSinglePage: React.FC = () => {
                   : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
               </button>
             </div>
-          </footer>
-        )}
+          </div>
+        </div>
+        {/* Barra de progresso compacta — visível apenas em tablet/mobile */}
+        <div className="form-progress-compact">
+          <span className="progress-compact-label">
+            {SECTIONS.find(s => s.id === activeSection)?.label ?? ''}
+          </span>
+          <div className="progress-compact-track">
+            <div
+              className="progress-compact-fill"
+              style={{ width: `${Math.round((completedSections.size / (SECTIONS.length - 1)) * 100)}%` }}
+            />
+          </div>
+          <span className="progress-compact-pct">
+            {Math.round((completedSections.size / (SECTIONS.length - 1)) * 100)}%
+          </span>
+        </div>
+      </header>
 
-        {/* Modal de Alerta */}
-        <AlertModal
-          isOpen={alertModal.isOpen}
-          type={alertModal.type}
-          title={alertModal.title}
-          message={alertModal.message}
-          buttonText={alertModal.buttonText ?? (alertModal.type === 'success' ? 'Ver Produtos' : 'Tentar Novamente')}
-          onClose={() => {
-            const wasSuccess = alertModal.type === 'success';
-            setAlertModal(prev => ({ ...prev, isOpen: false }));
-            if (wasSuccess) {
-              window.location.href = '/vendedor/produtos';
-            }
-          }}
-          onAction={alertModal.onAction}
-          secondaryButtonText={alertModal.secondaryButtonText}
-          onSecondaryAction={alertModal.onSecondaryAction}
-        />
+      <div className="form-layout">
+        {/* Menu Lateral Fixo */}
+        <aside className="form-sidebar">
+          <div className="sidebar-content">
+            <div className="sidebar-progress">
+              <div className="progress-info">
+                <span className="progress-text">{completedCount} de {totalSections} seções</span>
+                <div className="progress-bar-mini">
+                  <div 
+                    className="progress-bar-fill"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Botão toggle - visível apenas em tablet/mobile via CSS */}
+            <button
+              className="sidebar-toggle-btn"
+              onClick={() => setIsSidebarExpanded(!isSidebarExpanded)}
+              aria-expanded={isSidebarExpanded}
+            >
+              <span>Navegar pelas seções</span>
+              <span>{isSidebarExpanded ? '▲' : '▼'}</span>
+            </button>
+
+            <nav className={`sidebar-nav${!isSidebarExpanded ? ' is-collapsed' : ''}`}>
+              <ul className="sidebar-nav-list">
+                {SECTIONS.map((section) => {
+                  const isCompleted = completedSections.has(section.id);
+                  const isActive = activeSection === section.id;
+                  
+                  const IconComponent = section.icon;
+                  return (
+                    <li key={section.id}>
+                      <button
+                        onClick={() => scrollToSection(section.id)}
+                        className={`sidebar-nav-item${isActive ? ' active' : ''} ${isCompleted ? 'completed' : ''}`}
+                      >
+                        <span className="nav-icon">
+                          <IconComponent size={18} />
+                        </span>
+                        <span className="nav-label">{section.label}</span>
+                        {isCompleted ? (
+                          <span className="nav-check">✓</span>
+                        ) : section.required ? (
+                          <span className="nav-required">*</span>
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </div>
+        </aside>
+
+        {/* Conteúdo Principal */}
+        <main className="form-main-content">
+          {/* Seção: Gênero */}
+          <section 
+            id="gender"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['gender'] = el; }}
+            className="form-section form-section-gender"
+          >
+            <div className="section-content">
+              <GenderStep
+                data={state.data}
+                onUpdate={updateData}
+                onNext={() => {}}
+                onPrevious={() => {}}
+                errors={state.errors}
+                isLoading={false}
+              />
+            </div>
+          </section>
+
+          {/* Seção: Categoria */}
+          <section 
+            id="category"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['category'] = el; }}
+            className="form-section"
+          >
+            <div className="section-content">
+              <CategoryStep
+                data={state.data}
+                onUpdate={updateData}
+                onNext={() => {}}
+                onPrevious={() => {}}
+                errors={state.errors}
+                isLoading={false}
+              />
+            </div>
+          </section>
+
+          {/* Seção: Subcategoria */}
+          <section 
+            id="subcategory"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['subcategory'] = el; }}
+            className="form-section"
+          >
+            <div className="section-content">
+              <SubcategoryStep
+                data={state.data}
+                onUpdate={updateData}
+                onNext={() => {}}
+                onPrevious={() => {}}
+                errors={state.errors}
+                isLoading={false}
+              />
+            </div>
+          </section>
+
+          {/* Seção: Nome e Descrição */}
+          <section 
+            id="name-description"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['name-description'] = el; }}
+            className="form-section"
+          >
+            <div className="section-content">
+              <BasicInfoStep
+                data={state.data}
+                onUpdate={updateData}
+                onNext={() => {}}
+                onPrevious={() => {}}
+                errors={state.errors}
+                isLoading={false}
+              />
+            </div>
+          </section>
+
+          {/* Seção: Variações (Tamanhos e Cores) */}
+          <section 
+            id="variations"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['variations'] = el; }}
+            className="form-section"
+          >
+            <div className="section-content">
+              <div className="variations-grid">
+                <div className="variation-item">
+                  <SizeStep
+                    data={state.data}
+                    onUpdate={updateData}
+                    onNext={() => {}}
+                    onPrevious={() => {}}
+                    errors={state.errors}
+                    isLoading={false}
+                  />
+                </div>
+                <div className="variation-item">
+                  <ColorStep
+                    data={state.data}
+                    onUpdate={updateData}
+                    onNext={() => {}}
+                    onPrevious={() => {}}
+                    errors={state.errors}
+                    isLoading={false}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Seção: Estoque */}
+          <section 
+            id="stock"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['stock'] = el; }}
+            className="form-section"
+          >
+            <div className="section-content">
+              <StockStep
+                data={state.data}
+                onUpdate={updateData}
+                onNext={() => {}}
+                onPrevious={() => {}}
+                errors={state.errors}
+                isLoading={false}
+              />
+            </div>
+          </section>
+
+          {/* Seção: Fotos */}
+          <section 
+            id="photos"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['photos'] = el; }}
+            className="form-section"
+          >
+            <div className="section-content">
+              <ImageUploadStep
+                data={state.data}
+                onUpdate={updateData}
+                onNext={() => {}}
+                onPrevious={() => {}}
+                errors={state.errors}
+                isLoading={false}
+              />
+            </div>
+          </section>
+
+          {/* Seção: Peso e Dimensões */}
+          <section 
+            id="dimensions"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['dimensions'] = el; }}
+            className="form-section"
+          >
+            <div className="section-content">
+              <ShippingStep
+                data={state.data}
+                onUpdate={updateData}
+                onNext={() => {}}
+                onPrevious={() => {}}
+                errors={state.errors}
+                isLoading={false}
+              />
+            </div>
+          </section>
+
+          {/* Seção: Qualidade */}
+          <section 
+            id="quality"
+            ref={(el: HTMLDivElement | null) => { sectionRefs.current['quality'] = el; }}
+            className="form-section"
+          >
+            <div className="section-content">
+              {editingProductId && (
+                <div style={{ marginBottom: '16px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
+                  <button
+                    onClick={() => setShowDiagnostics(!showDiagnostics)}
+                    style={{
+                      padding: '8px 16px',
+                      background: showDiagnostics ? '#dc3545' : '#007bff',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '6px',
+                      cursor: 'pointer',
+                      fontSize: '14px',
+                      fontWeight: 600
+                    }}
+                  >
+                    {showDiagnostics ? '❌ Fechar Diagnóstico' : '🔍 Abrir Diagnóstico'}
+                  </button>
+                </div>
+              )}
+              
+              {showDiagnostics && editingProductId && (
+                <div style={{ 
+                  marginBottom: '24px', 
+                  padding: '16px', 
+                  background: '#f8f9fa', 
+                  borderRadius: '8px',
+                  border: '2px solid #007bff'
+                }}>
+                  <QualityDiagnostics />
+                </div>
+              )}
+              
+              <QualityStep
+                data={state.data}
+                onUpdate={updateData}
+                onNext={() => {}}
+                onPrevious={() => {}}
+                errors={state.errors}
+                isLoading={false}
+                editingProductId={editingProductId}
+                onQualitySelectionRefUpdate={setQualitySelectionRef}
+              />
+            </div>
+          </section>
+        </main>
       </div>
-    </QueryClientProvider>
+
+      {/* Footer Fixo - só aparece no step Qualidade (final do formulário) */}
+      {activeSection === 'quality' && (
+        <footer className="form-footer-fixed">
+          <div className="form-footer-content">
+            <button 
+              onClick={handleCancel}
+              className={`btn btn-secondary`}
+              disabled={isSaving}
+            >
+              Cancelar
+            </button>
+            {(!editingProductId || state.data.status === 'DRAFT') && (
+              <button
+                onClick={handleSaveDraft}
+                className={`btn btn-secondary`}
+                disabled={isSaving}
+              >
+                {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
+              </button>
+            )}
+            <button
+              onClick={handlePublish}
+              className={`btn btn-primary`}
+              disabled={isSaving}
+            >
+              {isSaving
+                ? (editingProductId && state.data.status !== 'DRAFT' ? 'Salvando alterações...' : 'Publicando...')
+                : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
+            </button>
+          </div>
+        </footer>
+      )}
+
+      {/* Modal de Alerta */}
+      <AlertModal
+        isOpen={alertModal.isOpen}
+        type={alertModal.type}
+        title={alertModal.title}
+        message={alertModal.message}
+        buttonText={alertModal.buttonText ?? (alertModal.type === 'success' ? 'Ver Produtos' : 'Tentar Novamente')}
+        onClose={() => {
+          const wasSuccess = alertModal.type === 'success';
+          setAlertModal(prev => ({ ...prev, isOpen: false }));
+          if (wasSuccess) {
+            window.location.href = '/vendedor/produtos';
+          }
+        }}
+        onAction={alertModal.onAction}
+        secondaryButtonText={alertModal.secondaryButtonText}
+        onSecondaryAction={alertModal.onSecondaryAction}
+      />
+    </div>
   );
 };
 
