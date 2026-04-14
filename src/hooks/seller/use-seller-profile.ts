@@ -147,6 +147,8 @@ export const useSellerProfile = () => {
       if (updates.slug !== undefined) updateData.slug = updates.slug;
       if (updates.profile_image !== undefined) updateData.profile_image = updates.profile_image;
       if (updates.cover_image !== undefined) updateData.cover_image = updates.cover_image;
+      if (updates.banner_2 !== undefined) updateData.banner_2 = updates.banner_2;
+      if (updates.banner_3 !== undefined) updateData.banner_3 = updates.banner_3;
       if (updates.vertical_banner !== undefined) updateData.vertical_banner = updates.vertical_banner;
       if (updates.lead_time_days !== undefined) updateData.lead_time_days = updates.lead_time_days;
       if (updates.specializations !== undefined) updateData.specializations = updates.specializations;
