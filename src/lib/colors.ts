@@ -377,17 +377,16 @@ export async function resolveProductsColorSwatches<T extends { color_data?: stri
 
   return products.map((p) => {
     const ids = normalizeColorData(p.color_data);
-    return ids.map((id) => {
-      const resolved = byId[id] ?? (typeof id === 'string' ? byName[id.toLowerCase().trim()] : undefined);
-      let out = resolved
-        ? resolved
-        : { name: typeof id === 'string' ? id : 'Cor', hexCode: getColorHexByName(typeof id === 'string' ? id : 'Cor') };
-      // Fallback: ID é UUID não resolvido (ex.: custom Amarelo bloqueado por RLS) — usar mesmo critério das outras cores (nome)
-      if (out.hexCode === FALLBACK_GRAY && typeof id === 'string' && isUuid(id) && byName['amarelo']) {
-        out = byName['amarelo'];
-      }
-      return out;
-    });
+    return ids
+      .map((id) => {
+        const resolved = byId[id] ?? (typeof id === 'string' ? byName[id.toLowerCase().trim()] : undefined);
+        // UUID não resolvido → omitir swatch em vez de mostrar cor errada
+        if (!resolved && typeof id === 'string' && isUuid(id)) return null;
+        return resolved
+          ? resolved
+          : { name: typeof id === 'string' ? id : 'Cor', hexCode: getColorHexByName(typeof id === 'string' ? id : 'Cor') };
+      })
+      .filter((c): c is { name: string; hexCode: string } => c !== null);
   });
 }
 
