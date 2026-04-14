@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { SellerProtectedRoute } from '@components/routes/SellerProtectedRoute'
 import { SellerLayout } from '@components/layout/SellerLayout'
 
@@ -123,4 +123,48 @@ export const sellerRoutes = (
     {sellerRoute('/vendedor/suporte/tickets', SellerSupportTickets)}
     {sellerRoute('/vendedor/guia', SellerGuide)}
   </>
+)
+
+/**
+ * Componente wrapper para lazy-loading das rotas do seller.
+ * Usado pelo React.lazy() em routes/index.tsx para evitar CSS render-blocking.
+ * O parent route monta em "/vendedor/*", aqui usamos paths relativos.
+ */
+const sellerRelativeRoute = (path: string, Page: React.ComponentType) => (
+  <Route
+    key={path}
+    path={path}
+    element={
+      <SellerProtectedRoute>
+        <SellerLayout>
+          <Suspense fallback={<PageFallback />}>
+            <Page />
+          </Suspense>
+        </SellerLayout>
+      </SellerProtectedRoute>
+    }
+  />
+)
+
+export const SellerRoutesComponent: React.FC = () => (
+  <Routes>
+    {sellerRelativeRoute('/', SellerDashboard)}
+    {sellerRelativeRoute('/pedidos', OrdersManagement)}
+    {sellerRelativeRoute('/produtos', MyProducts)}
+    {sellerRelativeRoute('/produtos/novo', ProductFormSinglePage)}
+    {sellerRelativeRoute('/produtos/editar/:id', ProductFormSinglePage)}
+    {sellerRelativeRoute('/avaliacoes', ProductReviews)}
+    {sellerRelativeRoute('/estoque', InventoryManagement)}
+    {sellerRelativeRoute('/cupons', CouponsManagement)}
+    {sellerRelativeRoute('/configuracoes-da-loja', StoreSettings)}
+    {sellerRelativeRoute('/configuracoes-de-envio', ShippingSettings)}
+    {sellerRelativeRoute('/integracoes', IntegrationsPage)}
+    {sellerRelativeRoute('/secoes-da-loja', StoreSections)}
+    {sellerRelativeRoute('/tabelas-de-medidas', SizeTablesManagement)}
+    {sellerRelativeRoute('/dados-pessoais', PersonalDataSettings)}
+    {sellerRelativeRoute('/analises', SellerAnalyticsPro)}
+    {sellerRelativeRoute('/suporte', SellerSupport)}
+    {sellerRelativeRoute('/suporte/tickets', SellerSupportTickets)}
+    {sellerRelativeRoute('/guia', SellerGuide)}
+  </Routes>
 )

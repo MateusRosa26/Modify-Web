@@ -6,6 +6,7 @@ import { useWishlist } from '@contexts/WishlistContext';
 import { useProductImpression } from '@hooks/analytics/use-product-impression';
 import { FiHeart, FiImage } from 'react-icons/fi';
 import { getColorHexByName, getColorDisplayName } from '@lib/colors';
+import { getOptimizedImageUrl, IMAGE_SIZES } from '@utils/image-transform';
 import s from './ProductCard.module.css';
 
 export interface ProductCardProps {
@@ -129,7 +130,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
       <div className={s['product-image-wrapper']}>
         {productThumbnail ? (
           <img
-            src={productThumbnail}
+            src={getOptimizedImageUrl(productThumbnail, IMAGE_SIZES.productCard)}
             alt={product.name}
             className={s['product-image']}
             width={300}

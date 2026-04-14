@@ -15,6 +15,7 @@ import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarous
 import type { StoreBannerItem } from '@hooks/store/use-store-banners';
 import { Tooltip } from '@components/common/Tooltip';
 import { getStyleTooltip, getStyleTagDisplayLabel } from '@/data/style-tooltips';
+import { getOptimizedImageUrl, IMAGE_SIZES } from '@utils/image-transform';
 import s from './ExploreStoresPage.module.css';
 
 function getInitialTagFiltersFromUrl(): StoreTagFiltersData {
@@ -139,7 +140,7 @@ export const ExploreStoresPage: React.FC = () => {
                   <div className={s['store-image-section']}>
                     {store.vertical_banner ? (
                       <img
-                        src={store.vertical_banner}
+                        src={getOptimizedImageUrl(store.vertical_banner, IMAGE_SIZES.storeCover)}
                         alt={`${store.brand_name || 'Loja'} — moda independente brasileira`}
                         className={s['store-vertical-banner']}
                         width={240}
@@ -149,7 +150,7 @@ export const ExploreStoresPage: React.FC = () => {
                       />
                     ) : store.cover_image ? (
                       <img
-                        src={store.cover_image}
+                        src={getOptimizedImageUrl(store.cover_image, IMAGE_SIZES.storeCover)}
                         alt={`${store.brand_name || 'Loja'} — moda independente brasileira`}
                         className={s['store-main-image']}
                         width={240}
@@ -170,7 +171,7 @@ export const ExploreStoresPage: React.FC = () => {
                       <div className={s['store-title-row']}>
                         {store.profile_image && (
                           <img
-                            src={store.profile_image}
+                            src={getOptimizedImageUrl(store.profile_image, IMAGE_SIZES.storeAvatar)}
                             alt={`Logo ${store.brand_name || 'Loja'}`}
                             className={s['store-avatar-small']}
                             width={48}
@@ -247,7 +248,7 @@ export const ExploreStoresPage: React.FC = () => {
                             >
                               {primaryImage ? (
                                 <div className={s['product-preview-img']}>
-                                  <img src={primaryImage.image} alt={product.name} width={100} height={100} loading="lazy" decoding="async" />
+                                  <img src={getOptimizedImageUrl(primaryImage.image, IMAGE_SIZES.productThumb)} alt={product.name} width={100} height={100} loading="lazy" decoding="async" />
                                   {hasDiscount && (
                                     <span className={s['product-discount-tag']}>
                                       -{Math.round(((product.price - product.sale_price!) / product.price) * 100)}%
