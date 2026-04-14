@@ -37,6 +37,10 @@ export function useProductSizeTables(
 
       console.log('🔍 Buscando tabelas de tamanho:', { subcategoryId, categoryId, gender, sellerId });
 
+      // Tabelas UNISEX servem para produtos de qualquer gênero — sempre incluir junto
+      // com as do gênero específico, ordenando o match exato primeiro.
+      const genderFilter = gender === 'UNISEX' ? ['UNISEX'] : [gender, 'UNISEX'];
+
       // 1. Buscar tabelas da subcategoria (prioridade) — só se subcategoryId existir
       let subcategoryData: any[] | null = null;
       if (subcategoryId) {
@@ -44,7 +48,7 @@ export function useProductSizeTables(
           .from('subcategory_size_tables')
           .select('*')
           .eq('subcategory_id', subcategoryId)
-          .eq('gender', gender)
+          .in('gender', genderFilter)
           .eq('is_active', true);
 
         // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
@@ -68,7 +72,7 @@ export function useProductSizeTables(
         .from('category_size_tables')
         .select('*')
         .eq('category_id', categoryId)
-        .eq('gender', gender)
+        .in('gender', genderFilter)
         .eq('is_active', true);
 
       // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
@@ -85,8 +89,17 @@ export function useProductSizeTables(
         console.error('Erro ao buscar tabelas da categoria:', categoryError);
       }
 
+      // Gênero exato primeiro, UNISEX depois — preserva o auto-select do SizeStep
+      // apontando para o match mais específico quando existir.
+      const byGenderPriority = (a: { gender: string }, b: { gender: string }) => {
+        if (a.gender === b.gender) return 0;
+        if (a.gender === gender) return -1;
+        if (b.gender === gender) return 1;
+        return 0;
+      };
+
       // 3. Processar tabelas da subcategoria (já filtradas no SQL)
-      const subcategoryTables: SizeTable[] = (subcategoryData || []).map(table => ({
+      const subcategoryTables: SizeTable[] = (subcategoryData || []).slice().sort(byGenderPriority).map(table => ({
         id: table.id,
         name: table.name,
         description: table.description,
@@ -97,7 +110,7 @@ export function useProductSizeTables(
       }));
 
       // 4. Processar tabelas da categoria (já filtradas no SQL)
-      const categoryTables: SizeTable[] = (categoryData || []).map(table => ({
+      const categoryTables: SizeTable[] = (categoryData || []).slice().sort(byGenderPriority).map(table => ({
         id: table.id,
         name: table.name,
         description: table.description,
