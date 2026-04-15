@@ -5,6 +5,37 @@
   gap: 0.75rem;
 }
 
+/* Carrossel horizontal de lojas (desktop: 5 visíveis; setas reutilizam .carousel-arrow de Products.css) */
+.stores-carousel-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.stores-scroll {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (0.75rem * 4)) / 5);
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  width: 100%;
+  grid-template-rows: 1fr;
+}
+
+.stores-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.stores-scroll > .store-card-marketplace,
+.stores-scroll > .store-skeleton-card {
+  scroll-snap-align: start;
+}
+
 .store-card-marketplace {
   background: white;
   border-radius: 12px;
@@ -252,6 +283,11 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 0.625rem;
   }
+
+  .stores-scroll {
+    grid-auto-columns: calc((100% - (0.625rem * 2)) / 3);
+    gap: 0.625rem;
+  }
 }
 
 @media (max-width: 768px) {
@@ -268,6 +304,11 @@
     scrollbar-width: none;
     -ms-overflow-style: none;
     padding-bottom: 0.5rem;
+  }
+
+  .stores-scroll {
+    grid-auto-columns: calc((100% - 0.75rem) / 1.2);
+    gap: 0.75rem;
   }
 
   .stores-grid::-webkit-scrollbar {
@@ -311,6 +352,11 @@
     gap: 0.625rem;
   }
 
+  .stores-scroll {
+    grid-auto-columns: calc((100% - 0.625rem) / 1.15);
+    gap: 0.625rem;
+  }
+
   .store-cover,
   .store-cover-placeholder {
     height: 140px;
@@ -344,6 +390,11 @@
 @media (max-width: 320px) {
   .stores-grid {
     grid-template-columns: unset;
+    grid-auto-columns: calc((100% - 0.5rem) / 1.1);
+    gap: 0.5rem;
+  }
+
+  .stores-scroll {
     grid-auto-columns: calc((100% - 0.5rem) / 1.1);
     gap: 0.5rem;
   }

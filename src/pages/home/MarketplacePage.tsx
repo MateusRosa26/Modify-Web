@@ -215,15 +215,10 @@ export const MarketplacePage = () => {
                 {isLoadingStores ? (
                   <StoresSkeleton />
                 ) : (
-                  <div className="stores-grid">
-                    {stores.map((store) => (
-                      <StoreCard
-                        key={store.id}
-                        store={store}
-                        onClick={() => handleStoreClick(store.id, store.slug ?? undefined)}
-                      />
-                    ))}
-                  </div>
+                  <StoresCarousel
+                    stores={stores}
+                    onStoreClick={handleStoreClick}
+                  />
                 )}
               </div>
             </section>
@@ -489,6 +484,105 @@ const ProductsCarousel: React.FC<ProductsCarouselProps> = ({ products }) => {
           <ProductCard
             key={product.id}
             product={product}
+          />
+        ))}
+      </div>
+      {showRightArrow && (
+        <button
+          className="carousel-arrow carousel-arrow-right"
+          onClick={() => scroll('right')}
+          aria-label="Próximo"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+};
+
+interface StoresCarouselProps {
+  stores: any[];
+  onStoreClick: (storeId: string, slug?: string) => void;
+}
+
+const StoresCarousel: React.FC<StoresCarouselProps> = ({ stores, onStoreClick }) => {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [showLeftArrow, setShowLeftArrow] = React.useState(false);
+  const [showRightArrow, setShowRightArrow] = React.useState(false);
+
+  const checkScrollButtons = React.useCallback(() => {
+    if (!scrollRef.current) return;
+    const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+    setShowLeftArrow(scrollLeft > 10);
+    setShowRightArrow(scrollLeft < scrollWidth - clientWidth - 10);
+  }, []);
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      checkScrollButtons();
+    }, 100);
+
+    const scrollElement = scrollRef.current;
+    if (scrollElement) {
+      scrollElement.addEventListener('scroll', checkScrollButtons);
+      window.addEventListener('resize', checkScrollButtons);
+    }
+    return () => {
+      clearTimeout(timer);
+      if (scrollElement) {
+        scrollElement.removeEventListener('scroll', checkScrollButtons);
+      }
+      window.removeEventListener('resize', checkScrollButtons);
+    };
+  }, [checkScrollButtons, stores]);
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (!scrollRef.current) return;
+
+    const getStoresPerRow = () => {
+      const width = window.innerWidth;
+      if (width <= 768) return 1.2;
+      if (width <= 1024) return 3;
+      return 5;
+    };
+
+    const storesPerRow = getStoresPerRow();
+    const containerWidth = scrollRef.current.clientWidth;
+    const gap = window.innerWidth <= 768 ? 12 : window.innerWidth <= 1024 ? 10 : 12;
+    const totalGaps = gap * (Math.ceil(storesPerRow) - 1);
+    const cardWidth = (containerWidth - totalGaps) / storesPerRow;
+    const scrollAmount = (cardWidth * Math.floor(storesPerRow)) + totalGaps;
+
+    const newScrollLeft = scrollRef.current.scrollLeft +
+      (direction === 'right' ? scrollAmount : -scrollAmount);
+
+    scrollRef.current.scrollTo({
+      left: newScrollLeft,
+      behavior: 'smooth'
+    });
+  };
+
+  return (
+    <div className="stores-carousel-wrapper">
+      {showLeftArrow && (
+        <button
+          className="carousel-arrow carousel-arrow-left"
+          onClick={() => scroll('left')}
+          aria-label="Anterior"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+      )}
+      <div className="stores-scroll" ref={scrollRef}>
+        {stores.map((store) => (
+          <StoreCard
+            key={store.id}
+            store={store}
+            onClick={() => onStoreClick(store.id, store.slug ?? undefined)}
           />
         ))}
       </div>
