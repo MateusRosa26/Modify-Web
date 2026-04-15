@@ -31,11 +31,13 @@ export function useReferralBinding() {
         return { referredBy: null, affiliateName: null, affiliateCode: null } as ReferralBinding;
       }
 
+      // referred_by now stores users.id (after referral v3 migration),
+      // so look up affiliate_profiles via user_id.
       const { data: affiliate } = await supabase
         .from('affiliate_profiles')
         .select('referral_code, user_id')
-        .eq('id', userData.referred_by)
-        .single();
+        .eq('user_id', userData.referred_by)
+        .maybeSingle();
 
       let affiliateName: string | null = null;
       if (affiliate?.user_id) {
@@ -75,30 +77,14 @@ export function useReferralBinding() {
         throw new Error('Você já está vinculado a um indicador');
       }
 
-      // Dual lookup: users.referral_code first, then affiliate_profiles
-      let referrerId: string | null = null;
+      // Dual lookup via SECURITY DEFINER RPC to bypass RLS on users table.
+      // Direct SELECT on users.referral_code is blocked for cross-user reads,
+      // so we resolve through resolve_referral_code which checks both
+      // users.referral_code and affiliate_profiles.referral_code (approved).
+      const { data: referrerId, error: resolveError } = await supabase
+        .rpc('resolve_referral_code', { _code: normalizedCode });
 
-      const { data: referrerUser } = await supabase
-        .from('users')
-        .select('id')
-        .eq('referral_code', normalizedCode)
-        .maybeSingle();
-
-      if (referrerUser) {
-        referrerId = referrerUser.id;
-      } else {
-        const { data: affProfile } = await supabase
-          .from('affiliate_profiles')
-          .select('user_id, status')
-          .eq('referral_code', normalizedCode)
-          .eq('status', 'approved')
-          .maybeSingle();
-
-        if (affProfile) {
-          referrerId = affProfile.user_id;
-        }
-      }
-
+      if (resolveError) throw resolveError;
       if (!referrerId) throw new Error('Código de indicação inválido ou não encontrado');
       if (referrerId === user.id) throw new Error('Você não pode usar o seu próprio código de indicação');
 
