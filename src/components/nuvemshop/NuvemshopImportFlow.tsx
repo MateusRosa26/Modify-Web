@@ -245,8 +245,6 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
     qualitySystem.selection.performanceIds.length > 0 ||
     qualitySystem.selection.constructionIds.length > 0;
 
-  const qualityCalculation = qualitySystem.calculateQualityPoints();
-
   // ---- RENDER ----
 
   if (step === 'loading') {
@@ -746,15 +744,6 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
                   </div>
                 )}
 
-                {/* Quality level result */}
-                {qualityCalculation && (
-                  <div className={q.result}>
-                    <div className={q.resultLevel}>
-                      <span className={q.resultLabel}>Nivel de qualidade:</span>
-                      <strong className={q.resultValue}>{qualityCalculation.finalLevelName}</strong>
-                    </div>
-                  </div>
-                )}
               </>
             )}
           </div>
