@@ -685,9 +685,6 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
                       <div>
                         <strong>{selectedFabric.display_name}</strong>
                         {selectedFabric.description && <p>{selectedFabric.description}</p>}
-                        <span className={q.fabricLevel}>
-                          Nivel base: {selectedFabric.quality_level_name}
-                        </span>
                       </div>
                     </div>
                   )}
