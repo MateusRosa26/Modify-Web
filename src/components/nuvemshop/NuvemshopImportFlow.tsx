@@ -667,7 +667,7 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
                         <optgroup key={typeCategory} label={typeCategory}>
                           {fabrics.map(fabric => (
                             <option key={fabric.id} value={fabric.id}>
-                              {fabric.display_name} — {fabric.quality_level_name || ''}
+                              {fabric.display_name}
                             </option>
                           ))}
                         </optgroup>
