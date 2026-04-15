@@ -35,16 +35,29 @@ const RouteFallback = () => (
  *
  * Seller e admin routes são lazy-loaded para evitar CSS render-blocking
  * (seller-admin.css ~79KB, dashboard.css ~7KB não bloqueiam mais a home).
+ *
+ * IMPORTANTE: As rotas `/vendedor/*` e `/admin/*` precisam ser avaliadas
+ * em um <Routes> EXTERNO, separado das rotas públicas. No React Router v7 o
+ * scoring de `/:gender/:category/:subcategory` (14) vence `/vendedor/*` (12),
+ * o que fazia URLs como `/vendedor/produtos/novo` cair no ExploreProductsPage
+ * e renderizar "Página não encontrada". Isolando-as aqui, o match estático
+ * sempre ganha do catch-all `/*` (score 1).
  */
+const OtherRoutes = () => (
+  <Routes>
+    {publicRoutes}
+    {authRoutes}
+    {userRoutes}
+  </Routes>
+)
+
 export const AppRoutes = () => {
   return (
     <Suspense fallback={<RouteFallback />}>
       <Routes>
-        {publicRoutes}
-        {authRoutes}
         <Route path="/vendedor/*" element={<LazySellerRoutes />} />
         <Route path="/admin/*" element={<LazyAdminRoutes />} />
-        {userRoutes}
+        <Route path="/*" element={<OtherRoutes />} />
       </Routes>
     </Suspense>
   )
