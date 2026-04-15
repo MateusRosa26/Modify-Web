@@ -27,15 +27,16 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- Index para queries do sino: notificações não-arquivadas, não-expiradas, ordenadas por data
-CREATE INDEX idx_notifications_user_active
+-- Index para queries do sino: notificações não-arquivadas, ordenadas por data
+-- (expires_at filtrado na query; now() não pode entrar em predicado de índice)
+CREATE INDEX IF NOT EXISTS idx_notifications_user_active
   ON notifications(user_id, created_at DESC)
-  WHERE archived_at IS NULL AND expires_at > now();
+  WHERE archived_at IS NULL;
 
 -- Index para contagem de unread (badge)
-CREATE INDEX idx_notifications_user_unread
+CREATE INDEX IF NOT EXISTS idx_notifications_user_unread
   ON notifications(user_id)
-  WHERE read = false AND archived_at IS NULL AND expires_at > now();
+  WHERE read = false AND archived_at IS NULL;
 
 -- RLS
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
