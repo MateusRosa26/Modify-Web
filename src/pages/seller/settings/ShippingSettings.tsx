@@ -352,7 +352,7 @@ export const ShippingSettings: React.FC = () => {
           </div>
           <button
             className={s['pickup-edit-btn']}
-            onClick={() => navigate('/vendedor/configuracoes/dados-pessoais')}
+            onClick={() => navigate('/vendedor/dados-pessoais')}
             title="Editar endereço"
           >
             <FiEdit2 /> Editar
@@ -378,7 +378,7 @@ export const ShippingSettings: React.FC = () => {
               <p>Nenhum endereço cadastrado.</p>
               <button
                 className={s['pickup-add-btn']}
-                onClick={() => navigate('/vendedor/configuracoes/dados-pessoais')}
+                onClick={() => navigate('/vendedor/dados-pessoais')}
               >
                 Cadastrar endereço
               </button>
