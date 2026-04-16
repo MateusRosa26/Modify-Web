@@ -2293,7 +2293,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
           <div className="filter-section">
             {renderSectionHeader(FILTER_SECTION_KEYS.QUALITY, 'Qualidade')}
             <div className={`filter-section-content ${!isExpanded(FILTER_SECTION_KEYS.QUALITY) ? 'collapsed' : ''}`}>
-              <div className="filter-checkboxes">
+              <div className="filter-checkboxes filter-checkboxes--no-scroll">
                 {isLoadingQuality ? (
                   <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando níveis de qualidade...</p>
                 ) : qualityLevels.length === 0 ? (

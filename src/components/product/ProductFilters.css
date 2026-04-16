@@ -582,6 +582,11 @@
   scrollbar-color: #cbd5e0 transparent;
 }
 
+.filter-checkboxes--no-scroll {
+  max-height: none;
+  overflow-y: visible;
+}
+
 .filter-checkboxes-scrollable {
   max-height: 150px;
 }
