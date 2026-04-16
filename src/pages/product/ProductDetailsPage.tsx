@@ -1129,6 +1129,7 @@ export const ProductDetailsPage: React.FC = () => {
 
                   return (
                     <div className="quality-explanatory-grid">
+                    {hasFinishing && (
                     <div className="quality-card">
                       <div className="quality-card-header">
                         <span className="icon">
@@ -1138,13 +1139,13 @@ export const ProductDetailsPage: React.FC = () => {
                       </div>
                       <p className="quality-card-content">
                         {renderSpecContent(
-                          Array.isArray(product.quality.finishing) && product.quality.finishing.length > 0
-                            ? product.quality.finishing.map(f => f?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                            : 'Não informado'
+                          finishingArray.map(f => f?.params?.display_name).filter(Boolean).join(', ')
                         )}
                       </p>
                     </div>
+                    )}
 
+                    {hasPerformance && (
                     <div className="quality-card">
                       <div className="quality-card-header">
                         <span className="icon">
@@ -1154,13 +1155,13 @@ export const ProductDetailsPage: React.FC = () => {
                       </div>
                       <p className="quality-card-content">
                         {renderSpecContent(
-                          Array.isArray(product.quality.performance) && product.quality.performance.length > 0
-                            ? product.quality.performance.map(p => p?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                            : 'Não informado'
+                          performanceArray.map(p => p?.params?.display_name).filter(Boolean).join(', ')
                         )}
                       </p>
                     </div>
+                    )}
 
+                    {hasConstruction && (
                     <div className="quality-card">
                       <div className="quality-card-header">
                         <span className="icon">
@@ -1170,13 +1171,13 @@ export const ProductDetailsPage: React.FC = () => {
                       </div>
                       <p className="quality-card-content">
                         {renderSpecContent(
-                          Array.isArray(product.quality.construction) && product.quality.construction.length > 0
-                            ? product.quality.construction.map(c => c?.params?.display_name).filter(Boolean).join(', ') || 'Não informado'
-                            : 'Não informado'
+                          constructionArray.map(c => c?.params?.display_name).filter(Boolean).join(', ')
                         )}
                       </p>
                     </div>
+                    )}
 
+                    {hasFabric && (
                     <div className="quality-card">
                       <div className="quality-card-header">
                         <span className="icon icon-tecido">
@@ -1185,13 +1186,12 @@ export const ProductDetailsPage: React.FC = () => {
                         <h4>Tecido</h4>
                       </div>
                       <p className="quality-card-content">
-                        {renderSpecContent(
-                          product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name || 'Não informado'
-                        )}
+                        {renderSpecContent(fabricName!)}
                       </p>
                     </div>
+                    )}
 
-                    {requiresGrammage && (
+                    {requiresGrammage && hasGrammage && (
                       <div className="quality-card">
                         <div className="quality-card-header">
                           <span className="icon">
@@ -1200,11 +1200,7 @@ export const ProductDetailsPage: React.FC = () => {
                           <h4>Gramatura</h4>
                         </div>
                         <p className="quality-card-content">
-                          {product.quality.grammage_weight !== null && 
-                           product.quality.grammage_weight !== undefined &&
-                           product.quality.grammage_unit
-                            ? `${product.quality.grammage_weight} ${product.quality.grammage_unit}`
-                            : 'Não informado'}
+                          {`${product.quality.grammage_weight} ${product.quality.grammage_unit}`}
                         </p>
                       </div>
                     )}
