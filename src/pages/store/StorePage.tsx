@@ -10,6 +10,7 @@ import { usePublicCoupons } from '@hooks/coupons/use-public-coupons';
 import { StoreCouponsModal } from '@components/coupons/StoreCouponsModal';
 import { usePublicSectionProducts } from '@hooks/store/use-public-section-products';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { useWishlist } from '@contexts/WishlistContext';
 import { usePageSEO } from '@hooks/seo';
 import { PageHelmet, StructuredData, createLocalBusinessSchema, createBreadcrumbSchema } from '@components/seo';
 import { KEYWORDS_BY_PAGE, BASE_URL } from '@config/seo';
@@ -154,7 +155,8 @@ export const StorePage: React.FC = () => {
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
   }, []);
 
-  const [isFollowing, setIsFollowing] = useState(false);
+  const { toggleFavorite, isFavorited } = useWishlist();
+  const isFollowing = store?.id ? isFavorited(store.id) : false;
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const [isCouponsModalOpen, setIsCouponsModalOpen] = useState(false);
@@ -482,7 +484,7 @@ export const StorePage: React.FC = () => {
               )}
               <button
                 className={`${s['store-action-btn']} ${s['store-action-btn--follow']}${isFollowing ? ` ${s['is-following']}` : ''}`}
-                onClick={() => setIsFollowing(prev => !prev)}
+                onClick={() => store?.id && toggleFavorite(store.id, 'store', { brand_name: store.brand_name, profile_image: store.profile_image, slug })}
                 aria-label={isFollowing ? 'Deixar de seguir' : 'Seguir loja'}
                 aria-pressed={isFollowing}
               >
