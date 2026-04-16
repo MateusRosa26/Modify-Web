@@ -5,11 +5,14 @@ import { UserSignupForm } from '@components/auth/UserSignupForm/UserSignupForm';
 import { usePageSEO } from '@hooks/seo';
 import { getSavedReferralCode } from '@hooks/referral/use-referral-tracking';
 import { PageHelmet } from '@components/seo';
+import { useAuth } from '@contexts/AuthContext';
+import { GoogleIcon } from '@components/auth/GoogleIcon';
 import s from './SignupPage.module.css';
 
 export const UserSignupPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { signInWithGoogle } = useAuth();
   const isAffiliate = searchParams.get('affiliate') === 'true';
   const savedReferralCode = getSavedReferralCode();
 
@@ -59,6 +62,15 @@ export const UserSignupPage: React.FC = () => {
           )}
 
           <div className={s['signup-body']}>
+            <button
+              type="button"
+              onClick={() => signInWithGoogle()}
+              className={s['google-btn']}
+            >
+              <GoogleIcon />
+              Cadastrar com Google
+            </button>
+            <div className={s['divider-or']}><span>ou</span></div>
             <UserSignupForm
               onSuccess={handleSignupSuccess}
               onError={handleError}

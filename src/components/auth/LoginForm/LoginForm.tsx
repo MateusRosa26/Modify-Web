@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '@hooks/auth/useAuth';
 import { validateEmailForLogin, validatePasswordForLogin } from '@utils/validation';
+import { GoogleIcon } from '@components/auth/GoogleIcon';
 import s from './LoginForm.module.css';
 
 interface LoginFormProps {
@@ -14,7 +15,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   
-  const { signIn } = useAuth();
+  const { signIn, signInWithGoogle } = useAuth();
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -61,8 +62,29 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setErrors({});
+    const { error } = await signInWithGoogle();
+    if (error) {
+      setErrors({ general: error.message || 'Erro ao conectar com Google' });
+    }
+  };
+
   return (
     <form onSubmit={handleSubmit} className={s['login-form']}>
+      <button
+        type="button"
+        onClick={handleGoogleLogin}
+        className={s['google-btn']}
+      >
+        <GoogleIcon />
+        Entrar com Google
+      </button>
+
+      <div className={s['divider']}>
+        <span>ou</span>
+      </div>
+
       <div className="form-group">
         <label htmlFor="email">Email</label>
         <input

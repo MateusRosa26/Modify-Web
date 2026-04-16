@@ -23,6 +23,12 @@ const UserSignupPage = lazy(() =>
 const UserVerifyEmailPage = lazy(() =>
   import('@pages/auth/user/VerifyEmailPage').then(m => ({ default: m.UserVerifyEmailPage }))
 )
+const AuthCallbackPage = lazy(() =>
+  import('@pages/auth/callback/AuthCallbackPage').then(m => ({ default: m.AuthCallbackPage }))
+)
+const CompleteProfilePage = lazy(() =>
+  import('@pages/auth/complete-profile/CompleteProfilePage').then(m => ({ default: m.CompleteProfilePage }))
+)
 
 // Home / institucional
 const HomePage = lazy(() =>
@@ -117,6 +123,8 @@ export const publicRoutes = (
     <Route path="/entrar" element={<LoginPage />} />
     <Route path="/cadastro" element={<UserSignupPage />} />
     <Route path="/cadastro/verificar-email" element={<UserVerifyEmailPage />} />
+    <Route path="/auth/callback" element={<AuthCallbackPage />} />
+    <Route path="/completar-perfil" element={<CompleteProfilePage />} />
 
     {/* Pagamento */}
     <Route path="/pedido/:orderId/pix" element={<PixPaymentPage />} />
