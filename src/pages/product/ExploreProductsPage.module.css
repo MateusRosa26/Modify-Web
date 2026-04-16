@@ -49,7 +49,7 @@
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
   margin-bottom: 1.5rem;
-  aspect-ratio: 5 / 1;
+  aspect-ratio: 4 / 1;
   max-height: 500px;
   position: relative;
   overflow: hidden;
@@ -75,7 +75,7 @@
 
 @media (min-width: 1600px) {
   .explore-products-banner {
-    aspect-ratio: 6 / 1;
+    aspect-ratio: 5 / 1;
     max-height: none;
   }
 }
