@@ -24,6 +24,8 @@ export const CompleteProfilePage: React.FC = () => {
     cpf: '',
     birth_date: '',
     gender: '',
+    password: '',
+    confirmPassword: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -66,6 +68,8 @@ export const CompleteProfilePage: React.FC = () => {
     const cpfDigits = formData.cpf.replace(/\D/g, '');
     if (cpfDigits.length !== 11) errs.cpf = 'CPF inválido';
     if (!formData.birth_date) errs.birth_date = 'Data de nascimento é obrigatória';
+    if (formData.password && formData.password.length < 6) errs.password = 'Mínimo 6 caracteres';
+    if (formData.password && formData.password !== formData.confirmPassword) errs.confirmPassword = 'As senhas não conferem';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -124,6 +128,10 @@ export const CompleteProfilePage: React.FC = () => {
           setGeneralError(insertError.message || 'Erro ao completar cadastro.');
         }
         return;
+      }
+
+      if (formData.password) {
+        await supabase.auth.updateUser({ password: formData.password });
       }
 
       navigate('/', { replace: true });
@@ -206,11 +214,37 @@ export const CompleteProfilePage: React.FC = () => {
                 value={formData.gender}
                 onChange={e => handleChange('gender', e.target.value)}
               >
-                <option value="">Prefiro não informar</option>
-                <option value="feminino">Feminino</option>
-                <option value="masculino">Masculino</option>
-                <option value="nao_binario">Não-binário</option>
+                <option value="">Selecione</option>
+                <option value="FEMININO">Feminino</option>
+                <option value="MASCULINO">Masculino</option>
+                <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
               </select>
+            </div>
+          </div>
+
+          <div className={s.passwordSection}>
+            <p className={s.passwordHint}>Crie uma senha para também poder entrar com email e senha (opcional)</p>
+            <div className={s.row}>
+              <div className={s.field}>
+                <label>Senha</label>
+                <input
+                  type="password"
+                  value={formData.password}
+                  onChange={e => handleChange('password', e.target.value)}
+                  placeholder="Mínimo 6 caracteres"
+                />
+                {errors.password && <span className={s.error}>{errors.password}</span>}
+              </div>
+              <div className={s.field}>
+                <label>Confirmar Senha</label>
+                <input
+                  type="password"
+                  value={formData.confirmPassword}
+                  onChange={e => handleChange('confirmPassword', e.target.value)}
+                  placeholder="Repita a senha"
+                />
+                {errors.confirmPassword && <span className={s.error}>{errors.confirmPassword}</span>}
+              </div>
             </div>
           </div>
 
