@@ -744,7 +744,7 @@
 .store-action-btn--follow:hover { border-color: #9ca3af; }
 .store-action-btn--follow.is-following {
   background: transparent;
-  color: #e31b23;
+  color: #e6a57e;
   border-color: #e5e7eb;
 }
 .store-action-btn--follow.is-following:hover { border-color: #9ca3af; }
