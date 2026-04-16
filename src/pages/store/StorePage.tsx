@@ -155,8 +155,6 @@ export const StorePage: React.FC = () => {
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, 'false');
   }, []);
 
-  const { toggleFavorite, isFavorited } = useWishlist();
-  const isFollowing = store?.id ? isFavorited(store.id) : false;
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const [isCouponsModalOpen, setIsCouponsModalOpen] = useState(false);
@@ -168,6 +166,9 @@ export const StorePage: React.FC = () => {
   const { store, isLoading: isLoadingStore } = usePublicStore(slug || null);
   const { sections, isLoading: isLoadingSections } = usePublicStoreSections(store?.id || null);
   const { sellerCoupons: storeSellerCoupons, platformCoupons: storePlatformCoupons, count: couponsCount } = usePublicCoupons(store?.id ?? null);
+
+  const { toggleFavorite, isFavorited } = useWishlist();
+  const isFollowing = store?.id ? isFavorited(store.id) : false;
 
 
   // Fecha o menu ao clicar fora ou pressionar ESC
