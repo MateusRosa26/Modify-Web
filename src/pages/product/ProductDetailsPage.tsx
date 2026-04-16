@@ -1109,13 +1109,10 @@ export const ProductDetailsPage: React.FC = () => {
                   const fabricName = product.quality.fabric_matrix?.display_name || product.quality.fabric_matrix?.name;
                   const hasFabric = !!(fabricName && String(fabricName).trim() !== '');
                   
-                  // Gramatura só conta se a subcategoria requerer esse campo
-                  const grammageValue = product.quality.grammage_points;
-                  const hasGrammage = requiresGrammage && 
-                    grammageValue !== null && 
-                    grammageValue !== undefined &&
-                    !isNaN(Number(grammageValue)) &&
-                    Number(grammageValue) >= 0;
+                  // Gramatura só conta se a subcategoria requerer e os valores existirem
+                  const hasGrammage = requiresGrammage &&
+                    product.quality.grammage_weight != null &&
+                    product.quality.grammage_unit != null;
 
                   const hasAnyData = hasFinishing || hasPerformance || hasConstruction || hasFabric || hasGrammage;
 
