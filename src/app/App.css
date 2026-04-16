@@ -109,33 +109,6 @@
   width: 100%;
 }
 
-.nav-links .download-btn {
-  background: #e6a57e;
-  color: white !important;
-  padding: 10px 18px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  border: none;
-  cursor: pointer;
-  margin-left: 8px;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  font-family: inherit;
-  line-height: 1;
-}
-
-.nav-links .download-btn:hover {
-  background: #d4956b;
-  color: white !important;
-  transform: translateY(-1px);
-}
-
-.nav-links .download-btn::after {
-  display: none;
-}
 
 .login-btn {
   background: #e6a57e;
@@ -208,34 +181,6 @@
   border-radius: 4px;
 }
 
-.hamburger-line {
-  width: 100%;
-  height: 3px;
-  background: #343434;
-  border-radius: 2px;
-  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  transform-origin: center;
-  position: relative;
-}
-
-.mobile-menu-toggle:hover .hamburger-line {
-  background: #e6a57e;
-}
-
-/* Hamburger animation when active */
-.hamburger-line.active:nth-child(1) {
-  transform: translateY(10.5px) rotate(45deg);
-}
-
-.hamburger-line.active:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-.hamburger-line.active:nth-child(3) {
-  transform: translateY(-10.5px) rotate(-45deg);
-}
-
 /* Mobile Navigation */
 .mobile-nav {
   position: absolute;
@@ -297,20 +242,6 @@
   padding-left: clamp(28px, 6vw, 88px);
 }
 
-.mobile-download-btn {
-  background: #e6a57e !important;
-  color: white !important;
-  border-radius: 0 !important;
-  margin: 8px clamp(20px, 5vw, 80px) !important;
-  border: none !important;
-  text-align: center !important;
-  justify-content: center !important;
-}
-
-.mobile-download-btn:hover {
-  background: #d4956b !important;
-  padding-left: clamp(20px, 5vw, 80px) !important;
-}
 
 .mobile-login-btn {
   background: #e6a57e !important;
@@ -389,7 +320,6 @@
     font-size: 14px;
   }
 
-  .nav-links .download-btn,
   .login-btn,
   .explore-marketplace-btn {
     padding: 8px 16px;
@@ -423,7 +353,6 @@
     padding: 14px clamp(20px, 5vw, 40px);
   }
 
-  .mobile-download-btn,
   .mobile-explore-marketplace-btn,
   .mobile-login-btn {
     margin-left: clamp(20px, 5vw, 40px) !important;
@@ -896,10 +825,6 @@
   flex-shrink: 0;
 }
 
-.cta-glow {
-  display: none;
-}
-
 /* Hero Visual */
 .hero-visual {
   position: relative;
@@ -917,24 +842,8 @@
   justify-content: center;
 }
 
-.placeholder-image {
-  width: 100%;
-  height: clamp(300px, 40vh, 400px);
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  border: 1px solid #e6a57e;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #86868b;
-  font-size: clamp(14px, 2vw, 18px);
-  font-weight: 500;
-  animation: fadeInUp 1s ease-out 0.8s both;
-}
-
 /* Real Images */
-.hero-image-real,
-.section-image-real {
+.hero-image-real {
   width: 100%;
   height: 100%;
   max-height: clamp(400px, 50vh, 600px);
@@ -945,8 +854,7 @@
   animation: fadeInRight 1s ease-out 0.4s both;
 }
 
-.hero-image-real:hover,
-.section-image-real:hover {
+.hero-image-real:hover {
   transform: scale(1.02);
 }
 
@@ -957,21 +865,11 @@
   height: 100%;
 }
 
-.placeholder-image.vertical {
-  height: 500px;
-  aspect-ratio: 3/4;
-  max-width: 350px;
-}
-
 /* Sections */
 .section {
   padding: 120px 0;
   background: #ffffff;
   position: relative;
-}
-
-.section-alt {
-  background: #f5f5f7;
 }
 
 /* Purpose Section */
@@ -1157,17 +1055,6 @@
   padding: 40px 0;
 }
 
-.section-alt .section-content {
-  grid-template-columns: 1fr 1fr;
-}
-
-.section-alt .section-image {
-  order: 1;
-}
-
-.section-alt .section-text {
-  order: 2;
-}
 
 .section-text h3 {
   font-size: 48px;
@@ -1199,29 +1086,6 @@
   }
 }
 
-.section-image {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* Placeholder Images */
-.placeholder-image {
-  width: 100%;
-  height: 500px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  border: 1px solid #e6a57e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #86868b;
-  font-size: 18px;
-  font-weight: 500;
-  border-radius: 20px;
-  max-width: 100%;
-  margin: 0;
-  animation: fadeInRight 1s ease-out 0.4s both;
-}
 
 @keyframes fadeInRight {
   from {
@@ -1254,31 +1118,6 @@
   letter-spacing: -1.5px;
 }
 
-.cta-subtitle {
-  font-size: 28px;
-  font-weight: 400;
-  margin: 0 0 60px 0;
-  opacity: 1;
-  max-width: 650px;
-  line-height: 1.4;
-}
-
-.qr-code-container {
-  display: flex;
-  justify-content: center;
-  margin: 0;
-}
-
-.qr-code-card {
-  background: white;
-  border-radius: 16px;
-  padding: 36px 32px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
 
 .qr-code {
   display: flex;
@@ -1549,23 +1388,12 @@ footer.footer .container {
     gap: 40px;
   }
 
-  .section-alt .section-image {
-    order: 1;
-  }
-
-  .section-alt .section-text {
-    order: 2;
-  }
 
   .section-text h3 {
     font-size: 28px;
   }
 
-  .placeholder-image {
-    height: 500px;
-    max-width: 100%;
-    aspect-ratio: 3/4;
-  }
+
 
   .section-text p {
     padding-right: 0;
@@ -1648,15 +1476,6 @@ footer.footer .container {
     margin: 0 0 16px 0;
   }
 
-  .cta-subtitle {
-    font-size: 26px;
-    margin: 0 0 50px 0;
-  }
-
-  .qr-code-card {
-    padding: 32px 28px;
-  }
-
   .qr-code svg {
     width: 110px;
     height: 110px;
@@ -1713,10 +1532,6 @@ footer.footer .container {
     font-size: 24px;
   }
 
-  .placeholder-image {
-    height: 400px;
-    aspect-ratio: 3/4;
-  }
 
   .hero-content {
     padding: 20px 0;
@@ -1810,15 +1625,6 @@ footer.footer .container {
     font-size: 38px;
     margin: 0 0 12px 0;
     line-height: 1.1;
-  }
-
-  .cta-subtitle {
-    font-size: 24px;
-    margin: 0 0 40px 0;
-  }
-
-  .qr-code-card {
-    padding: 28px 24px;
   }
 
   .qr-code svg {
@@ -2790,276 +2596,6 @@ footer.footer .container {
   }
 }
 
-/* About Section */
-.about-section {
-  background: #ffffff;
-  padding: 120px 0;
-  text-align: center;
-}
-
-.about-content {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 40px;
-}
-
-.about-subheader {
-  font-size: 28px;
-  color: #e6a57e;
-  margin: 0 0 20px 0;
-  font-weight: 500;
-  letter-spacing: 0px;
-  text-transform: uppercase;
-  animation: fadeInUp 1s ease-out;
-}
-
-.about-title {
-  font-size: 48px;
-  font-weight: 600;
-  margin: 0 0 30px 0;
-  color: #333333;
-  letter-spacing: -1px;
-  line-height: 1.2;
-  animation: fadeInUp 1s ease-out 0.2s both;
-}
-
-.about-subtitle {
-  font-size: 21px;
-  color: #666666;
-  margin: 0 0 80px 0;
-  font-weight: 400;
-  line-height: 1.4;
-  animation: fadeInUp 1s ease-out 0.4s both;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.about-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 32px;
-  margin-top: 60px;
-}
-
-.about-grid .about-card:nth-child(3) {
-  grid-column: 1 / -1;
-}
-
-.about-card {
-  background: #f5f5f5;
-  border-radius: 16px;
-  padding: 48px 40px;
-  text-align: left;
-  transition: all 0.3s ease;
-  position: relative;
-  border: 1px solid #e8e8e8;
-  cursor: pointer;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-}
-
-.about-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.about-card .card-icon {
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.about-card .icon-container {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.about-card .icon-container svg {
-  color: #e6a57e;
-  transition: all 0.3s ease;
-}
-
-.about-card:hover .icon-container svg {
-  color: #d4956b;
-  transform: scale(1.05);
-}
-
-.about-card .card-title {
-  font-size: 24px;
-  font-weight: 600;
-  margin: 0 0 16px 0;
-  color: #333333;
-  line-height: 1.2;
-}
-
-.about-card .card-description {
-  font-size: 16px;
-  color: #666666;
-  line-height: 1.6;
-  font-weight: 400;
-  margin: 0;
-}
-
-
-
-/* Responsive para About Section */
-@media (max-width: 1024px) {
-  .about-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin: 60px auto 0;
-  }
-
-  .about-grid .about-card:nth-child(3) {
-    grid-column: 1 / -1;
-    max-width: 100%;
-  }
-
-  .about-title {
-    font-size: 40px;
-    margin-bottom: 16px;
-  }
-
-  .about-subheader {
-    font-size: 24px;
-  }
-
-  .about-subtitle {
-    font-size: 19px;
-    margin-bottom: 60px;
-  }
-
-  .about-card {
-    padding: 32px 28px;
-    min-height: 280px;
-  }
-
-  .about-card .icon-container {
-    width: 70px;
-    height: 70px;
-  }
-
-  .about-card .icon-container svg {
-    width: 36px;
-    height: 36px;
-  }
-
-  .about-card .card-title {
-    font-size: 22px;
-  }
-
-  .about-card .card-description {
-    font-size: 15px;
-  }
-}
-
-@media (max-width: 768px) {
-  .about-section {
-    padding: 100px 0;
-  }
-
-  .about-content {
-    padding: 0 20px;
-  }
-
-  .about-title {
-    font-size: 36px;
-    margin-bottom: 14px;
-  }
-
-  .about-subheader {
-    font-size: 22px;
-  }
-
-  .about-subtitle {
-    font-size: 18px;
-    margin-bottom: 50px;
-  }
-
-  .about-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    margin-top: 40px;
-  }
-
-  .about-grid .about-card:nth-child(3) {
-    grid-column: 1;
-  }
-
-  .about-card {
-    padding: 32px 24px;
-    min-height: 260px;
-  }
-
-  .about-card .icon-container {
-    width: 65px;
-    height: 65px;
-    margin-bottom: 24px;
-  }
-
-  .about-card .card-title {
-    font-size: 20px;
-    margin-bottom: 16px;
-  }
-
-  .about-card .card-description {
-    font-size: 14px;
-  }
-}
-
-@media (max-width: 480px) {
-  .about-section {
-    padding: 80px 0;
-  }
-
-  .about-content {
-    padding: 0 15px;
-  }
-
-  .about-title {
-    font-size: 28px;
-    margin-bottom: 12px;
-  }
-
-  .about-subheader {
-    font-size: 20px;
-  }
-
-  .about-subtitle {
-    font-size: 16px;
-    margin-bottom: 40px;
-  }
-
-  .about-card {
-    padding: 28px 20px;
-    min-height: 240px;
-  }
-
-  .about-card .icon-container {
-    width: 60px;
-    height: 60px;
-    margin-bottom: 20px;
-  }
-
-  .about-card .icon-container svg {
-    width: 32px;
-    height: 32px;
-  }
-
-  .about-card .card-title {
-    font-size: 18px;
-    margin-bottom: 14px;
-  }
-
-  .about-card .card-description {
-    font-size: 13px;
-  }
-}
 
 /* Pillars Section (Missão, Visão e Valores) */
 .pillars-section {
