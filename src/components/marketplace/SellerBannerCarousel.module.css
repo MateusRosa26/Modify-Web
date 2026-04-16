@@ -127,20 +127,21 @@
 }
 
 .seller-banner-cta-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  object-fit: cover;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
   background: #fff;
+  padding: 3px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   flex-shrink: 0;
   display: block;
 }
 
 .seller-banner-cta-avatar-placeholder {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   background: rgba(230, 165, 126, 0.15);
   border: 1px solid rgba(230, 165, 126, 0.3);
   display: flex;
@@ -195,9 +196,9 @@
 
   .seller-banner-cta-avatar,
   .seller-banner-cta-avatar-placeholder {
-    width: 26px;
-    height: 26px;
-    border-radius: 6px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
   }
 
   .seller-banner-cta-name {
