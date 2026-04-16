@@ -222,9 +222,7 @@ export const StorePage: React.FC = () => {
   const storeDescription = store?.bio
     ? `${store.bio.substring(0, 150)}...`
     : `Conheça ${brandName} no marketplace Modify. Moda independente brasileira com transparência em materiais e qualidade.`;
-  // Só usar cover_image como og:image — profile_image (logo) pode ser PNG transparente
-  // e fica invisível no dark mode do WhatsApp/redes sociais
-  const storeImage = store?.cover_image || undefined;
+  const storeImage = store?.cover_image || store?.profile_image || undefined;
 
   const showStoreNotFound = !isLoadingStore && (!store || !store.is_active || !store.is_accepting_orders);
   const seoData = usePageSEO({
