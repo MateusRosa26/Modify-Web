@@ -6,7 +6,7 @@ author: "Modify"
 date: "2026-02-05"
 category: "Moda Praia"
 tags: ["como escolher biquíni","biquíni tipo de corpo","biquíni quadril largo","biquíni busto grande","moda praia"]
-image: "/blog/imagens/como escolher biquini para seu tipo de corpo.png"
+image: "/blog/imagens/como escolher biquini para seu tipo de corpo.webp"
 imageAlt: "Guia visual para escolher biquíni ideal para cada tipo de corpo: triangular, retângulo, ampulheta, oval e triângulo invertido."
 ---
 

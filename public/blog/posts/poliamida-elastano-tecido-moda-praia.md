@@ -6,7 +6,7 @@ author: "Modify"
 date: "2026-02-05"
 category: "Moda Praia"
 tags: ["poliamida elastano","tecido biquíni","moda praia","composição biquíni"]
-image: "/blog/imagens/poliamida elastano tecido moda praia.png"
+image: "/blog/imagens/poliamida elastano tecido moda praia.webp"
 imageAlt: "Composição de tecido poliamida com elastano para biquíni e moda praia: durabilidade e elasticidade."
 ---
 

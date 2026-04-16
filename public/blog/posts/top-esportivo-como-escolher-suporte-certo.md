@@ -6,7 +6,7 @@ author: "Modify"
 date: "2026-02-05"
 category: "Moda Fitness"
 tags: ["top esportivo","suporte top","top academia","moda fitness"]
-image: "/blog/imagens/top esportivo como escolher o suporte certo.png"
+image: "/blog/imagens/top esportivo como escolher o suporte certo.webp"
 imageAlt: "Top esportivo: como escolher o suporte certo para cada treino e tipo de busto."
 ---
 

@@ -6,7 +6,7 @@ author: "Modify"
 date: "2026-02-05"
 category: "Moda Fitness"
 tags: ["legging não transparece","legging academia","legging gramatura","moda fitness"]
-image: "/blog/imagens/Como escolher leggin de academia.png"
+image: "/blog/imagens/Como escolher leggin de academia.webp"
 imageAlt: "Como escolher legging de academia que não marca e não transparece: gramatura, tecido e modelagem."
 ---
 
