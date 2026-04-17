@@ -42,7 +42,39 @@ export const AdminSellersPage: React.FC = () => {
     refetch,
     toggleActive,
     isTogglingActive,
+    updateFee,
+    isUpdatingFee,
   } = useAdminSellers(filters, { page, pageSize });
+
+  const [feeEditingId, setFeeEditingId] = useState<string | null>(null);
+  const [feeDraft, setFeeDraft] = useState<string>('');
+  const [feeError, setFeeError] = useState<string | null>(null);
+
+  const startEditFee = (seller: AdminSeller) => {
+    setFeeEditingId(seller.id);
+    setFeeDraft(seller.platform_fee_percent.toFixed(2));
+    setFeeError(null);
+  };
+  const cancelEditFee = () => {
+    setFeeEditingId(null);
+    setFeeDraft('');
+    setFeeError(null);
+  };
+  const saveFee = async (sellerId: string) => {
+    const parsed = Number(feeDraft.replace(',', '.'));
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 100) {
+      setFeeError('Informe um valor entre 0 e 100');
+      return;
+    }
+    try {
+      await updateFee({ sellerId, feePercent: parsed });
+      setFeeEditingId(null);
+      setFeeDraft('');
+      setFeeError(null);
+    } catch (e) {
+      setFeeError(e instanceof Error ? e.message : 'Erro ao salvar');
+    }
+  };
 
   const handleApplySearch = useCallback(() => {
     setSearchApplied(search.trim() || '');
@@ -152,6 +184,7 @@ export const AdminSellersPage: React.FC = () => {
                   <th>Avaliações</th>
                   <th>Pedidos</th>
                   <th>Produtos Ativos</th>
+                  <th>Taxa (%)</th>
                   <th>Cadastro</th>
                   <th>Status</th>
                   <th>Ações</th>
@@ -160,7 +193,7 @@ export const AdminSellersPage: React.FC = () => {
               <tbody>
                 {sellers.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className={s['admin-sellers-empty']}>
+                    <td colSpan={9} className={s['admin-sellers-empty']}>
                       Nenhum vendedor encontrado.
                     </td>
                   </tr>
@@ -189,6 +222,53 @@ export const AdminSellersPage: React.FC = () => {
                       <td>{seller.total_reviews}</td>
                       <td>{seller.total_orders}</td>
                       <td>{seller.active_products_count}</td>
+                      <td>
+                        {feeEditingId === seller.id ? (
+                          <div className={s['admin-sellers-fee-edit']}>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              max="100"
+                              value={feeDraft}
+                              onChange={(e) => setFeeDraft(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') void saveFee(seller.id);
+                                if (e.key === 'Escape') cancelEditFee();
+                              }}
+                              className={s['admin-sellers-fee-input']}
+                              autoFocus
+                              disabled={isUpdatingFee}
+                            />
+                            <button
+                              type="button"
+                              className={`${s['admin-sellers-btn']} ${s['admin-sellers-btn--small']} ${s['admin-sellers-btn--success']}`}
+                              onClick={() => void saveFee(seller.id)}
+                              disabled={isUpdatingFee}
+                            >
+                              Salvar
+                            </button>
+                            <button
+                              type="button"
+                              className={`${s['admin-sellers-btn']} ${s['admin-sellers-btn--small']}`}
+                              onClick={cancelEditFee}
+                              disabled={isUpdatingFee}
+                            >
+                              Cancelar
+                            </button>
+                            {feeError && <span className={s['admin-sellers-fee-error']}>{feeError}</span>}
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className={s['admin-sellers-fee-display']}
+                            onClick={() => startEditFee(seller)}
+                            title="Clique para editar a taxa da plataforma"
+                          >
+                            {Number(seller.platform_fee_percent).toFixed(2)}%
+                          </button>
+                        )}
+                      </td>
                       <td>{formatDate(seller.created_at)}</td>
                       <td>
                         <span

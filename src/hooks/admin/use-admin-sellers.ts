@@ -16,6 +16,7 @@ export interface AdminSeller {
   is_accepting_orders: boolean;
   created_at: string;
   active_products_count: number;
+  platform_fee_percent: number;
 }
 
 export interface AdminSellersFilters {
@@ -63,7 +64,7 @@ export function useAdminSellers(
 
       let q = supabase
         .from('seller_profiles')
-        .select('id, user_id, brand_name, bio, profile_image, average_rating, total_reviews, total_orders, completed_orders, is_verified, is_active, is_accepting_orders, created_at')
+        .select('id, user_id, brand_name, bio, profile_image, average_rating, total_reviews, total_orders, completed_orders, is_verified, is_active, is_accepting_orders, created_at, platform_fee_percent')
         .order('created_at', { ascending: false })
         .range(from, to);
 
@@ -118,6 +119,20 @@ export function useAdminSellers(
     },
   });
 
+  const updateFeeMutation = useMutation({
+    mutationFn: async ({ sellerId, feePercent }: { sellerId: string; feePercent: number }) => {
+      if (feePercent < 0 || feePercent > 100) throw new Error('Taxa deve estar entre 0 e 100%');
+      const { error } = await supabase
+        .from('seller_profiles')
+        .update({ platform_fee_percent: feePercent })
+        .eq('id', sellerId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'all-sellers'] });
+    },
+  });
+
   const totalCount = countQuery.data ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / pagination.pageSize));
 
@@ -133,5 +148,7 @@ export function useAdminSellers(
     },
     toggleActive: toggleActiveMutation.mutateAsync,
     isTogglingActive: toggleActiveMutation.isPending,
+    updateFee: updateFeeMutation.mutateAsync,
+    isUpdatingFee: updateFeeMutation.isPending,
   };
 }
