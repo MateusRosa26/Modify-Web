@@ -117,6 +117,7 @@ const mockSellers = [
     is_accepting_orders: true,
     created_at: '2026-01-01T00:00:00Z',
     active_products_count: 5,
+    platform_fee_percent: 15,
   },
 ];
 
@@ -207,6 +208,8 @@ vi.mock('@hooks/admin/use-admin-sellers', () => ({
     refetch: mockRefetchSellers,
     toggleActive: mockToggleActiveSeller,
     isTogglingActive: false,
+    updateFee: vi.fn(),
+    isUpdatingFee: false,
   }),
 }));
 
@@ -500,6 +503,8 @@ describe('AdminSellersPage', () => {
       refetch: vi.fn(),
       toggleActive: vi.fn(),
       isTogglingActive: false,
+      updateFee: vi.fn(),
+      isUpdatingFee: false,
     } as ReturnType<typeof mod.useAdminSellers>);
 
     render(
