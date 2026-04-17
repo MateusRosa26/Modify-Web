@@ -27,6 +27,7 @@ export interface SellerPersonalData {
     id: string;
     street_address: string;
     address_line_2?: string;
+    neighborhood?: string;
     city: string;
     state: string;
     postal_code: string;
@@ -52,6 +53,7 @@ export interface UpdatePersonalData {
   cep?: string;
   street_address?: string;
   address_line_2?: string;
+  neighborhood?: string;
   city?: string;
   state?: string;
   postal_code?: string;
@@ -135,6 +137,7 @@ export const useSellerPersonalData = () => {
           id: addressData.id,
           street_address: addressData.street_address || "",
           address_line_2: addressData.address_line_2 || "",
+          neighborhood: addressData.neighborhood || "",
           city: addressData.city || "",
           state: addressData.state || "",
           postal_code: addressData.postal_code || "",
@@ -225,6 +228,7 @@ export const useSellerPersonalData = () => {
           user_id: user.id,
           street_address: (updates.street_address ?? "").trim() || "",
           address_line_2: (updates.address_line_2 ?? "").trim() || null,
+          neighborhood: (updates.neighborhood ?? "").trim() || null,
           city: (updates.city ?? "").trim() || "",
           state: (updates.state ?? "").trim().toUpperCase() || "",
           postal_code: postalCode || "",
@@ -283,6 +287,7 @@ export const useSellerPersonalData = () => {
             address_type: "WAREHOUSE" as const,
             street_address: streetAddress,
             address_line_2: (updates.address_line_2 ?? "").trim() || null,
+            neighborhood: (updates.neighborhood ?? "").trim() || null,
             city,
             state,
             postal_code: postalCode || "",

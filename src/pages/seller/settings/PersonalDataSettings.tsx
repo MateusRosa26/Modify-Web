@@ -102,6 +102,7 @@ export const PersonalDataSettings: React.FC = () => {
           setNumber('');
         }
         setComplement(personalData.address.address_line_2 || '');
+        setNeighborhood(personalData.address.neighborhood || '');
         setCity(personalData.address.city || '');
         setState(personalData.address.state || '');
       } else if (personalData.cep) {
@@ -298,6 +299,10 @@ export const PersonalDataSettings: React.FC = () => {
         setMessage({ type: 'error', text: 'A rua é obrigatória' });
         return;
       }
+      if (!neighborhood.trim()) {
+        setMessage({ type: 'error', text: 'O bairro é obrigatório' });
+        return;
+      }
       if (!city.trim()) {
         setMessage({ type: 'error', text: 'A cidade é obrigatória' });
         return;
@@ -312,6 +317,7 @@ export const PersonalDataSettings: React.FC = () => {
         postal_code: postalCode,
         street_address: streetAddress,
         address_line_2: complement.trim() || undefined,
+        neighborhood: neighborhood.trim(),
         city: city.trim(),
         state: state.trim().toUpperCase(),
       });
