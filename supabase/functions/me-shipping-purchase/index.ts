@@ -1284,6 +1284,20 @@ Deno.serve(async (req) => {
       'User-Agent': 'Modify/1.0 (contato@modifybr.com.br)'
     }
 
+    // Debug capture: guarda respostas cruas para diagnóstico se algo der errado
+    const debugCapture: Record<string, unknown> = {
+      captured_at: new Date().toISOString(),
+      me_order_id: meOrderId,
+      checkout_raw: checkoutRawText?.substring(0, 2000) ?? null,
+      checkout_parsed_keys: checkoutData && typeof checkoutData === 'object'
+        ? Object.keys(checkoutData)
+        : null,
+      purchase_data_keys: purchaseData && typeof purchaseData === 'object'
+        ? Object.keys(purchaseData)
+        : null,
+      label_id_resolved: labelId ?? null,
+    }
+
     // Passo A: /generate (garante que a etiqueta está gerada)
     try {
       const genResp = await fetch(`${baseUrl}/api/v2/me/shipment/generate`, {
@@ -1293,33 +1307,62 @@ Deno.serve(async (req) => {
       })
       const genText = await genResp.text()
       console.log('🏷️ /generate status:', genResp.status, genText.substring(0, 300))
+      debugCapture.generate_status = genResp.status
+      debugCapture.generate_raw = genText.substring(0, 1500)
     } catch (e) {
       console.warn('⚠️ /generate erro (não crítico):', String(e))
+      debugCapture.generate_error = String(e)
     }
 
     // Passo B: /print → retorna {"url": "https://...imprimir/[code]"}
     // mode "public" = URL acessível no iframe sem login no ME
+    let printRawText: string | null = null
     try {
       const printResp = await fetch(`${baseUrl}/api/v2/me/shipment/print`, {
         method: 'POST',
         headers: meAuthHeaders,
         body: JSON.stringify({ orders: [meOrderId], mode: 'public' })
       })
-      const printText = await printResp.text()
+      printRawText = await printResp.text()
       let printData: Record<string, unknown> | null = null
-      try { printData = JSON.parse(printText) } catch { printData = null }
+      try { printData = JSON.parse(printRawText) } catch { printData = null }
       console.log('🖨️ /print status:', printResp.status, JSON.stringify(printData).substring(0, 300))
 
+      debugCapture.print_status = printResp.status
+      debugCapture.print_raw = printRawText.substring(0, 2000)
+      debugCapture.print_parsed_type = Array.isArray(printData) ? 'array' : typeof printData
+      debugCapture.print_parsed_keys = printData && typeof printData === 'object' && !Array.isArray(printData)
+        ? Object.keys(printData)
+        : null
+
       const printUrl = printData?.url
-      if (printUrl && typeof printUrl === 'string') {
-        meLabelUrl = printUrl
+      debugCapture.print_url_raw = printUrl
+      debugCapture.print_url_type = typeof printUrl
+
+      // Validação defensiva: só aceitar URLs http(s) válidas. Rejeita strings que parecem
+      // timestamp, IDs, ou qualquer outro lixo. Evita corromper me_label_url (bug visto em 2026-04-17).
+      const isValidHttpUrl = typeof printUrl === 'string'
+        && (printUrl.startsWith('http://') || printUrl.startsWith('https://'))
+
+      if (isValidHttpUrl) {
+        meLabelUrl = printUrl as string
         console.log('✅ URL de impressão capturada no /print:', printUrl)
+      } else if (typeof printUrl === 'string') {
+        console.error('🚨 /print retornou url NÃO-HTTP:', printUrl, '— descartando. Debug salvo.')
+        debugCapture.print_url_rejected_reason = 'not_http_url'
       } else {
         console.warn('⚠️ /print não retornou url. Será capturada no /label depois.')
       }
     } catch (e) {
       console.error('⚠️ /print erro (não crítico):', String(e))
+      debugCapture.print_error = String(e)
     }
+
+    // Só persiste debug se houve alguma anomalia (poupa espaço em DB)
+    const hasAnomaly = !meLabelUrl
+      || !labelId
+      || debugCapture.print_url_rejected_reason !== undefined
+      || debugCapture.print_error !== undefined
 
     // 21. Persistir dados em order_shipments
     console.log('ðŸ’¾ Salvando dados do envio...')
@@ -1334,16 +1377,19 @@ Deno.serve(async (req) => {
     let shipmentData
     if (existingShipment) {
       // Atualizar registro existente
+      const updatePayload: Record<string, unknown> = {
+        me_service_id: service_id,
+        me_order_id: meOrderId.toString(),
+        me_label_id: labelId?.toString() || null,
+        me_label_url: meLabelUrl,
+        status: 'PURCHASED',
+        updated_at: new Date().toISOString()
+      }
+      if (hasAnomaly) updatePayload.me_debug_data = debugCapture
+
       const { data, error } = await supabaseAdmin
         .from('order_shipments')
-        .update({
-          me_service_id: service_id,
-          me_order_id: meOrderId.toString(),
-          me_label_id: labelId?.toString() || null,
-          me_label_url: meLabelUrl,
-          status: 'PURCHASED',
-          updated_at: new Date().toISOString()
-        })
+        .update(updatePayload)
         .eq('id', existingShipment.id)
         .select()
         .single()
@@ -1366,16 +1412,19 @@ Deno.serve(async (req) => {
       shipmentData = data
     } else {
       // Criar novo registro
+      const insertPayload: Record<string, unknown> = {
+        order_id: order_id,
+        me_service_id: service_id,
+        me_order_id: meOrderId.toString(),
+        me_label_id: labelId?.toString() || null,
+        me_label_url: meLabelUrl,
+        status: 'PURCHASED'
+      }
+      if (hasAnomaly) insertPayload.me_debug_data = debugCapture
+
       const { data, error } = await supabaseAdmin
         .from('order_shipments')
-        .insert({
-          order_id: order_id,
-          me_service_id: service_id,
-          me_order_id: meOrderId.toString(),
-          me_label_id: labelId?.toString() || null,
-          me_label_url: meLabelUrl,
-          status: 'PURCHASED'
-        })
+        .insert(insertPayload)
         .select()
         .single()
 
