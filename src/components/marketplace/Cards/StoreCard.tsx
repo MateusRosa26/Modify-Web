@@ -1,6 +1,6 @@
 import React from 'react';
 import { useWishlist } from '@contexts/WishlistContext';
-import { FiHeart } from 'react-icons/fi';
+import { FiHeart, FiShoppingBag } from 'react-icons/fi';
 import { AiOutlineStar } from 'react-icons/ai';
 import { getStyleTagDisplayLabel } from '@/data/style-tooltips';
 import { getOptimizedImageUrl, IMAGE_SIZES } from '@utils/image-transform';
@@ -61,7 +61,7 @@ const StoreCardComponent: React.FC<StoreCardProps> = ({ store, onClick }) => {
             decoding="async"
           />
         ) : (
-          <div className="store-cover-placeholder">🏪</div>
+          <div className="store-cover-placeholder"><FiShoppingBag size={32} /></div>
         )}
         {profileImage && (
           <img

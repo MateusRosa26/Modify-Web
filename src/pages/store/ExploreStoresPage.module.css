@@ -224,7 +224,7 @@
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  overflow: hidden; /* Garante que não ultrapasse o container */
+  overflow: visible;
 }
 
 .store-header-info {
@@ -376,35 +376,97 @@
   overflow: hidden;
 }
 
-/* Products Preview - Flex que preenche o espaço horizontal em 1 linha */
+/* Products Carousel Wrapper */
+.products-carousel-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+/* Setas do carrossel — mesmo padrão da homepage */
+.carousel-arrow {
+  position: absolute;
+  top: 37.5%;
+  transform: translateY(-50%);
+  background: #ffffff;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+  color: #1a1a1a;
+}
+
+.carousel-arrow:hover {
+  background: #e6a57e;
+  color: white;
+  box-shadow: 0 4px 16px rgba(230, 165, 126, 0.4);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.carousel-arrow:active {
+  transform: translateY(-50%) scale(0.98);
+  box-shadow: 0 2px 8px rgba(230, 165, 126, 0.3);
+}
+
+.carousel-arrow-left {
+  left: 4px;
+}
+
+.carousel-arrow-right {
+  right: 4px;
+}
+
+.carousel-arrow svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Products Preview - Scroll horizontal (carrossel, max 8 visíveis) */
 .store-products-row {
   display: flex;
-  flex-wrap: nowrap; /* Garante apenas 1 linha */
+  flex-wrap: nowrap;
   gap: 12px;
-  padding: 8px 0;
-  width: 100%;
-  max-width: 100%; /* Garante que não ultrapasse o container */
-  overflow: hidden; /* Previne overflow horizontal */
+  padding: 8px 4px;
+  max-width: calc(160px * 8 + 12px * 7);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
   box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+}
+
+.store-products-row::-webkit-scrollbar {
+  display: none;
 }
 
 .product-preview-item {
-  flex: 1 1 140px; /* flex-grow: 1, flex-shrink: 1, flex-basis: 140px */
-  min-width: 140px; /* Tamanho mínimo para não ficar muito pequeno */
-  max-width: 240px; /* Tamanho máximo aumentado */
+  flex: 0 0 160px;
+  min-width: 160px;
+  max-width: 160px;
   background: #f8fafc;
   border-radius: 8px;
   overflow: hidden;
-  transition: all 0.2s;
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
   cursor: pointer;
   border: 1px solid #e2e8f0;
   box-sizing: border-box;
+  scroll-snap-align: start;
 }
 
 .product-preview-item:hover {
   background: #f1f5f9;
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   border-color: #cbd5e0;
 }
 
@@ -561,12 +623,13 @@
 
   .store-products-row {
     gap: 10px;
+    max-width: 100%;
   }
 
   .product-preview-item {
-    min-width: 120px;
-    max-width: 200px; /* Tamanho máximo proporcional para tablet */
-    flex-basis: 120px;
+    flex: 0 0 140px;
+    min-width: 140px;
+    max-width: 140px;
   }
 }
 
@@ -619,18 +682,17 @@
 
   .store-products-row {
     gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .store-products-row::-webkit-scrollbar {
-    display: none;
+    max-width: 100%;
   }
 
   .product-preview-item {
-    min-width: 100px;
-    max-width: 180px;
-    flex-basis: 100px;
+    flex: 0 0 120px;
+    min-width: 120px;
+    max-width: 120px;
+  }
+
+  .carousel-arrow {
+    display: none;
   }
 }
 
@@ -669,8 +731,13 @@
   }
 
   .product-preview-item {
-    min-width: 88px;
-    flex-basis: 88px;
+    flex: 0 0 100px;
+    min-width: 100px;
+    max-width: 100px;
+  }
+
+  .carousel-arrow {
+    display: none;
   }
 }
 
