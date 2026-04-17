@@ -69,7 +69,9 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
         `)
         .eq('is_active', true)
         .eq('is_accepting_orders', true)
-        .in('id', sellerIdsWithProducts);
+        .in('id', sellerIdsWithProducts)
+        // Só exibe lojas que já adicionaram banner (cover_image horizontal OU vertical_banner)
+        .or('cover_image.not.is.null,vertical_banner.not.is.null');
 
       // Se featured, ordenar por avaliação e número de pedidos
       if (featured) {

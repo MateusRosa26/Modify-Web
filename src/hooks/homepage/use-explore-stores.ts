@@ -84,7 +84,9 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
         `)
         .eq('is_active', true)
         .eq('is_accepting_orders', true)
-        .in('id', sellerIdsWithProducts);
+        .in('id', sellerIdsWithProducts)
+        // Só exibe lojas que já adicionaram banner (cover_image horizontal OU vertical_banner)
+        .or('cover_image.not.is.null,vertical_banner.not.is.null');
 
       // Filtro por tags
       if (normalizedTagFilters && normalizedTagFilters.length > 0) {
