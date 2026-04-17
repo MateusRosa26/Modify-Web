@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useExploreStores } from '@hooks/homepage/use-explore-stores';
 import { StoreTagFilters, type StoreTagFiltersData } from '@components/store/StoreTagFilters';
@@ -9,7 +9,7 @@ import { KEYWORDS_BY_PAGE } from '@config/seo';
 import { formatCurrency } from '@utils/formatters';
 import { buildProductUrl, buildStoreUrl, genderToSlug } from '@utils/url';
 import { AiOutlineStar } from 'react-icons/ai';
-import { FiHeart } from 'react-icons/fi';
+import { FiHeart, FiPackage, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { HiOutlineBuildingStorefront } from 'react-icons/hi2';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
 import type { StoreBannerItem } from '@hooks/store/use-store-banners';
@@ -24,6 +24,123 @@ function getInitialTagFiltersFromUrl(): StoreTagFiltersData {
   const tags = tagsParam ? tagsParam.split(',').map((t) => t.trim()).filter(Boolean) : [];
   return tags.length > 0 ? { tags } : {};
 }
+
+const ProductsCarousel: React.FC<{
+  products: any[];
+  onProductClick: (id: string, slug?: string | null, product?: any) => void;
+}> = ({ products, onProductClick }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const checkScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 8);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    // Checar imediatamente + após imagens carregarem (scrollWidth muda)
+    checkScroll();
+    const rafId = requestAnimationFrame(checkScroll);
+    const timer = setTimeout(checkScroll, 200);
+    el.addEventListener('scroll', checkScroll, { passive: true });
+    const ro = new ResizeObserver(checkScroll);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', checkScroll);
+      ro.disconnect();
+      cancelAnimationFrame(rafId);
+      clearTimeout(timer);
+    };
+  }, [checkScroll, products.length]);
+
+  const scroll = (dir: 'left' | 'right') => {
+    const el = scrollRef.current;
+    if (!el) return;
+    // Scroll por grupo de cards (item width + gap)
+    const itemWidth = 160 + 12;
+    const visibleItems = Math.floor(el.clientWidth / itemWidth);
+    const amount = itemWidth * Math.max(visibleItems - 1, 1);
+    el.scrollBy({ left: dir === 'left' ? -amount : amount, behavior: 'smooth' });
+  };
+
+  return (
+    <div className={s['products-carousel-wrapper']}>
+      {canScrollLeft && (
+        <button
+          type="button"
+          className={`${s['carousel-arrow']} ${s['carousel-arrow-left']}`}
+          onClick={(e) => { e.stopPropagation(); scroll('left'); }}
+          aria-label="Produtos anteriores"
+        >
+          <FiChevronLeft size={18} />
+        </button>
+      )}
+      <div ref={scrollRef} className={s['store-products-row']}>
+        {products.map((product) => {
+          const primaryImage = product.images.find((img: any) => img.is_primary) || product.images[0];
+          const displayPrice = product.sale_price || product.price;
+          const hasDiscount = product.sale_price && product.sale_price < product.price;
+
+          return (
+            <div
+              key={product.id}
+              className={s['product-preview-item']}
+              onClick={(e) => {
+                e.stopPropagation();
+                onProductClick(product.id, product.slug, product);
+              }}
+            >
+              {primaryImage ? (
+                <div className={s['product-preview-img']}>
+                  <img src={getOptimizedImageUrl(primaryImage.image, IMAGE_SIZES.productThumb)} alt={product.name} width={100} height={100} loading="lazy" decoding="async" />
+                  {hasDiscount && (
+                    <span className={s['product-discount-tag']}>
+                      -{Math.round(((product.price - product.sale_price!) / product.price) * 100)}%
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className={s['product-preview-placeholder']}>
+                  <FiPackage size={24} />
+                </div>
+              )}
+              <div className={s['product-preview-details']}>
+                <p className={s['product-preview-title']} title={product.name}>
+                  {product.name}
+                </p>
+                <div className={s['product-preview-pricing']}>
+                  <span className={s['product-new-price']}>
+                    {formatCurrency(displayPrice)}
+                  </span>
+                  {hasDiscount && (
+                    <span className={s['product-old-price']}>
+                      {formatCurrency(product.price)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {canScrollRight && (
+        <button
+          type="button"
+          className={`${s['carousel-arrow']} ${s['carousel-arrow-right']}`}
+          onClick={(e) => { e.stopPropagation(); scroll('right'); }}
+          aria-label="Próximos produtos"
+        >
+          <FiChevronRight size={18} />
+        </button>
+      )}
+    </div>
+  );
+};
 
 export const ExploreStoresPage: React.FC = () => {
   const navigate = useNavigate();
@@ -229,56 +346,12 @@ export const ExploreStoresPage: React.FC = () => {
                       <p className={s['store-bio']}>{store.bio}</p>
                     )}
 
-                    {/* Products Preview - Horizontal */}
+                    {/* Products Preview - Carousel */}
                     {store.products && store.products.length > 0 && (
-                      <div className={s['store-products-row']}>
-                        {store.products.map((product) => {
-                          const primaryImage = product.images.find(img => img.is_primary) || product.images[0];
-                          const displayPrice = product.sale_price || product.price;
-                          const hasDiscount = product.sale_price && product.sale_price < product.price;
-
-                          return (
-                            <div
-                              key={product.id}
-                              className={s['product-preview-item']}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleProductClick(product.id, product.slug, product);
-                              }}
-                            >
-                              {primaryImage ? (
-                                <div className={s['product-preview-img']}>
-                                  <img src={getOptimizedImageUrl(primaryImage.image, IMAGE_SIZES.productThumb)} alt={product.name} width={100} height={100} loading="lazy" decoding="async" />
-                                  {hasDiscount && (
-                                    <span className={s['product-discount-tag']}>
-                                      -{Math.round(((product.price - product.sale_price!) / product.price) * 100)}%
-                                    </span>
-                                  )}
-                                </div>
-                              ) : (
-                                <div className={s['product-preview-placeholder']}>
-                                  <span>📦</span>
-                                </div>
-                              )}
-                              <div className={s['product-preview-details']}>
-                                <p className={s['product-preview-title']} title={product.name}>
-                                  {product.name}
-                                </p>
-                                <div className={s['product-preview-pricing']}>
-                                  <span className={s['product-new-price']}>
-                                    {formatCurrency(displayPrice)}
-                                  </span>
-                                  {hasDiscount && (
-                                    <span className={s['product-old-price']}>
-                                      {formatCurrency(product.price)}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                      <ProductsCarousel
+                        products={store.products}
+                        onProductClick={handleProductClick}
+                      />
                     )}
                   </div>
                 </div>
