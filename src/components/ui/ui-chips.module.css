@@ -6,6 +6,10 @@
   align-items: center;
   gap: 3px;
   position: relative;
+  /* contain: layout isola o tooltip absolute — evita que o nome
+     (white-space: nowrap + max-width: none) vaze para o scrollWidth
+     dos ancestrais e cause overflow horizontal em mobile. */
+  contain: layout;
 }
 
 .color-chip {
@@ -22,6 +26,14 @@
   position: relative;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   flex-shrink: 0;
+}
+
+/* Touch target ≥40px em mobile (WCAG 2.5.5 / iOS HIG) */
+@media (max-width: 768px) {
+  .color-chip {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 .color-chip:hover {

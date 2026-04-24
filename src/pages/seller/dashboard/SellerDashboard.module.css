@@ -207,8 +207,13 @@
   font-weight: 500;
   cursor: pointer;
   font-size: 13px;
-  padding: 0;
-  transition: color 0.2s;
+  padding: 8px 10px;
+  margin: -8px -10px;
+  border-radius: 6px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.2s, background 0.15s;
 }
 
 .section-header-link:hover {
@@ -416,14 +421,16 @@
   color: #7FBFE6;
 }
 
-/* Dismiss button */
+/* Dismiss button — touch target 36×36 */
 .alert-dismiss {
   background: none;
   border: none;
   color: #94a3b8;
   cursor: pointer;
   padding: 4px;
-  border-radius: 4px;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;

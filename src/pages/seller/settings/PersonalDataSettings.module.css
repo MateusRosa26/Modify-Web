@@ -458,3 +458,48 @@
   width: 16px;
   height: 16px;
 }
+
+/* ───── Deletar conta (ação destrutiva, fora de card) ───── */
+.delete-account-section {
+  margin-top: 32px;
+  padding: 20px 0;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.delete-account-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  background: #fff;
+  color: #b91c1c;
+  border: 1.5px solid #fecaca;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.delete-account-button:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.delete-account-button:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .delete-account-section {
+    justify-content: stretch;
+  }
+  .delete-account-button {
+    width: 100%;
+  }
+}
