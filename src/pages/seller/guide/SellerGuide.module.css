@@ -29,6 +29,27 @@
   border: 1px solid #E5E5E5;
 }
 
+@media (max-width: 768px) {
+  .seller-guide-container {
+    padding: 16px;
+  }
+
+  /* Empilha botão + título em mobile e reduz padding para caber em 375px */
+  .guide-header {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .guide-header h1 {
+    font-size: 24px;
+    line-height: 1.2;
+    margin: 0;
+  }
+}
+
 
 
 

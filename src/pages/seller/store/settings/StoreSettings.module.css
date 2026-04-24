@@ -1032,10 +1032,12 @@
     padding: 16px;
   }
 
-  .change-image-btn {
+  .change-image-btn,
+  .store-visual-section .change-image-btn {
     padding: 8px 12px;
     font-size: 13px;
     max-width: 100%;
+    min-height: 36px;
   }
 
   .input-with-counter input,
