@@ -1,0 +1,415 @@
+- generic [ref=e2]:
+  - banner [ref=e5]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - link "MODIFY" [ref=e10] [cursor=pointer]:
+          - /url: /
+          - img "MODIFY" [ref=e11]
+        - search [ref=e13]:
+          - textbox "Campo de busca" [ref=e14]:
+            - /placeholder: Buscar
+          - button "Buscar" [ref=e15] [cursor=pointer]:
+            - img [ref=e16]
+        - generic [ref=e19]:
+          - generic [ref=e20]:
+            - link "Favoritos" [ref=e21] [cursor=pointer]:
+              - /url: /novidades
+              - img [ref=e22]
+            - button "Carrinho" [ref=e24] [cursor=pointer]:
+              - img [ref=e25]
+          - button "Abrir menu" [ref=e28] [cursor=pointer]:
+            - img [ref=e29]
+      - navigation [ref=e30]:
+        - generic [ref=e31]:
+          - button "Recomendados" [ref=e32] [cursor=pointer]
+          - button "Promoções" [ref=e33] [cursor=pointer]
+          - button "Masculino" [ref=e34] [cursor=pointer]
+          - button "Feminino" [ref=e35] [cursor=pointer]
+          - button "Categorias" [ref=e37] [cursor=pointer]:
+            - text: Categorias
+            - img [ref=e38]
+          - button "Marcas" [ref=e41] [cursor=pointer]:
+            - text: Marcas
+            - img [ref=e42]
+          - button "Estilos" [ref=e45] [cursor=pointer]:
+            - text: Estilos
+            - img [ref=e46]
+  - main [ref=e49]:
+    - heading "Explorar Roupas e Moda Independente Brasileira" [level=1] [ref=e50]
+    - generic [ref=e52]:
+      - img [ref=e53]
+      - img [ref=e54]
+      - img [ref=e55]
+      - button "Banner anterior" [ref=e56] [cursor=pointer]
+      - button "Próximo banner" [ref=e57] [cursor=pointer]
+      - link "Visitar loja Empéria" [ref=e58] [cursor=pointer]:
+        - /url: /loja/emperia
+        - img "Empéria" [ref=e59]
+        - generic [ref=e61]: Empéria
+        - img [ref=e62]
+      - generic [ref=e64]:
+        - button "Ir para banner 1" [ref=e65] [cursor=pointer]
+        - button "Ir para banner 2" [ref=e66] [cursor=pointer]
+        - button "Ir para banner 3" [ref=e67] [cursor=pointer]
+        - button "Ir para banner 4" [ref=e68] [cursor=pointer]
+        - button "Ir para banner 5" [ref=e69] [cursor=pointer]
+        - button "Ir para banner 6" [ref=e70] [cursor=pointer]
+    - generic [ref=e73]:
+      - generic [ref=e74]:
+        - button "Abrir filtros" [ref=e75] [cursor=pointer]:
+          - img [ref=e76]
+          - text: Filtros
+        - generic [ref=e77]:
+          - generic [ref=e78]: "Ordenar por:"
+          - generic [ref=e79]:
+            - combobox "Ordenar produtos" [ref=e80] [cursor=pointer]:
+              - option "Recomendados"
+              - option "Novidades" [selected]
+              - option "Maiores descontos"
+              - 'option "Preço: Menor para o maior"'
+              - 'option "Preço: Maior para o menor"'
+              - option "Mais bem avaliados"
+              - option "Mais vendidos"
+            - generic:
+              - img
+      - generic [ref=e81]:
+        - link "CAMISETA SNAKE OFFWHITE Adicionar aos favoritos CROSSWALK CAMISETA SNAKE OFFWHITE R$ 169,90 Opções de cor" [ref=e82] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-snake-offwhite-mo1xfhf2-94a7a4a2
+          - generic [ref=e83]:
+            - img "CAMISETA SNAKE OFFWHITE" [ref=e84]
+            - button "Adicionar aos favoritos" [ref=e85]:
+              - img
+          - generic [ref=e86]:
+            - button "CROSSWALK" [ref=e87]
+            - heading "CAMISETA SNAKE OFFWHITE" [level=3] [ref=e88]
+            - generic [ref=e90]: R$ 169,90
+            - generic "Opções de cor" [ref=e91]:
+              - button "Selecionar cor branco" [ref=e92]
+        - link "CAMISETA SNAKE PRETA Adicionar aos favoritos CROSSWALK CAMISETA SNAKE PRETA R$ 169,90 Opções de cor" [ref=e93] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-snake-preta-mo1xffcj-85c0bc3a
+          - generic [ref=e94]:
+            - img "CAMISETA SNAKE PRETA" [ref=e95]
+            - button "Adicionar aos favoritos" [ref=e96]:
+              - img
+          - generic [ref=e97]:
+            - button "CROSSWALK" [ref=e98]
+            - heading "CAMISETA SNAKE PRETA" [level=3] [ref=e99]
+            - generic [ref=e101]: R$ 169,90
+            - generic "Opções de cor" [ref=e102]:
+              - button "Selecionar cor preto" [ref=e103]
+        - link "CAMISETA LOGOBOX PRETA Adicionar aos favoritos CROSSWALK CAMISETA LOGOBOX PRETA R$ 139,90 Opções de cor" [ref=e104] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-logobox-preta-mo1xfcpz-f784b79b
+          - generic [ref=e105]:
+            - img "CAMISETA LOGOBOX PRETA" [ref=e106]
+            - button "Adicionar aos favoritos" [ref=e107]:
+              - img
+          - generic [ref=e108]:
+            - button "CROSSWALK" [ref=e109]
+            - heading "CAMISETA LOGOBOX PRETA" [level=3] [ref=e110]
+            - generic [ref=e112]: R$ 139,90
+            - generic "Opções de cor" [ref=e113]:
+              - button "Selecionar cor preto" [ref=e114]
+        - link "CAMISETA RESILIENCE CLUB PRETA Adicionar aos favoritos CROSSWALK CAMISETA RESILIENCE CLUB PRETA R$ 159,90 Opções de cor" [ref=e115] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-resilience-club-preta-mo1xfasr-95846f0f
+          - generic [ref=e116]:
+            - img "CAMISETA RESILIENCE CLUB PRETA" [ref=e117]
+            - button "Adicionar aos favoritos" [ref=e118]:
+              - img
+          - generic [ref=e119]:
+            - button "CROSSWALK" [ref=e120]
+            - heading "CAMISETA RESILIENCE CLUB PRETA" [level=3] [ref=e121]
+            - generic [ref=e123]: R$ 159,90
+            - generic "Opções de cor" [ref=e124]:
+              - button "Selecionar cor preto" [ref=e125]
+        - link "CAMISETA STUDIOS VERDE Adicionar aos favoritos CROSSWALK CAMISETA STUDIOS VERDE R$ 159,90 Opções de cor" [ref=e126] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-studios-verde-mo1xf7ar-8b281d9e
+          - generic [ref=e127]:
+            - img "CAMISETA STUDIOS VERDE" [ref=e128]
+            - button "Adicionar aos favoritos" [ref=e129]:
+              - img
+          - generic [ref=e130]:
+            - button "CROSSWALK" [ref=e131]
+            - heading "CAMISETA STUDIOS VERDE" [level=3] [ref=e132]
+            - generic [ref=e134]: R$ 159,90
+            - generic "Opções de cor" [ref=e135]:
+              - button "Selecionar cor verde" [ref=e136]
+        - link "CAMISETA STUDIOS PRETA Adicionar aos favoritos CROSSWALK CAMISETA STUDIOS PRETA R$ 159,90 Opções de cor" [ref=e137] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-studios-preta-mo1xf40f-3ee3d734
+          - generic [ref=e138]:
+            - img "CAMISETA STUDIOS PRETA" [ref=e139]
+            - button "Adicionar aos favoritos" [ref=e140]:
+              - img
+          - generic [ref=e141]:
+            - button "CROSSWALK" [ref=e142]
+            - heading "CAMISETA STUDIOS PRETA" [level=3] [ref=e143]
+            - generic [ref=e145]: R$ 159,90
+            - generic "Opções de cor" [ref=e146]:
+              - button "Selecionar cor preto" [ref=e147]
+        - link "CAMISETA STUDIOS OFFWHITE Adicionar aos favoritos CROSSWALK CAMISETA STUDIOS OFFWHITE R$ 159,90 Opções de cor" [ref=e148] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-studios-offwhite-mo1xf12f-1c7c88b4
+          - generic [ref=e149]:
+            - img "CAMISETA STUDIOS OFFWHITE" [ref=e150]
+            - button "Adicionar aos favoritos" [ref=e151]:
+              - img
+          - generic [ref=e152]:
+            - button "CROSSWALK" [ref=e153]
+            - heading "CAMISETA STUDIOS OFFWHITE" [level=3] [ref=e154]
+            - generic [ref=e156]: R$ 159,90
+            - generic "Opções de cor" [ref=e157]:
+              - button "Selecionar cor branco" [ref=e158]
+        - link "CAMISETA STUDIOS MARROM Adicionar aos favoritos CROSSWALK CAMISETA STUDIOS MARROM R$ 159,90 Opções de cor" [ref=e159] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-studios-marrom-mo1xexi4-d0899e7f
+          - generic [ref=e160]:
+            - img "CAMISETA STUDIOS MARROM" [ref=e161]
+            - button "Adicionar aos favoritos" [ref=e162]:
+              - img
+          - generic [ref=e163]:
+            - button "CROSSWALK" [ref=e164]
+            - heading "CAMISETA STUDIOS MARROM" [level=3] [ref=e165]
+            - generic [ref=e167]: R$ 159,90
+            - generic "Opções de cor" [ref=e168]:
+              - button "Selecionar cor caramelo" [ref=e169]
+        - link "CAMISETA PASSE POR ISSO PRETA Adicionar aos favoritos CROSSWALK CAMISETA PASSE POR ISSO PRETA R$ 169,90 Opções de cor" [ref=e170] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-passe-por-isso-preta-mo1xev38-030da43a
+          - generic [ref=e171]:
+            - img "CAMISETA PASSE POR ISSO PRETA" [ref=e172]
+            - button "Adicionar aos favoritos" [ref=e173]:
+              - img
+          - generic [ref=e174]:
+            - button "CROSSWALK" [ref=e175]
+            - heading "CAMISETA PASSE POR ISSO PRETA" [level=3] [ref=e176]
+            - generic [ref=e178]: R$ 169,90
+            - generic "Opções de cor" [ref=e179]:
+              - button "Selecionar cor preto" [ref=e180]
+        - link "CAMISETA PASSE POR ISSO OFFWHITE Adicionar aos favoritos CROSSWALK CAMISETA PASSE POR ISSO OFFWHITE R$ 169,90 Opções de cor" [ref=e181] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-passe-por-isso-offwhite-mo1xer9a-44972fda
+          - generic [ref=e182]:
+            - img "CAMISETA PASSE POR ISSO OFFWHITE" [ref=e183]
+            - button "Adicionar aos favoritos" [ref=e184]:
+              - img
+          - generic [ref=e185]:
+            - button "CROSSWALK" [ref=e186]
+            - heading "CAMISETA PASSE POR ISSO OFFWHITE" [level=3] [ref=e187]
+            - generic [ref=e189]: R$ 169,90
+            - generic "Opções de cor" [ref=e190]:
+              - button "Selecionar cor branco" [ref=e191]
+        - link "BABY TEE REFRESH OFFWHITE Adicionar aos favoritos CROSSWALK BABY TEE REFRESH OFFWHITE R$ 99,90 Opções de cor" [ref=e192] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/baby-tee-refresh-offwhite-mo1xeo7w-9b9acf45
+          - generic [ref=e193]:
+            - img "BABY TEE REFRESH OFFWHITE" [ref=e194]
+            - button "Adicionar aos favoritos" [ref=e195]:
+              - img
+          - generic [ref=e196]:
+            - button "CROSSWALK" [ref=e197]
+            - heading "BABY TEE REFRESH OFFWHITE" [level=3] [ref=e198]
+            - generic [ref=e200]: R$ 99,90
+            - generic "Opções de cor" [ref=e201]:
+              - button "Selecionar cor branco" [ref=e202]
+        - link "BABY TEE REFRESH PRETA Adicionar aos favoritos CROSSWALK BABY TEE REFRESH PRETA R$ 99,90 Opções de cor" [ref=e203] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/baby-tee-refresh-preta-mo1xelcg-6c9edc52
+          - generic [ref=e204]:
+            - img "BABY TEE REFRESH PRETA" [ref=e205]
+            - button "Adicionar aos favoritos" [ref=e206]:
+              - img
+          - generic [ref=e207]:
+            - button "CROSSWALK" [ref=e208]
+            - heading "BABY TEE REFRESH PRETA" [level=3] [ref=e209]
+            - generic [ref=e211]: R$ 99,90
+            - generic "Opções de cor" [ref=e212]:
+              - button "Selecionar cor preto" [ref=e213]
+        - link "ISQUEIRO DE METAL CROSSWALK LOGO RECARREGÁVEL Adicionar aos favoritos CROSSWALK ISQUEIRO DE METAL CROSSWALK LOGO RECARREGÁVEL R$ 39,90" [ref=e214] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/isqueiro-de-metal-crosswalk-logo-recarregavel-mo1xek94-55f46ef4
+          - generic [ref=e215]:
+            - img "ISQUEIRO DE METAL CROSSWALK LOGO RECARREGÁVEL" [ref=e216]
+            - button "Adicionar aos favoritos" [ref=e217]:
+              - img
+          - generic [ref=e218]:
+            - button "CROSSWALK" [ref=e219]
+            - heading "ISQUEIRO DE METAL CROSSWALK LOGO RECARREGÁVEL" [level=3] [ref=e220]
+            - generic [ref=e222]: R$ 39,90
+        - link "BONÉ FIVE-PANEL TECH TAG PRETO Adicionar aos favoritos CROSSWALK BONÉ FIVE-PANEL TECH TAG PRETO R$ 149,90 Opções de cor" [ref=e223] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/bone-five-panel-tech-tag-preto-mo1xef12-71cf5c01
+          - generic [ref=e224]:
+            - img "BONÉ FIVE-PANEL TECH TAG PRETO" [ref=e225]
+            - button "Adicionar aos favoritos" [ref=e226]:
+              - img
+          - generic [ref=e227]:
+            - button "CROSSWALK" [ref=e228]
+            - heading "BONÉ FIVE-PANEL TECH TAG PRETO" [level=3] [ref=e229]
+            - generic [ref=e231]: R$ 149,90
+            - generic "Opções de cor" [ref=e232]:
+              - button "Selecionar cor preto" [ref=e233]
+        - link "CAMISETA LABIRINTO OFFWHITE Adicionar aos favoritos CROSSWALK CAMISETA LABIRINTO OFFWHITE R$ 159,90 Opções de cor" [ref=e234] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-labirinto-offwhite-mo1xe4ki-a95cb27e
+          - generic [ref=e235]:
+            - img "CAMISETA LABIRINTO OFFWHITE" [ref=e236]
+            - button "Adicionar aos favoritos" [ref=e237]:
+              - img
+          - generic [ref=e238]:
+            - button "CROSSWALK" [ref=e239]
+            - heading "CAMISETA LABIRINTO OFFWHITE" [level=3] [ref=e240]
+            - generic [ref=e242]: R$ 159,90
+            - generic "Opções de cor" [ref=e243]:
+              - button "Selecionar cor branco" [ref=e244]
+        - link "CAMISETA LABIRINTO PRETA Adicionar aos favoritos CROSSWALK CAMISETA LABIRINTO PRETA R$ 159,90 Opções de cor" [ref=e245] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-labirinto-preta-mo1xe160-ff4632ef
+          - generic [ref=e246]:
+            - img "CAMISETA LABIRINTO PRETA" [ref=e247]
+            - button "Adicionar aos favoritos" [ref=e248]:
+              - img
+          - generic [ref=e249]:
+            - button "CROSSWALK" [ref=e250]
+            - heading "CAMISETA LABIRINTO PRETA" [level=3] [ref=e251]
+            - generic [ref=e253]: R$ 159,90
+            - generic "Opções de cor" [ref=e254]:
+              - button "Selecionar cor preto" [ref=e255]
+        - link "CAMISETA LÂMPADA OFFWHITE Adicionar aos favoritos CROSSWALK CAMISETA LÂMPADA OFFWHITE R$ 149,90 Opções de cor" [ref=e256] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-lampada-offwhite-mo1xdymq-78f68a7f
+          - generic [ref=e257]:
+            - img "CAMISETA LÂMPADA OFFWHITE" [ref=e258]
+            - button "Adicionar aos favoritos" [ref=e259]:
+              - img
+          - generic [ref=e260]:
+            - button "CROSSWALK" [ref=e261]
+            - heading "CAMISETA LÂMPADA OFFWHITE" [level=3] [ref=e262]
+            - generic [ref=e264]: R$ 149,90
+            - generic "Opções de cor" [ref=e265]:
+              - button "Selecionar cor branco" [ref=e266]
+        - link "CAMISETA EQUILÍBRIO MARROM Adicionar aos favoritos CROSSWALK CAMISETA EQUILÍBRIO MARROM R$ 159,90 Opções de cor" [ref=e267] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-equilibrio-marrom-mo1xdvle-c730ec0a
+          - generic [ref=e268]:
+            - img "CAMISETA EQUILÍBRIO MARROM" [ref=e269]
+            - button "Adicionar aos favoritos" [ref=e270]:
+              - img
+          - generic [ref=e271]:
+            - button "CROSSWALK" [ref=e272]
+            - heading "CAMISETA EQUILÍBRIO MARROM" [level=3] [ref=e273]
+            - generic [ref=e275]: R$ 159,90
+            - generic "Opções de cor" [ref=e276]:
+              - button "Selecionar cor caramelo" [ref=e277]
+        - link "CAMISETA LOGO PRETA Adicionar aos favoritos CROSSWALK CAMISETA LOGO PRETA R$ 109,90 Opções de cor" [ref=e278] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-logo-preta-mo1xdta5-01abea09
+          - generic [ref=e279]:
+            - img "CAMISETA LOGO PRETA" [ref=e280]
+            - button "Adicionar aos favoritos" [ref=e281]:
+              - img
+          - generic [ref=e282]:
+            - button "CROSSWALK" [ref=e283]
+            - heading "CAMISETA LOGO PRETA" [level=3] [ref=e284]
+            - generic [ref=e286]: R$ 109,90
+            - generic "Opções de cor" [ref=e287]:
+              - button "Selecionar cor preto" [ref=e288]
+        - link "CAMISETA BALANÇO PRETA Adicionar aos favoritos CROSSWALK CAMISETA BALANÇO PRETA R$ 149,90 Opções de cor" [ref=e289] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-balanco-preta-mo1xds78-c2d8e78a
+          - generic [ref=e290]:
+            - img "CAMISETA BALANÇO PRETA" [ref=e291]
+            - button "Adicionar aos favoritos" [ref=e292]:
+              - img
+          - generic [ref=e293]:
+            - button "CROSSWALK" [ref=e294]
+            - heading "CAMISETA BALANÇO PRETA" [level=3] [ref=e295]
+            - generic [ref=e297]: R$ 149,90
+            - generic "Opções de cor" [ref=e298]:
+              - button "Selecionar cor preto" [ref=e299]
+        - link "CAMISETA BALANÇO VERDE MUSGO Adicionar aos favoritos CROSSWALK CAMISETA BALANÇO VERDE MUSGO R$ 149,90 Opções de cor" [ref=e300] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/camiseta-balanco-verde-musgo-mo1xdq1x-0b294dba
+          - generic [ref=e301]:
+            - img "CAMISETA BALANÇO VERDE MUSGO" [ref=e302]
+            - button "Adicionar aos favoritos" [ref=e303]:
+              - img
+          - generic [ref=e304]:
+            - button "CROSSWALK" [ref=e305]
+            - heading "CAMISETA BALANÇO VERDE MUSGO" [level=3] [ref=e306]
+            - generic [ref=e308]: R$ 149,90
+            - generic "Opções de cor" [ref=e309]:
+              - button "Selecionar cor verde" [ref=e310]
+        - link "SHORTS TAG SARJA PRETO Adicionar aos favoritos CROSSWALK SHORTS TAG SARJA PRETO R$ 99,90" [ref=e311] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/shorts-tag-sarja-preto-mo1xdo0g-c8210027
+          - generic [ref=e312]:
+            - img "SHORTS TAG SARJA PRETO" [ref=e313]
+            - button "Adicionar aos favoritos" [ref=e314]:
+              - img
+          - generic [ref=e315]:
+            - button "CROSSWALK" [ref=e316]
+            - heading "SHORTS TAG SARJA PRETO" [level=3] [ref=e317]
+            - generic [ref=e319]: R$ 99,90
+        - link "SHORTS TAG SARJA AREIA Adicionar aos favoritos CROSSWALK SHORTS TAG SARJA AREIA R$ 99,90" [ref=e320] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/shorts-tag-sarja-areia-mo1xdl0o-ba211e58
+          - generic [ref=e321]:
+            - img "SHORTS TAG SARJA AREIA" [ref=e322]
+            - button "Adicionar aos favoritos" [ref=e323]:
+              - img
+          - generic [ref=e324]:
+            - button "CROSSWALK" [ref=e325]
+            - heading "SHORTS TAG SARJA AREIA" [level=3] [ref=e326]
+            - generic [ref=e328]: R$ 99,90
+        - link "SHORTS TAG TACTEL PRETO Adicionar aos favoritos CROSSWALK SHORTS TAG TACTEL PRETO R$ 89,90" [ref=e329] [cursor=pointer]:
+          - /url: /moda/camisetas-tops/camiseta/shorts-tag-tactel-preto-mo1xdik7-1b43fa90
+          - generic [ref=e330]:
+            - img "SHORTS TAG TACTEL PRETO" [ref=e331]
+            - button "Adicionar aos favoritos" [ref=e332]:
+              - img
+          - generic [ref=e333]:
+            - button "CROSSWALK" [ref=e334]
+            - heading "SHORTS TAG TACTEL PRETO" [level=3] [ref=e335]
+            - generic [ref=e337]: R$ 89,90
+  - contentinfo [ref=e338]:
+    - generic [ref=e339]:
+      - generic [ref=e340]:
+        - generic [ref=e341]:
+          - heading "Modify" [level=4] [ref=e342]
+          - paragraph [ref=e343]: Moda única com transparência
+          - navigation "Links de redes sociais" [ref=e344]:
+            - link "Siga-nos no Instagram" [ref=e345] [cursor=pointer]:
+              - /url: https://www.instagram.com/modifybr/?hl=en
+              - text: Instagram
+            - link "Siga-nos no TikTok" [ref=e346] [cursor=pointer]:
+              - /url: https://www.tiktok.com/@modifybr
+              - text: TikTok
+            - link "Siga-nos no YouTube" [ref=e347] [cursor=pointer]:
+              - /url: https://www.youtube.com/@modifybr
+              - text: YouTube
+        - navigation "Links do rodapé" [ref=e348]:
+          - generic [ref=e349]:
+            - heading "Empresa" [level=5] [ref=e350]
+            - link "Sobre a Modify" [ref=e351] [cursor=pointer]:
+              - /url: /sobre
+              - text: Sobre Nós
+            - link "Blog da Modify" [ref=e352] [cursor=pointer]:
+              - /url: /blog
+              - text: Blog
+            - link "Trabalhe conosco na Modify - Criar conta de vendedor" [ref=e353] [cursor=pointer]:
+              - /url: /vender
+              - text: Trabalhe Conosco
+          - generic [ref=e354]:
+            - heading "Suporte" [level=5] [ref=e355]
+            - link "Perguntas frequentes" [ref=e356] [cursor=pointer]:
+              - /url: /faq
+              - text: FAQ
+            - link "Entre em contato conosco" [ref=e357] [cursor=pointer]:
+              - /url: /contato
+              - text: Contato
+          - generic [ref=e358]:
+            - heading "Legal" [level=5] [ref=e359]
+            - button "Termo de uso para usuários" [ref=e360] [cursor=pointer]: Termo de Uso - Usuário
+            - button "Termo de uso para vendedores" [ref=e361] [cursor=pointer]: Termo de Uso - Vendedor
+            - button "Política de privacidade" [ref=e362] [cursor=pointer]: Política de Privacidade
+            - link "Política de trocas e devoluções" [ref=e363] [cursor=pointer]:
+              - /url: /politica-de-trocas
+              - text: Política de Trocas
+          - generic [ref=e364]:
+            - heading "Fale Conosco" [level=5] [ref=e365]
+            - generic [ref=e366]:
+              - generic [ref=e367]:
+                - text: "Email:"
+                - link "contato@modifybr.com" [ref=e368] [cursor=pointer]:
+                  - /url: mailto:contato@modifybr.com
+              - generic [ref=e369]:
+                - text: "Whatsapp:"
+                - link "(21) 93618-2394" [ref=e370] [cursor=pointer]:
+                  - /url: https://wa.me/5521936182394
+      - generic [ref=e373]:
+        - paragraph [ref=e374]: © 2025 Modify. Todos os direitos reservados.
+        - paragraph [ref=e375]: "CNPJ: 62.671.289/0001-28"
+        - paragraph [ref=e376]: "Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200"
+        - paragraph [ref=e377]: Feito com ♥ para quem valoriza moda autoral

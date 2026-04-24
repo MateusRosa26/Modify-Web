@@ -1,0 +1,578 @@
+- generic [ref=e2]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - link "MODIFY" [ref=e9] [cursor=pointer]:
+          - /url: /
+          - img "MODIFY" [ref=e10]
+        - search [ref=e12]:
+          - textbox "Campo de busca" [ref=e13]:
+            - /placeholder: Buscar
+          - button "Buscar" [ref=e14] [cursor=pointer]:
+            - img [ref=e15]
+        - generic [ref=e18]:
+          - generic [ref=e19]:
+            - link "Favoritos" [ref=e20] [cursor=pointer]:
+              - /url: /lojas
+              - img [ref=e21]
+            - button "Carrinho" [ref=e23] [cursor=pointer]:
+              - img [ref=e24]
+          - button "Abrir menu" [ref=e27] [cursor=pointer]:
+            - img [ref=e28]
+      - navigation [ref=e29]:
+        - generic [ref=e30]:
+          - button "Recomendados" [ref=e31] [cursor=pointer]
+          - button "Promoções" [ref=e32] [cursor=pointer]
+          - button "Masculino" [ref=e33] [cursor=pointer]
+          - button "Feminino" [ref=e34] [cursor=pointer]
+          - button "Categorias" [ref=e36] [cursor=pointer]:
+            - text: Categorias
+            - img [ref=e37]
+          - button "Marcas" [ref=e40] [cursor=pointer]:
+            - text: Marcas
+            - img [ref=e41]
+          - button "Estilos" [ref=e44] [cursor=pointer]:
+            - text: Estilos
+            - img [ref=e45]
+  - generic [ref=e47]:
+    - generic [ref=e49]:
+      - img [ref=e50]
+      - img [ref=e51]
+      - img [ref=e52]
+      - button "Banner anterior" [ref=e53] [cursor=pointer]
+      - button "Próximo banner" [ref=e54] [cursor=pointer]
+      - link "Visitar loja Empéria" [ref=e55] [cursor=pointer]:
+        - /url: /loja/emperia
+        - img "Empéria" [ref=e56]
+        - generic [ref=e58]: Empéria
+        - img [ref=e59]
+      - generic [ref=e61]:
+        - button "Ir para banner 1" [ref=e62] [cursor=pointer]
+        - button "Ir para banner 2" [ref=e63] [cursor=pointer]
+        - button "Ir para banner 3" [ref=e64] [cursor=pointer]
+        - button "Ir para banner 4" [ref=e65] [cursor=pointer]
+        - button "Ir para banner 5" [ref=e66] [cursor=pointer]
+        - button "Ir para banner 6" [ref=e67] [cursor=pointer]
+    - main [ref=e68]:
+      - heading "Lojas e Marcas de Roupa Independentes Brasileiras" [level=1] [ref=e69]
+      - generic [ref=e70]:
+        - generic [ref=e71]:
+          - generic [ref=e72]:
+            - generic:
+              - img
+            - searchbox "Buscar loja por nome" [ref=e73]
+          - generic [ref=e74]:
+            - generic [ref=e75]:
+              - button "Recomendados" [ref=e76] [cursor=pointer]
+              - button "Avaliação" [ref=e77] [cursor=pointer]
+              - button "A–Z" [ref=e78] [cursor=pointer]
+            - button "Estilos" [ref=e80] [cursor=pointer]:
+              - generic [ref=e81]: Estilos
+              - img [ref=e82]
+        - generic [ref=e84]:
+          - generic [ref=e85] [cursor=pointer]:
+            - img "Vestal — moda independente brasileira" [ref=e87]
+            - generic [ref=e88]:
+              - generic [ref=e89]:
+                - generic [ref=e90]:
+                  - img "Logo Vestal" [ref=e91]
+                  - generic [ref=e93]:
+                    - heading "Vestal" [level=3] [ref=e94]
+                    - generic [ref=e95]:
+                      - img [ref=e97]
+                      - generic [ref=e99]: "0.0"
+                      - generic [ref=e100]: (0)
+                    - generic [ref=e101]:
+                      - generic [ref=e103]: Streetwear
+                      - generic [ref=e105]: Minimalista
+                - button "Favoritar loja" [ref=e106]:
+                  - img [ref=e107]
+              - paragraph [ref=e109]: Fundada em 2024, a VESTAL é uma marca de moda contemporânea que nasceu da paixão por música, festas, moda e expressão livre, com o propósito de vestir quem busca autenticidade em cada detalhe. Unimos estilo, conforto e identidade, traduzindo experiências urbanas, sonoras e sensoriais em peças únicas. Para nós, a estética não é só visual, é uma extensão da atitude. Vista-se com propósito.
+              - generic [ref=e111]:
+                - generic [ref=e112]:
+                  - img "Camiseta Indica" [ref=e114]
+                  - generic [ref=e115]:
+                    - paragraph [ref=e116]: Camiseta Indica
+                    - generic [ref=e118]: R$ 159,90
+                - generic [ref=e119]:
+                  - img "Camiseta Vestal Club" [ref=e121]
+                  - generic [ref=e122]:
+                    - paragraph [ref=e123]: Camiseta Vestal Club
+                    - generic [ref=e125]: R$ 139,90
+                - generic [ref=e126]:
+                  - img "Camiseta Trippy" [ref=e128]
+                  - generic [ref=e129]:
+                    - paragraph [ref=e130]: Camiseta Trippy
+                    - generic [ref=e132]: R$ 159,90
+                - generic [ref=e133]:
+                  - img "Camiseta Rabo de Galo" [ref=e135]
+                  - generic [ref=e136]:
+                    - paragraph [ref=e137]: Camiseta Rabo de Galo
+                    - generic [ref=e139]: R$ 139,90
+          - generic [ref=e140] [cursor=pointer]:
+            - img "Empéria — moda independente brasileira" [ref=e142]
+            - generic [ref=e143]:
+              - generic [ref=e144]:
+                - generic [ref=e145]:
+                  - img "Logo Empéria" [ref=e146]
+                  - generic [ref=e148]:
+                    - heading "Empéria" [level=3] [ref=e149]
+                    - generic [ref=e150]:
+                      - img [ref=e152]
+                      - generic [ref=e154]: "0.0"
+                      - generic [ref=e155]: (0)
+                    - generic [ref=e156]:
+                      - generic [ref=e158]: Minimalista
+                      - generic [ref=e160]: Alfaiataria
+                      - generic [ref=e162]: Luxo
+                - button "Favoritar loja" [ref=e163]:
+                  - img [ref=e164]
+              - paragraph [ref=e166]: "“A verdadeira sofisticação não está no que se veste, mas na confiança de quem se é.” Com essa máxima, a Empéria apresenta sua coleção-manifesto: Elegância é Ser. Uma coleção que não se esgota em tendências. Não veste apenas o corpo , veste estado de espírito. A Empéria é feita por mulheres e para mulheres. A marca nasce para vestir a coragem leve de ser inteira."
+              - generic [ref=e168]:
+                - generic [ref=e169]:
+                  - img "Calça Reta em Viscose" [ref=e171]
+                  - generic [ref=e172]:
+                    - paragraph [ref=e173]: Calça Reta em Viscose
+                    - generic [ref=e175]: R$ 524,00
+                - generic [ref=e176]:
+                  - img "Camisa Oversized 100% Linho" [ref=e178]
+                  - generic [ref=e179]:
+                    - paragraph [ref=e180]: Camisa Oversized 100% Linho
+                    - generic [ref=e182]: R$ 777,00
+                - generic [ref=e183]:
+                  - img "Calça Pregas Sobreposição em Viscose" [ref=e185]
+                  - generic [ref=e186]:
+                    - paragraph [ref=e187]: Calça Pregas Sobreposição em Viscose
+                    - generic [ref=e189]: R$ 637,00
+                - generic [ref=e190]:
+                  - img "Calça Transpassada em Viscose" [ref=e192]
+                  - generic [ref=e193]:
+                    - paragraph [ref=e194]: Calça Transpassada em Viscose
+                    - generic [ref=e196]: R$ 587,00
+                - generic [ref=e197]:
+                  - img "Casaqueto em Tricot" [ref=e199]
+                  - generic [ref=e200]:
+                    - paragraph [ref=e201]: Casaqueto em Tricot
+                    - generic [ref=e203]: R$ 276,00
+                - generic [ref=e204]:
+                  - img "Blusa Sobreposição em Malha" [ref=e206]
+                  - generic [ref=e207]:
+                    - paragraph [ref=e208]: Blusa Sobreposição em Malha
+                    - generic [ref=e210]: R$ 573,00
+                - generic [ref=e211]:
+                  - img "Bermuda 100% Linho" [ref=e213]
+                  - generic [ref=e214]:
+                    - paragraph [ref=e215]: Bermuda 100% Linho
+                    - generic [ref=e217]: R$ 566,00
+                - generic [ref=e218]:
+                  - img "Blusa Rayon Off White" [ref=e220]
+                  - generic [ref=e221]:
+                    - paragraph [ref=e222]: Blusa Rayon Off White
+                    - generic [ref=e224]: R$ 398,00
+                - generic [ref=e225]:
+                  - img "Blusa Gola Alta em Tricot" [ref=e227]
+                  - generic [ref=e228]:
+                    - paragraph [ref=e229]: Blusa Gola Alta em Tricot
+                    - generic [ref=e231]: R$ 193,00
+                - generic [ref=e232]:
+                  - img "Saia de Pregas Viscose Twill" [ref=e234]
+                  - generic [ref=e235]:
+                    - paragraph [ref=e236]: Saia de Pregas Viscose Twill
+                    - generic [ref=e238]: R$ 653,00
+                - generic [ref=e239]:
+                  - img "Halter Top Off White" [ref=e241]
+                  - generic [ref=e242]:
+                    - paragraph [ref=e243]: Halter Top Off White
+                    - generic [ref=e245]: R$ 373,00
+                - generic [ref=e246]:
+                  - img "Blusa Reta Twill de Viscose" [ref=e248]
+                  - generic [ref=e249]:
+                    - paragraph [ref=e250]: Blusa Reta Twill de Viscose
+                    - generic [ref=e252]: R$ 350,00
+          - generic [ref=e253] [cursor=pointer]:
+            - img "Tarpe — moda independente brasileira" [ref=e255]
+            - generic [ref=e256]:
+              - generic [ref=e257]:
+                - generic [ref=e258]:
+                  - img "Logo Tarpe" [ref=e259]
+                  - generic [ref=e261]:
+                    - heading "Tarpe" [level=3] [ref=e262]
+                    - generic [ref=e263]:
+                      - img [ref=e265]
+                      - generic [ref=e267]: "0.0"
+                      - generic [ref=e268]: (0)
+                    - generic [ref=e269]:
+                      - generic [ref=e271]: Casual
+                      - generic [ref=e273]: Streetwear
+                - button "Favoritar loja" [ref=e274]:
+                  - img [ref=e275]
+              - paragraph [ref=e277]: Moda Streetwear
+              - generic [ref=e279]:
+                - generic [ref=e280]:
+                  - img "Eclipse Duo" [ref=e282]
+                  - generic [ref=e283]:
+                    - paragraph [ref=e284]: Eclipse Duo
+                    - generic [ref=e286]: R$ 139,00
+                - generic [ref=e287]:
+                  - img "Tokyo Tire" [ref=e289]
+                  - generic [ref=e290]:
+                    - paragraph [ref=e291]: Tokyo Tire
+                    - generic [ref=e293]: R$ 139,00
+                - generic [ref=e294]:
+                  - img "Short Black Logo" [ref=e296]
+                  - generic [ref=e297]:
+                    - paragraph [ref=e298]: Short Black Logo
+                    - generic [ref=e300]: R$ 129,00
+                - generic [ref=e301]:
+                  - img "Conturn Black" [ref=e303]
+                  - generic [ref=e304]:
+                    - paragraph [ref=e305]: Conturn Black
+                    - generic [ref=e307]: R$ 139,00
+                - generic [ref=e308]:
+                  - img "Cherry Blossom Black" [ref=e310]
+                  - generic [ref=e311]:
+                    - paragraph [ref=e312]: Cherry Blossom Black
+                    - generic [ref=e314]: R$ 139,00
+                - generic [ref=e315]:
+                  - img "Touge Blue" [ref=e317]
+                  - generic [ref=e318]:
+                    - paragraph [ref=e319]: Touge Blue
+                    - generic [ref=e321]: R$ 139,00
+                - generic [ref=e322]:
+                  - img "Cherry Blossom White" [ref=e324]
+                  - generic [ref=e325]:
+                    - paragraph [ref=e326]: Cherry Blossom White
+                    - generic [ref=e328]: R$ 139,00
+                - generic [ref=e329]:
+                  - img "Tokyo Thunder" [ref=e331]
+                  - generic [ref=e332]:
+                    - paragraph [ref=e333]: Tokyo Thunder
+                    - generic [ref=e335]: R$ 139,00
+                - generic [ref=e336]:
+                  - img "Conturn Red" [ref=e338]
+                  - generic [ref=e339]:
+                    - paragraph [ref=e340]: Conturn Red
+                    - generic [ref=e342]: R$ 139,00
+                - generic [ref=e343]:
+                  - img "Sign Orange" [ref=e345]
+                  - generic [ref=e346]:
+                    - paragraph [ref=e347]: Sign Orange
+                    - generic [ref=e349]: R$ 139,00
+                - generic [ref=e350]:
+                  - img "Solar Eclipse" [ref=e352]
+                  - generic [ref=e353]:
+                    - paragraph [ref=e354]: Solar Eclipse
+                    - generic [ref=e356]: R$ 139,00
+                - generic [ref=e357]:
+                  - img "Sign Purple" [ref=e359]
+                  - generic [ref=e360]:
+                    - paragraph [ref=e361]: Sign Purple
+                    - generic [ref=e363]: R$ 139,00
+          - generic [ref=e364] [cursor=pointer]:
+            - img "Frambô — moda independente brasileira" [ref=e366]
+            - generic [ref=e367]:
+              - generic [ref=e368]:
+                - generic [ref=e369]:
+                  - img "Logo Frambô" [ref=e370]
+                  - generic [ref=e372]:
+                    - heading "Frambô" [level=3] [ref=e373]
+                    - generic [ref=e374]:
+                      - img [ref=e376]
+                      - generic [ref=e378]: "0.0"
+                      - generic [ref=e379]: (0)
+                    - generic [ref=e380]:
+                      - generic [ref=e382]: Casual
+                      - generic [ref=e384]: Íntima
+                      - generic [ref=e386]: Loungewear
+                - button "Favoritar loja" [ref=e387]:
+                  - img [ref=e388]
+              - paragraph [ref=e390]: Marca de loungewear
+              - generic [ref=e392]:
+                - generic [ref=e393]:
+                  - generic [ref=e394]:
+                    - img "Shortdoll Basic" [ref=e395]
+                    - generic [ref=e396]: "-5%"
+                  - generic [ref=e397]:
+                    - paragraph [ref=e398]: Shortdoll Basic
+                    - generic [ref=e399]:
+                      - generic [ref=e400]: R$ 170,91
+                      - generic [ref=e401]: R$ 179,90
+                - generic [ref=e402]:
+                  - generic [ref=e403]:
+                    - img "Pijama Curto Classic" [ref=e404]
+                    - generic [ref=e405]: "-5%"
+                  - generic [ref=e406]:
+                    - paragraph [ref=e407]: Pijama Curto Classic
+                    - generic [ref=e408]:
+                      - generic [ref=e409]: R$ 265,91
+                      - generic [ref=e410]: R$ 279,90
+                - generic [ref=e411]:
+                  - generic [ref=e412]:
+                    - img "Camisola Sabrina" [ref=e413]
+                    - generic [ref=e414]: "-10%"
+                  - generic [ref=e415]:
+                    - paragraph [ref=e416]: Camisola Sabrina
+                    - generic [ref=e417]:
+                      - generic [ref=e418]: R$ 206,91
+                      - generic [ref=e419]: R$ 229,90
+          - generic [ref=e420] [cursor=pointer]:
+            - img "CROSSWALK — moda independente brasileira" [ref=e422]
+            - generic [ref=e423]:
+              - generic [ref=e424]:
+                - generic [ref=e425]:
+                  - img "Logo CROSSWALK" [ref=e426]
+                  - generic [ref=e428]:
+                    - heading "CROSSWALK" [level=3] [ref=e429]
+                    - generic [ref=e430]:
+                      - img [ref=e432]
+                      - generic [ref=e434]: "0.0"
+                      - generic [ref=e435]: (0)
+                - button "Favoritar loja" [ref=e436]:
+                  - img [ref=e437]
+              - paragraph [ref=e439]: Passe por isso.
+              - generic [ref=e441]:
+                - generic [ref=e442]:
+                  - img "CAMISETA BALANÇO PRETA" [ref=e444]
+                  - generic [ref=e445]:
+                    - paragraph [ref=e446]: CAMISETA BALANÇO PRETA
+                    - generic [ref=e448]: R$ 149,90
+                - generic [ref=e449]:
+                  - img "CAMISETA AURORA MARROM" [ref=e451]
+                  - generic [ref=e452]:
+                    - paragraph [ref=e453]: CAMISETA AURORA MARROM
+                    - generic [ref=e455]: R$ 159,90
+                - generic [ref=e456]:
+                  - img "MOLETOM TAG CAQUI" [ref=e458]
+                  - generic [ref=e459]:
+                    - paragraph [ref=e460]: MOLETOM TAG CAQUI
+                    - generic [ref=e462]: R$ 249,90
+                - generic [ref=e463]:
+                  - img "CAMISETA CROSSWALK X QUEIJO RALADO EXPRESSIONS PRETA" [ref=e465]
+                  - generic [ref=e466]:
+                    - paragraph [ref=e467]: CAMISETA CROSSWALK X QUEIJO RALADO EXPRESSIONS PRETA
+                    - generic [ref=e469]: R$ 139,90
+                - generic [ref=e470]:
+                  - img "CAMISETA CROSSWALK X QUEIJO RALADO EXPRESSIONS AZUL MARINHO" [ref=e472]
+                  - generic [ref=e473]:
+                    - paragraph [ref=e474]: CAMISETA CROSSWALK X QUEIJO RALADO EXPRESSIONS AZUL MARINHO
+                    - generic [ref=e476]: R$ 139,90
+                - generic [ref=e477]:
+                  - img "SHORTS TAG TACTEL PRETO" [ref=e479]
+                  - generic [ref=e480]:
+                    - paragraph [ref=e481]: SHORTS TAG TACTEL PRETO
+                    - generic [ref=e483]: R$ 89,90
+                - generic [ref=e484]:
+                  - img "CAMISETA LOGO PRETA" [ref=e486]
+                  - generic [ref=e487]:
+                    - paragraph [ref=e488]: CAMISETA LOGO PRETA
+                    - generic [ref=e490]: R$ 109,90
+                - generic [ref=e491]:
+                  - img "BONÉ FIVE-PANEL TECH TAG PRETO" [ref=e493]
+                  - generic [ref=e494]:
+                    - paragraph [ref=e495]: BONÉ FIVE-PANEL TECH TAG PRETO
+                    - generic [ref=e497]: R$ 149,90
+                - generic [ref=e498]:
+                  - img "SHORTS TAG SARJA AREIA" [ref=e500]
+                  - generic [ref=e501]:
+                    - paragraph [ref=e502]: SHORTS TAG SARJA AREIA
+                    - generic [ref=e504]: R$ 99,90
+                - generic [ref=e505]:
+                  - img "SHORTS TAG SARJA PRETO" [ref=e507]
+                  - generic [ref=e508]:
+                    - paragraph [ref=e509]: SHORTS TAG SARJA PRETO
+                    - generic [ref=e511]: R$ 99,90
+                - generic [ref=e512]:
+                  - img "CAMISETA BALANÇO VERDE MUSGO" [ref=e514]
+                  - generic [ref=e515]:
+                    - paragraph [ref=e516]: CAMISETA BALANÇO VERDE MUSGO
+                    - generic [ref=e518]: R$ 149,90
+                - generic [ref=e519]:
+                  - img "CAMISETA EQUILÍBRIO MARROM" [ref=e521]
+                  - generic [ref=e522]:
+                    - paragraph [ref=e523]: CAMISETA EQUILÍBRIO MARROM
+                    - generic [ref=e525]: R$ 159,90
+                - generic [ref=e526]:
+                  - img "CAMISETA LÂMPADA OFFWHITE" [ref=e528]
+                  - generic [ref=e529]:
+                    - paragraph [ref=e530]: CAMISETA LÂMPADA OFFWHITE
+                    - generic [ref=e532]: R$ 149,90
+                - generic [ref=e533]:
+                  - img "CAMISETA LABIRINTO PRETA" [ref=e535]
+                  - generic [ref=e536]:
+                    - paragraph [ref=e537]: CAMISETA LABIRINTO PRETA
+                    - generic [ref=e539]: R$ 159,90
+                - generic [ref=e540]:
+                  - img "CAMISETA LABIRINTO OFFWHITE" [ref=e542]
+                  - generic [ref=e543]:
+                    - paragraph [ref=e544]: CAMISETA LABIRINTO OFFWHITE
+                    - generic [ref=e546]: R$ 159,90
+                - generic [ref=e547]:
+                  - img "BONÉ FIVE-PANEL REDINHA ROUND CAQUI" [ref=e549]
+                  - generic [ref=e550]:
+                    - paragraph [ref=e551]: BONÉ FIVE-PANEL REDINHA ROUND CAQUI
+                    - generic [ref=e553]: R$ 139,90
+                - generic [ref=e554]:
+                  - img "ISQUEIRO DE METAL CROSSWALK LOGO RECARREGÁVEL" [ref=e556]
+                  - generic [ref=e557]:
+                    - paragraph [ref=e558]: ISQUEIRO DE METAL CROSSWALK LOGO RECARREGÁVEL
+                    - generic [ref=e560]: R$ 39,90
+                - generic [ref=e561]:
+                  - img "BABY TEE REFRESH PRETA" [ref=e563]
+                  - generic [ref=e564]:
+                    - paragraph [ref=e565]: BABY TEE REFRESH PRETA
+                    - generic [ref=e567]: R$ 99,90
+                - generic [ref=e568]:
+                  - img "BABY TEE REFRESH OFFWHITE" [ref=e570]
+                  - generic [ref=e571]:
+                    - paragraph [ref=e572]: BABY TEE REFRESH OFFWHITE
+                    - generic [ref=e574]: R$ 99,90
+                - generic [ref=e575]:
+                  - img "CAMISETA PASSE POR ISSO OFFWHITE" [ref=e577]
+                  - generic [ref=e578]:
+                    - paragraph [ref=e579]: CAMISETA PASSE POR ISSO OFFWHITE
+                    - generic [ref=e581]: R$ 169,90
+                - generic [ref=e582]:
+                  - img "CAMISETA PASSE POR ISSO PRETA" [ref=e584]
+                  - generic [ref=e585]:
+                    - paragraph [ref=e586]: CAMISETA PASSE POR ISSO PRETA
+                    - generic [ref=e588]: R$ 169,90
+                - generic [ref=e589]:
+                  - img "CAMISETA STUDIOS MARROM" [ref=e591]
+                  - generic [ref=e592]:
+                    - paragraph [ref=e593]: CAMISETA STUDIOS MARROM
+                    - generic [ref=e595]: R$ 159,90
+                - generic [ref=e596]:
+                  - img "CAMISETA STUDIOS OFFWHITE" [ref=e598]
+                  - generic [ref=e599]:
+                    - paragraph [ref=e600]: CAMISETA STUDIOS OFFWHITE
+                    - generic [ref=e602]: R$ 159,90
+                - generic [ref=e603]:
+                  - img "CAMISETA STUDIOS PRETA" [ref=e605]
+                  - generic [ref=e606]:
+                    - paragraph [ref=e607]: CAMISETA STUDIOS PRETA
+                    - generic [ref=e609]: R$ 159,90
+                - generic [ref=e610]:
+                  - img "CAMISETA STUDIOS VERDE" [ref=e612]
+                  - generic [ref=e613]:
+                    - paragraph [ref=e614]: CAMISETA STUDIOS VERDE
+                    - generic [ref=e616]: R$ 159,90
+                - generic [ref=e617]:
+                  - img "CAMISETA RESILIENCE CLUB PRETA" [ref=e619]
+                  - generic [ref=e620]:
+                    - paragraph [ref=e621]: CAMISETA RESILIENCE CLUB PRETA
+                    - generic [ref=e623]: R$ 159,90
+                - generic [ref=e624]:
+                  - img "CAMISETA LOGOBOX PRETA" [ref=e626]
+                  - generic [ref=e627]:
+                    - paragraph [ref=e628]: CAMISETA LOGOBOX PRETA
+                    - generic [ref=e630]: R$ 139,90
+                - generic [ref=e631]:
+                  - img "CAMISETA SNAKE PRETA" [ref=e633]
+                  - generic [ref=e634]:
+                    - paragraph [ref=e635]: CAMISETA SNAKE PRETA
+                    - generic [ref=e637]: R$ 169,90
+                - generic [ref=e638]:
+                  - img "CAMISETA SNAKE OFFWHITE" [ref=e640]
+                  - generic [ref=e641]:
+                    - paragraph [ref=e642]: CAMISETA SNAKE OFFWHITE
+                    - generic [ref=e644]: R$ 169,90
+          - generic [ref=e645] [cursor=pointer]:
+            - img "VIHE — moda independente brasileira" [ref=e647]
+            - generic [ref=e648]:
+              - generic [ref=e649]:
+                - generic [ref=e650]:
+                  - img "Logo VIHE" [ref=e651]
+                  - generic [ref=e653]:
+                    - heading "VIHE" [level=3] [ref=e654]
+                    - generic [ref=e655]:
+                      - img [ref=e657]
+                      - generic [ref=e659]: "0.0"
+                      - generic [ref=e660]: (0)
+                    - generic [ref=e661]:
+                      - generic [ref=e663]: Casual
+                      - generic [ref=e665]: Streetwear
+                      - generic [ref=e667]: Sustentável
+                - button "Favoritar loja" [ref=e668]:
+                  - img [ref=e669]
+              - paragraph [ref=e671]: A VIHE surgiu em 2019 do desejo de criar produtos autorais e duradouros com base na pesquisa de matéria-prima sustentável e produção brasileira, sem compromisso em seguir calendário de moda ou tendências, apresentando-se, principalmente, como uma ideia de sustentabilidade aplicada ao design de produtos. Vida Inteligente Habitando o Ecossistema®
+              - generic [ref=e673]:
+                - generic [ref=e674]:
+                  - img "HERBARIUM" [ref=e676]
+                  - generic [ref=e677]:
+                    - paragraph [ref=e678]: HERBARIUM
+                    - generic [ref=e680]: R$ 199,00
+                - generic [ref=e681]:
+                  - img "ONÇA" [ref=e683]
+                  - generic [ref=e684]:
+                    - paragraph [ref=e685]: ONÇA
+                    - generic [ref=e687]: R$ 199,00
+                - generic [ref=e688]:
+                  - img "SPREAD YOUR WINGS" [ref=e690]
+                  - generic [ref=e691]:
+                    - paragraph [ref=e692]: SPREAD YOUR WINGS
+                    - generic [ref=e694]: R$ 199,00
+                - generic [ref=e695]:
+                  - img "TROPICAL ECOSYSTEMS" [ref=e697]
+                  - generic [ref=e698]:
+                    - paragraph [ref=e699]: TROPICAL ECOSYSTEMS
+                    - generic [ref=e701]: R$ 199,00
+  - contentinfo [ref=e702]:
+    - generic [ref=e703]:
+      - generic [ref=e704]:
+        - generic [ref=e705]:
+          - heading "Modify" [level=4] [ref=e706]
+          - paragraph [ref=e707]: Moda única com transparência
+          - navigation "Links de redes sociais" [ref=e708]:
+            - link "Siga-nos no Instagram" [ref=e709] [cursor=pointer]:
+              - /url: https://www.instagram.com/modifybr/?hl=en
+              - text: Instagram
+            - link "Siga-nos no TikTok" [ref=e710] [cursor=pointer]:
+              - /url: https://www.tiktok.com/@modifybr
+              - text: TikTok
+            - link "Siga-nos no YouTube" [ref=e711] [cursor=pointer]:
+              - /url: https://www.youtube.com/@modifybr
+              - text: YouTube
+        - navigation "Links do rodapé" [ref=e712]:
+          - generic [ref=e713]:
+            - heading "Empresa" [level=5] [ref=e714]
+            - link "Sobre a Modify" [ref=e715] [cursor=pointer]:
+              - /url: /sobre
+              - text: Sobre Nós
+            - link "Blog da Modify" [ref=e716] [cursor=pointer]:
+              - /url: /blog
+              - text: Blog
+            - link "Trabalhe conosco na Modify - Criar conta de vendedor" [ref=e717] [cursor=pointer]:
+              - /url: /vender
+              - text: Trabalhe Conosco
+          - generic [ref=e718]:
+            - heading "Suporte" [level=5] [ref=e719]
+            - link "Perguntas frequentes" [ref=e720] [cursor=pointer]:
+              - /url: /faq
+              - text: FAQ
+            - link "Entre em contato conosco" [ref=e721] [cursor=pointer]:
+              - /url: /contato
+              - text: Contato
+          - generic [ref=e722]:
+            - heading "Legal" [level=5] [ref=e723]
+            - button "Termo de uso para usuários" [ref=e724] [cursor=pointer]: Termo de Uso - Usuário
+            - button "Termo de uso para vendedores" [ref=e725] [cursor=pointer]: Termo de Uso - Vendedor
+            - button "Política de privacidade" [ref=e726] [cursor=pointer]: Política de Privacidade
+            - link "Política de trocas e devoluções" [ref=e727] [cursor=pointer]:
+              - /url: /politica-de-trocas
+              - text: Política de Trocas
+          - generic [ref=e728]:
+            - heading "Fale Conosco" [level=5] [ref=e729]
+            - generic [ref=e730]:
+              - generic [ref=e731]:
+                - text: "Email:"
+                - link "contato@modifybr.com" [ref=e732] [cursor=pointer]:
+                  - /url: mailto:contato@modifybr.com
+              - generic [ref=e733]:
+                - text: "Whatsapp:"
+                - link "(21) 93618-2394" [ref=e734] [cursor=pointer]:
+                  - /url: https://wa.me/5521936182394
+      - generic [ref=e737]:
+        - paragraph [ref=e738]: © 2025 Modify. Todos os direitos reservados.
+        - paragraph [ref=e739]: "CNPJ: 62.671.289/0001-28"
+        - paragraph [ref=e740]: "Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200"
+        - paragraph [ref=e741]: Feito com ♥ para quem valoriza moda autoral

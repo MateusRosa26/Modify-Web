@@ -248,6 +248,23 @@
     font-size: 16px;
   }
 
+  .store-filters-right {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    min-width: 0;
+    width: 100%;
+    margin-left: 0;
+    gap: 8px;
+  }
+
+  .store-filters-sort {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    min-width: 0;
+    gap: 6px;
+  }
+
   .store-filters-sort-pill {
     font-size: 13px;
     padding: 6px 10px;
@@ -256,8 +273,8 @@
   .store-filters-estilo-trigger {
     font-size: 13px;
     padding: 6px 10px;
-    width: 120px;
-    min-width: 120px;
+    width: auto;
+    min-width: 110px;
   }
 
   .store-filters-estilo-panel {
@@ -274,5 +291,10 @@
   .store-filters-estilo-option input[type="checkbox"] {
     width: 16px;
     height: 16px;
+  }
+
+  .store-filters-clear {
+    margin-left: auto;
+    font-size: 13px;
   }
 }

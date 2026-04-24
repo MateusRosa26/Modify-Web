@@ -1,0 +1,583 @@
+- generic [ref=e2]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - link "MODIFY" [ref=e9] [cursor=pointer]:
+          - /url: /
+          - img "MODIFY" [ref=e10]
+        - search [ref=e12]:
+          - textbox "Campo de busca" [ref=e13]:
+            - /placeholder: Buscar
+          - button "Buscar" [ref=e14] [cursor=pointer]:
+            - img [ref=e15]
+        - generic [ref=e18]:
+          - generic [ref=e19]:
+            - link "Favoritos" [ref=e20] [cursor=pointer]:
+              - /url: /
+              - img [ref=e21]
+            - button "Carrinho" [ref=e23] [cursor=pointer]:
+              - img [ref=e24]
+          - button "Abrir menu" [ref=e27] [cursor=pointer]:
+            - img [ref=e28]
+      - navigation [ref=e29]:
+        - generic [ref=e30]:
+          - button "Recomendados" [ref=e31] [cursor=pointer]
+          - button "Promoções" [ref=e32] [cursor=pointer]
+          - button "Masculino" [ref=e33] [cursor=pointer]
+          - button "Feminino" [ref=e34] [cursor=pointer]
+          - button "Categorias" [ref=e36] [cursor=pointer]:
+            - text: Categorias
+            - img [ref=e37]
+          - button "Marcas" [ref=e40] [cursor=pointer]:
+            - text: Marcas
+            - img [ref=e41]
+          - button "Estilos" [ref=e44] [cursor=pointer]:
+            - text: Estilos
+            - img [ref=e45]
+  - main [ref=e48]:
+    - heading "Marketplace de Moda Independente - Comprar Roupas Online de Marcas Brasileiras" [level=1] [ref=e49]
+    - generic [ref=e191]:
+      - img [ref=e192]
+      - img [ref=e193]
+      - img [ref=e194]
+      - button "Banner anterior" [ref=e195] [cursor=pointer]
+      - button "Próximo banner" [ref=e196] [cursor=pointer]
+      - link "Visitar loja Vestal" [ref=e197] [cursor=pointer]:
+        - /url: /loja/vestal
+        - img "Vestal" [ref=e198]
+        - generic [ref=e200]: Vestal
+        - img [ref=e201]
+      - generic [ref=e203]:
+        - button "Ir para banner 1" [ref=e204] [cursor=pointer]
+        - button "Ir para banner 2" [ref=e205] [cursor=pointer]
+        - button "Ir para banner 3" [ref=e206] [cursor=pointer]
+        - button "Ir para banner 4" [ref=e207] [cursor=pointer]
+        - button "Ir para banner 5" [ref=e208] [cursor=pointer]
+        - button "Ir para banner 6" [ref=e209] [cursor=pointer]
+    - generic [ref=e54]:
+      - generic [ref=e55]:
+        - heading "Lojas" [level=2] [ref=e56]
+        - button "Ver todos" [ref=e57] [cursor=pointer]
+      - generic [ref=e210]:
+        - generic [ref=e211]:
+          - generic [ref=e212] [cursor=pointer]:
+            - generic [ref=e213]:
+              - img "Vestal — loja de moda independente" [ref=e214]
+              - img "Logo Vestal" [ref=e215]
+              - button "Adicionar aos favoritos" [ref=e216]:
+                - img
+            - generic [ref=e217]:
+              - heading "Vestal" [level=3] [ref=e218]
+              - generic [ref=e219]:
+                - generic [ref=e220]:
+                  - img [ref=e221]
+                  - generic [ref=e223]: "0.0"
+                  - generic [ref=e224]: (0)
+                - generic [ref=e225]:
+                  - generic [ref=e226]: Streetwear
+                  - generic [ref=e227]: Minimalista
+          - generic [ref=e228] [cursor=pointer]:
+            - generic [ref=e229]:
+              - img "Empéria — loja de moda independente" [ref=e230]
+              - img "Logo Empéria" [ref=e231]
+              - button "Adicionar aos favoritos" [ref=e232]:
+                - img
+            - generic [ref=e233]:
+              - heading "Empéria" [level=3] [ref=e234]
+              - generic [ref=e235]:
+                - generic [ref=e236]:
+                  - img [ref=e237]
+                  - generic [ref=e239]: "0.0"
+                  - generic [ref=e240]: (0)
+                - generic [ref=e241]:
+                  - generic [ref=e242]: Alfaiataria
+                  - generic [ref=e243]: Minimalista
+                  - generic [ref=e244]: Luxo
+          - generic [ref=e245] [cursor=pointer]:
+            - generic [ref=e246]:
+              - img "Tarpe — loja de moda independente" [ref=e247]
+              - img "Logo Tarpe" [ref=e248]
+              - button "Adicionar aos favoritos" [ref=e249]:
+                - img
+            - generic [ref=e250]:
+              - heading "Tarpe" [level=3] [ref=e251]
+              - generic [ref=e252]:
+                - generic [ref=e253]:
+                  - img [ref=e254]
+                  - generic [ref=e256]: "0.0"
+                  - generic [ref=e257]: (0)
+                - generic [ref=e258]:
+                  - generic [ref=e259]: Streetwear
+                  - generic [ref=e260]: Casual
+          - generic [ref=e261] [cursor=pointer]:
+            - generic [ref=e262]:
+              - img "Frambô — loja de moda independente" [ref=e263]
+              - img "Logo Frambô" [ref=e264]
+              - button "Adicionar aos favoritos" [ref=e265]:
+                - img
+            - generic [ref=e266]:
+              - heading "Frambô" [level=3] [ref=e267]
+              - generic [ref=e268]:
+                - generic [ref=e269]:
+                  - img [ref=e270]
+                  - generic [ref=e272]: "0.0"
+                  - generic [ref=e273]: (0)
+                - generic [ref=e274]:
+                  - generic [ref=e275]: Íntima
+                  - generic [ref=e276]: Casual
+                  - generic [ref=e277]: Loungewear
+          - generic [ref=e278] [cursor=pointer]:
+            - generic [ref=e279]:
+              - img "CROSSWALK — loja de moda independente" [ref=e280]
+              - img "Logo CROSSWALK" [ref=e281]
+              - button "Adicionar aos favoritos" [ref=e282]:
+                - img
+            - generic [ref=e283]:
+              - heading "CROSSWALK" [level=3] [ref=e284]
+              - generic [ref=e286]:
+                - img [ref=e287]
+                - generic [ref=e289]: "0.0"
+                - generic [ref=e290]: (0)
+          - generic [ref=e291] [cursor=pointer]:
+            - generic [ref=e292]:
+              - img "VIHE — loja de moda independente" [ref=e293]
+              - img "Logo VIHE" [ref=e294]
+              - button "Adicionar aos favoritos" [ref=e295]:
+                - img
+            - generic [ref=e296]:
+              - heading "VIHE" [level=3] [ref=e297]
+              - generic [ref=e298]:
+                - generic [ref=e299]:
+                  - img [ref=e300]
+                  - generic [ref=e302]: "0.0"
+                  - generic [ref=e303]: (0)
+                - generic [ref=e304]:
+                  - generic [ref=e305]: Streetwear
+                  - generic [ref=e306]: Casual
+                  - generic [ref=e307]: Sustentável
+        - button "Próximo" [ref=e308] [cursor=pointer]:
+          - img [ref=e309]
+    - generic [ref=e84]:
+      - generic [ref=e85]:
+        - heading "Favoritos" [level=2] [ref=e86]
+        - button "Ver todos" [ref=e87] [cursor=pointer]
+      - generic [ref=e311]:
+        - generic [ref=e312]:
+          - link "Shortdoll Basic Adicionar aos favoritos -5% Frambô Shortdoll Basic R$ 170,91 R$ 179,90 Opções de cor" [ref=e313] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/shortdoll-basic-e5dc7df4
+            - generic [ref=e314]:
+              - img "Shortdoll Basic" [ref=e315]
+              - button "Adicionar aos favoritos" [ref=e316]:
+                - img
+              - generic: "-5%"
+            - generic [ref=e317]:
+              - button "Frambô" [ref=e318]
+              - heading "Shortdoll Basic" [level=3] [ref=e319]
+              - generic [ref=e320]:
+                - generic [ref=e321]: R$ 170,91
+                - generic [ref=e322]: R$ 179,90
+              - generic "Opções de cor" [ref=e323]:
+                - button "Selecionar cor azul" [ref=e324]
+                - button "Selecionar cor laranja" [ref=e325]
+                - button "Selecionar cor Amarelo" [ref=e326]
+          - link "Pijama Curto Classic Adicionar aos favoritos -5% Frambô Pijama Curto Classic R$ 265,91 R$ 279,90 Opções de cor" [ref=e327] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/pijama-curto-classic-1348f99c
+            - generic [ref=e328]:
+              - img "Pijama Curto Classic" [ref=e329]
+              - button "Adicionar aos favoritos" [ref=e330]:
+                - img
+              - generic: "-5%"
+            - generic [ref=e331]:
+              - button "Frambô" [ref=e332]
+              - heading "Pijama Curto Classic" [level=3] [ref=e333]
+              - generic [ref=e334]:
+                - generic [ref=e335]: R$ 265,91
+                - generic [ref=e336]: R$ 279,90
+              - generic "Opções de cor" [ref=e337]:
+                - button "Selecionar cor azul" [ref=e338]
+                - button "Selecionar cor laranja" [ref=e339]
+                - button "Selecionar cor Amarelo" [ref=e340]
+          - link "Eclipse Duo Adicionar aos favoritos Tarpe Eclipse Duo R$ 139,00 Opções de cor" [ref=e341] [cursor=pointer]:
+            - /url: /moda-masculina/camisetas-tops/camiseta/eclipse-duo-bcb64c6f
+            - generic [ref=e342]:
+              - img "Eclipse Duo" [ref=e343]
+              - button "Adicionar aos favoritos" [ref=e344]:
+                - img
+            - generic [ref=e345]:
+              - button "Tarpe" [ref=e346]
+              - heading "Eclipse Duo" [level=3] [ref=e347]
+              - generic [ref=e349]: R$ 139,00
+              - generic "Opções de cor" [ref=e350]:
+                - button "Selecionar cor preto" [ref=e351]
+          - link "HERBARIUM Adicionar aos favoritos VIHE HERBARIUM R$ 199,00 Opções de cor" [ref=e352] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/herbarium-38165057
+            - generic [ref=e353]:
+              - img "HERBARIUM" [ref=e354]
+              - button "Adicionar aos favoritos" [ref=e355]:
+                - img
+            - generic [ref=e356]:
+              - button "VIHE" [ref=e357]
+              - heading "HERBARIUM" [level=3] [ref=e358]
+              - generic [ref=e360]: R$ 199,00
+              - generic "Opções de cor" [ref=e361]:
+                - button "Selecionar cor marrom" [ref=e362]
+                - button "Selecionar cor preto" [ref=e363]
+                - button "Selecionar cor branco" [ref=e364]
+          - link "Camisola Sabrina Adicionar aos favoritos -10% Frambô Camisola Sabrina R$ 206,91 R$ 229,90 Opções de cor" [ref=e365] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/camisola-sabrina-b137e046
+            - generic [ref=e366]:
+              - img "Camisola Sabrina" [ref=e367]
+              - button "Adicionar aos favoritos" [ref=e368]:
+                - img
+              - generic: "-10%"
+            - generic [ref=e369]:
+              - button "Frambô" [ref=e370]
+              - heading "Camisola Sabrina" [level=3] [ref=e371]
+              - generic [ref=e372]:
+                - generic [ref=e373]: R$ 206,91
+                - generic [ref=e374]: R$ 229,90
+              - generic "Opções de cor" [ref=e375]:
+                - button "Selecionar cor laranja" [ref=e376]
+                - button "Selecionar cor azul" [ref=e377]
+                - button "Selecionar cor Amarelo" [ref=e378]
+          - link "TROPICAL ECOSYSTEMS Adicionar aos favoritos VIHE TROPICAL ECOSYSTEMS R$ 199,00 Opções de cor" [ref=e379] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/tropical-ecosystems-9befec5b
+            - generic [ref=e380]:
+              - img "TROPICAL ECOSYSTEMS" [ref=e381]
+              - button "Adicionar aos favoritos" [ref=e382]:
+                - img
+            - generic [ref=e383]:
+              - button "VIHE" [ref=e384]
+              - heading "TROPICAL ECOSYSTEMS" [level=3] [ref=e385]
+              - generic [ref=e387]: R$ 199,00
+              - generic "Opções de cor" [ref=e388]:
+                - button "Selecionar cor marrom" [ref=e389]
+                - button "Selecionar cor preto" [ref=e390]
+                - button "Selecionar cor branco" [ref=e391]
+          - link "SPREAD YOUR WINGS Adicionar aos favoritos VIHE SPREAD YOUR WINGS R$ 199,00 Opções de cor" [ref=e392] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/spread-your-wings-19f3217e
+            - generic [ref=e393]:
+              - img "SPREAD YOUR WINGS" [ref=e394]
+              - button "Adicionar aos favoritos" [ref=e395]:
+                - img
+            - generic [ref=e396]:
+              - button "VIHE" [ref=e397]
+              - heading "SPREAD YOUR WINGS" [level=3] [ref=e398]
+              - generic [ref=e400]: R$ 199,00
+              - generic "Opções de cor" [ref=e401]:
+                - button "Selecionar cor marrom" [ref=e402]
+                - button "Selecionar cor preto" [ref=e403]
+                - button "Selecionar cor branco" [ref=e404]
+          - link "ONÇA Adicionar aos favoritos VIHE ONÇA R$ 199,00 Opções de cor" [ref=e405] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/onca-b7b1a101
+            - generic [ref=e406]:
+              - img "ONÇA" [ref=e407]
+              - button "Adicionar aos favoritos" [ref=e408]:
+                - img
+            - generic [ref=e409]:
+              - button "VIHE" [ref=e410]
+              - heading "ONÇA" [level=3] [ref=e411]
+              - generic [ref=e413]: R$ 199,00
+              - generic "Opções de cor" [ref=e414]:
+                - button "Selecionar cor branco" [ref=e415]
+                - button "Selecionar cor marrom" [ref=e416]
+                - button "Selecionar cor preto" [ref=e417]
+          - link "Camiseta Indica Adicionar aos favoritos Vestal Camiseta Indica R$ 159,90 Opções de cor" [ref=e418] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-indica-7e9cf772
+            - generic [ref=e419]:
+              - img "Camiseta Indica" [ref=e420]
+              - button "Adicionar aos favoritos" [ref=e421]:
+                - img
+            - generic [ref=e422]:
+              - button "Vestal" [ref=e423]
+              - heading "Camiseta Indica" [level=3] [ref=e424]
+              - generic [ref=e426]: R$ 159,90
+              - generic "Opções de cor" [ref=e427]:
+                - button "Selecionar cor preto" [ref=e428]
+          - link "Tokyo Tire Adicionar aos favoritos Tarpe Tokyo Tire R$ 139,00 Opções de cor" [ref=e429] [cursor=pointer]:
+            - /url: /moda-masculina/camisetas-tops/camiseta/tokyo-tire-bb09e533
+            - generic [ref=e430]:
+              - img "Tokyo Tire" [ref=e431]
+              - button "Adicionar aos favoritos" [ref=e432]:
+                - img
+            - generic [ref=e433]:
+              - button "Tarpe" [ref=e434]
+              - heading "Tokyo Tire" [level=3] [ref=e435]
+              - generic [ref=e437]: R$ 139,00
+              - generic "Opções de cor" [ref=e438]:
+                - button "Selecionar cor preto" [ref=e439]
+        - button "Próximo" [ref=e440] [cursor=pointer]:
+          - img [ref=e441]
+    - generic [ref=e118]:
+      - generic [ref=e119]:
+        - heading "Novo na Modify" [level=2] [ref=e120]
+        - button "Ver todos" [ref=e121] [cursor=pointer]
+      - generic [ref=e443]:
+        - generic [ref=e444]:
+          - link "CAMISETA SNAKE OFFWHITE Adicionar aos favoritos CROSSWALK CAMISETA SNAKE OFFWHITE R$ 169,90 Opções de cor" [ref=e445] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-snake-offwhite-mo1xfhf2-94a7a4a2
+            - generic [ref=e446]:
+              - img "CAMISETA SNAKE OFFWHITE" [ref=e447]
+              - button "Adicionar aos favoritos" [ref=e448]:
+                - img
+            - generic [ref=e449]:
+              - button "CROSSWALK" [ref=e450]
+              - heading "CAMISETA SNAKE OFFWHITE" [level=3] [ref=e451]
+              - generic [ref=e453]: R$ 169,90
+              - generic "Opções de cor" [ref=e454]:
+                - button "Selecionar cor branco" [ref=e455]
+          - link "CAMISETA SNAKE PRETA Adicionar aos favoritos CROSSWALK CAMISETA SNAKE PRETA R$ 169,90 Opções de cor" [ref=e456] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-snake-preta-mo1xffcj-85c0bc3a
+            - generic [ref=e457]:
+              - img "CAMISETA SNAKE PRETA" [ref=e458]
+              - button "Adicionar aos favoritos" [ref=e459]:
+                - img
+            - generic [ref=e460]:
+              - button "CROSSWALK" [ref=e461]
+              - heading "CAMISETA SNAKE PRETA" [level=3] [ref=e462]
+              - generic [ref=e464]: R$ 169,90
+              - generic "Opções de cor" [ref=e465]:
+                - button "Selecionar cor preto" [ref=e466]
+          - link "CAMISETA LOGOBOX PRETA Adicionar aos favoritos CROSSWALK CAMISETA LOGOBOX PRETA R$ 139,90 Opções de cor" [ref=e467] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-logobox-preta-mo1xfcpz-f784b79b
+            - generic [ref=e468]:
+              - img "CAMISETA LOGOBOX PRETA" [ref=e469]
+              - button "Adicionar aos favoritos" [ref=e470]:
+                - img
+            - generic [ref=e471]:
+              - button "CROSSWALK" [ref=e472]
+              - heading "CAMISETA LOGOBOX PRETA" [level=3] [ref=e473]
+              - generic [ref=e475]: R$ 139,90
+              - generic "Opções de cor" [ref=e476]:
+                - button "Selecionar cor preto" [ref=e477]
+          - link "CAMISETA RESILIENCE CLUB PRETA Adicionar aos favoritos CROSSWALK CAMISETA RESILIENCE CLUB PRETA R$ 159,90 Opções de cor" [ref=e478] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-resilience-club-preta-mo1xfasr-95846f0f
+            - generic [ref=e479]:
+              - img "CAMISETA RESILIENCE CLUB PRETA" [ref=e480]
+              - button "Adicionar aos favoritos" [ref=e481]:
+                - img
+            - generic [ref=e482]:
+              - button "CROSSWALK" [ref=e483]
+              - heading "CAMISETA RESILIENCE CLUB PRETA" [level=3] [ref=e484]
+              - generic [ref=e486]: R$ 159,90
+              - generic "Opções de cor" [ref=e487]:
+                - button "Selecionar cor preto" [ref=e488]
+          - link "CAMISETA STUDIOS VERDE Adicionar aos favoritos CROSSWALK CAMISETA STUDIOS VERDE R$ 159,90 Opções de cor" [ref=e489] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-studios-verde-mo1xf7ar-8b281d9e
+            - generic [ref=e490]:
+              - img "CAMISETA STUDIOS VERDE" [ref=e491]
+              - button "Adicionar aos favoritos" [ref=e492]:
+                - img
+            - generic [ref=e493]:
+              - button "CROSSWALK" [ref=e494]
+              - heading "CAMISETA STUDIOS VERDE" [level=3] [ref=e495]
+              - generic [ref=e497]: R$ 159,90
+              - generic "Opções de cor" [ref=e498]:
+                - button "Selecionar cor verde" [ref=e499]
+          - link "CAMISETA STUDIOS PRETA Adicionar aos favoritos CROSSWALK CAMISETA STUDIOS PRETA R$ 159,90 Opções de cor" [ref=e500] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-studios-preta-mo1xf40f-3ee3d734
+            - generic [ref=e501]:
+              - img "CAMISETA STUDIOS PRETA" [ref=e502]
+              - button "Adicionar aos favoritos" [ref=e503]:
+                - img
+            - generic [ref=e504]:
+              - button "CROSSWALK" [ref=e505]
+              - heading "CAMISETA STUDIOS PRETA" [level=3] [ref=e506]
+              - generic [ref=e508]: R$ 159,90
+              - generic "Opções de cor" [ref=e509]:
+                - button "Selecionar cor preto" [ref=e510]
+          - link "CAMISETA STUDIOS OFFWHITE Adicionar aos favoritos CROSSWALK CAMISETA STUDIOS OFFWHITE R$ 159,90 Opções de cor" [ref=e511] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-studios-offwhite-mo1xf12f-1c7c88b4
+            - generic [ref=e512]:
+              - img "CAMISETA STUDIOS OFFWHITE" [ref=e513]
+              - button "Adicionar aos favoritos" [ref=e514]:
+                - img
+            - generic [ref=e515]:
+              - button "CROSSWALK" [ref=e516]
+              - heading "CAMISETA STUDIOS OFFWHITE" [level=3] [ref=e517]
+              - generic [ref=e519]: R$ 159,90
+              - generic "Opções de cor" [ref=e520]:
+                - button "Selecionar cor branco" [ref=e521]
+          - link "CAMISETA STUDIOS MARROM Adicionar aos favoritos CROSSWALK CAMISETA STUDIOS MARROM R$ 159,90 Opções de cor" [ref=e522] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-studios-marrom-mo1xexi4-d0899e7f
+            - generic [ref=e523]:
+              - img "CAMISETA STUDIOS MARROM" [ref=e524]
+              - button "Adicionar aos favoritos" [ref=e525]:
+                - img
+            - generic [ref=e526]:
+              - button "CROSSWALK" [ref=e527]
+              - heading "CAMISETA STUDIOS MARROM" [level=3] [ref=e528]
+              - generic [ref=e530]: R$ 159,90
+              - generic "Opções de cor" [ref=e531]:
+                - button "Selecionar cor caramelo" [ref=e532]
+          - link "CAMISETA PASSE POR ISSO PRETA Adicionar aos favoritos CROSSWALK CAMISETA PASSE POR ISSO PRETA R$ 169,90 Opções de cor" [ref=e533] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-passe-por-isso-preta-mo1xev38-030da43a
+            - generic [ref=e534]:
+              - img "CAMISETA PASSE POR ISSO PRETA" [ref=e535]
+              - button "Adicionar aos favoritos" [ref=e536]:
+                - img
+            - generic [ref=e537]:
+              - button "CROSSWALK" [ref=e538]
+              - heading "CAMISETA PASSE POR ISSO PRETA" [level=3] [ref=e539]
+              - generic [ref=e541]: R$ 169,90
+              - generic "Opções de cor" [ref=e542]:
+                - button "Selecionar cor preto" [ref=e543]
+          - link "CAMISETA PASSE POR ISSO OFFWHITE Adicionar aos favoritos CROSSWALK CAMISETA PASSE POR ISSO OFFWHITE R$ 169,90 Opções de cor" [ref=e544] [cursor=pointer]:
+            - /url: /moda/camisetas-tops/camiseta/camiseta-passe-por-isso-offwhite-mo1xer9a-44972fda
+            - generic [ref=e545]:
+              - img "CAMISETA PASSE POR ISSO OFFWHITE" [ref=e546]
+              - button "Adicionar aos favoritos" [ref=e547]:
+                - img
+            - generic [ref=e548]:
+              - button "CROSSWALK" [ref=e549]
+              - heading "CAMISETA PASSE POR ISSO OFFWHITE" [level=3] [ref=e550]
+              - generic [ref=e552]: R$ 169,90
+              - generic "Opções de cor" [ref=e553]:
+                - button "Selecionar cor branco" [ref=e554]
+        - button "Próximo" [ref=e555] [cursor=pointer]:
+          - img [ref=e556]
+    - generic [ref=e559]:
+      - generic [ref=e560]:
+        - heading "Promoções" [level=2] [ref=e561]
+        - button "Ver todos" [ref=e562] [cursor=pointer]
+      - generic [ref=e563]:
+        - generic [ref=e564]:
+          - link "Camisola Sabrina Adicionar aos favoritos -10% Frambô Camisola Sabrina R$ 206,91 R$ 229,90 Opções de cor" [ref=e565] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/camisola-sabrina-b137e046
+            - generic [ref=e566]:
+              - img "Camisola Sabrina" [ref=e567]
+              - button "Adicionar aos favoritos" [ref=e568]:
+                - img
+              - generic: "-10%"
+            - generic [ref=e569]:
+              - button "Frambô" [ref=e570]
+              - heading "Camisola Sabrina" [level=3] [ref=e571]
+              - generic [ref=e572]:
+                - generic [ref=e573]: R$ 206,91
+                - generic [ref=e574]: R$ 229,90
+              - generic "Opções de cor" [ref=e575]:
+                - button "Selecionar cor laranja" [ref=e576]
+                - button "Selecionar cor azul" [ref=e577]
+                - button "Selecionar cor Amarelo" [ref=e578]
+          - link "Shortdoll Basic Adicionar aos favoritos -5% Frambô Shortdoll Basic R$ 170,91 R$ 179,90 Opções de cor" [ref=e579] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/shortdoll-basic-e5dc7df4
+            - generic [ref=e580]:
+              - img "Shortdoll Basic" [ref=e581]
+              - button "Adicionar aos favoritos" [ref=e582]:
+                - img
+              - generic: "-5%"
+            - generic [ref=e583]:
+              - button "Frambô" [ref=e584]
+              - heading "Shortdoll Basic" [level=3] [ref=e585]
+              - generic [ref=e586]:
+                - generic [ref=e587]: R$ 170,91
+                - generic [ref=e588]: R$ 179,90
+              - generic "Opções de cor" [ref=e589]:
+                - button "Selecionar cor azul" [ref=e590]
+                - button "Selecionar cor laranja" [ref=e591]
+                - button "Selecionar cor Amarelo" [ref=e592]
+          - link "Pijama Curto Classic Adicionar aos favoritos -5% Frambô Pijama Curto Classic R$ 265,91 R$ 279,90 Opções de cor" [ref=e593] [cursor=pointer]:
+            - /url: /moda-feminina/intima-e-homewear/pijama/pijama-curto-classic-1348f99c
+            - generic [ref=e594]:
+              - img "Pijama Curto Classic" [ref=e595]
+              - button "Adicionar aos favoritos" [ref=e596]:
+                - img
+              - generic: "-5%"
+            - generic [ref=e597]:
+              - button "Frambô" [ref=e598]
+              - heading "Pijama Curto Classic" [level=3] [ref=e599]
+              - generic [ref=e600]:
+                - generic [ref=e601]: R$ 265,91
+                - generic [ref=e602]: R$ 279,90
+              - generic "Opções de cor" [ref=e603]:
+                - button "Selecionar cor azul" [ref=e604]
+                - button "Selecionar cor laranja" [ref=e605]
+                - button "Selecionar cor Amarelo" [ref=e606]
+        - button "Próximo" [ref=e607] [cursor=pointer]:
+          - img [ref=e608]
+    - generic [ref=e611]:
+      - generic [ref=e612]:
+        - heading "Categorias" [level=2] [ref=e613]
+        - button "Ver todas" [ref=e614] [cursor=pointer]
+      - generic [ref=e615]:
+        - button "Camisetas e Tops" [ref=e616] [cursor=pointer]:
+          - img [ref=e617]
+          - generic [ref=e618]: Camisetas e Tops
+        - button "Blusas e Camisas" [ref=e619] [cursor=pointer]:
+          - img [ref=e620]
+          - generic [ref=e621]: Blusas e Camisas
+        - button "Calças" [ref=e622] [cursor=pointer]:
+          - img [ref=e623]
+          - generic [ref=e624]: Calças
+        - button "Shorts e Bermudas" [ref=e625] [cursor=pointer]:
+          - img [ref=e626]
+          - generic [ref=e627]: Shorts e Bermudas
+        - button "Saias" [ref=e628] [cursor=pointer]:
+          - img [ref=e629]
+          - generic [ref=e630]: Saias
+        - button "Casacos e Jaquetas" [ref=e631] [cursor=pointer]:
+          - img [ref=e632]
+          - generic [ref=e633]: Casacos e Jaquetas
+        - button "Íntima e Homewear" [ref=e634] [cursor=pointer]:
+          - img [ref=e635]
+          - generic [ref=e636]: Íntima e Homewear
+  - contentinfo [ref=e151]:
+    - generic [ref=e152]:
+      - generic [ref=e153]:
+        - generic [ref=e154]:
+          - heading "Modify" [level=4] [ref=e155]
+          - paragraph [ref=e156]: Moda única com transparência
+          - navigation "Links de redes sociais" [ref=e157]:
+            - link "Siga-nos no Instagram" [ref=e158] [cursor=pointer]:
+              - /url: https://www.instagram.com/modifybr/?hl=en
+              - text: Instagram
+            - link "Siga-nos no TikTok" [ref=e159] [cursor=pointer]:
+              - /url: https://www.tiktok.com/@modifybr
+              - text: TikTok
+            - link "Siga-nos no YouTube" [ref=e160] [cursor=pointer]:
+              - /url: https://www.youtube.com/@modifybr
+              - text: YouTube
+        - navigation "Links do rodapé" [ref=e161]:
+          - generic [ref=e162]:
+            - heading "Empresa" [level=5] [ref=e163]
+            - link "Sobre a Modify" [ref=e164] [cursor=pointer]:
+              - /url: /sobre
+              - text: Sobre Nós
+            - link "Blog da Modify" [ref=e165] [cursor=pointer]:
+              - /url: /blog
+              - text: Blog
+            - link "Trabalhe conosco na Modify - Criar conta de vendedor" [ref=e166] [cursor=pointer]:
+              - /url: /vender
+              - text: Trabalhe Conosco
+          - generic [ref=e167]:
+            - heading "Suporte" [level=5] [ref=e168]
+            - link "Perguntas frequentes" [ref=e169] [cursor=pointer]:
+              - /url: /faq
+              - text: FAQ
+            - link "Entre em contato conosco" [ref=e170] [cursor=pointer]:
+              - /url: /contato
+              - text: Contato
+          - generic [ref=e171]:
+            - heading "Legal" [level=5] [ref=e172]
+            - button "Termo de uso para usuários" [ref=e173] [cursor=pointer]: Termo de Uso - Usuário
+            - button "Termo de uso para vendedores" [ref=e174] [cursor=pointer]: Termo de Uso - Vendedor
+            - button "Política de privacidade" [ref=e175] [cursor=pointer]: Política de Privacidade
+            - link "Política de trocas e devoluções" [ref=e176] [cursor=pointer]:
+              - /url: /politica-de-trocas
+              - text: Política de Trocas
+          - generic [ref=e177]:
+            - heading "Fale Conosco" [level=5] [ref=e178]
+            - generic [ref=e179]:
+              - generic [ref=e180]:
+                - text: "Email:"
+                - link "contato@modifybr.com" [ref=e181] [cursor=pointer]:
+                  - /url: mailto:contato@modifybr.com
+              - generic [ref=e182]:
+                - text: "Whatsapp:"
+                - link "(21) 93618-2394" [ref=e183] [cursor=pointer]:
+                  - /url: https://wa.me/5521936182394
+      - generic [ref=e186]:
+        - paragraph [ref=e187]: © 2025 Modify. Todos os direitos reservados.
+        - paragraph [ref=e188]: "CNPJ: 62.671.289/0001-28"
+        - paragraph [ref=e189]: "Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200"
+        - paragraph [ref=e190]: Feito com ♥ para quem valoriza moda autoral

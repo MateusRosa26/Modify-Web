@@ -651,12 +651,12 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         </div>
       </div>
 
-      {/* Codigo de indicacao */}
+      {/* Código de indicação */}
       <div className={s['section-card']}>
         <div className={`${s['form-row']} ${s['cols-1']}`}>
           <div className="form-group">
             <label htmlFor="referralCode" className={s['form-label']}>
-              Codigo de indicacao <span className={s['optional']}>Opcional</span>
+              Código de indicação <span className={s['optional']}>Opcional</span>
             </label>
             <input
               type="text"

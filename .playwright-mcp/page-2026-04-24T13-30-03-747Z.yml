@@ -1,0 +1,227 @@
+- generic [ref=e2]:
+  - banner [ref=e5]:
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - img [ref=e9]
+        - text: Frete grátis acima de R$400
+      - generic [ref=e15]:
+        - img [ref=e16]
+        - text: Cupom BEMVINDO10 — 10% na primeira compra
+      - generic [ref=e19]:
+        - img [ref=e20]
+        - text: Garantia Modify em todas as compras
+    - generic [ref=e22]:
+      - generic [ref=e23]:
+        - link "MODIFY" [ref=e26] [cursor=pointer]:
+          - /url: /
+          - img "MODIFY" [ref=e27]
+        - search [ref=e29]:
+          - textbox "Campo de busca" [ref=e30]:
+            - /placeholder: Buscar por peça, marca ou estilo...
+          - button "Buscar" [ref=e31] [cursor=pointer]:
+            - img [ref=e32]
+        - generic [ref=e36]:
+          - button "Vender" [ref=e37] [cursor=pointer]
+          - button "Favoritos" [ref=e39] [cursor=pointer]:
+            - img [ref=e40]
+            - generic [ref=e42]: Favoritos
+          - button "Carrinho" [ref=e43] [cursor=pointer]:
+            - img [ref=e44]
+            - generic [ref=e47]: Carrinho
+          - button "Entrar" [ref=e48] [cursor=pointer]:
+            - img [ref=e49]
+            - generic [ref=e52]: Entrar
+      - navigation [ref=e53]:
+        - generic [ref=e54]:
+          - button "Recomendados" [ref=e55] [cursor=pointer]
+          - button "Promoções" [ref=e56] [cursor=pointer]
+          - button "Masculino" [ref=e57] [cursor=pointer]
+          - button "Feminino" [ref=e58] [cursor=pointer]
+          - button "Categorias" [ref=e60] [cursor=pointer]:
+            - text: Categorias
+            - img [ref=e61]
+          - button "Marcas" [ref=e64] [cursor=pointer]:
+            - text: Marcas
+            - img [ref=e65]
+          - button "Estilos" [ref=e68] [cursor=pointer]:
+            - text: Estilos
+            - img [ref=e69]
+  - main [ref=e72]:
+    - generic [ref=e74]:
+      - heading "Blog" [level=1] [ref=e75]
+      - generic [ref=e76]:
+        - 'link "Ler post: Como Escolher Biquíni para Seu Tipo de Corpo: Guia Completo" [ref=e77] [cursor=pointer]':
+          - /url: /blog/como-escolher-biquini-para-seu-tipo-de-corpo
+          - 'img "Guia visual para escolher biquíni ideal para cada tipo de corpo: triangular, retângulo, ampulheta, oval e triângulo invertido." [ref=e79]'
+          - generic [ref=e80]:
+            - generic [ref=e81]: Moda Praia
+            - 'heading "Como Escolher Biquíni para Seu Tipo de Corpo: Guia Completo" [level=3] [ref=e82]'
+            - paragraph [ref=e83]: Descubra como escolher o biquíni ideal para seu tipo de corpo. Guia completo com dicas para valorizar silhueta triangular, retângulo, ampulheta, oval e triângulo invertido.
+            - generic [ref=e84]:
+              - time [ref=e85]: 4 de fevereiro de 2026
+              - generic [ref=e86]: Destaque
+        - 'link "Ler post: Poliamida com Elastano: O Tecido Ideal para Moda Praia" [ref=e87] [cursor=pointer]':
+          - /url: /blog/poliamida-elastano-tecido-moda-praia
+          - 'img "Composição de tecido poliamida com elastano para biquíni e moda praia: durabilidade e elasticidade." [ref=e89]'
+          - generic [ref=e90]:
+            - generic [ref=e91]: Moda Praia
+            - 'heading "Poliamida com Elastano: O Tecido Ideal para Moda Praia" [level=3] [ref=e92]'
+            - paragraph [ref=e93]: Entenda por que poliamida com elastano é o melhor tecido para biquíni e maiô. Saiba a composição ideal, como identificar qualidade e cuidados para durar mais.
+            - time [ref=e95]: 4 de fevereiro de 2026
+        - 'link "Ler post: Como Lavar e Cuidar do Biquíni para Durar Mais Temporadas" [ref=e96] [cursor=pointer]':
+          - /url: /blog/como-lavar-cuidar-biquini-durar-mais
+          - img "Dicas de como lavar e cuidar do biquíni para conservar e durar mais temporadas." [ref=e98]
+          - generic [ref=e99]:
+            - generic [ref=e100]: Moda Praia
+            - heading "Como Lavar e Cuidar do Biquíni para Durar Mais Temporadas" [level=3] [ref=e101]
+            - paragraph [ref=e102]: Aprenda como lavar biquíni corretamente e fazer suas peças durarem mais. Dicas de lavagem, secagem, armazenamento e como evitar que o tecido perca elasticidade.
+            - time [ref=e104]: 4 de fevereiro de 2026
+        - 'link "Ler post: Biquíni Cortininha, Tomara Que Caia ou com Bojo: Qual Escolher?" [ref=e105] [cursor=pointer]':
+          - /url: /blog/biquini-cortininha-tomara-que-caia-ou-com-bojo
+          - 'img "Diferenças entre biquíni cortininha, tomara que caia e com bojo: qual escolher para seu busto." [ref=e107]'
+          - generic [ref=e108]:
+            - generic [ref=e109]: Moda Praia
+            - 'heading "Biquíni Cortininha, Tomara Que Caia ou com Bojo: Qual Escolher?" [level=3] [ref=e110]'
+            - paragraph [ref=e111]: Cortininha, tomara que caia ou com bojo? Descubra as diferenças entre os modelos de biquíni mais populares e qual é o ideal para seu tipo de busto e atividades.
+            - time [ref=e113]: 4 de fevereiro de 2026
+        - 'link "Ler post: Poliamida vs Poliéster: Qual o Melhor Tecido para Academia" [ref=e114] [cursor=pointer]':
+          - /url: /blog/poliamida-vs-poliester-tecido-academia
+          - 'img "Poliamida vs poliéster: comparação dos melhores tecidos para roupa de academia e treino." [ref=e116]'
+          - generic [ref=e117]:
+            - generic [ref=e118]: Moda Fitness
+            - 'heading "Poliamida vs Poliéster: Qual o Melhor Tecido para Academia" [level=3] [ref=e119]'
+            - paragraph [ref=e120]: Poliamida ou poliéster para academia? Entenda as diferenças entre os tecidos, qual seca mais rápido, qual é mais confortável e como escolher roupa de treino ideal.
+            - time [ref=e122]: 4 de fevereiro de 2026
+        - 'link "Ler post: Como Escolher Legging de Academia que Não Marca e Não Transparece" [ref=e123] [cursor=pointer]':
+          - /url: /blog/como-escolher-legging-nao-marca-nao-transparece
+          - 'img "Como escolher legging de academia que não marca e não transparece: gramatura, tecido e modelagem." [ref=e125]'
+          - generic [ref=e126]:
+            - generic [ref=e127]: Moda Fitness
+            - heading "Como Escolher Legging de Academia que Não Marca e Não Transparece" [level=3] [ref=e128]
+            - paragraph [ref=e129]: "Cansada de legging que transparece ou marca tudo? Descubra como escolher a legging de academia ideal: gramatura, tecido, cor e modelagem para treinar com confiança."
+            - time [ref=e131]: 4 de fevereiro de 2026
+        - 'link "Ler post: Roupa de Academia com Tecnologia Antiodor: Funciona Mesmo?" [ref=e132] [cursor=pointer]':
+          - /url: /blog/roupa-academia-tecnologia-antiodor-funciona
+          - 'img "Roupa de academia com tecnologia antiodor: como funciona e se vale a pena." [ref=e134]'
+          - generic [ref=e135]:
+            - generic [ref=e136]: Moda Fitness
+            - 'heading "Roupa de Academia com Tecnologia Antiodor: Funciona Mesmo?" [level=3] [ref=e137]'
+            - paragraph [ref=e138]: Tecnologia antiodor em roupa de academia funciona de verdade? Entenda como funcionam os tratamentos antibacterianos, quanto duram e se vale o investimento.
+            - time [ref=e140]: 4 de fevereiro de 2026
+        - 'link "Ler post: Top Esportivo: Como Escolher o Suporte Certo para Cada Treino" [ref=e141] [cursor=pointer]':
+          - /url: /blog/top-esportivo-como-escolher-suporte-certo
+          - 'img "Top esportivo: como escolher o suporte certo para cada treino e tipo de busto." [ref=e143]'
+          - generic [ref=e144]:
+            - generic [ref=e145]: Moda Fitness
+            - 'heading "Top Esportivo: Como Escolher o Suporte Certo para Cada Treino" [level=3] [ref=e146]'
+            - paragraph [ref=e147]: Aprenda a escolher o top esportivo ideal para seu treino. Entenda níveis de suporte, como medir, qual modelo para cada atividade e erros comuns a evitar.
+            - time [ref=e149]: 4 de fevereiro de 2026
+        - 'link "Ler post: O Que Significam as Tags de Qualidade da Modify: Básico, Premium e Luxo" [ref=e150] [cursor=pointer]':
+          - /url: /blog/tags-qualidade-modify-basico-premium-luxo
+          - generic [ref=e151]:
+            - generic [ref=e152]: Geral
+            - 'heading "O Que Significam as Tags de Qualidade da Modify: Básico, Premium e Luxo" [level=3] [ref=e153]'
+            - paragraph [ref=e154]: "Entenda o sistema de tags de qualidade da Modify: o que define cada nível, quais critérios são avaliados e como usar essas informações para escolher melhor."
+            - time [ref=e156]: 4 de fevereiro de 2026
+        - 'link "Ler post: Guia de Tecidos: Como Saber Se Uma Roupa é de Qualidade" [ref=e157] [cursor=pointer]':
+          - /url: /blog/guia-tecidos-como-saber-roupa-qualidade
+          - generic [ref=e158]:
+            - generic [ref=e159]: Geral
+            - 'heading "Guia de Tecidos: Como Saber Se Uma Roupa é de Qualidade" [level=3] [ref=e160]'
+            - paragraph [ref=e161]: Aprenda a identificar roupas de qualidade pelo tecido. Guia completo sobre fibras naturais, sintéticas, acabamentos e o que observar antes de comprar.
+            - time [ref=e163]: 4 de fevereiro de 2026
+        - 'link "Ler post: Como Comprar Roupa Online com Segurança e Acertar no Tamanho" [ref=e164] [cursor=pointer]':
+          - /url: /blog/como-comprar-roupa-online-com-seguranca
+          - generic [ref=e165]:
+            - generic [ref=e166]: Geral
+            - heading "Como Comprar Roupa Online com Segurança e Acertar no Tamanho" [level=3] [ref=e167]
+            - paragraph [ref=e168]: Aprenda a comprar roupa online sem erro. Dicas para acertar no tamanho, avaliar qualidade pelo site e evitar frustrações nas compras pela internet.
+            - time [ref=e170]: 4 de fevereiro de 2026
+        - 'link "Ler post: Marcas de Roupa Brasileiras: Por Que Comprar Moda Nacional Vale a Pena" [ref=e171] [cursor=pointer]':
+          - /url: /blog/marcas-de-roupa-brasileiras-por-que-comprar-moda-nacional
+          - generic [ref=e172]:
+            - generic [ref=e173]: Geral
+            - 'heading "Marcas de Roupa Brasileiras: Por Que Comprar Moda Nacional Vale a Pena" [level=3] [ref=e174]'
+            - paragraph [ref=e175]: Descubra por que comprar de marcas brasileiras de roupa faz diferença. Qualidade, originalidade, economia e impacto positivo na moda nacional.
+            - time [ref=e177]: 4 de fevereiro de 2026
+        - 'link "Ler post: O Que é Moda Autoral e Como Encontrar Peças Exclusivas no Brasil" [ref=e178] [cursor=pointer]':
+          - /url: /blog/moda-autoral-como-encontrar-pecas-exclusivas
+          - generic [ref=e179]:
+            - generic [ref=e180]: Geral
+            - heading "O Que é Moda Autoral e Como Encontrar Peças Exclusivas no Brasil" [level=3] [ref=e181]
+            - paragraph [ref=e182]: Entenda o que é moda autoral, como ela se diferencia do fast fashion e onde encontrar marcas brasileiras com design exclusivo e peças únicas.
+            - time [ref=e184]: 4 de fevereiro de 2026
+        - 'link "Ler post: Guia de Tamanhos: Como Saber Seu Tamanho de Roupa Certo para Comprar Online" [ref=e185] [cursor=pointer]':
+          - /url: /blog/guia-tamanhos-como-saber-tamanho-roupa-certo
+          - generic [ref=e186]:
+            - generic [ref=e187]: Geral
+            - 'heading "Guia de Tamanhos: Como Saber Seu Tamanho de Roupa Certo para Comprar Online" [level=3] [ref=e188]'
+            - paragraph [ref=e189]: Aprenda a descobrir seu tamanho de roupa certo para comprar online. Como tirar medidas, usar tabelas de tamanho e evitar erros nas compras pela internet.
+            - time [ref=e191]: 4 de fevereiro de 2026
+        - 'link "Ler post: Fast Fashion vs Slow Fashion: Como Escolher Onde Comprar Suas Roupas" [ref=e192] [cursor=pointer]':
+          - /url: /blog/fast-fashion-vs-slow-fashion-onde-comprar-roupas
+          - generic [ref=e193]:
+            - generic [ref=e194]: Geral
+            - 'heading "Fast Fashion vs Slow Fashion: Como Escolher Onde Comprar Suas Roupas" [level=3] [ref=e195]'
+            - paragraph [ref=e196]: Entenda a diferença entre fast fashion e slow fashion. Descubra qual modelo faz sentido para você e como equilibrar preço, qualidade e impacto nas suas compras.
+            - time [ref=e198]: 4 de fevereiro de 2026
+  - contentinfo [ref=e199]:
+    - generic [ref=e200]:
+      - generic [ref=e201]:
+        - generic [ref=e202]:
+          - heading "Modify" [level=4] [ref=e203]
+          - paragraph [ref=e204]: Moda única com transparência
+          - navigation "Links de redes sociais" [ref=e205]:
+            - link "Siga-nos no Instagram" [ref=e206] [cursor=pointer]:
+              - /url: https://www.instagram.com/modifybr/?hl=en
+              - text: Instagram
+            - link "Siga-nos no TikTok" [ref=e207] [cursor=pointer]:
+              - /url: https://www.tiktok.com/@modifybr
+              - text: TikTok
+            - link "Siga-nos no YouTube" [ref=e208] [cursor=pointer]:
+              - /url: https://www.youtube.com/@modifybr
+              - text: YouTube
+        - navigation "Links do rodapé" [ref=e209]:
+          - generic [ref=e210]:
+            - heading "Empresa" [level=5] [ref=e211]
+            - link "Sobre a Modify" [ref=e212] [cursor=pointer]:
+              - /url: /sobre
+              - text: Sobre Nós
+            - link "Blog da Modify" [ref=e213] [cursor=pointer]:
+              - /url: /blog
+              - text: Blog
+            - link "Trabalhe conosco na Modify - Criar conta de vendedor" [ref=e214] [cursor=pointer]:
+              - /url: /vender
+              - text: Trabalhe Conosco
+          - generic [ref=e215]:
+            - heading "Suporte" [level=5] [ref=e216]
+            - link "Perguntas frequentes" [ref=e217] [cursor=pointer]:
+              - /url: /faq
+              - text: FAQ
+            - link "Entre em contato conosco" [ref=e218] [cursor=pointer]:
+              - /url: /contato
+              - text: Contato
+          - generic [ref=e219]:
+            - heading "Legal" [level=5] [ref=e220]
+            - button "Termo de uso para usuários" [ref=e221] [cursor=pointer]: Termo de Uso - Usuário
+            - button "Termo de uso para vendedores" [ref=e222] [cursor=pointer]: Termo de Uso - Vendedor
+            - button "Política de privacidade" [ref=e223] [cursor=pointer]: Política de Privacidade
+            - link "Política de trocas e devoluções" [ref=e224] [cursor=pointer]:
+              - /url: /politica-de-trocas
+              - text: Política de Trocas
+          - generic [ref=e225]:
+            - heading "Fale Conosco" [level=5] [ref=e226]
+            - generic [ref=e227]:
+              - generic [ref=e228]:
+                - text: "Email:"
+                - link "contato@modifybr.com" [ref=e229] [cursor=pointer]:
+                  - /url: mailto:contato@modifybr.com
+              - generic [ref=e230]:
+                - text: "Whatsapp:"
+                - link "(21) 93618-2394" [ref=e231] [cursor=pointer]:
+                  - /url: https://wa.me/5521936182394
+      - generic [ref=e234]:
+        - paragraph [ref=e235]: © 2025 Modify. Todos os direitos reservados.
+        - paragraph [ref=e236]: "CNPJ: 62.671.289/0001-28"
+        - paragraph [ref=e237]: "Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200"
+        - paragraph [ref=e238]: Feito com ♥ para quem valoriza moda autoral

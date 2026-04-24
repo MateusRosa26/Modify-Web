@@ -43,6 +43,14 @@
   cursor: pointer;
   padding: 0;
   transition: background 0.2s ease, transform 0.2s ease;
+  position: relative;
+}
+
+/* Área de toque expandida (44x44) sem aumentar o dot visualmente */
+.seller-banner-dot::before {
+  content: '';
+  position: absolute;
+  inset: -18px -14px;
 }
 
 .seller-banner-dot--active {

@@ -827,12 +827,17 @@
 
 /* Tablet/laptop ≤1024px */
 @media (max-width: 1024px) {
-  /* Ocultar elementos desktop */
+  /* Ocultar elementos desktop (Vender permanece visível no tablet) */
   .header-cta-group .header-cta-btn--desktop-only,
   .header-cta-divider,
-  .header-btn-sell,
   .header-profile-chip {
     display: none !important;
+  }
+
+  /* Vender em tablet: versão mais compacta */
+  .header-btn-sell {
+    padding: 6px 14px;
+    font-size: 11px;
   }
 
   /* Mostrar ícones mobile + hamburguer */
@@ -870,6 +875,11 @@
 
 /* Mobile ≤768px */
 @media (max-width: 768px) {
+  /* Vender some no mobile — drawer já oferece o CTA */
+  .header-btn-sell {
+    display: none !important;
+  }
+
   .header-main-row {
     padding: 8px 12px;
     gap: 6px;
@@ -898,20 +908,20 @@
     font-size: 12px;
   }
 
-  /* Icones mobile menores */
+  /* Icones mobile — touch target mínimo 44px (WCAG 2.5.5) */
   .header-mobile-icon-btn {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
   }
 
   .header-mobile-icon-btn svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
   }
 
   .header-mobile-icon-btn .header-cta-badge {
-    top: 2px;
-    right: 2px;
+    top: 4px;
+    right: 4px;
     min-width: 14px;
     height: 14px;
     font-size: 7px;
@@ -919,10 +929,10 @@
     padding: 0 2px;
   }
 
-  /* Hamburguer nao cortado */
+  /* Hamburguer — touch target 44px */
   .header-hamburger {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
   }
 
@@ -952,18 +962,18 @@
   }
 
   .header-mobile-icon-btn {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
 
   .header-mobile-icon-btn svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
   }
 
   .header-mobile-icon-btn .header-cta-badge {
-    top: 1px;
-    right: 0px;
+    top: 4px;
+    right: 4px;
     min-width: 13px;
     height: 13px;
     font-size: 6.5px;
@@ -972,13 +982,13 @@
   }
 
   .header-hamburger {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
 
   .header-hamburger svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
   }
 }
 

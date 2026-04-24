@@ -193,7 +193,9 @@
       "Bash(xxd /tmp/claude-1000/-mnt-c-Users-mateu-OneDrive-Desktop-ModifyWeb-Modify-Web/e5d502f8-6ca0-4dfe-87b1-fc8b76aa6349/tasks/b36zfmk6m.output)",
       "Bash(identify /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/.claude/worktrees/agent-a278098a/src/assets/Logos/LOGO_MODIFAY_FINAL.png)",
       "mcp__supabase__get_project",
-      "Bash(awk -F= '{print $1\"=[\"length\\($2\\)\" chars]\"}')"
+      "Bash(awk -F= '{print $1\"=[\"length\\($2\\)\" chars]\"}')",
+      "Bash(mkdir -p /tmp/visual-tests/2026-04-24)",
+      "Bash(mkdir -p /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/docs/reports/visual)"
     ],
     "deny": [
       "mcp__supabase__execute_sql",

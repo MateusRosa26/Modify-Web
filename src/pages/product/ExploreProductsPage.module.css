@@ -49,8 +49,8 @@
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
   margin-bottom: 1.5rem;
-  aspect-ratio: 4 / 1;
-  max-height: 500px;
+  aspect-ratio: 6 / 1;
+  max-height: 280px;
   position: relative;
   overflow: hidden;
   padding: 0;
@@ -200,8 +200,8 @@
 
 .explore-products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
 }
 
 /* Responsive */

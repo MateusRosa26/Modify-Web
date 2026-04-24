@@ -1,0 +1,226 @@
+- generic [ref=e2]:
+  - banner [ref=e5]:
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - img [ref=e9]
+        - text: Frete grátis acima de R$400
+      - generic [ref=e15]:
+        - img [ref=e16]
+        - text: Cupom BEMVINDO10 — 10% na primeira compra
+      - generic [ref=e19]:
+        - img [ref=e20]
+        - text: Garantia Modify em todas as compras
+    - generic [ref=e22]:
+      - generic [ref=e23]:
+        - link "MODIFY" [ref=e26] [cursor=pointer]:
+          - /url: /
+          - img "MODIFY" [ref=e27]
+        - search [ref=e29]:
+          - textbox "Campo de busca" [ref=e30]:
+            - /placeholder: Buscar por peça, marca ou estilo...
+          - button "Buscar" [ref=e31] [cursor=pointer]:
+            - img [ref=e32]
+        - generic [ref=e36]:
+          - button "Vender" [ref=e37] [cursor=pointer]
+          - button "Favoritos" [ref=e39] [cursor=pointer]:
+            - img [ref=e40]
+            - generic [ref=e42]: Favoritos
+          - button "Carrinho" [ref=e43] [cursor=pointer]:
+            - img [ref=e44]
+            - generic [ref=e47]: Carrinho
+          - button "Entrar" [ref=e48] [cursor=pointer]:
+            - img [ref=e49]
+            - generic [ref=e52]: Entrar
+      - navigation [ref=e53]:
+        - generic [ref=e54]:
+          - button "Recomendados" [ref=e55] [cursor=pointer]
+          - button "Promoções" [ref=e56] [cursor=pointer]
+          - button "Masculino" [ref=e57] [cursor=pointer]
+          - button "Feminino" [ref=e58] [cursor=pointer]
+          - button "Categorias" [ref=e60] [cursor=pointer]:
+            - text: Categorias
+            - img [ref=e61]
+          - button "Marcas" [ref=e64] [cursor=pointer]:
+            - text: Marcas
+            - img [ref=e65]
+          - button "Estilos" [ref=e68] [cursor=pointer]:
+            - text: Estilos
+            - img [ref=e69]
+  - generic [ref=e71]:
+    - heading "Política de Trocas e Devoluções" [level=1] [ref=e72]
+    - paragraph [ref=e73]: "Última atualização: 20 de março de 2026"
+    - generic [ref=e74]:
+      - heading "1. Direito de Arrependimento" [level=2] [ref=e75]
+      - paragraph [ref=e76]:
+        - text: De acordo com o
+        - strong [ref=e77]: Art. 49 do Código de Defesa do Consumidor (CDC)
+        - text: ", você tem o direito de desistir da compra em até"
+        - strong [ref=e78]: 7 (sete) dias corridos
+        - text: a partir do recebimento do produto, sem necessidade de justificativa. Nesse caso, o reembolso será integral, incluindo o valor do frete.
+    - generic [ref=e79]:
+      - heading "2. Trocas por Defeito ou Produto em Desacordo" [level=2] [ref=e80]
+      - paragraph [ref=e81]:
+        - text: Se o produto recebido apresentar
+        - strong [ref=e82]: defeito de fabricação
+        - text: ou estiver
+        - strong [ref=e83]: em desacordo com o pedido
+        - text: (cor, tamanho, modelo diferente do anunciado), você pode solicitar a troca ou devolução em até
+        - strong [ref=e84]: 30 (trinta) dias corridos
+        - text: após o recebimento, conforme o Art. 26 do CDC.
+      - paragraph [ref=e85]: Nestes casos, os custos de envio da devolução são por conta do vendedor.
+    - generic [ref=e86]:
+      - heading "3. Como Solicitar uma Troca ou Devolução" [level=2] [ref=e87]
+      - list [ref=e88]:
+        - listitem [ref=e89]:
+          - text: Acesse a seção
+          - strong [ref=e90]: "\"Meus Pedidos\""
+          - text: na sua conta Modify.
+        - listitem [ref=e91]:
+          - text: Selecione o pedido correspondente e clique em
+          - strong [ref=e92]: "\"Solicitar Troca/Devolução\""
+          - text: .
+        - listitem [ref=e93]: Descreva o motivo da solicitação e, se aplicável, envie fotos do produto.
+        - listitem [ref=e94]:
+          - text: O vendedor analisará sua solicitação em até
+          - strong [ref=e95]: 3 dias úteis
+          - text: e responderá com as instruções de envio.
+        - listitem [ref=e96]:
+          - text: Após o envio do produto de volta, o vendedor terá até
+          - strong [ref=e97]: 7 dias úteis
+          - text: após o recebimento para processar a troca ou o reembolso.
+      - paragraph [ref=e98]:
+        - text: Você também pode entrar em contato pelo nosso
+        - link "WhatsApp" [ref=e99] [cursor=pointer]:
+          - /url: https://wa.me/5521936182394
+        - text: ou pelo e-mail
+        - link "contato@modifybr.com" [ref=e100] [cursor=pointer]:
+          - /url: mailto:contato@modifybr.com
+        - text: .
+    - generic [ref=e101]:
+      - heading "4. Condições para Troca e Devolução" [level=2] [ref=e102]
+      - paragraph [ref=e103]: "Para que a troca ou devolução seja aceita, o produto deve:"
+      - list [ref=e104]:
+        - listitem [ref=e105]: Estar sem sinais de uso (sem manchas, odores, lavagem ou alterações).
+        - listitem [ref=e106]: Estar com a etiqueta original, quando aplicável.
+        - listitem [ref=e107]: Ser devolvido na embalagem original ou em embalagem adequada para transporte.
+        - listitem [ref=e108]: Estar acompanhado de todos os acessórios e brindes recebidos, se houver.
+      - paragraph [ref=e109]:
+        - strong [ref=e110]: "Importante:"
+        - text: Produtos de vestuário íntimo (lingeries, meias, biquínis sem forro protetor) não são elegíveis para troca por questões de higiene, exceto em caso de defeito.
+    - generic [ref=e111]:
+      - heading "5. Reembolso" [level=2] [ref=e112]
+      - paragraph [ref=e113]: "O reembolso será processado da seguinte forma:"
+      - list [ref=e114]:
+        - listitem [ref=e115]:
+          - strong [ref=e116]: "Cartão de crédito:"
+          - text: o estorno será realizado na fatura seguinte ou em até 2 faturas, dependendo da operadora do cartão.
+        - listitem [ref=e117]:
+          - strong [ref=e118]: "Pix ou boleto:"
+          - text: o reembolso será feito via Pix para a conta informada pelo cliente em até 7 dias úteis após a aprovação da devolução.
+    - generic [ref=e119]:
+      - heading "6. Produtos Personalizados" [level=2] [ref=e120]
+      - paragraph [ref=e121]:
+        - text: Produtos feitos sob encomenda ou personalizados
+        - strong [ref=e122]: não são elegíveis
+        - text: "para troca ou devolução por arrependimento, conforme o Art. 49, parágrafo único do CDC. Exceção: produtos com defeito de fabricação."
+    - generic [ref=e123]:
+      - heading "7. Custos de Frete na Devolução" [level=2] [ref=e124]
+      - list [ref=e125]:
+        - listitem [ref=e126]:
+          - strong [ref=e127]: "Arrependimento:"
+          - text: o custo do frete de devolução é por conta do consumidor, exceto se o vendedor oferecer frete de devolução gratuito.
+        - listitem [ref=e128]:
+          - strong [ref=e129]: "Defeito ou produto em desacordo:"
+          - text: o custo do frete de devolução é por conta do vendedor.
+    - generic [ref=e130]:
+      - heading "8. Prazos Resumidos" [level=2] [ref=e131]
+      - table [ref=e133]:
+        - rowgroup [ref=e134]:
+          - row "Situação Prazo Frete de Devolução" [ref=e135]:
+            - columnheader "Situação" [ref=e136]
+            - columnheader "Prazo" [ref=e137]
+            - columnheader "Frete de Devolução" [ref=e138]
+        - rowgroup [ref=e139]:
+          - row "Arrependimento (Art. 49 CDC) 7 dias corridos Consumidor" [ref=e140]:
+            - cell "Arrependimento (Art. 49 CDC)" [ref=e141]
+            - cell "7 dias corridos" [ref=e142]
+            - cell "Consumidor" [ref=e143]
+          - row "Defeito de fabricação 30 dias corridos Vendedor" [ref=e144]:
+            - cell "Defeito de fabricação" [ref=e145]
+            - cell "30 dias corridos" [ref=e146]
+            - cell "Vendedor" [ref=e147]
+          - row "Produto em desacordo 30 dias corridos Vendedor" [ref=e148]:
+            - cell "Produto em desacordo" [ref=e149]
+            - cell "30 dias corridos" [ref=e150]
+            - cell "Vendedor" [ref=e151]
+          - row "Processamento do reembolso Até 7 dias úteis -" [ref=e152]:
+            - cell "Processamento do reembolso" [ref=e153]
+            - cell "Até 7 dias úteis" [ref=e154]
+            - cell "-" [ref=e155]
+    - generic [ref=e156]:
+      - heading "9. Dúvidas?" [level=2] [ref=e157]
+      - paragraph [ref=e158]:
+        - text: Caso tenha qualquer dúvida sobre trocas e devoluções, consulte nossa
+        - link "Central de Ajuda (FAQ)" [ref=e159] [cursor=pointer]:
+          - /url: /faq
+        - text: ou entre em contato conosco pelos canais acima.
+  - contentinfo [ref=e160]:
+    - generic [ref=e161]:
+      - generic [ref=e162]:
+        - generic [ref=e163]:
+          - heading "Modify" [level=4] [ref=e164]
+          - paragraph [ref=e165]: Moda única com transparência
+          - navigation "Links de redes sociais" [ref=e166]:
+            - link "Siga-nos no Instagram" [ref=e167] [cursor=pointer]:
+              - /url: https://www.instagram.com/modifybr/?hl=en
+              - text: Instagram
+            - link "Siga-nos no TikTok" [ref=e168] [cursor=pointer]:
+              - /url: https://www.tiktok.com/@modifybr
+              - text: TikTok
+            - link "Siga-nos no YouTube" [ref=e169] [cursor=pointer]:
+              - /url: https://www.youtube.com/@modifybr
+              - text: YouTube
+        - navigation "Links do rodapé" [ref=e170]:
+          - generic [ref=e171]:
+            - heading "Empresa" [level=5] [ref=e172]
+            - link "Sobre a Modify" [ref=e173] [cursor=pointer]:
+              - /url: /sobre
+              - text: Sobre Nós
+            - link "Blog da Modify" [ref=e174] [cursor=pointer]:
+              - /url: /blog
+              - text: Blog
+            - link "Trabalhe conosco na Modify - Criar conta de vendedor" [ref=e175] [cursor=pointer]:
+              - /url: /vender
+              - text: Trabalhe Conosco
+          - generic [ref=e176]:
+            - heading "Suporte" [level=5] [ref=e177]
+            - link "Perguntas frequentes" [ref=e178] [cursor=pointer]:
+              - /url: /faq
+              - text: FAQ
+            - link "Entre em contato conosco" [ref=e179] [cursor=pointer]:
+              - /url: /contato
+              - text: Contato
+          - generic [ref=e180]:
+            - heading "Legal" [level=5] [ref=e181]
+            - button "Termo de uso para usuários" [ref=e182] [cursor=pointer]: Termo de Uso - Usuário
+            - button "Termo de uso para vendedores" [ref=e183] [cursor=pointer]: Termo de Uso - Vendedor
+            - button "Política de privacidade" [ref=e184] [cursor=pointer]: Política de Privacidade
+            - link "Política de trocas e devoluções" [ref=e185] [cursor=pointer]:
+              - /url: /politica-de-trocas
+              - text: Política de Trocas
+          - generic [ref=e186]:
+            - heading "Fale Conosco" [level=5] [ref=e187]
+            - generic [ref=e188]:
+              - generic [ref=e189]:
+                - text: "Email:"
+                - link "contato@modifybr.com" [ref=e190] [cursor=pointer]:
+                  - /url: mailto:contato@modifybr.com
+              - generic [ref=e191]:
+                - text: "Whatsapp:"
+                - link "(21) 93618-2394" [ref=e192] [cursor=pointer]:
+                  - /url: https://wa.me/5521936182394
+      - generic [ref=e195]:
+        - paragraph [ref=e196]: © 2025 Modify. Todos os direitos reservados.
+        - paragraph [ref=e197]: "CNPJ: 62.671.289/0001-28"
+        - paragraph [ref=e198]: "Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200"
+        - paragraph [ref=e199]: Feito com ♥ para quem valoriza moda autoral
