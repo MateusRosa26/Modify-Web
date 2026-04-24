@@ -601,9 +601,20 @@
   .quality-section {
     padding: 16px;
   }
-  
 
-  
+  /* Header do fabric-dropdown: em mobile, empilha título + botão para evitar
+     overflow causado pelo flex-shrink:0 no h4 */
+  .fabric-dropdown-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .fabric-dropdown-header h4 {
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 16px;
+  }
+
   .quality-section h3 {
     font-size: 18px;
   }

@@ -2003,11 +2003,18 @@
 @media (max-width: 480px) {
   .product-form-single-page {
     padding-top: 130px; /* igual ao 768px: seller-mobile-header(60) + form-header comprimido */
+    overflow-x: hidden; /* safety net contra seções com min-content largo */
   }
 
   .product-form-single-page .form-layout {
     padding: 10px 12px;
     gap: 10px;
+    overflow-x: hidden;
+  }
+
+  .product-form-single-page .form-main-content,
+  .product-form-single-page .form-section {
+    min-width: 0;
   }
 
   .product-form-single-page .form-section {
@@ -2081,13 +2088,25 @@
    ≤ 600px  →  Gender gap reduzido; Subcategorias em 1 coluna
    ──────────────────────────────────────────────────── */
 @media (max-width: 600px) {
+  /* minmax(0,1fr) permite colunas reduzirem abaixo do min-content dos cards,
+     evitando overflow horizontal em mobile estreito */
   .product-form-single-page .gender-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
 
   .product-form-single-page .gender-option {
+    min-width: 0;
     min-height: 120px;
     padding: 20px 12px;
+  }
+
+  .product-form-single-page .gender-info h4 {
+    font-size: 16px;
+  }
+
+  .product-form-single-page .gender-info p {
+    font-size: 12px;
   }
 
   .product-form-single-page .subcategory-options {
