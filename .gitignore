@@ -28,3 +28,8 @@ dist-ssr
 
 .superpowers/
 .vercel
+
+# Visual testing artifacts (Playwright MCP snapshots & screenshots)
+.playwright-mcp/
+visual-tests/
+test-*.png
