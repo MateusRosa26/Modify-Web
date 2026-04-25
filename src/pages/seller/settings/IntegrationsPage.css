@@ -270,3 +270,72 @@
   border: 5px solid transparent;
   border-top-color: #1f2937;
 }
+
+/* =============================================
+   RESPONSIVO
+   ============================================= */
+
+@media (max-width: 768px) {
+  .integrations-page {
+    padding: 1rem;
+  }
+
+  .integrations-page__title {
+    font-size: 1.25rem;
+  }
+
+  .integrations-page__subtitle {
+    font-size: 0.875rem;
+  }
+
+  .integration-card__header {
+    padding: 1rem 1.25rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .integration-card__header-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .integration-card__name {
+    word-break: break-word;
+  }
+
+  .integration-card__body {
+    padding: 1rem 1.25rem;
+  }
+
+  /* WCAG 2.5.5 touch target */
+  .integration-card__btn {
+    min-height: 44px;
+    padding: 0.625rem 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .integrations-page {
+    padding: 0.875rem;
+  }
+
+  .integration-card__header {
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .integration-card__status {
+    align-self: flex-start;
+  }
+
+  .integration-card__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+  }
+
+  .integration-card__btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
