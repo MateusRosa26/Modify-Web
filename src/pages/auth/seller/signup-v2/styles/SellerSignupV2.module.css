@@ -799,7 +799,7 @@
   }
 
   .tab-step-label {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   /* Remove vertical separators in column layout */
@@ -807,13 +807,37 @@
     display: none;
   }
 
-  /* Terms mobile */
+  /* Terms mobile - permitir wrap para evitar overflow horizontal */
+  .terms-checkbox-group {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
   .terms-text {
-    font-size: 12px;
-    padding-left: 2px;
+    font-size: 13px;
+    white-space: normal;
+    padding-left: 4px;
+    line-height: 1.45;
   }
 
   .terms-link {
-    font-size: 12px;
+    font-size: 13px;
+  }
+
+  /* Inputs mobile - 16px previne zoom iOS */
+  .form-input {
+    font-size: 16px;
+  }
+
+  /* Botões com touch target mínimo (WCAG 2.5.5) */
+  .btn-primary,
+  .btn-secondary,
+  .btn-search {
+    min-height: 44px;
+  }
+
+  .back-arrow {
+    width: 40px;
+    height: 40px;
   }
 }

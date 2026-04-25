@@ -147,3 +147,28 @@
     padding: 16px 8px;
   }
 }
+
+@media (max-width: 480px) {
+  .container {
+    padding: 12px 8px;
+  }
+
+  .card {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .brand {
+    font-size: 22px;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+
+  /* Touch target WCAG 2.5.5 */
+  .submitBtn {
+    min-height: 48px;
+    padding: 14px;
+  }
+}
