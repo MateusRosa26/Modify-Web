@@ -751,9 +751,11 @@
     flex-wrap: wrap;
   }
 
+  /* Touch target WCAG 2.5.5 + mínimo legível 12px (era 4px/11px) */
   .seller-support-tickets .filter-tab {
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 8px 12px;
+    font-size: 12px;
+    min-height: 32px;
   }
 
   .ticket-footer {
