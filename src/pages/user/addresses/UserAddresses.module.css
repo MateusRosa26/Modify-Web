@@ -255,4 +255,49 @@
   .address-actions {
     align-self: flex-end;
   }
+
+  /* WCAG 2.5.5 touch targets em mobile */
+  .btn-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .btn-add-address {
+    padding: 10px 16px;
+    min-height: 40px;
+  }
+
+  .btn-set-default {
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-addresses {
+    padding: 12px;
+  }
+
+  .user-addresses h1 {
+    font-size: 22px;
+    margin: 0 0 20px 0;
+  }
+
+  .addresses-card {
+    padding: 20px 16px;
+  }
+
+  /* Permite badge/botão "Tornar Padrão" quebrar abaixo do label */
+  .address-label-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .empty-card {
+    padding: 40px 20px;
+  }
+
+  .btn-add-first {
+    padding: 12px 20px;
+    min-height: 44px;
+  }
 }

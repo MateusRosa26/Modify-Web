@@ -277,6 +277,26 @@
   }
 }
 
+@media (max-width: 480px) {
+  .user-address-form {
+    padding: 12px;
+  }
+
+  .user-address-form h1 {
+    font-size: 22px;
+  }
+
+  .address-form {
+    padding: 20px 16px;
+  }
+
+  .btn-cancel,
+  .btn-submit {
+    padding: 12px 20px;
+    font-size: 15px;
+  }
+}
+
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
