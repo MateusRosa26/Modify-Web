@@ -464,6 +464,10 @@
     gap: 0.5rem;
   }
 
+  .title {
+    font-size: 22px;
+  }
+
   .statsGrid {
     grid-template-columns: 1fr;
     gap: 0.75rem;
@@ -473,5 +477,26 @@
   .statValueGreen,
   .statValuePeach {
     font-size: 1.1rem;
+  }
+
+  /* Aumentar fontes minúsculas para mínimo legível 12px */
+  .statLabel,
+  .shareLabel,
+  .tierPercent,
+  .tierProgressText {
+    font-size: 0.75rem;
+  }
+
+  .shareHint,
+  .shareCode,
+  .tierMax {
+    font-size: 0.8125rem;
+  }
+
+  /* Touch targets WCAG 2.5.5 */
+  .btnCopy,
+  .btnShare {
+    min-height: 40px;
+    padding: 0.625rem 1rem;
   }
 }

@@ -1007,6 +1007,58 @@
   }
 }
 
+/* Mobile polish <=480px */
+@media (max-width: 480px) {
+  .user-support-container {
+    padding: 12px;
+  }
+
+  .user-support .user-support-container > h1,
+  .user-support h1 {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+
+  .user-support .search-input-wrapper .search-input {
+    padding: 12px 14px 12px 44px;
+    font-size: 16px;
+  }
+
+  .user-support .search-input-wrapper .search-icon {
+    left: 14px;
+    font-size: 18px;
+  }
+
+  .user-support .faq-category-header {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .user-support .faq-category-name {
+    font-size: 15px;
+  }
+
+  .user-support .faq-questions {
+    padding: 8px 16px 20px 16px;
+  }
+
+  .user-support .ticket-detail-header {
+    padding: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .user-support .back-button {
+    padding: 8px 14px;
+    min-height: 40px;
+  }
+
+  /* Botões com touch target */
+  .user-support .btn-send {
+    min-height: 44px;
+  }
+}
+
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }

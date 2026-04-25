@@ -375,3 +375,43 @@
     justify-content: center;
   }
 }
+
+@media (max-width: 480px) {
+  .user-new-ticket {
+    padding: 12px;
+  }
+
+  .user-new-ticket h1 {
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+
+  .user-new-ticket .new-ticket-form {
+    padding: 20px 16px;
+  }
+
+  /* Categories: 1 coluna em telas estreitas */
+  .user-new-ticket .category-buttons {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .user-new-ticket .category-button {
+    padding: 12px 8px;
+    gap: 6px;
+  }
+
+  .user-new-ticket .category-name {
+    font-size: 12px;
+  }
+
+  /* Touch targets WCAG 2.5.5 */
+  .user-new-ticket .btn-cancel,
+  .user-new-ticket .btn-submit {
+    min-height: 44px;
+  }
+
+  .user-new-ticket .btn-back-to-orders {
+    min-height: 40px;
+  }
+}
