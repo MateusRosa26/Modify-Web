@@ -32,4 +32,8 @@ dist-ssr
 # Visual testing artifacts (Playwright MCP snapshots & screenshots)
 .playwright-mcp/
 visual-tests/
+.visual-tests-batch-validation/
 test-*.png
+
+# Claude Code runtime
+.claude/scheduled_tasks.lock
