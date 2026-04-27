@@ -29,11 +29,14 @@ begin
   if not public.is_admin() then
     raise exception 'Forbidden' using errcode = '42501';
   end if;
+  if p_start is null or p_end is null then
+    raise exception 'p_start and p_end are required' using errcode = '22023';
+  end if;
   if p_attribution not in ('first','last') then
-    raise exception 'p_attribution must be first or last';
+    raise exception 'p_attribution must be first or last' using errcode = '22023';
   end if;
   if p_end <= p_start then
-    raise exception 'p_end must be after p_start';
+    raise exception 'p_end must be after p_start' using errcode = '22023';
   end if;
 
   return query
