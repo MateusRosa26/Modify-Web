@@ -40,3 +40,9 @@ test-*.png
 
 # MaxMind GeoLite2 database (downloaded at deploy time via npm run update-geoip)
 supabase/functions/ingest-analytics/geolite2.mmdb
+
+# Supabase CLI runtime artifacts (project link state, version cache)
+supabase/.temp/
+
+# Deno lock file for edge function dependencies — managed per deploy
+supabase/functions/ingest-analytics/deno.lock
