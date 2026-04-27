@@ -30,6 +30,9 @@ begin
   if p_end <= p_start then
     raise exception 'p_end must be after p_start';
   end if;
+  if (select count(*) from unnest(p_steps)) <> (select count(distinct s) from unnest(p_steps) s) then
+    raise exception 'p_steps must not contain duplicates';
+  end if;
 
   return query
   with bounded_events as (
