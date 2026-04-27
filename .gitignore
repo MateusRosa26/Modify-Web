@@ -37,3 +37,6 @@ test-*.png
 
 # Claude Code runtime
 .claude/scheduled_tasks.lock
+
+# MaxMind GeoLite2 database (downloaded at deploy time via npm run update-geoip)
+supabase/functions/ingest-analytics/geolite2.mmdb
