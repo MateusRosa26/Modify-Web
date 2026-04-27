@@ -11,8 +11,8 @@ const ev = (n: number): CollectedEvent => ({
 });
 
 describe('event-queue', () => {
-  let send: ReturnType<typeof vi.spyOn>;
-  let beacon: ReturnType<typeof vi.spyOn>;
+  let send: any;
+  let beacon: any;
 
   beforeEach(() => {
     vi.useFakeTimers();

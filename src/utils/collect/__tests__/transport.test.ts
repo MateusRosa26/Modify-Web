@@ -12,7 +12,7 @@ const ev: CollectedEvent = {
 };
 
 describe('sendBatch (fetch path)', () => {
-  let fetchSpy: ReturnType<typeof vi.spyOn>;
+  let fetchSpy: any;
   beforeEach(() => {
     fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue(
       new Response(JSON.stringify({ ok: true, accepted: 1, skipped: [] }), { status: 200 })
