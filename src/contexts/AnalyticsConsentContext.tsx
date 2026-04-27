@@ -6,6 +6,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { supabase } from '@lib/supabase';
 import { getAnalyticsEnrichment } from '@utils/collect/init';
+import { enqueueEvent, disableQueue, enableQueue } from '@utils/collect/event-queue';
+import type { CollectedEvent, CollectedEventType } from '@utils/collect/types';
 
 const STORAGE_KEY_CONSENT = 'analytics_consent';
 const STORAGE_KEY_SESSION = 'analytics_session_id';
@@ -75,11 +77,13 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
         setSessionId(newSessionId);
         storage.setItem(STORAGE_KEY_CONSENT, 'true');
         storage.setItem(STORAGE_KEY_SESSION, newSessionId);
+        enableQueue();
       } else {
         setConsent(false);
         setSessionId(null);
         storage.setItem(STORAGE_KEY_CONSENT, 'false');
         storage.removeItem(STORAGE_KEY_SESSION);
+        disableQueue();
       }
     } catch (err) {
       console.error('Erro ao salvar consentimento:', err);
@@ -93,25 +97,31 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
     async (eventData: any) => {
       if (consent === null) {
         try {
-          const enrichment = getAnalyticsEnrichment();
-          const anonymousEventData = {
-            seller_id: eventData.seller_id,
-            event_type: eventData.event_type,
+          const enrichment = getAnalyticsEnrichment() as Record<string, unknown>;
+          const collected: CollectedEvent = {
+            event_type: eventData.event_type as CollectedEventType,
+            session_id: enrichment.session_id as string,
+            visitor_id: enrichment.visitor_id as string,
+            user_id: null,
+            referrer: enrichment.referrer as string | undefined,
+            utm_source: enrichment.utm_source as string | undefined,
+            utm_medium: enrichment.utm_medium as string | undefined,
+            utm_campaign: enrichment.utm_campaign as string | undefined,
+            utm_term: enrichment.utm_term as string | undefined,
+            utm_content: enrichment.utm_content as string | undefined,
+            gclid: enrichment.gclid as string | undefined,
+            fbclid: enrichment.fbclid as string | undefined,
+            page_url: typeof window !== 'undefined' ? window.location.href : undefined,
+            page_path: typeof window !== 'undefined' ? window.location.pathname : undefined,
+            page_title: typeof document !== 'undefined' ? document.title : undefined,
             product_id: eventData.product_id,
-            event_data: {
-              ...enrichment,
-            },
-            session_id: null,
-            consent_given: false,
-            consent_timestamp: null,
+            seller_id: eventData.seller_id,
+            occurred_at: new Date().toISOString(),
+            event_data: eventData.event_data,
           };
-          const result = await supabase.from('analytics_events').insert(anonymousEventData);
-          if (result.error && result.error.code !== 'PGRST301' && !String(result.error.message).includes('401')) {
-            if (import.meta.env.DEV) console.warn('⚠️ Erro ao inserir evento anônimo:', result.error);
-          }
-          return result;
+          enqueueEvent(collected);
+          return null;
         } catch (e: any) {
-          if (e?.code === 'PGRST301' || e?.status === 401) return null;
           if (import.meta.env.DEV) console.error('Erro ao rastrear evento anônimo:', e);
           return null;
         }
@@ -125,40 +135,34 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
         }
 
         if (consent === true) {
-          const enrichment = getAnalyticsEnrichment();
-          const result = await supabase.from('analytics_events').insert({
-            ...eventData,
-            event_data: {
-              ...eventData.event_data,
-              ...enrichment,
-            },
-            session_id: sessionId,
-            consent_given: true,
-            consent_timestamp: new Date().toISOString(),
-          });
-          if (result.error && result.error.code !== 'PGRST301' && !String(result.error.message).includes('401')) {
-            if (import.meta.env.DEV) console.warn('⚠️ Erro ao inserir evento de analytics:', result.error);
-          }
-          return result;
+          const enrichment = getAnalyticsEnrichment() as Record<string, unknown>;
+          const collected: CollectedEvent = {
+            event_type: eventData.event_type as CollectedEventType,
+            session_id: (enrichment.session_id as string) || sessionId || '',
+            visitor_id: enrichment.visitor_id as string,
+            user_id: null,
+            referrer: enrichment.referrer as string | undefined,
+            utm_source: enrichment.utm_source as string | undefined,
+            utm_medium: enrichment.utm_medium as string | undefined,
+            utm_campaign: enrichment.utm_campaign as string | undefined,
+            utm_term: enrichment.utm_term as string | undefined,
+            utm_content: enrichment.utm_content as string | undefined,
+            gclid: enrichment.gclid as string | undefined,
+            fbclid: enrichment.fbclid as string | undefined,
+            page_url: typeof window !== 'undefined' ? window.location.href : undefined,
+            page_path: typeof window !== 'undefined' ? window.location.pathname : undefined,
+            page_title: typeof document !== 'undefined' ? document.title : undefined,
+            product_id: eventData.product_id,
+            seller_id: eventData.seller_id,
+            occurred_at: new Date().toISOString(),
+            event_data: eventData.event_data,
+          };
+          enqueueEvent(collected);
+          return null;
         }
 
-        const rejectEnrichment = getAnalyticsEnrichment();
-        const anonymousEventData = {
-          seller_id: eventData.seller_id,
-          event_type: eventData.event_type,
-          product_id: eventData.product_id,
-          event_data: {
-            ...rejectEnrichment,
-          },
-          session_id: null,
-          consent_given: false,
-          consent_timestamp: null,
-        };
-        const result = await supabase.from('analytics_events').insert(anonymousEventData);
-        if (result.error && result.error.code !== 'PGRST301' && !String(result.error.message).includes('401')) {
-          if (import.meta.env.DEV) console.warn('⚠️ Erro ao inserir evento anônimo:', result.error);
-        }
-        return result;
+        // consent === false: queue is disabled, event is silently dropped.
+        return null;
       } catch (err: any) {
         if (err?.code === 'PGRST301' || err?.status === 401) return null;
         if (import.meta.env.DEV) console.error('Erro ao rastrear evento:', err);
