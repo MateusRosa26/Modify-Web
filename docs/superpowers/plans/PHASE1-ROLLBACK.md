@@ -2,7 +2,7 @@
 
 **Use this if** the Phase 1 migrations cause production issues (table lock, RLS misfire, cron job misbehavior, FK cascade surprise) and you need to restore the previous state.
 
-**Tested against:** migrations `20260426000001` through `20260426000005` from branch `phase1-collection-foundation`.
+**Tested against:** migrations `20260426000001` through `20260426000010` from branch `phase1-collection-foundation`.
 
 ## What gets rolled back
 
@@ -13,6 +13,9 @@
 | `20260426000003` | table `public.analytics_salt_rotation` + cron job `rotate-analytics-salt` |
 | `20260426000004` | 10 columns added to `public.analytics_events` + 4 indexes |
 | `20260426000005` | table `public.analytics_rate_limit` + cron job `prune-analytics-rate-limit` |
+| `20260426000007` | index `idx_session_user` on analytics_session(user_id) (advisor fix) |
+| `20260426000008` + `20260426000009` | session_id FK on analytics_events — added then immediately dropped, no rollback needed |
+| `20260426000010` | extended CHECK on `analytics_events.event_type` to allow 5 new Phase 1 types |
 
 `pg_cron` and `pgcrypto` extensions are **NOT** dropped — they were created by other migrations earlier and are shared.
 
@@ -27,6 +30,25 @@ Run the SQL below in the Supabase SQL Editor or via `psql`. Order matters: drop 
 -- ============================================================
 
 begin;
+
+-- 7/7 — restore original event_type CHECK (without Phase 1 types)
+alter table public.analytics_events
+  drop constraint if exists analytics_events_event_type_check;
+alter table public.analytics_events
+  add constraint analytics_events_event_type_check
+  check (event_type in (
+    'product_view','store_view','cart_add','order_review','sale',
+    'cart_remove','wishlist_add','wishlist_remove',
+    'checkout_start','checkout_step',
+    'coupon_applied','coupon_removed',
+    'search','filter_applied','payment_method_selected',
+    'product_impression'
+  ));
+
+-- 6/7 — drop idx_session_user (added by 20260426000007)
+drop index if exists public.idx_session_user;
+
+-- (T08 + T09 cancel each other out — no FK to drop at this point)
 
 -- 5/5 — analytics_rate_limit (table + cron)
 do $$
@@ -76,7 +98,11 @@ where version in (
   '20260426000002',
   '20260426000003',
   '20260426000004',
-  '20260426000005'
+  '20260426000005',
+  '20260426000007',
+  '20260426000008',
+  '20260426000009',
+  '20260426000010'
 );
 
 commit;
