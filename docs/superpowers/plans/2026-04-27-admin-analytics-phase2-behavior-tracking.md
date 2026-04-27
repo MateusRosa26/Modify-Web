@@ -557,7 +557,13 @@ git commit -m "feat(analytics): mount PageTracker in App to start emitting page_
 
 ---
 
-## Task 6: SQL — extend `upsert_analytics_session`
+## Task 6: SQL — extend `upsert_analytics_session` ~~(SKIPPED)~~
+
+**Result:** Skipped during execution. The `upsert_analytics_session` function already shipped in Phase 1 computes `duration_seconds = ended_at - started_at` on every upsert and `is_bounce = (pages_viewed == 1) AND (duration < 10s)`. Because `page_exit.occurred_at` will always be greater than `started_at`, the existing function naturally recomputes both correctly when a `page_exit` arrives. No new migration or RPC parameter needed.
+
+---
+
+## Task 6 (original): SQL — extend `upsert_analytics_session`
 
 **Files:**
 - Create: `supabase/migrations/20260427000001_extend_session_upsert.sql`
@@ -645,7 +651,13 @@ git commit -m "feat(analytics): extend upsert_analytics_session with page_exit d
 
 ---
 
-## Task 7: Edge function — pass `isPageExit`
+## Task 7: Edge function — pass `isPageExit` ~~(SKIPPED)~~
+
+**Result:** Skipped — depends on T6 which was skipped. The current edge function already passes `isPageView` to the RPC, which is sufficient because the function uses `ended_at - started_at` (not a delta) for duration.
+
+---
+
+## Task 7 (original): Edge function — pass `isPageExit`
 
 **Files:**
 - Modify: `supabase/functions/ingest-analytics/upsert.ts`
