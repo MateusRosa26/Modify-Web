@@ -92,18 +92,23 @@ export function buildEventRows(events: IncomingEvent[], ctx: IngestContext) {
 }
 
 // ---- DB writers (called from index.ts) ----
+// All writers throw on PostgREST/RPC errors so the caller can return 500
+// instead of silently swallowing failures and reporting bogus 200 OK.
 
 export async function writeVisitor(db: SupabaseClient, payload: ReturnType<typeof buildVisitorUpsert>) {
   // Insert if missing; on conflict, update only last_*, last_seen_at, counters, and tech context.
   // first_* values are NEVER overwritten.
-  await db.rpc("upsert_visitor_profile", { p: payload });
+  const { error } = await db.rpc("upsert_visitor_profile", { p: payload });
+  if (error) throw new Error(`upsert_visitor_profile failed: ${error.message}`);
 }
 
 export async function writeSession(db: SupabaseClient, payload: ReturnType<typeof buildSessionUpsert>, isPageView: boolean) {
-  await db.rpc("upsert_analytics_session", { p: payload, p_is_page_view: isPageView });
+  const { error } = await db.rpc("upsert_analytics_session", { p: payload, p_is_page_view: isPageView });
+  if (error) throw new Error(`upsert_analytics_session failed: ${error.message}`);
 }
 
 export async function writeEvents(db: SupabaseClient, rows: ReturnType<typeof buildEventRows>) {
   if (rows.length === 0) return;
-  await db.from("analytics_events").insert(rows);
+  const { error } = await db.from("analytics_events").insert(rows);
+  if (error) throw new Error(`analytics_events insert failed: ${error.message}`);
 }
