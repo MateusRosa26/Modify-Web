@@ -101,9 +101,6 @@ Deno.serve(async (req) => {
   const accepted: number[] = [];
   const skipped: Array<{ index: number; reason: string }> = [];
 
-  // Group by session_id so we don't issue N session upserts when one would do.
-  // But each event is still inserted individually below.
-  const sessionsSeen = new Set<string>();
   const visitorsSeen = new Set<string>();
 
   for (let i = 0; i < batch.events.length; i++) {
@@ -113,15 +110,13 @@ Deno.serve(async (req) => {
       continue;
     }
     try {
-      // Visitor upsert: once per unique visitor in the batch (its total_events
-      // counter is approximate; analytics_events is the authoritative count).
+      // Visitor upsert: once per unique visitor in the batch.
       if (!visitorsSeen.has(ev.visitor_id)) {
         await writeVisitor(db, buildVisitorUpsert(ev, ctx));
         visitorsSeen.add(ev.visitor_id);
       }
       // Session upsert: once per event so events_count / pages_viewed / exit_page
       // accumulate correctly via the on-conflict logic in upsert_analytics_session.
-      void sessionsSeen; // (kept around in case we ever want to differentiate)
       await writeSession(db, buildSessionUpsert(ev, ctx), ev.event_type === "page_view");
       accepted.push(i);
     } catch (e) {
@@ -129,16 +124,27 @@ Deno.serve(async (req) => {
     }
   }
 
-  // Bulk insert events that passed validation
+  // Bulk insert events that passed validation. On failure, fall back to per-row
+  // inserts so a single bad row doesn't drop the whole batch (e.g. CHECK
+  // violations on legacy event_type values are skipped and reported).
   const validEvents = accepted.map((i) => batch.events[i]);
+  let insertedCount = accepted.length;
   try {
     await writeEvents(db, buildEventRows(validEvents, ctx));
-  } catch (e) {
-    return jsonResponse({ error: "events_insert_failed", message: (e as Error).message }, 500, origin);
+  } catch {
+    insertedCount = 0;
+    for (let i = 0; i < accepted.length; i++) {
+      try {
+        await writeEvents(db, buildEventRows([validEvents[i]], ctx));
+        insertedCount++;
+      } catch (rowErr) {
+        skipped.push({ index: accepted[i], reason: (rowErr as Error).message ?? "insert_failed" });
+      }
+    }
   }
 
   return jsonResponse(
-    { ok: true, accepted: accepted.length, skipped, is_bot: ctx.is_bot, country: ctx.geo.country ?? null },
+    { ok: true, accepted: insertedCount, skipped, is_bot: ctx.is_bot, country: ctx.geo.country ?? null },
     200,
     origin
   );

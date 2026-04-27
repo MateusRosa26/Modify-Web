@@ -11,6 +11,13 @@ import { enqueueEventWithEnrichment } from './event-queue';
 import { installScrollTracker, resetScrollTracker } from './scroll-tracker';
 import { installCtaTracker } from './cta-tracker';
 
+// Module-level guard against React StrictMode dev double-mount: useRef survives
+// rerenders but a fresh mount after StrictMode's intentional unmount/remount
+// resets the ref to null and would cause a duplicate page_view. Keeping the
+// last-emitted path at the module level survives that cycle.
+let lastEmittedPath: string | null = null;
+let lastEmittedAt = 0;
+
 export function PageTracker(): null {
   const { pathname } = useLocation();
   const prevPath = useRef<string | null>(null);
@@ -26,18 +33,29 @@ export function PageTracker(): null {
 
     if (prevPath.current === pathname) return;
 
+    const now = Date.now();
+    // StrictMode dev guard: if we already emitted a page_view for this path
+    // less than 100ms ago (likely the unmount/remount cycle), skip the duplicate.
+    if (lastEmittedPath === pathname && now - lastEmittedAt < 100) {
+      prevPath.current = pathname;
+      viewStart.current = now;
+      return;
+    }
+
     if (prevPath.current !== null) {
       enqueueEventWithEnrichment({
         event_type: 'page_exit',
         page_path: prevPath.current,
-        duration_ms: Date.now() - viewStart.current,
+        duration_ms: now - viewStart.current,
       });
     }
 
     enqueueEventWithEnrichment({ event_type: 'page_view', page_path: pathname });
     resetScrollTracker();
-    viewStart.current = Date.now();
+    viewStart.current = now;
     prevPath.current = pathname;
+    lastEmittedPath = pathname;
+    lastEmittedAt = now;
   }, [pathname]);
 
   useEffect(() => {
@@ -61,4 +79,11 @@ export function PageTracker(): null {
   }, []);
 
   return null;
+}
+
+// Test-only escape hatch — clears the module-level StrictMode guard so each
+// test can assert independently.
+export function __resetPageTrackerForTests(): void {
+  lastEmittedPath = null;
+  lastEmittedAt = 0;
 }

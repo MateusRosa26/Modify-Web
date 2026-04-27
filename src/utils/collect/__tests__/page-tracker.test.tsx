@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
-import { PageTracker } from '../page-tracker';
+import { PageTracker, __resetPageTrackerForTests } from '../page-tracker';
 import * as queue from '../event-queue';
 
 vi.mock('../init', () => ({
@@ -26,6 +26,7 @@ describe('PageTracker', () => {
   let spy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
+    __resetPageTrackerForTests();
     spy = vi.spyOn(queue, 'enqueueEventWithEnrichment').mockImplementation(() => {});
   });
 

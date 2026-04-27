@@ -4,7 +4,14 @@ export function truncateIp(ip: string): string {
   if (!ip) return "unknown";
   const m = ip.match(IPV4_RE);
   if (m) return `${m[1]}.${m[2]}.${m[3]}.0`;
-  if (ip.includes(":")) return ip;   // IPv6: leave as-is for now
+  // IPv6: keep first three hextets (/48), zero the rest. /48 is the prefix
+  // size most ISPs allocate per customer, so it preserves the same LGPD
+  // posture as truncating the last IPv4 octet.
+  if (ip.includes(":")) {
+    const head = ip.split(":").slice(0, 3).map((h) => h || "0");
+    while (head.length < 3) head.push("0");
+    return `${head.join(":")}::`;
+  }
   return "unknown";
 }
 

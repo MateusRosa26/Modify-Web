@@ -81,14 +81,26 @@ Mark in source with `data-cta-id="<kebab-id>"`. Stable IDs (don't change with co
 
 ### Edge function & SQL extension
 
-Two changes to `upsert_analytics_session(p, p_is_page_view)`:
+**Decision (2026-04-27):** the `upsert_analytics_session` function shipped in
+Phase 1 already recomputes `duration_seconds = ended_at - started_at` and
+`is_bounce = (pages_viewed = 1 AND duration < 10s)` on every upsert. Because
+`page_exit.occurred_at` is always greater than `started_at`, the existing
+function naturally accumulates duration when a `page_exit` arrives. **No new
+parameter or migration is needed.**
 
-1. New parameter `p_is_page_exit boolean default false`. When true, accumulate `duration_seconds += extract(epoch from (p.ended_at - existing.ended_at))` (i.e. delta between this `page_exit` and the previous event's `ended_at`).
-2. Recompute `is_bounce` on every upsert: `is_bounce := (pages_viewed <= 1 AND events_count <= 1)`.
+The bounce formula intentionally diverges from the original draft
+(`pages_viewed <= 1 AND events_count <= 1`) because a single `page_view`
+typically also fires automatic `scroll_milestone:25` immediately, which
+would defeat the `events_count <= 1` rule. The GA-style "one page seen
+briefly == bounce" matches user intuition better. Phase 4 dashboards should
+display this definition next to the metric.
 
-Edge function (`upsert.ts` + `index.ts`):
-- `writeSession` signature accepts `(db, payload, isPageView, isPageExit)`.
-- Caller passes `isPageExit = ev.event_type === 'page_exit'`.
+Filter-related CTA (`category-filter-apply`): on this codebase, filters
+apply on-the-fly via `handleFiltersChange`, so there is no explicit "Aplicar"
+button. The closest discrete commitment signal is closing the filters sheet
+on mobile, which we instrument with `category-filter-apply` (`StorePage` and
+`ExploreProductsPage` sheet close button). The "Limpar filtros" button is
+also instrumented as `category-filter-clear` for completeness.
 
 No new DB columns. The columns already exist from Phase 1 (`pages_viewed`, `duration_seconds`, `is_bounce`, `exit_page`).
 

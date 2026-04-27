@@ -61,8 +61,13 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
     const saved = storage.getItem(STORAGE_KEY_CONSENT);
     const savedSession = storage.getItem(STORAGE_KEY_SESSION);
     if (saved !== null) {
-      setConsent(saved === 'true');
+      const accepted = saved === 'true';
+      setConsent(accepted);
       setSessionId(savedSession);
+      // Reaplica decisão persistida no boot da app: rejeição precisa
+      // desabilitar a queue antes que qualquer tracker dispare.
+      if (accepted) enableQueue();
+      else disableQueue();
     }
   }, []);
 
@@ -131,9 +136,9 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
         // consent === false: queue is disabled, event is silently dropped.
         return null;
       } catch (err: any) {
-        if (err?.code === 'PGRST301' || err?.status === 401) return null;
+        // O único caminho async que pode lançar é supabase.auth.getUser().
+        // Falhar silenciosamente: telemetria não deve interromper o usuário.
         if (import.meta.env.DEV) console.error('Erro ao rastrear evento:', err);
-        setError('Erro ao enviar dados de analytics');
         return null;
       }
     },

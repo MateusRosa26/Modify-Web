@@ -5,6 +5,9 @@ export function buildVisitorUpsert(ev: IncomingEvent, ctx: IngestContext) {
   const now = new Date().toISOString();
   return {
     visitor_id: ev.visitor_id,
+    // session_id is consulted by upsert_visitor_profile to know whether this
+    // event belongs to a brand-new session (and should bump total_sessions).
+    session_id: ev.session_id,
     last_seen_at: now,
     // first-touch (the DB will keep the existing value via on conflict do update — see writeVisitor below)
     first_utm_source: ev.utm_source ?? null,

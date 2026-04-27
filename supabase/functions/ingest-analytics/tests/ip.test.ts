@@ -6,8 +6,10 @@ Deno.test("truncateIp zeroes the 4th octet of IPv4", () => {
   assertEquals(truncateIp("1.2.3.4"), "1.2.3.0");
 });
 
-Deno.test("truncateIp returns input unchanged for IPv6 (no truncation rule yet)", () => {
-  assertEquals(truncateIp("2001:db8::1"), "2001:db8::1");
+Deno.test("truncateIp keeps /48 prefix for IPv6", () => {
+  assertEquals(truncateIp("2001:db8:1234:5678:90ab:cdef:1234:5678"), "2001:db8:1234::");
+  assertEquals(truncateIp("2001:db8::1"), "2001:db8:0::");
+  assertEquals(truncateIp("fe80::1"), "fe80:0:0::");
 });
 
 Deno.test("truncateIp returns 'unknown' for malformed input", () => {
