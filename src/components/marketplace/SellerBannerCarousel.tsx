@@ -120,6 +120,7 @@ export const SellerBannerCarousel: React.FC<SellerBannerCarouselProps> = ({
           to={`/loja/${activeBanner.storeSlug || activeBanner.storeId}`}
           className={s['seller-banner-cta']}
           aria-label={`Visitar loja ${activeBanner.brandName}`}
+          data-cta-id="home-hero-cta"
         >
           {activeBanner.profileImage ? (
             <img

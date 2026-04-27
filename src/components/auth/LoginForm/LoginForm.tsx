@@ -123,6 +123,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
         type="submit"
         disabled={loading}
         className={`${s['login-button']}${loading ? ` ${s['login-button--loading']}` : ''}`}
+        data-cta-id="auth-login-submit"
       >
         {loading ? <><span className={s['btn-spinner']} />Entrando...</> : 'Entrar'}
       </button>

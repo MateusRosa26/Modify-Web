@@ -5,9 +5,8 @@
  */
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { supabase } from '@lib/supabase';
-import { getAnalyticsEnrichment } from '@utils/collect/init';
-import { enqueueEvent, disableQueue, enableQueue } from '@utils/collect/event-queue';
-import type { CollectedEvent, CollectedEventType } from '@utils/collect/types';
+import { enqueueEventWithEnrichment, disableQueue, enableQueue } from '@utils/collect/event-queue';
+import type { CollectedEventType } from '@utils/collect/types';
 
 const STORAGE_KEY_CONSENT = 'analytics_consent';
 const STORAGE_KEY_SESSION = 'analytics_session_id';
@@ -97,29 +96,13 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
     async (eventData: any) => {
       if (consent === null) {
         try {
-          const enrichment = getAnalyticsEnrichment() as Record<string, unknown>;
-          const collected: CollectedEvent = {
+          enqueueEventWithEnrichment({
             event_type: eventData.event_type as CollectedEventType,
-            session_id: enrichment.session_id as string,
-            visitor_id: enrichment.visitor_id as string,
             user_id: null,
-            referrer: enrichment.referrer as string | undefined,
-            utm_source: enrichment.utm_source as string | undefined,
-            utm_medium: enrichment.utm_medium as string | undefined,
-            utm_campaign: enrichment.utm_campaign as string | undefined,
-            utm_term: enrichment.utm_term as string | undefined,
-            utm_content: enrichment.utm_content as string | undefined,
-            gclid: enrichment.gclid as string | undefined,
-            fbclid: enrichment.fbclid as string | undefined,
-            page_url: typeof window !== 'undefined' ? window.location.href : undefined,
-            page_path: typeof window !== 'undefined' ? window.location.pathname : undefined,
-            page_title: typeof document !== 'undefined' ? document.title : undefined,
             product_id: eventData.product_id,
             seller_id: eventData.seller_id,
-            occurred_at: new Date().toISOString(),
             event_data: eventData.event_data,
-          };
-          enqueueEvent(collected);
+          });
           return null;
         } catch (e: any) {
           if (import.meta.env.DEV) console.error('Erro ao rastrear evento anônimo:', e);
@@ -135,29 +118,13 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
         }
 
         if (consent === true) {
-          const enrichment = getAnalyticsEnrichment() as Record<string, unknown>;
-          const collected: CollectedEvent = {
+          enqueueEventWithEnrichment({
             event_type: eventData.event_type as CollectedEventType,
-            session_id: (enrichment.session_id as string) || sessionId || '',
-            visitor_id: enrichment.visitor_id as string,
             user_id: null,
-            referrer: enrichment.referrer as string | undefined,
-            utm_source: enrichment.utm_source as string | undefined,
-            utm_medium: enrichment.utm_medium as string | undefined,
-            utm_campaign: enrichment.utm_campaign as string | undefined,
-            utm_term: enrichment.utm_term as string | undefined,
-            utm_content: enrichment.utm_content as string | undefined,
-            gclid: enrichment.gclid as string | undefined,
-            fbclid: enrichment.fbclid as string | undefined,
-            page_url: typeof window !== 'undefined' ? window.location.href : undefined,
-            page_path: typeof window !== 'undefined' ? window.location.pathname : undefined,
-            page_title: typeof document !== 'undefined' ? document.title : undefined,
             product_id: eventData.product_id,
             seller_id: eventData.seller_id,
-            occurred_at: new Date().toISOString(),
             event_data: eventData.event_data,
-          };
-          enqueueEvent(collected);
+          });
           return null;
         }
 
@@ -170,7 +137,7 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
         return null;
       }
     },
-    [consent, sessionId]
+    [consent]
   );
 
   const clearConsent = useCallback(async () => {

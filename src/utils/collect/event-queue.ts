@@ -7,6 +7,7 @@
 
 import type { CollectedEvent } from './types';
 import { sendBatch, sendBatchBeacon } from './transport';
+import { getAnalyticsEnrichment } from './init';
 
 const FLUSH_INTERVAL_MS = 5000;
 const FLUSH_AT_COUNT = 10;
@@ -79,6 +80,30 @@ export function disableQueue(): void {
 export function enableQueue(): void {
   disabled = false;
   startFlushTimer();
+}
+
+type PartialEvent = Partial<CollectedEvent> & Pick<CollectedEvent, 'event_type'>;
+
+export function enqueueEventWithEnrichment(partial: PartialEvent): void {
+  const enrichment = getAnalyticsEnrichment() as Record<string, unknown>;
+  const event: CollectedEvent = {
+    session_id: enrichment.session_id as string,
+    visitor_id: enrichment.visitor_id as string,
+    referrer: enrichment.referrer as string | undefined,
+    utm_source: enrichment.utm_source as string | undefined,
+    utm_medium: enrichment.utm_medium as string | undefined,
+    utm_campaign: enrichment.utm_campaign as string | undefined,
+    utm_term: enrichment.utm_term as string | undefined,
+    utm_content: enrichment.utm_content as string | undefined,
+    gclid: enrichment.gclid as string | undefined,
+    fbclid: enrichment.fbclid as string | undefined,
+    page_url: typeof window !== 'undefined' ? window.location.href : undefined,
+    page_path: typeof window !== 'undefined' ? window.location.pathname : undefined,
+    page_title: typeof document !== 'undefined' ? document.title : undefined,
+    occurred_at: new Date().toISOString(),
+    ...partial,
+  };
+  enqueueEvent(event);
 }
 
 // Test-only escape hatch.

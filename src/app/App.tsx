@@ -14,6 +14,7 @@ import { MetaPixel } from '@components/meta-pixel'
 import { ScrollToTop } from '@components/common/ScrollToTop'
 import { GlobalSchemas } from '@components/seo'
 import { initAnalytics } from '@utils/collect/init'
+import { PageTracker } from '@utils/collect/page-tracker'
 import { useReferralTracking } from '@hooks/referral/use-referral-tracking'
 
 // Initialize analytics tracking (session, UTM, device detection, event queue)
@@ -78,6 +79,7 @@ function App() {
                 <CartProvider>
                   <ScrollToTop />
                   <ReferralTracker />
+                  <PageTracker />
                   <ConnectionMonitor />
                   <MetaPixel />
                   <AppRoutes />

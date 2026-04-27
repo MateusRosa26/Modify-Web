@@ -1867,10 +1867,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         </h2>
         <div className="filters-header-actions">
           {hasActiveFilters && (
-            <button 
-              className="clear-filters" 
+            <button
+              className="clear-filters"
               onClick={clearFilters}
               aria-label="Limpar todos os filtros"
+              data-cta-id="category-filter-clear"
             >
               <FILTER_ICONS.CLEAR size={16} aria-hidden="true" />
               Limpar filtros

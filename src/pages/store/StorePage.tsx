@@ -488,6 +488,7 @@ export const StorePage: React.FC = () => {
                 onClick={() => store?.id && toggleFavorite(store.id, 'store', { brand_name: store.brand_name, profile_image: store.profile_image, slug })}
                 aria-label={isFollowing ? 'Deixar de seguir' : 'Seguir loja'}
                 aria-pressed={isFollowing}
+                data-cta-id="store-follow"
               >
                 <FiHeart size={14} className={s['btn-icon-mobile']} fill={isFollowing ? 'currentColor' : 'none'} />
                 <span className={s['btn-text-desktop']}>{isFollowing ? 'Seguindo' : 'Seguir'}</span>
