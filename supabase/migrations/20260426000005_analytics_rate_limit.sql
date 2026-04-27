@@ -1,6 +1,9 @@
 -- Sliding-window rate limit per ip_hash. The edge function inserts one row per
 -- batch and counts rows in the last 5 minutes. Old rows are pruned by a pg_cron
--- job every hour to keep the table small.
+-- job every hour to keep the table small (worst-case retention ~2h between runs).
+
+-- Required extension (declared per-migration following project convention).
+create extension if not exists pg_cron;
 
 create table if not exists public.analytics_rate_limit (
   id          bigserial primary key,
