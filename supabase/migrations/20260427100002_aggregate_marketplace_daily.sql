@@ -207,5 +207,5 @@ exception when others then
 end;
 $$;
 
-revoke all on function public.aggregate_marketplace_daily(date, date) from public;
-grant execute on function public.aggregate_marketplace_daily(date, date) to service_role;
+revoke execute on function public.aggregate_marketplace_daily(date, date) from public, anon, authenticated;
+grant   execute on function public.aggregate_marketplace_daily(date, date) to service_role;
