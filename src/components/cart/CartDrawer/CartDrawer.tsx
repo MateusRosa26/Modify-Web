@@ -355,6 +355,7 @@ export const CartDrawer: React.FC = () => {
                       className={s['btn-checkout-seller']}
                       onClick={() => handleCheckoutSeller(itemIds)}
                       aria-label={`Comprar itens de ${sellerName}`}
+                      data-cta-id="cart-checkout-start"
                     >
                       Comprar desta loja
                     </button>
