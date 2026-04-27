@@ -65,9 +65,12 @@ begin
       and e.event_type in ('order_review','sale')
   ),
   visitor_revenue as (
-    -- Revenue attributed to the visitor's logged-in user_id, in window.
-    select a.session_id, coalesce(o.total_amount, 0) as amt
+    -- Revenue attributed to the converting session only (via session_conversions).
+    -- Without this filter, a visitor with N sessions and one R$100 order would
+    -- inflate revenue to N*100. See Phase 3 review notes for rationale.
+    select a.session_id, coalesce(r.total_amount, 0) as amt
     from attributed a
+    join session_conversions sc on sc.session_id = a.session_id
     left join lateral (
       select sum(o.total_amount)::numeric(14,2) as total_amount
       from public.orders o
@@ -75,7 +78,7 @@ begin
         and o.created_at >= p_start
         and o.created_at <  p_end
         and o.status in ('PAYMENT_CONFIRMED','IN_PRODUCTION','READY_TO_SHIP','SHIPPED','DELIVERED','COMPLETED')
-    ) o on true
+    ) r on true
     where a.user_id is not null
   )
   select
@@ -88,6 +91,7 @@ begin
       100.0 * count(*) filter (where a.is_bounce)
       / nullif(count(*), 0)
     , 2), 0)::numeric(5,2)                                                  as bounce_rate,
+    -- Average over sessions with non-null duration_seconds (Postgres avg() ignores NULLs).
     coalesce(round(avg(a.duration_seconds))::int, 0)                       as avg_duration_seconds,
     count(distinct a.session_id) filter (where sc.session_id is not null)  as conversions,
     coalesce(sum(vr.amt), 0)::numeric(14,2)                                as revenue,
@@ -99,7 +103,7 @@ begin
   left join session_conversions sc on sc.session_id = a.session_id
   left join visitor_revenue   vr on vr.session_id = a.session_id
   group by a.src, a.med, a.cmp
-  order by sessions desc;
+  order by sessions desc, source asc, medium asc, campaign asc;
 end;
 $$;
 
