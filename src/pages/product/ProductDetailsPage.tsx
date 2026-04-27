@@ -997,16 +997,17 @@ export const ProductDetailsPage: React.FC = () => {
             )}
 
             <div className="actions-group">
-              <button className="btn-buy" onClick={handleBuy} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
+              <button className="btn-buy" onClick={handleBuy} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined} data-cta-id="product-buy-now">
                 COMPRAR AGORA
               </button>
-              <button className="btn-add-cart" onClick={() => handleAddToCart()} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined}>
+              <button className="btn-add-cart" onClick={() => handleAddToCart()} disabled={isSeller} title={isSeller ? 'Vendedores não podem realizar compras' : undefined} data-cta-id="product-add-to-cart">
                 {isSeller ? 'INDISPONÍVEL PARA VENDEDORES' : 'ADICIONAR AO CARRINHO'}
               </button>
               <button
                 className={`btn-wishlist ${favorited ? 'active' : ''}`}
                 onClick={handleFavoriteClick}
                 aria-label={favorited ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                data-cta-id="product-wishlist-add"
               >
                 <FiHeart size={24} fill={favorited ? "currentColor" : "none"} />
               </button>
@@ -1018,6 +1019,7 @@ export const ProductDetailsPage: React.FC = () => {
                   title={shareCopied ? 'Link copiado!' : 'Compartilhar'}
                   type="button"
                   aria-expanded={shareMenuOpen}
+                  data-cta-id="product-share"
                 >
                   {shareCopied ? <FiCheck size={22} /> : <FiShare2 size={22} />}
                 </button>
