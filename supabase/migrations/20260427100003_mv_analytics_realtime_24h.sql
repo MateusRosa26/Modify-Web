@@ -61,6 +61,21 @@ order by hb;
 create unique index if not exists idx_mv_realtime_24h_bucket
   on public.mv_analytics_realtime_24h(hour_bucket);
 
+-- Self-healing populate guard: if the MV exists but is unpopulated (e.g. after a
+-- non-concurrent drop+recreate), do a one-off non-concurrent refresh so the
+-- cron's first CONCURRENTLY call doesn't hit 42P22.
+do $$
+begin
+  if not exists (
+    select 1 from pg_matviews
+    where schemaname = 'public'
+      and matviewname = 'mv_analytics_realtime_24h'
+      and ispopulated
+  ) then
+    refresh materialized view public.mv_analytics_realtime_24h;
+  end if;
+end $$;
+
 -- RLS does not apply to materialized views directly; gate access via a security-definer wrapper.
 revoke all on public.mv_analytics_realtime_24h from public, anon, authenticated;
 
