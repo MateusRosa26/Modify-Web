@@ -13,3 +13,4 @@ export type { FunnelStep } from './FunnelChart';
 export { Pagination } from './Pagination';
 export { SessionTimeline } from './SessionTimeline';
 export type { TimelineEvent } from './SessionTimeline';
+export { SessionDrawer } from './SessionDrawer';
