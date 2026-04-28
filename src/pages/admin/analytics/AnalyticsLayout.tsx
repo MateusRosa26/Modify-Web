@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ROUTES } from '@constants/routes';
+import { AnalyticsFilters } from '@components/admin/analytics/AnalyticsFilters';
 import s from './AnalyticsLayout.module.css';
 
 type Tab = { to: string; label: string; end?: boolean };
@@ -36,6 +37,7 @@ export const AnalyticsLayout: React.FC = () => {
             </NavLink>
           ))}
         </nav>
+        <AnalyticsFilters />
       </header>
       <div className={s['an-content']}>
         <Outlet />
