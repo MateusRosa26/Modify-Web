@@ -27,13 +27,14 @@ const formatDuration = (s: number | null | undefined): string => {
 };
 
 export const SessionDrawer: React.FC<SessionDrawerProps> = (props) => {
+  const { open, onClose } = props;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && props.open) props.onClose();
+      if (e.key === 'Escape' && open) onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [props.open, props.onClose]);
+  }, [open, onClose]);
 
   if (!props.open || !props.sessionId) return null;
 
