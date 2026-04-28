@@ -566,6 +566,7 @@ export const ExploreProductsPage: React.FC = () => {
                     className={s['explore-filters-sheet-close']}
                     onClick={() => setIsFiltersSheetOpen(false)}
                     aria-label="Fechar filtros"
+                    data-cta-id="category-filter-apply"
                   >
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <line x1="18" y1="6" x2="6" y2="18" />

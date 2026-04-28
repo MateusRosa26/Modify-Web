@@ -734,6 +734,7 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         className={`ct-payment__cta${isLoading ? ' ct-payment__cta--loading' : ''}`}
         disabled={isLoading || !canPay}
         onClick={activeTab === 'credit_card' ? handleCardPayment : handlePixPayment}
+        data-cta-id="checkout-confirm"
       >
         {isLoading ? (
           <><span className="spinner" /> {loadingMessage}</>

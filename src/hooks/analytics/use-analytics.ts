@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { getAnalyticsEnrichment } from "@utils/collect/init";
+import { enqueueEvent } from "@utils/collect/event-queue";
+import type { CollectedEvent, CollectedEventType } from "@utils/collect/types";
 import { useRef, useCallback } from "react";
-import { generateSessionId } from "./use-analytics-consent";
 
 // Tipos de eventos de analytics
 export type AnalyticsEventType = 
@@ -145,73 +146,40 @@ export const useAnalytics = () => {
       try {
         // Verificar autenticação
         const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-          throw new Error("Usuário não autenticado");
-        }
 
         // Validar event_type
         if (!VALID_EVENT_TYPES.includes(eventData.event_type)) {
           throw new Error(`Tipo de evento inválido: ${eventData.event_type}`);
         }
 
-        // seller_id vem direto do caller (já é seller_profiles.id)
-        const sellerIdForAnalytics = eventData.seller_id;
-        if (!sellerIdForAnalytics) {
-          throw new Error("seller_id é obrigatório");
-        }
-
-        // Validar product_id se fornecido
-        if (eventData.product_id) {
-          const { data: product, error: productError } = await supabase
-            .from("products")
-            .select("id, seller_id")
-            .eq("id", eventData.product_id)
-            .single();
-
-          if (productError || !product) {
-            throw new Error(`Produto não encontrado: ${eventData.product_id}`);
-          }
-
-        }
-
-        // Gerar session_id para usuários logados
-        const sessionId = await generateSessionId();
-
-        // Preparar dados do evento (enriched with session/device/utm_source)
-        const enrichment = getAnalyticsEnrichment();
-        const eventPayload = {
-          seller_id: sellerIdForAnalytics,
-          event_type: eventData.event_type,
-          product_id: eventData.product_id || null,
+        const enrichment = getAnalyticsEnrichment() as Record<string, unknown>;
+        const collected: CollectedEvent = {
+          event_type: eventData.event_type as CollectedEventType,
+          session_id: enrichment.session_id as string,
+          visitor_id: enrichment.visitor_id as string,
+          user_id: user?.id ?? null,
+          referrer: enrichment.referrer as string | undefined,
+          utm_source: enrichment.utm_source as string | undefined,
+          utm_medium: enrichment.utm_medium as string | undefined,
+          utm_campaign: enrichment.utm_campaign as string | undefined,
+          utm_term: enrichment.utm_term as string | undefined,
+          utm_content: enrichment.utm_content as string | undefined,
+          gclid: enrichment.gclid as string | undefined,
+          fbclid: enrichment.fbclid as string | undefined,
+          page_url: typeof window !== 'undefined' ? window.location.href : undefined,
+          page_path: typeof window !== 'undefined' ? window.location.pathname : undefined,
+          page_title: typeof document !== 'undefined' ? document.title : undefined,
+          product_id: eventData.product_id,
+          seller_id: eventData.seller_id,
+          occurred_at: new Date().toISOString(),
           event_data: {
             ...eventData.event_data,
-            ...enrichment,
-            product_price: eventData.product_price || null,
-            order_value: eventData.order_value || null,
-            quantity: eventData.quantity || 1
+            product_price: eventData.product_price ?? null,
+            order_value: eventData.order_value ?? null,
+            quantity: eventData.quantity ?? 1,
           },
-          session_id: sessionId,
-          created_at: new Date().toISOString(),
-          consent_given: true,
-          consent_timestamp: new Date().toISOString(),
         };
-
-        // Inserir evento na tabela analytics_events (sem .select() para evitar 403 na política SELECT ao retornar a linha)
-        const { error } = await supabase
-          .from('analytics_events')
-          .insert(eventPayload);
-
-        if (error) {
-          // Tratar 401/403 (não autorizado / proibido por RLS) silenciosamente
-          const isAuthError = error.code === 'PGRST301' || error.message?.includes('401') || error.message?.includes('403') || error.message?.includes('Forbidden');
-          if (isAuthError) {
-            return {
-              success: false,
-              error: 'Analytics não rastreado (permissão)'
-            };
-          }
-          throw error;
-        }
+        enqueueEvent(collected);
 
         // Invalidação automática: Invalidar cache de analytics quando novo evento é rastreado
         queryClient.invalidateQueries({
@@ -221,10 +189,7 @@ export const useAnalytics = () => {
           queryKey: ["seller", "analytics-pro"]
         });
 
-        return {
-          success: true,
-          event_id: undefined
-        };
+        return { ok: true } as unknown as TrackingResponse;
 
       } catch (error) {
         return {

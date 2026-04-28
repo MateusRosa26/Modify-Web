@@ -488,6 +488,7 @@ export const StorePage: React.FC = () => {
                 onClick={() => store?.id && toggleFavorite(store.id, 'store', { brand_name: store.brand_name, profile_image: store.profile_image, slug })}
                 aria-label={isFollowing ? 'Deixar de seguir' : 'Seguir loja'}
                 aria-pressed={isFollowing}
+                data-cta-id="store-follow"
               >
                 <FiHeart size={14} className={s['btn-icon-mobile']} fill={isFollowing ? 'currentColor' : 'none'} />
                 <span className={s['btn-text-desktop']}>{isFollowing ? 'Seguindo' : 'Seguir'}</span>
@@ -781,6 +782,7 @@ export const StorePage: React.FC = () => {
                   className={s['store-filters-sheet-close']}
                   onClick={() => setIsFiltersSheetOpen(false)}
                   aria-label="Fechar filtros"
+                  data-cta-id="category-filter-apply"
                 >
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18" />

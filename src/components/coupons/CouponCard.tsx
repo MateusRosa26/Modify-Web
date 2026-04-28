@@ -92,7 +92,7 @@ export const CouponCard: React.FC<CouponCardProps> = ({ coupon, onApply, compact
             <button className={s.btnCopy} onClick={handleCopy} title="Copiar código">
               {copied ? <FiCheck size={14} /> : <FiCopy size={14} />}
             </button>
-            <button className={`${s.btnApply}${applied ? ` ${s.btnApplied}` : ''}`} onClick={handleApply} title="Aplicar cupom" disabled={applied}>
+            <button className={`${s.btnApply}${applied ? ` ${s.btnApplied}` : ''}`} onClick={handleApply} title="Aplicar cupom" disabled={applied} data-cta-id="checkout-coupon-apply">
               {applied ? <><FiCheck size={14} /> <span>Salvo</span></> : <><FiShoppingCart size={14} /> <span>Aplicar</span></>}
             </button>
           </div>

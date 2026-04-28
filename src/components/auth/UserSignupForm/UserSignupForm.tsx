@@ -747,7 +747,7 @@ export const UserSignupForm: React.FC<UserSignupFormProps> = ({ onSuccess, onErr
         </div>
       </div>
 
-      <button type="submit" disabled={loading} className={`${s['btn-primary']}${loading ? ` ${s['btn-primary--loading']}` : ''}`}>
+      <button type="submit" disabled={loading} className={`${s['btn-primary']}${loading ? ` ${s['btn-primary--loading']}` : ''}`} data-cta-id="auth-signup-submit">
         {loading ? <><span className={s['btn-spinner']} />Criando conta...</> : 'Criar Conta'}
       </button>
 

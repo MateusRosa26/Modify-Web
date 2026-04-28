@@ -1,54 +1,54 @@
-// Analytics initialization — call once on app startup
-// Captures session, UTM source, device type, starts event queue
+// Analytics initialization — call once on app startup.
+// Captures session, visitor id, all UTMs, device type. Starts the flush timer.
 
 import { getSessionId } from './session';
-import { captureUtmParams, getUtmSource } from './utm';
+import { captureUtmParams, getUtm } from './utm';
 import { getDeviceType, type DeviceType } from './device';
 import { startFlushTimer } from './event-queue';
 
 const VISITOR_KEY = 'modify_visitor_id';
-// Stays true for entire first session — the behavior hook deduplicates by session_id
-let isFirstVisit = false;
 
 let initialized = false;
+let isFirstVisit = false;
 let cachedDeviceType: DeviceType | null = null;
+let cachedVisitorId: string | null = null;
 
 export function initAnalytics(): void {
   if (initialized) return;
   initialized = true;
 
-  // 1. Generate/recover session ID
   getSessionId();
 
-  // 2. Detect first visit (persistent visitor ID in localStorage)
   try {
-    if (!localStorage.getItem(VISITOR_KEY)) {
-      localStorage.setItem(VISITOR_KEY, crypto.randomUUID());
+    let id = localStorage.getItem(VISITOR_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(VISITOR_KEY, id);
       isFirstVisit = true;
     }
+    cachedVisitorId = id;
   } catch {
-    // Private browsing or restricted context — skip visitor tracking
+    cachedVisitorId = crypto.randomUUID(); // ephemeral fallback
   }
 
-  // 3. Capture UTM source from URL
   captureUtmParams();
-
-  // 4. Detect device type (cache it)
   cachedDeviceType = getDeviceType();
-
-  // 5. Start flush timer for event queue
   startFlushTimer();
 }
 
-// Get enrichment data to inject into every analytics event
-export function getAnalyticsEnrichment(): Record<string, unknown> {
-  const utmSource = getUtmSource();
+export function getVisitorId(): string {
+  if (!cachedVisitorId) initAnalytics();
+  return cachedVisitorId!;
+}
 
+export function getAnalyticsEnrichment(): Record<string, unknown> {
+  const utm = getUtm();
   return {
     session_id: getSessionId(),
+    visitor_id: getVisitorId(),
     device_type: cachedDeviceType || getDeviceType(),
     is_first_visit: isFirstVisit,
     referrer: typeof document !== 'undefined' ? document.referrer : undefined,
-    ...(utmSource ? { utm_source: utmSource } : {}),
+    ...utm,
   };
 }

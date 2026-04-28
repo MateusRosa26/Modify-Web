@@ -148,7 +148,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
           onFocus={() => { if (query.trim().length >= 2) setIsOpen(true); }}
           onKeyDown={handleKeyDown}
         />
-        <button type="submit" className={s['search-pill__btn']} aria-label="Buscar">
+        <button type="submit" className={s['search-pill__btn']} aria-label="Buscar" data-cta-id="header-search-submit">
           <FiSearch size={18} />
         </button>
       </form>
