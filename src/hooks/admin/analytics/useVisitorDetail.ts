@@ -1,0 +1,142 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@lib/supabase';
+
+export interface VisitorProfileFull {
+  visitorId: string;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  totalSessions: number;
+  totalEvents: number;
+  firstUtmSource: string | null;
+  firstUtmMedium: string | null;
+  firstUtmCampaign: string | null;
+  firstReferrer: string | null;
+  firstLandingPage: string | null;
+  lastUtmSource: string | null;
+  lastUtmMedium: string | null;
+  lastUtmCampaign: string | null;
+  lastReferrer: string | null;
+  lastLandingPage: string | null;
+  lastDeviceType: string | null;
+  lastBrowser: string | null;
+  lastOs: string | null;
+  lastCountry: string | null;
+  lastRegion: string | null;
+  lastCity: string | null;
+  userId: string | null;
+}
+
+export interface VisitorSession {
+  sessionId: string;
+  startedAt: string;
+  durationSeconds: number | null;
+  landingPage: string | null;
+  exitPage: string | null;
+  pagesViewed: number;
+  eventsCount: number;
+  utmSource: string | null;
+  deviceType: string | null;
+  country: string | null;
+  isBounce: boolean | null;
+}
+
+export interface VisitorOrder {
+  id: string;
+  createdAt: string;
+  totalAmount: number;
+  status: string;
+}
+
+export interface VisitorDetail {
+  profile: VisitorProfileFull | null;
+  sessions: VisitorSession[];
+  orders: VisitorOrder[];
+}
+
+export function useVisitorDetail(visitorId: string | undefined) {
+  return useQuery({
+    queryKey: ['admin-analytics', 'visitor-detail', visitorId],
+    enabled: typeof visitorId === 'string' && visitorId.length > 0,
+    staleTime: 60_000,
+    queryFn: async (): Promise<VisitorDetail> => {
+      if (!visitorId) return { profile: null, sessions: [], orders: [] };
+
+      const profilePromise = supabase
+        .from('visitor_profile')
+        .select('visitor_id, first_seen_at, last_seen_at, total_sessions, total_events, first_utm_source, first_utm_medium, first_utm_campaign, first_referrer, first_landing_page, last_utm_source, last_utm_medium, last_utm_campaign, last_referrer, last_landing_page, last_device_type, last_browser, last_os, last_country, last_region, last_city, user_id')
+        .eq('visitor_id', visitorId)
+        .maybeSingle();
+
+      const sessionsPromise = supabase
+        .from('analytics_session')
+        .select('session_id, started_at, duration_seconds, landing_page, exit_page, pages_viewed, events_count, utm_source, device_type, country, is_bounce')
+        .eq('visitor_id', visitorId)
+        .order('started_at', { ascending: false })
+        .limit(200);
+
+      const [{ data: profileRow, error: e1 }, { data: sessionRows, error: e2 }] = await Promise.all([profilePromise, sessionsPromise]);
+      if (e1) throw e1;
+      if (e2) throw e2;
+
+      const profile: VisitorProfileFull | null = profileRow ? {
+        visitorId: profileRow.visitor_id,
+        firstSeenAt: profileRow.first_seen_at,
+        lastSeenAt: profileRow.last_seen_at,
+        totalSessions: profileRow.total_sessions,
+        totalEvents: profileRow.total_events,
+        firstUtmSource: profileRow.first_utm_source,
+        firstUtmMedium: profileRow.first_utm_medium,
+        firstUtmCampaign: profileRow.first_utm_campaign,
+        firstReferrer: profileRow.first_referrer,
+        firstLandingPage: profileRow.first_landing_page,
+        lastUtmSource: profileRow.last_utm_source,
+        lastUtmMedium: profileRow.last_utm_medium,
+        lastUtmCampaign: profileRow.last_utm_campaign,
+        lastReferrer: profileRow.last_referrer,
+        lastLandingPage: profileRow.last_landing_page,
+        lastDeviceType: profileRow.last_device_type,
+        lastBrowser: profileRow.last_browser,
+        lastOs: profileRow.last_os,
+        lastCountry: profileRow.last_country,
+        lastRegion: profileRow.last_region,
+        lastCity: profileRow.last_city,
+        userId: profileRow.user_id,
+      } : null;
+
+      const sessions: VisitorSession[] = (sessionRows as Array<{
+        session_id: string; started_at: string; duration_seconds: number | null; landing_page: string | null; exit_page: string | null; pages_viewed: number; events_count: number; utm_source: string | null; device_type: string | null; country: string | null; is_bounce: boolean | null;
+      }> ?? []).map(r => ({
+        sessionId: r.session_id,
+        startedAt: r.started_at,
+        durationSeconds: r.duration_seconds,
+        landingPage: r.landing_page,
+        exitPage: r.exit_page,
+        pagesViewed: r.pages_viewed,
+        eventsCount: r.events_count,
+        utmSource: r.utm_source,
+        deviceType: r.device_type,
+        country: r.country,
+        isBounce: r.is_bounce,
+      }));
+
+      let orders: VisitorOrder[] = [];
+      if (profile?.userId) {
+        const { data: orderRows, error: e3 } = await supabase
+          .from('orders')
+          .select('id, created_at, total_amount, status')
+          .eq('user_id', profile.userId)
+          .order('created_at', { ascending: false })
+          .limit(50);
+        if (e3) throw e3;
+        orders = (orderRows as Array<{ id: string; created_at: string; total_amount: number; status: string }> ?? []).map(o => ({
+          id: o.id,
+          createdAt: o.created_at,
+          totalAmount: Number(o.total_amount),
+          status: o.status,
+        }));
+      }
+
+      return { profile, sessions, orders };
+    },
+  });
+}

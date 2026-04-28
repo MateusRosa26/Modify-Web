@@ -1,0 +1,16 @@
+.beh {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.beh__h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #171717;
+  margin: 0;
+}
+.beh__sub {
+  font-size: 0.8125rem;
+  color: #737373;
+  margin: 0.25rem 0 0.875rem;
+}

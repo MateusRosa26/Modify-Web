@@ -9,6 +9,7 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@lib/supabase';
+import { enqueueEventWithEnrichment } from '@utils/collect/event-queue';
 
 const STORAGE_KEY = 'modify_referral';
 const EXPIRY_DAYS = 7;
@@ -100,6 +101,13 @@ export function useReferralTracking(): void {
       .then(({ error }) => {
         if (error) console.error('[Referral] Failed to track visit:', error.message);
       });
+
+    // Phase 1 spec: emite referral_visit pelo novo pipeline para que o overhaul
+    // de analytics (visitor_profile/session/events) tenha o sinal de aquisição.
+    enqueueEventWithEnrichment({
+      event_type: 'referral_visit',
+      event_data: { referral_code: code },
+    });
 
     // Remove ?ref= from URL without page reload (avoid react-router re-renders)
     const url = new URL(window.location.href);

@@ -103,4 +103,11 @@ export const ROUTES = {
   ADMIN_AFFILIATES: '/admin/affiliates',
   ADMIN_AFFILIATES_WITHDRAWALS: '/admin/affiliates/withdrawals',
   ADMIN_AFFILIATES_TIERS: '/admin/affiliates/tiers',
+  ADMIN_ANALYTICS: '/admin/analytics',
+  ADMIN_ANALYTICS_ACQUISITION: '/admin/analytics/acquisition',
+  ADMIN_ANALYTICS_BEHAVIOR: '/admin/analytics/behavior',
+  ADMIN_ANALYTICS_REALTIME: '/admin/analytics/realtime',
+  ADMIN_ANALYTICS_SESSIONS: '/admin/analytics/sessions',
+  ADMIN_ANALYTICS_VISITORS: '/admin/analytics/visitors',
+  ADMIN_ANALYTICS_VISITOR_DETAIL: '/admin/analytics/visitors/:visitorId',
 } as const;

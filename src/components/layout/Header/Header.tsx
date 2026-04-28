@@ -397,6 +397,7 @@ export const Header: React.FC = () => {
                   className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
                   onClick={() => setIsCartOpen(true)}
                   aria-label="Carrinho"
+                  data-cta-id="header-cart-open"
                 >
                   <FiShoppingBag size={20} />
                   <span className={s['cta-label']}>Carrinho</span>
@@ -413,6 +414,7 @@ export const Header: React.FC = () => {
                   className={`${s['header-cta-btn']} ${s['header-cta-btn--desktop-only']}`}
                   onClick={() => openLoginModal()}
                   aria-label="Entrar"
+                  data-cta-id="header-login-open"
                 >
                   <FiUser size={20} />
                   <span className={s['cta-label']}>Entrar</span>

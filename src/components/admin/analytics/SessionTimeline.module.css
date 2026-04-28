@@ -1,0 +1,81 @@
+.an-tl {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.75rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.an-tl::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 4px;
+  width: 2px;
+  background: #e5e5e5;
+}
+
+.an-tl__item {
+  position: relative;
+  padding-left: 1rem;
+}
+
+.an-tl__marker {
+  position: absolute;
+  top: 6px;
+  left: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e6a57e;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #e5e5e5;
+}
+
+.an-tl__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.an-tl__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.an-tl__time {
+  font-size: 0.75rem;
+  color: #737373;
+  font-variant-numeric: tabular-nums;
+}
+
+.an-tl__delta {
+  font-size: 0.6875rem;
+  color: #a3a3a3;
+  font-style: italic;
+}
+
+.an-tl__type {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #171717;
+}
+
+.an-tl__detail {
+  font-size: 0.8125rem;
+  color: #525252;
+  word-break: break-word;
+}
+
+.an-tl__empty {
+  padding: 1.5rem;
+  text-align: center;
+  color: #737373;
+  font-size: 0.875rem;
+  border: 1px dashed #e5e5e5;
+  border-radius: 10px;
+}
