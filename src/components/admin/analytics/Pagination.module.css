@@ -1,0 +1,50 @@
+.an-pag {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.an-pag__info {
+  font-size: 0.8125rem;
+  color: #525252;
+}
+
+.an-pag__buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.an-pag__current {
+  font-size: 0.8125rem;
+  color: #525252;
+  min-width: 60px;
+  text-align: center;
+}
+
+.an-pag__btn {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #d4d4d4;
+  background: white;
+  font-size: 0.8125rem;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #525252;
+  transition: all 0.15s ease;
+}
+
+.an-pag__btn:hover:not(:disabled) {
+  background: #fafafa;
+  border-color: #e6a57e;
+}
+
+.an-pag__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
