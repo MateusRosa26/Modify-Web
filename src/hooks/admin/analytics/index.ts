@@ -10,3 +10,5 @@ export { usePageBehavior } from './usePageBehavior';
 export type { TopPage } from './usePageBehavior';
 export { useRealtime } from './useRealtime';
 export type { RealtimeBucket } from './useRealtime';
+export { useSessionList } from './useSessionList';
+export type { SessionRow, SessionListResult } from './useSessionList';
