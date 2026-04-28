@@ -48,6 +48,15 @@ const AnalyticsBehaviorPage = lazy(() =>
 const AnalyticsRealtimePage = lazy(() =>
   import('@pages/admin/analytics').then(m => ({ default: m.RealtimePage }))
 );
+const SessionsExplorerPage = lazy(() =>
+  import('@pages/admin/analytics').then(m => ({ default: m.SessionsExplorerPage }))
+);
+const VisitorsExplorerPage = lazy(() =>
+  import('@pages/admin/analytics').then(m => ({ default: m.VisitorsExplorerPage }))
+);
+const VisitorDetailPage = lazy(() =>
+  import('@pages/admin/analytics').then(m => ({ default: m.VisitorDetailPage }))
+);
 
 const PageFallback = () => <div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>;
 
@@ -158,6 +167,9 @@ export const adminRoutes = (
                   <Route path="acquisition" element={<AnalyticsAcquisitionPage />} />
                   <Route path="behavior" element={<AnalyticsBehaviorPage />} />
                   <Route path="realtime" element={<AnalyticsRealtimePage />} />
+                  <Route path="sessions" element={<SessionsExplorerPage />} />
+                  <Route path="visitors" element={<VisitorsExplorerPage />} />
+                  <Route path="visitors/:visitorId" element={<VisitorDetailPage />} />
                 </Route>
               </Routes>
             </Suspense>
@@ -215,6 +227,9 @@ export const AdminRoutesComponent: React.FC = () => (
                   <Route path="acquisition" element={<AnalyticsAcquisitionPage />} />
                   <Route path="behavior" element={<AnalyticsBehaviorPage />} />
                   <Route path="realtime" element={<AnalyticsRealtimePage />} />
+                  <Route path="sessions" element={<SessionsExplorerPage />} />
+                  <Route path="visitors" element={<VisitorsExplorerPage />} />
+                  <Route path="visitors/:visitorId" element={<VisitorDetailPage />} />
                 </Route>
               </Routes>
             </Suspense>

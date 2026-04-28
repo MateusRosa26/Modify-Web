@@ -12,6 +12,8 @@ const TABS: readonly Tab[] = [
   { to: ROUTES.ADMIN_ANALYTICS_ACQUISITION, label: 'Aquisição' },
   { to: ROUTES.ADMIN_ANALYTICS_BEHAVIOR, label: 'Comportamento' },
   { to: ROUTES.ADMIN_ANALYTICS_REALTIME, label: 'Tempo Real' },
+  { to: ROUTES.ADMIN_ANALYTICS_SESSIONS, label: 'Sessões' },
+  { to: ROUTES.ADMIN_ANALYTICS_VISITORS, label: 'Visitantes' },
 ];
 
 export const AnalyticsLayout: React.FC = () => {
