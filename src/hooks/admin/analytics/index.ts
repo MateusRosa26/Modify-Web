@@ -15,3 +15,5 @@ export type { SessionRow, SessionListResult } from './useSessionList';
 export { useSessionDetail } from './useSessionDetail';
 export { useVisitorList } from './useVisitorList';
 export type { VisitorRow, VisitorListResult } from './useVisitorList';
+export { useVisitorDetail } from './useVisitorDetail';
+export type { VisitorDetail, VisitorProfileFull, VisitorSession, VisitorOrder } from './useVisitorDetail';
