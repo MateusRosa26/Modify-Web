@@ -39,13 +39,13 @@ begin
 
   return query
   with bounded_events as (
-    select session_id, event_type as et, created_at
-    from public.analytics_events
-    where created_at >= p_start
-      and created_at <  p_end
-      and is_bot = false
-      and session_id is not null
-      and event_type = any(p_steps)
+    select e.session_id, e.event_type as et, e.created_at
+    from public.analytics_events e
+    where e.created_at >= p_start
+      and e.created_at <  p_end
+      and e.is_bot = false
+      and e.session_id is not null
+      and e.event_type = any(p_steps)
   ),
   step_first_hit as (
     -- For each (session, step), the earliest time that step's event occurred.

@@ -125,7 +125,16 @@ export function useAnalyticsFilters(): UseAnalyticsFiltersReturn {
     [filters, params, setParams]
   );
 
-  const toRange = useCallback(() => toRangeFromPeriod(filters), [filters]);
+  // Memoize the range so identical filter state produces identical ISO strings
+  // across re-renders. Without this, hooks that include startISO/endISO in their
+  // React Query key (useSessionList, useVisitorList, useFunnel, useAcquisitionBreakdown,
+  // usePageBehavior) would refetch on every render because new Date() ticks by the
+  // millisecond — leaving the UI stuck in isLoading=true forever.
+  const range = useMemo(
+    () => toRangeFromPeriod(filters),
+    [filters.period, filters.customStart, filters.customEnd]
+  );
+  const toRange = useCallback(() => range, [range]);
 
   return { filters, setFilters, toRange };
 }
