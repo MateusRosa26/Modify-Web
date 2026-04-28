@@ -3,3 +3,8 @@ export { useAnalyticsKpis } from './useAnalyticsKpis';
 export type { AnalyticsKpis } from './useAnalyticsKpis';
 export { useAnalyticsTimeseries } from './useAnalyticsTimeseries';
 export type { AnalyticsFilters as AnalyticsFiltersType, AnalyticsPeriod, AnalyticsDevice, AcquisitionAttribution, DateRange } from './types';
+export { useAcquisitionBreakdown } from './useAcquisitionBreakdown';
+export type { AcquisitionRow } from './useAcquisitionBreakdown';
+export { useFunnel } from './useFunnel';
+export { usePageBehavior } from './usePageBehavior';
+export type { TopPage } from './usePageBehavior';
