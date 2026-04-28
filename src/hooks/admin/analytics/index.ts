@@ -8,3 +8,5 @@ export type { AcquisitionRow } from './useAcquisitionBreakdown';
 export { useFunnel } from './useFunnel';
 export { usePageBehavior } from './usePageBehavior';
 export type { TopPage } from './usePageBehavior';
+export { useRealtime } from './useRealtime';
+export type { RealtimeBucket } from './useRealtime';
