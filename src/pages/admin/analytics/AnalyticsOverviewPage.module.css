@@ -1,0 +1,30 @@
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.overview__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.875rem;
+}
+.overview__chart,
+.overview__table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.overview__h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #171717;
+  margin: 0;
+}
+.overview__loading {
+  padding: 2rem;
+  text-align: center;
+  color: #737373;
+  font-size: 0.875rem;
+  border: 1px dashed #e5e5e5;
+  border-radius: 10px;
+}

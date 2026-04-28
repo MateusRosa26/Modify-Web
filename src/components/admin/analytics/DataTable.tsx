@@ -16,7 +16,7 @@ interface DataTableProps<T> {
   loading?: boolean;
 }
 
-export function DataTable<T extends { id?: string | number }>({
+export function DataTable<T>({
   columns,
   rows,
   emptyMessage = 'Sem dados.',
@@ -51,7 +51,7 @@ export function DataTable<T extends { id?: string | number }>({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={row.id ?? i} className={s['an-dt__tr']}>
+            <tr key={(row as { id?: string | number }).id ?? i} className={s['an-dt__tr']}>
               {columns.map(c => (
                 <td
                   key={c.key}
