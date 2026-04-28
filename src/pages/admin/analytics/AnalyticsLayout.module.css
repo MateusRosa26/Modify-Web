@@ -43,8 +43,8 @@
 }
 
 .an-tab--active {
-  background: #fef3ec;
-  color: #c87a4f;
+  background: rgba(230, 165, 126, 0.15);
+  color: #e6a57e;
 }
 
 .an-content {
