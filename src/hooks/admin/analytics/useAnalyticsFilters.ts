@@ -35,11 +35,22 @@ function parseFilters(params: URLSearchParams): AnalyticsFilters {
   };
 }
 
+/**
+ * Converts the active filter period into a half-open UTC range [startISO, endISO).
+ * - "today": [UTC midnight, now) — partial day, advancing as time passes.
+ * - "7d/30d/90d": [now - N days, now), no calendar-day rounding.
+ * - "custom": [customStart 00:00 UTC, customEnd+1 day 00:00 UTC), exclusive upper bound.
+ * Downstream RPCs use `created_at >= p_start AND created_at < p_end` so half-open is correct.
+ */
 function toRangeFromPeriod(filters: AnalyticsFilters): DateRange {
   if (filters.period === 'custom' && filters.customStart && filters.customEnd) {
+    // endISO is half-open (exclusive): midnight UTC of the day AFTER customEnd.
+    // Mirrors the convention used by aggregate_daily_metrics() in Phase 1 SQL.
+    const endDate = new Date(`${filters.customEnd}T00:00:00.000Z`);
+    endDate.setUTCDate(endDate.getUTCDate() + 1);
     return {
       startISO: new Date(`${filters.customStart}T00:00:00.000Z`).toISOString(),
-      endISO: new Date(`${filters.customEnd}T23:59:59.999Z`).toISOString(),
+      endISO: endDate.toISOString(),
     };
   }
 
@@ -81,6 +92,11 @@ export function useAnalyticsFilters(): UseAnalyticsFiltersReturn {
     (patch: Partial<AnalyticsFilters>) => {
       const next = new URLSearchParams(params);
       const merged = { ...filters, ...patch };
+
+      // Auto-promote: if caller provides customStart/customEnd, force period to 'custom'.
+      if ((patch.customStart || patch.customEnd) && merged.period !== 'custom') {
+        merged.period = 'custom';
+      }
 
       if (merged.period === DEFAULT_FILTERS.period) next.delete('period');
       else next.set('period', merged.period);

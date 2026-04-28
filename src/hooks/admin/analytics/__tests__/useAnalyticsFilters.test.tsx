@@ -46,12 +46,20 @@ describe('useAnalyticsFilters', () => {
     expect(new Date(range.endISO).getTime()).toBeGreaterThan(new Date(range.startISO).getTime());
   });
 
-  it('toRange uses custom dates when period=custom', () => {
+  it('toRange uses custom dates when period=custom (half-open: end is day after customEnd)', () => {
     const { result } = renderHook(() => useAnalyticsFilters(), {
       wrapper: wrapper('/admin/analytics?period=custom&customStart=2026-04-01&customEnd=2026-04-15'),
     });
     const range = result.current.toRange();
     expect(range.startISO.startsWith('2026-04-01')).toBe(true);
-    expect(range.endISO.startsWith('2026-04-15')).toBe(true);
+    expect(range.endISO.startsWith('2026-04-16')).toBe(true);
+  });
+
+  it('auto-promotes period to custom when customStart is set', () => {
+    const { result } = renderHook(() => useAnalyticsFilters(), { wrapper: wrapper('/admin/analytics') });
+    act(() => result.current.setFilters({ customStart: '2026-04-01', customEnd: '2026-04-15' }));
+    expect(result.current.filters.period).toBe('custom');
+    expect(result.current.filters.customStart).toBe('2026-04-01');
+    expect(result.current.filters.customEnd).toBe('2026-04-15');
   });
 });
