@@ -33,6 +33,23 @@ const AdminWithdrawalsPage = lazy(() =>
 const AdminAffiliateTiersPage = lazy(() =>
   import('@pages/admin/AdminAffiliateTiersPage').then(m => ({ default: m.AdminAffiliateTiersPage }))
 );
+const AnalyticsLayout = lazy(() =>
+  import('@pages/admin/analytics').then(m => ({ default: m.AnalyticsLayout }))
+);
+const AnalyticsOverviewPage = lazy(() =>
+  import('@pages/admin/analytics').then(m => ({ default: m.AnalyticsOverviewPage }))
+);
+const AnalyticsAcquisitionPage = lazy(() =>
+  import('@pages/admin/analytics').then(m => ({ default: m.AcquisitionPage }))
+);
+const AnalyticsBehaviorPage = lazy(() =>
+  import('@pages/admin/analytics').then(m => ({ default: m.BehaviorPage }))
+);
+const AnalyticsRealtimePage = lazy(() =>
+  import('@pages/admin/analytics').then(m => ({ default: m.RealtimePage }))
+);
+
+const PageFallback = () => <div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>;
 
 /**
  * Rotas protegidas do admin - apenas user_type === 'ADMIN'
@@ -129,10 +146,27 @@ export const adminRoutes = (
         </AdminProtectedRoute>
       }
     />
+    <Route
+      path={`${ROUTES.ADMIN_ANALYTICS}/*`}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route element={<AnalyticsLayout />}>
+                  <Route index element={<AnalyticsOverviewPage />} />
+                  <Route path="acquisition" element={<AnalyticsAcquisitionPage />} />
+                  <Route path="behavior" element={<AnalyticsBehaviorPage />} />
+                  <Route path="realtime" element={<AnalyticsRealtimePage />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
   </>
 );
-
-const PageFallback = () => <div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>;
 
 /**
  * Helper para criar rotas admin com paths relativos (usados pelo wrapper lazy).
@@ -169,5 +203,24 @@ export const AdminRoutesComponent: React.FC = () => (
     {adminRelativeRoute('/affiliates', AdminAffiliatesPage)}
     {adminRelativeRoute('/affiliates/withdrawals', AdminWithdrawalsPage)}
     {adminRelativeRoute('/affiliates/tiers', AdminAffiliateTiersPage)}
+    <Route
+      path="/analytics/*"
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route element={<AnalyticsLayout />}>
+                  <Route index element={<AnalyticsOverviewPage />} />
+                  <Route path="acquisition" element={<AnalyticsAcquisitionPage />} />
+                  <Route path="behavior" element={<AnalyticsBehaviorPage />} />
+                  <Route path="realtime" element={<AnalyticsRealtimePage />} />
+                </Route>
+              </Routes>
+            </Suspense>
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
   </Routes>
 );
