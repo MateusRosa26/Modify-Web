@@ -1,0 +1,40 @@
+.acq {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.acq__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.acq__toggle-label {
+  font-size: 0.875rem;
+  color: #737373;
+  font-weight: 500;
+}
+.acq__btn {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #d4d4d4;
+  background: white;
+  font-size: 0.8125rem;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #525252;
+  transition: all 0.15s ease;
+}
+.acq__btn:hover {
+  background: #fafafa;
+}
+.acq__btn--active {
+  background: #fef3ec;
+  border-color: #e6a57e;
+  color: #c87a4f;
+  font-weight: 500;
+}
+.acq__h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #171717;
+  margin: 0 0 0.625rem;
+}

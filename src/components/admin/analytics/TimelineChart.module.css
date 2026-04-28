@@ -1,0 +1,15 @@
+.an-tl {
+  width: 100%;
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+.an-tl__empty {
+  padding: 2rem;
+  text-align: center;
+  color: #737373;
+  font-size: 0.875rem;
+  border: 1px dashed #e5e5e5;
+  border-radius: 10px;
+}

@@ -1,0 +1,22 @@
+.rt {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.rt__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.875rem;
+}
+.rt__h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #171717;
+  margin: 0 0 0.625rem;
+}
+.rt__chart {
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 0.75rem;
+}
