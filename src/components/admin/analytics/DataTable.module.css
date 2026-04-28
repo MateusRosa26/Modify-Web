@@ -27,6 +27,14 @@
   border-bottom: 1px solid #f5f5f5;
 }
 
+.an-dt__tr--clickable {
+  cursor: pointer;
+}
+
+.an-dt__tr--clickable:hover .an-dt__td {
+  background: #fafafa;
+}
+
 .an-dt__td {
   padding: 0.75rem 0.875rem;
   color: #171717;

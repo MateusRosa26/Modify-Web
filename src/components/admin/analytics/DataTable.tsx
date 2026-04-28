@@ -14,6 +14,7 @@ interface DataTableProps<T> {
   rows: T[];
   emptyMessage?: string;
   loading?: boolean;
+  onRowClick?: (row: T) => void;
 }
 
 export function DataTable<T>({
@@ -21,6 +22,7 @@ export function DataTable<T>({
   rows,
   emptyMessage = 'Sem dados.',
   loading,
+  onRowClick,
 }: DataTableProps<T>): React.ReactElement {
   if (loading) {
     return (
@@ -51,7 +53,11 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={(row as { id?: string | number }).id ?? i} className={s['an-dt__tr']}>
+            <tr
+              key={(row as { id?: string | number }).id ?? i}
+              className={`${s['an-dt__tr']}${onRowClick ? ` ${s['an-dt__tr--clickable']}` : ''}`}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+            >
               {columns.map(c => (
                 <td
                   key={c.key}
