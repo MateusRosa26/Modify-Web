@@ -13,3 +13,5 @@ export type { RealtimeBucket } from './useRealtime';
 export { useSessionList } from './useSessionList';
 export type { SessionRow, SessionListResult } from './useSessionList';
 export { useSessionDetail } from './useSessionDetail';
+export { useVisitorList } from './useVisitorList';
+export type { VisitorRow, VisitorListResult } from './useVisitorList';
