@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DataTable, type DataTableColumn, Pagination, SessionDrawer } from '@components/admin/analytics';
-import { useSessionList, useSessionDetail, type SessionRow } from '@hooks/admin/analytics';
+import { useSessionList, useSessionDetail, useAnalyticsFilters, type SessionRow } from '@hooks/admin/analytics';
 import s from './SessionsExplorerPage.module.css';
 
 const formatDateTime = (iso: string) =>
@@ -15,6 +15,13 @@ const formatDuration = (sec: number | null): string => {
 export const SessionsExplorerPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [openSession, setOpenSession] = useState<SessionRow | null>(null);
+  const { filters } = useAnalyticsFilters();
+
+  // Reset to page 1 when filters change so we don't get stuck past the new total.
+  useEffect(() => {
+    setPage(1);
+  }, [filters.period, filters.customStart, filters.customEnd, filters.device, filters.includeBots]);
+
   const list = useSessionList(page, 50);
   const detail = useSessionDetail(openSession?.sessionId ?? null);
 

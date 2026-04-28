@@ -33,7 +33,7 @@ export const SessionDrawer: React.FC<SessionDrawerProps> = (props) => {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [props]);
+  }, [props.open, props.onClose]);
 
   if (!props.open || !props.sessionId) return null;
 

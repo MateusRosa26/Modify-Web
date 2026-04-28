@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DataTable, type DataTableColumn, Pagination } from '@components/admin/analytics';
-import { useVisitorList, type VisitorRow } from '@hooks/admin/analytics';
+import { useVisitorList, useAnalyticsFilters, type VisitorRow } from '@hooks/admin/analytics';
 import { ROUTES } from '@constants/routes';
 import s from './VisitorsExplorerPage.module.css';
 
@@ -11,7 +11,13 @@ const formatDateTime = (iso: string) =>
 export const VisitorsExplorerPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
+  const { filters } = useAnalyticsFilters();
   const list = useVisitorList(page, 50);
+
+  // Reset to page 1 when filters change.
+  useEffect(() => {
+    setPage(1);
+  }, [filters.period, filters.customStart, filters.customEnd, filters.device, filters.includeBots]);
 
   const columns: DataTableColumn<VisitorRow>[] = [
     { key: 'visitor', header: 'Visitante', render: r => <code className={s['code']}>{r.visitorId.slice(0, 8)}…</code> },
