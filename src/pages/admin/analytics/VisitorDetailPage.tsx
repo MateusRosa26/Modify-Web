@@ -74,7 +74,11 @@ export const VisitorDetailPage: React.FC = () => {
                 <span className={s['vd__session-meta']}>
                   {sess.pagesViewed} páginas · {sess.eventsCount} eventos · {sess.utmSource ?? '(direct)'}
                 </span>
-                <span className={s['vd__session-flow']}>{formatPath(sess.landingPage, 30)} → {formatPath(sess.exitPage, 30)}</span>
+                <span className={s['vd__session-flow']}>
+                  {sess.pageJourney.length > 0
+                    ? sess.pageJourney.map(p => formatPath(p, 24)).join(' → ')
+                    : `${formatPath(sess.landingPage, 24)} → ${formatPath(sess.exitPage, 24)}`}
+                </span>
               </button>
             </li>
           ))}
