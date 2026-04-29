@@ -16,6 +16,8 @@ const ALLOWED_ORIGINS = [
   "http://localhost:8080",
   "https://www.modifybr.com.br",
   "https://modifybr.com.br",
+  "https://www.modifybr.com",
+  "https://modifybr.com",
 ];
 
 const MAX_EVENTS = 50;

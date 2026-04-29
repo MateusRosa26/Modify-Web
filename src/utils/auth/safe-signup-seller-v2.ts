@@ -63,12 +63,21 @@ export async function safeCreateSellerV2(
     )
 
     if (fnError) {
-      // supabase.functions.invoke retorna fnError genérico para non-2xx,
-      // mas o body real com a mensagem específica vem em fnData
-      const specificError = fnData?.error
+      // supabase-js v2.x retorna FunctionsHttpError genérico para non-2xx;
+      // a mensagem amigável vinda do Edge Function vive em fnError.context (Response).
+      let errorMessage = fnError.message || 'Erro ao criar conta. Tente novamente.'
+      try {
+        const ctx = (fnError as { context?: Response }).context
+        if (ctx && typeof ctx.json === 'function') {
+          const body = await ctx.clone().json()
+          if (body?.error) errorMessage = body.error
+        }
+      } catch {
+        // mantém o fallback genérico
+      }
       return {
         success: false,
-        error: specificError || fnError.message || 'Erro ao criar conta. Tente novamente.',
+        error: errorMessage,
       }
     }
 
