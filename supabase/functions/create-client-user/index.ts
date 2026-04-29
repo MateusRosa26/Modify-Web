@@ -283,41 +283,125 @@ serve(async (req) => {
 
     supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
-    const { data: authData, error: authError } = await supabase.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: {
-        user_type: 'CLIENT',
-        first_name: firstName,
-        last_name: lastName,
-        phone: body.phone,
-        cpf: body.cpf,
-      },
-    })
+    // --- Cleanup de órfãos (best-effort, não bloqueia cadastro novo) ---
+    // Espelha o padrão de create-seller-user: limpa registros parciais de tentativas
+    // anteriores que falharam após o auth.admin.createUser, evitando que o usuário
+    // fique preso em "email já cadastrado" quando na verdade nunca completou.
+    try {
+      // Caso 1: existe em public.users mas não verificado → limpar tudo (rollback retroativo)
+      const { data: existingPublic } = await supabase
+        .from('users')
+        .select('id, is_email_verified')
+        .eq('email', email)
+        .maybeSingle()
 
-    if (authError) {
-      const msg = authError.message || 'Erro ao criar conta.'
-      const isDuplicate =
-        msg.toLowerCase().includes('already') ||
-        msg.toLowerCase().includes('registered') ||
-        authError.status === 422
-      return jsonResponse({
-        success: false,
-        error: isDuplicate
-          ? 'Este email já está cadastrado. Faça login ou use outro email.'
-          : msg,
-      }, 400)
+      if (existingPublic && !existingPublic.is_email_verified) {
+        console.log('[create-client-user] Limpando órfão público não-verificado:', existingPublic.id)
+        const orphanId = existingPublic.id
+        // Deletar dependências antes de users (best-effort, ignora erros isolados)
+        const tables = ['addresses', 'email_confirmations', 'affiliate_profiles']
+        for (const table of tables) {
+          try {
+            await supabase.from(table).delete().eq('user_id', orphanId)
+          } catch (e) {
+            console.warn(`[create-client-user] cleanup ${table}:`, e)
+          }
+        }
+        try {
+          await supabase.from('users').delete().eq('id', orphanId)
+        } catch (e) {
+          console.warn('[create-client-user] cleanup users:', e)
+        }
+        try {
+          await supabase.auth.admin.deleteUser(orphanId)
+        } catch (e) {
+          console.warn('[create-client-user] cleanup auth.users:', e)
+        }
+      } else if (existingPublic?.is_email_verified) {
+        // Conta válida — não tocamos. createUser abaixo retornará 422 e o handler exibe erro amigável.
+      }
+
+      // Caso 2: existe APENAS em auth.users (público.users vazio) → reutilizar.
+      // Em vez de deletar (GoTrue não propaga imediatamente), reusar via updateUserById.
+      const { data: listData, error: listError } = await supabase.auth.admin.listUsers({
+        page: 1,
+        perPage: 1000,
+      })
+      if (!listError && listData?.users) {
+        const authOrphan = listData.users.find((u: any) => u.email === email)
+        if (authOrphan) {
+          const { data: publicEntry } = await supabase
+            .from('users')
+            .select('id')
+            .eq('id', authOrphan.id)
+            .maybeSingle()
+          if (!publicEntry) {
+            console.log('[create-client-user] Reusando órfão auth-only:', authOrphan.id)
+            const { error: updateErr } = await supabase.auth.admin.updateUserById(authOrphan.id, {
+              password,
+              email_confirm: true,
+              user_metadata: {
+                user_type: 'CLIENT',
+                first_name: firstName,
+                last_name: lastName,
+                phone: body.phone,
+                cpf: body.cpf,
+              },
+            })
+            if (updateErr) {
+              console.warn('[create-client-user] updateUserById falhou:', updateErr.message)
+            } else {
+              userId = authOrphan.id
+              console.log('[create-client-user] Órfão auth-only reusado:', userId)
+            }
+          }
+        }
+      } else if (listError) {
+        console.warn('[create-client-user] listUsers falhou:', listError.message)
+      }
+    } catch (cleanupErr) {
+      // Cleanup é best-effort. Se falhar, segue para createUser normal — pior caso = erro original
+      console.warn('[create-client-user] cleanup geral falhou (seguindo):', cleanupErr)
     }
 
-    if (!authData?.user?.id) {
-      return jsonResponse({
-        success: false,
-        error: 'Usuário não foi criado no sistema de autenticação.',
-      }, 500)
-    }
+    // Se não reusamos um órfão auth-only, criar novo auth user
+    if (!userId) {
+      const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: {
+          user_type: 'CLIENT',
+          first_name: firstName,
+          last_name: lastName,
+          phone: body.phone,
+          cpf: body.cpf,
+        },
+      })
 
-    userId = authData.user.id
+      if (authError) {
+        const msg = authError.message || 'Erro ao criar conta.'
+        const isDuplicate =
+          msg.toLowerCase().includes('already') ||
+          msg.toLowerCase().includes('registered') ||
+          authError.status === 422
+        return jsonResponse({
+          success: false,
+          error: isDuplicate
+            ? 'Este email já está cadastrado. Faça login ou use outro email.'
+            : msg,
+        }, 400)
+      }
+
+      if (!authData?.user?.id) {
+        return jsonResponse({
+          success: false,
+          error: 'Usuário não foi criado no sistema de autenticação.',
+        }, 500)
+      }
+
+      userId = authData.user.id
+    }
 
     // Resolve referral code → referrer user_id (v3: dual lookup)
     let referredBy: string | null = null
