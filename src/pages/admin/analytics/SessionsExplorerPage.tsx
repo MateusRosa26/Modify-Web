@@ -1,16 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { DataTable, type DataTableColumn, Pagination, SessionDrawer } from '@components/admin/analytics';
 import { useSessionList, useSessionDetail, useAnalyticsFilters, type SessionRow } from '@hooks/admin/analytics';
+import { formatPath, formatShortDateTime, formatDurationSeconds } from '@utils/analytics-format';
 import s from './SessionsExplorerPage.module.css';
-
-const formatDateTime = (iso: string) =>
-  new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
-
-const formatDuration = (sec: number | null): string => {
-  if (sec === null) return '—';
-  if (sec < 60) return `${sec}s`;
-  return `${Math.floor(sec / 60)}m ${sec % 60}s`;
-};
 
 export const SessionsExplorerPage: React.FC = () => {
   const [page, setPage] = useState(1);
@@ -26,10 +18,10 @@ export const SessionsExplorerPage: React.FC = () => {
   const detail = useSessionDetail(openSession?.sessionId ?? null);
 
   const columns: DataTableColumn<SessionRow>[] = [
-    { key: 'started', header: 'Iniciada', render: r => formatDateTime(r.startedAt) },
-    { key: 'dur', header: 'Duração', render: r => formatDuration(r.durationSeconds), align: 'right' },
+    { key: 'started', header: 'Iniciada', render: r => formatShortDateTime(r.startedAt) },
+    { key: 'dur', header: 'Duração', render: r => formatDurationSeconds(r.durationSeconds), align: 'right' },
     { key: 'visitor', header: 'Visitante', render: r => <code className={s['code']}>{r.visitorId.slice(0, 8)}…</code> },
-    { key: 'flow', header: 'Entrada → Saída', render: r => `${r.landingPage ?? '—'} → ${r.exitPage ?? '—'}` },
+    { key: 'flow', header: 'Entrada → Saída', render: r => `${formatPath(r.landingPage, 30)} → ${formatPath(r.exitPage, 30)}` },
     { key: 'pages', header: 'Páginas', render: r => r.pagesViewed.toLocaleString('pt-BR'), align: 'right' },
     { key: 'events', header: 'Eventos', render: r => r.eventsCount.toLocaleString('pt-BR'), align: 'right' },
     { key: 'src', header: 'Fonte', render: r => r.utmSource ?? '(direct)' },

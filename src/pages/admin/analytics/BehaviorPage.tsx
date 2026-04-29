@@ -1,10 +1,11 @@
 import React from 'react';
 import { DataTable, FunnelChart, type DataTableColumn } from '@components/admin/analytics';
 import { usePageBehavior, useFunnel, type TopPage } from '@hooks/admin/analytics';
+import { formatPath } from '@utils/analytics-format';
 import s from './BehaviorPage.module.css';
 
 const columns: DataTableColumn<TopPage>[] = [
-  { key: 'path', header: 'Página', render: r => r.pagePath },
+  { key: 'path', header: 'Página', render: r => formatPath(r.pagePath) },
   { key: 'views', header: 'Visualizações', render: r => r.views.toLocaleString('pt-BR'), align: 'right' },
   { key: 'sessions', header: 'Sessões únicas', render: r => r.uniqueSessions.toLocaleString('pt-BR'), align: 'right' },
 ];

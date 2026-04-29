@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatPath } from '@utils/analytics-format';
 import s from './SessionTimeline.module.css';
 
 export interface TimelineEvent {
@@ -27,7 +28,9 @@ const formatDelta = (currentMs: number, previousMs: number): string => {
 };
 
 const eventDetail = (e: TimelineEvent): string => {
-  if (e.eventType === 'page_view' || e.eventType === 'page_exit') return e.pagePath ?? '';
+  if (e.eventType === 'page_view' || e.eventType === 'page_exit') {
+    return e.pagePath ? formatPath(e.pagePath) : '';
+  }
   if (e.eventType === 'cta_click') return e.ctaId ?? '';
   if (e.eventType === 'scroll_milestone') return e.scrollDepth ? `${e.scrollDepth}%` : '';
   return '';

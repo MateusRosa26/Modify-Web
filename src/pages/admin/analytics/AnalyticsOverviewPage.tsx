@@ -1,10 +1,11 @@
 import React from 'react';
 import { KpiCard, BotBadge, TimelineChart, DataTable, type DataTableColumn } from '@components/admin/analytics';
 import { useAnalyticsKpis, useAnalyticsTimeseries, usePageBehavior, type TopPage } from '@hooks/admin/analytics';
+import { formatPath } from '@utils/analytics-format';
 import s from './AnalyticsOverviewPage.module.css';
 
 const topPagesColumns: DataTableColumn<TopPage>[] = [
-  { key: 'path', header: 'Página', render: r => r.pagePath },
+  { key: 'path', header: 'Página', render: r => formatPath(r.pagePath) },
   { key: 'views', header: 'Visualizações', render: r => r.views.toLocaleString('pt-BR'), align: 'right' },
   { key: 'sessions', header: 'Sessões únicas', render: r => r.uniqueSessions.toLocaleString('pt-BR'), align: 'right' },
 ];
