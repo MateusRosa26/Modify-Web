@@ -3,7 +3,7 @@ export { KpiCard } from './KpiCard';
 export type { KpiFormat } from './KpiCard';
 export { BotBadge } from './BotBadge';
 export { DataTable } from './DataTable';
-export type { DataTableColumn } from './DataTable';
+export type { DataTableColumn, SortDir } from './DataTable';
 export { TimelineChart } from './TimelineChart';
 export type { TimelinePoint } from './TimelineChart';
 export { SourceDonut } from './SourceDonut';

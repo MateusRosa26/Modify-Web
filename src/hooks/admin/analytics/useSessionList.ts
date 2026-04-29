@@ -35,14 +35,45 @@ export interface SessionListResult {
   total: number;
 }
 
-export function useSessionList(page = 1, pageSize = 50) {
+export type SessionSortKey =
+  | 'started'
+  | 'dur'
+  | 'pages'
+  | 'events'
+  | 'src'
+  | 'device'
+  | 'country';
+
+const SORT_COLUMN: Record<SessionSortKey, string> = {
+  started: 'started_at',
+  dur: 'duration_seconds',
+  pages: 'pages_viewed',
+  events: 'events_count',
+  src: 'utm_source',
+  device: 'device_type',
+  country: 'country',
+};
+
+export function useSessionList(
+  page = 1,
+  pageSize = 50,
+  sortBy: SessionSortKey = 'started',
+  sortDir: 'asc' | 'desc' = 'desc'
+) {
   const { filters, toRange } = useAnalyticsFilters();
   const range = toRange();
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
+  const orderColumn = SORT_COLUMN[sortBy];
 
   return useQuery({
-    queryKey: ['admin-analytics', 'session-list', range.startISO, range.endISO, filters.includeBots, filters.device, page, pageSize],
+    queryKey: [
+      'admin-analytics', 'session-list',
+      range.startISO, range.endISO,
+      filters.includeBots, filters.device,
+      page, pageSize,
+      sortBy, sortDir,
+    ],
     staleTime: 60_000,
     queryFn: async (): Promise<SessionListResult> => {
       let query = supabase
@@ -62,7 +93,7 @@ export function useSessionList(page = 1, pageSize = 50) {
       }
 
       const { data, count, error } = await query
-        .order('started_at', { ascending: false })
+        .order(orderColumn, { ascending: sortDir === 'asc', nullsFirst: false })
         .range(from, to);
 
       if (error) throw error;
