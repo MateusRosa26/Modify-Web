@@ -14,6 +14,7 @@ export interface SessionRow {
   utmSource: string | null;
   deviceType: string | null;
   country: string | null;
+  isBounce: boolean | null;
 }
 
 interface RawRow {
@@ -28,6 +29,7 @@ interface RawRow {
   utm_source: string | null;
   device_type: string | null;
   country: string | null;
+  is_bounce: boolean | null;
 }
 
 export interface SessionListResult {
@@ -79,7 +81,7 @@ export function useSessionList(
       let query = supabase
         .from('analytics_session')
         .select(
-          'session_id, visitor_id, started_at, duration_seconds, landing_page, exit_page, pages_viewed, events_count, utm_source, device_type, country',
+          'session_id, visitor_id, started_at, duration_seconds, landing_page, exit_page, pages_viewed, events_count, utm_source, device_type, country, is_bounce',
           { count: 'exact' }
         )
         .gte('started_at', range.startISO)
@@ -110,6 +112,7 @@ export function useSessionList(
         utmSource: r.utm_source,
         deviceType: r.device_type,
         country: r.country,
+        isBounce: r.is_bounce,
       }));
 
       return { rows, total: count ?? 0 };

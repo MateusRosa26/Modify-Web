@@ -28,3 +28,16 @@
   border: 1px dashed #e5e5e5;
   border-radius: 10px;
 }
+
+.overview__top-1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 500;
+  color: #171717;
+}
+
+.overview__crown {
+  color: #e6a57e;
+  font-size: 0.75rem;
+}

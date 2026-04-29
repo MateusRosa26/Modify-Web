@@ -25,6 +25,25 @@
   font-weight: 600;
   margin: 0;
   color: #171717;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vd__copy {
+  border: none;
+  background: transparent;
+  color: #737373;
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.vd__copy:hover {
+  background: rgba(230, 165, 126, 0.15);
+  color: #e6a57e;
 }
 
 .vd__code {

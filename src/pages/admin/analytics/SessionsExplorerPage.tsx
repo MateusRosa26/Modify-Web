@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { DataTable, type DataTableColumn, type SortDir, Pagination, SessionDrawer } from '@components/admin/analytics';
+import { DataTable, type DataTableColumn, type SortDir, Pagination, SessionDrawer, OutcomeBadge, deriveOutcome } from '@components/admin/analytics';
 import { useSessionList, useSessionDetail, useAnalyticsFilters, type SessionRow, type SessionSortKey } from '@hooks/admin/analytics';
 import { formatPath, formatShortDateTime, formatDurationSeconds } from '@utils/analytics-format';
 import s from './SessionsExplorerPage.module.css';
@@ -22,13 +22,17 @@ export const SessionsExplorerPage: React.FC = () => {
   const columns: DataTableColumn<SessionRow>[] = [
     { key: 'started', header: 'Iniciada', render: r => formatShortDateTime(r.startedAt), sortable: true },
     { key: 'dur', header: 'Duração', render: r => formatDurationSeconds(r.durationSeconds), align: 'right', sortable: true },
+    {
+      key: 'outcome',
+      header: 'Resultado',
+      render: r => <OutcomeBadge outcome={deriveOutcome({ pagesViewed: r.pagesViewed, durationSeconds: r.durationSeconds, isBounce: r.isBounce })} />,
+    },
     { key: 'visitor', header: 'Visitante', render: r => <code className={s['code']}>{r.visitorId.slice(0, 8)}…</code> },
     { key: 'flow', header: 'Entrada → Saída', render: r => `${formatPath(r.landingPage, 30)} → ${formatPath(r.exitPage, 30)}` },
     { key: 'pages', header: 'Páginas', render: r => r.pagesViewed.toLocaleString('pt-BR'), align: 'right', sortable: true },
     { key: 'events', header: 'Eventos', render: r => r.eventsCount.toLocaleString('pt-BR'), align: 'right', sortable: true },
     { key: 'src', header: 'Fonte', render: r => r.utmSource ?? '(direct)', sortable: true },
     { key: 'device', header: 'Dispositivo', render: r => r.deviceType ?? '—', sortable: true },
-    { key: 'country', header: 'País', render: r => r.country ?? '—', sortable: true },
   ];
 
   return (

@@ -22,7 +22,18 @@ export const VisitorDetailPage: React.FC = () => {
     <div className={s['vd']}>
       <header className={s['vd__header']}>
         <Link to={ROUTES.ADMIN_ANALYTICS_VISITORS} className={s['vd__back']}>← Visitantes</Link>
-        <h1 className={s['vd__title']}>Visitante <code className={s['vd__code']}>{profile.visitorId.slice(0, 8)}…</code></h1>
+        <h1 className={s['vd__title']}>
+          Visitante <code className={s['vd__code']}>{profile.visitorId.slice(0, 8)}…</code>
+          <button
+            type="button"
+            className={s['vd__copy']}
+            onClick={() => navigator.clipboard?.writeText(profile.visitorId)}
+            title="Copiar UUID completo"
+            aria-label="Copiar UUID completo"
+          >
+            ⧉
+          </button>
+        </h1>
       </header>
 
       <section className={s['vd__kpis']}>

@@ -15,5 +15,6 @@ export type { SessionRow, SessionListResult, SessionSortKey } from './useSession
 export { useSessionDetail } from './useSessionDetail';
 export { useVisitorList } from './useVisitorList';
 export type { VisitorRow, VisitorListResult, VisitorSortKey } from './useVisitorList';
+export { useSessionHeatmap } from './useSessionHeatmap';
 export { useVisitorDetail } from './useVisitorDetail';
 export type { VisitorDetail, VisitorProfileFull, VisitorSession, VisitorOrder } from './useVisitorDetail';

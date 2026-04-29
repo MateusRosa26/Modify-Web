@@ -9,6 +9,8 @@ interface KpiCardProps {
   format?: KpiFormat;
   deltaPercent?: number;
   loading?: boolean;
+  /** Optional series of recent values to render as an inline sparkline. */
+  sparkline?: number[];
 }
 
 function formatValue(v: number | null, fmt: KpiFormat): string {
@@ -30,7 +32,26 @@ function formatValue(v: number | null, fmt: KpiFormat): string {
   }
 }
 
-export const KpiCard: React.FC<KpiCardProps> = ({ label, value, format = 'integer', deltaPercent, loading }) => {
+const SPARK_W = 80;
+const SPARK_H = 22;
+
+function Sparkline({ values }: { values: number[] }): React.ReactElement | null {
+  if (values.length < 2) return null;
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const range = max - min || 1;
+  const step = SPARK_W / (values.length - 1);
+  const points = values
+    .map((v, i) => `${(i * step).toFixed(1)},${(SPARK_H - ((v - min) / range) * SPARK_H).toFixed(1)}`)
+    .join(' ');
+  return (
+    <svg className={s['an-kpi__spark']} viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} preserveAspectRatio="none" aria-hidden>
+      <polyline fill="none" stroke="#e6a57e" strokeWidth="1.5" points={points} />
+    </svg>
+  );
+}
+
+export const KpiCard: React.FC<KpiCardProps> = ({ label, value, format = 'integer', deltaPercent, loading, sparkline }) => {
   const direction = deltaPercent === undefined ? null : deltaPercent >= 0 ? 'up' : 'down';
   return (
     <div className={s['an-kpi']}>
@@ -39,7 +60,10 @@ export const KpiCard: React.FC<KpiCardProps> = ({ label, value, format = 'intege
         <div className={s['an-kpi__skeleton']} data-testid="kpi-skeleton" />
       ) : (
         <>
-          <div className={s['an-kpi__value']}>{formatValue(value, format)}</div>
+          <div className={s['an-kpi__row']}>
+            <div className={s['an-kpi__value']}>{formatValue(value, format)}</div>
+            {sparkline && sparkline.length >= 2 && <Sparkline values={sparkline} />}
+          </div>
           {deltaPercent !== undefined && (
             <div
               className={`${s['an-kpi__delta']} ${direction === 'up' ? s['an-kpi__delta--up'] : s['an-kpi__delta--down']}`}
