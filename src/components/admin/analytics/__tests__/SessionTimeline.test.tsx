@@ -9,9 +9,10 @@ const events: TimelineEvent[] = [
 ];
 
 describe('SessionTimeline', () => {
-  it('renders all events', () => {
+  it('renders all events with friendly pt-BR labels', () => {
     render(<SessionTimeline events={events} />);
-    expect(screen.getAllByText('page_view')).toHaveLength(2);
+    expect(screen.getAllByText('Visualização de página')).toHaveLength(2);
+    expect(screen.getByText('Clique em CTA')).toBeInTheDocument();
     expect(screen.getByText(/home-hero-cta/)).toBeInTheDocument();
   });
 

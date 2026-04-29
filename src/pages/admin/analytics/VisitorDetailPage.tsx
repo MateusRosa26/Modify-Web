@@ -74,11 +74,29 @@ export const VisitorDetailPage: React.FC = () => {
                 <span className={s['vd__session-meta']}>
                   {sess.pagesViewed} páginas · {sess.eventsCount} eventos · {sess.utmSource ?? '(direct)'}
                 </span>
-                <span className={s['vd__session-flow']}>
-                  {sess.pageJourney.length > 0
-                    ? sess.pageJourney.map(p => formatPath(p, 24)).join(' → ')
-                    : `${formatPath(sess.landingPage, 24)} → ${formatPath(sess.exitPage, 24)}`}
-                </span>
+                <ol className={s['vd__journey']}>
+                  {(() => {
+                    const journey = sess.pageJourney.length > 0
+                      ? sess.pageJourney
+                      : [sess.landingPage, sess.exitPage].filter(Boolean) as string[];
+                    if (journey.length === 0) return <li className={s['vd__journey-step--empty']}>—</li>;
+                    const MAX = 10;
+                    const visible = journey.slice(0, MAX);
+                    const hidden = journey.length - visible.length;
+                    return (
+                      <>
+                        {visible.map((path, i) => (
+                          <li key={i} className={s['vd__journey-step']}>
+                            <code>{formatPath(path, 36)}</code>
+                          </li>
+                        ))}
+                        {hidden > 0 && (
+                          <li className={s['vd__journey-more']}>+ {hidden} a mais</li>
+                        )}
+                      </>
+                    );
+                  })()}
+                </ol>
               </button>
             </li>
           ))}
