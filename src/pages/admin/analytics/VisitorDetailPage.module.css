@@ -25,6 +25,25 @@
   font-weight: 600;
   margin: 0;
   color: #171717;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vd__copy {
+  border: none;
+  background: transparent;
+  color: #737373;
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.vd__copy:hover {
+  background: rgba(230, 165, 126, 0.15);
+  color: #e6a57e;
 }
 
 .vd__code {
@@ -132,10 +151,10 @@
 
 .vd__session-btn {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
+  grid-template-columns: 140px 220px 1fr;
+  align-items: start;
+  gap: 0.875rem;
+  padding: 0.75rem 0.875rem;
   background: #fafafa;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -165,6 +184,54 @@
   color: #525252;
   font-size: 0.75rem;
   word-break: break-word;
+}
+
+.vd__journey {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.vd__journey-step {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+}
+
+.vd__journey-step code {
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+  font-size: 0.75rem;
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  padding: 0.125rem 0.375rem;
+  color: #171717;
+}
+
+.vd__journey-step:not(:last-child)::after {
+  content: '→';
+  margin-left: 0.5rem;
+  color: #a3a3a3;
+  font-size: 0.875rem;
+}
+
+.vd__journey-step--empty {
+  color: #a3a3a3;
+  font-style: italic;
+  font-size: 0.75rem;
+}
+
+.vd__journey-more {
+  font-size: 0.6875rem;
+  color: #737373;
+  background: #f5f5f5;
+  border-radius: 4px;
+  padding: 0.125rem 0.5rem;
+  font-weight: 500;
 }
 
 .vd__loading,

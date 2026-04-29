@@ -132,6 +132,10 @@ export function useAnalyticsFilters(): UseAnalyticsFiltersReturn {
   // millisecond — leaving the UI stuck in isLoading=true forever.
   const range = useMemo(
     () => toRangeFromPeriod(filters),
+    // Narrow deps on purpose: only the period/custom fields affect the range;
+    // device/includeBots/attribution don't, so we don't want to invalidate the
+    // memo (and therefore every consumer's query key) when those change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [filters.period, filters.customStart, filters.customEnd]
   );
   const toRange = useCallback(() => range, [range]);

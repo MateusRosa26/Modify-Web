@@ -33,14 +33,45 @@ export interface VisitorListResult {
   total: number;
 }
 
-export function useVisitorList(page = 1, pageSize = 50) {
+export type VisitorSortKey =
+  | 'first'
+  | 'last'
+  | 'sessions'
+  | 'events'
+  | 'firstSrc'
+  | 'lastSrc'
+  | 'country';
+
+const SORT_COLUMN: Record<VisitorSortKey, string> = {
+  first: 'first_seen_at',
+  last: 'last_seen_at',
+  sessions: 'total_sessions',
+  events: 'total_events',
+  firstSrc: 'first_utm_source',
+  lastSrc: 'last_utm_source',
+  country: 'last_country',
+};
+
+export function useVisitorList(
+  page = 1,
+  pageSize = 50,
+  sortBy: VisitorSortKey = 'last',
+  sortDir: 'asc' | 'desc' = 'desc'
+) {
   const { filters, toRange } = useAnalyticsFilters();
   const range = toRange();
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
+  const orderColumn = SORT_COLUMN[sortBy];
 
   return useQuery({
-    queryKey: ['admin-analytics', 'visitor-list', range.startISO, range.endISO, filters.includeBots, filters.device, page, pageSize],
+    queryKey: [
+      'admin-analytics', 'visitor-list',
+      range.startISO, range.endISO,
+      filters.includeBots, filters.device,
+      page, pageSize,
+      sortBy, sortDir,
+    ],
     staleTime: 60_000,
     queryFn: async (): Promise<VisitorListResult> => {
       let query = supabase
@@ -56,7 +87,7 @@ export function useVisitorList(page = 1, pageSize = 50) {
       if (filters.device !== 'all') query = query.eq('last_device_type', filters.device);
 
       const { data, count, error } = await query
-        .order('last_seen_at', { ascending: false })
+        .order(orderColumn, { ascending: sortDir === 'asc', nullsFirst: false })
         .range(from, to);
 
       if (error) throw error;

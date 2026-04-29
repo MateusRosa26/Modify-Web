@@ -38,6 +38,8 @@ export interface VisitorSession {
   deviceType: string | null;
   country: string | null;
   isBounce: boolean | null;
+  /** Ordered list of distinct page paths visited during the session, derived from page_view events. */
+  pageJourney: string[];
 }
 
 export interface VisitorOrder {
@@ -103,9 +105,35 @@ export function useVisitorDetail(visitorId: string | undefined) {
         userId: profileRow.user_id,
       } : null;
 
-      const sessions: VisitorSession[] = (sessionRows as Array<{
+      const sessionsRaw = (sessionRows as Array<{
         session_id: string; started_at: string; duration_seconds: number | null; landing_page: string | null; exit_page: string | null; pages_viewed: number; events_count: number; utm_source: string | null; device_type: string | null; country: string | null; is_bounce: boolean | null;
-      }> ?? []).map(r => ({
+      }> ?? []);
+
+      // Fetch page_view events for these sessions in one round-trip.
+      const sessionIds = sessionsRaw.map(r => r.session_id);
+      const journeysBySession = new Map<string, string[]>();
+      if (sessionIds.length > 0) {
+        const { data: pvRows, error: ePv } = await supabase
+          .from('analytics_events')
+          .select('session_id, page_path, created_at')
+          .in('session_id', sessionIds)
+          .eq('event_type', 'page_view')
+          .order('created_at', { ascending: true });
+        if (ePv) throw ePv;
+        for (const r of (pvRows as Array<{ session_id: string; page_path: string | null }> ?? [])) {
+          if (!r.session_id || !r.page_path) continue;
+          const path = r.page_path;
+          const existing = journeysBySession.get(r.session_id);
+          if (!existing) {
+            journeysBySession.set(r.session_id, [path]);
+          } else if (existing[existing.length - 1] !== path) {
+            // Skip consecutive duplicates so reloads don't bloat the path.
+            existing.push(path);
+          }
+        }
+      }
+
+      const sessions: VisitorSession[] = sessionsRaw.map(r => ({
         sessionId: r.session_id,
         startedAt: r.started_at,
         durationSeconds: r.duration_seconds,
@@ -117,6 +145,7 @@ export function useVisitorDetail(visitorId: string | undefined) {
         deviceType: r.device_type,
         country: r.country,
         isBounce: r.is_bounce,
+        pageJourney: journeysBySession.get(r.session_id) ?? [],
       }));
 
       let orders: VisitorOrder[] = [];

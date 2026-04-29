@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '@constants/routes';
+import { formatPath, formatDurationSeconds } from '@utils/analytics-format';
 import { SessionTimeline, type TimelineEvent } from './SessionTimeline';
 import s from './SessionDrawer.module.css';
 
@@ -19,12 +20,6 @@ interface SessionDrawerProps {
   events: TimelineEvent[];
   loading?: boolean;
 }
-
-const formatDuration = (s: number | null | undefined): string => {
-  if (s === null || s === undefined) return '—';
-  if (s < 60) return `${s}s`;
-  return `${Math.floor(s / 60)}m ${s % 60}s`;
-};
 
 export const SessionDrawer: React.FC<SessionDrawerProps> = (props) => {
   const { open, onClose } = props;
@@ -52,9 +47,9 @@ export const SessionDrawer: React.FC<SessionDrawerProps> = (props) => {
         </header>
         <dl className={s['an-drawer__meta']}>
           <div><dt>Iniciada</dt><dd>{props.startedAt ? new Date(props.startedAt).toLocaleString('pt-BR') : '—'}</dd></div>
-          <div><dt>Duração</dt><dd>{formatDuration(props.durationSeconds ?? null)}</dd></div>
-          <div><dt>Entrada</dt><dd>{props.landingPage ?? '—'}</dd></div>
-          <div><dt>Saída</dt><dd>{props.exitPage ?? '—'}</dd></div>
+          <div><dt>Duração</dt><dd>{formatDurationSeconds(props.durationSeconds ?? null)}</dd></div>
+          <div><dt>Entrada</dt><dd>{formatPath(props.landingPage)}</dd></div>
+          <div><dt>Saída</dt><dd>{formatPath(props.exitPage)}</dd></div>
           <div><dt>Fonte</dt><dd>{props.utmSource ?? '(direct)'}</dd></div>
           <div><dt>Dispositivo</dt><dd>{props.device ?? '—'}</dd></div>
           <div><dt>País</dt><dd>{props.country ?? '—'}</dd></div>

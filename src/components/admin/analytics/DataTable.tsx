@@ -1,12 +1,15 @@
 import React from 'react';
 import s from './DataTable.module.css';
 
+export type SortDir = 'asc' | 'desc';
+
 export interface DataTableColumn<T> {
   key: string;
   header: string;
   render: (row: T) => React.ReactNode;
   align?: 'left' | 'right' | 'center';
   width?: string;
+  sortable?: boolean;
 }
 
 interface DataTableProps<T> {
@@ -15,6 +18,9 @@ interface DataTableProps<T> {
   emptyMessage?: string;
   loading?: boolean;
   onRowClick?: (row: T) => void;
+  sortBy?: string | null;
+  sortDir?: SortDir;
+  onSortChange?: (key: string, dir: SortDir) => void;
 }
 
 export function DataTable<T>({
@@ -23,6 +29,9 @@ export function DataTable<T>({
   emptyMessage = 'Sem dados.',
   loading,
   onRowClick,
+  sortBy,
+  sortDir,
+  onSortChange,
 }: DataTableProps<T>): React.ReactElement {
   if (loading) {
     return (
@@ -35,20 +44,36 @@ export function DataTable<T>({
     return <div className={s['an-dt__empty']}>{emptyMessage}</div>;
   }
 
+  const handleSort = (key: string) => {
+    if (!onSortChange) return;
+    const nextDir: SortDir = sortBy === key && sortDir === 'desc' ? 'asc' : 'desc';
+    onSortChange(key, nextDir);
+  };
+
   return (
     <div className={s['an-dt']}>
       <table className={s['an-dt__table']}>
         <thead>
           <tr>
-            {columns.map(c => (
-              <th
-                key={c.key}
-                className={s['an-dt__th']}
-                style={{ textAlign: c.align ?? 'left', width: c.width }}
-              >
-                {c.header}
-              </th>
-            ))}
+            {columns.map(c => {
+              const isSortable = c.sortable && !!onSortChange;
+              const isActive = isSortable && sortBy === c.key;
+              const arrow = isActive ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+              return (
+                <th
+                  key={c.key}
+                  className={`${s['an-dt__th']}${isSortable ? ` ${s['an-dt__th--sortable']}` : ''}${isActive ? ` ${s['an-dt__th--active']}` : ''}`}
+                  style={{ textAlign: c.align ?? 'left', width: c.width }}
+                  onClick={isSortable ? () => handleSort(c.key) : undefined}
+                  aria-sort={
+                    isActive ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined
+                  }
+                >
+                  {c.header}
+                  {arrow && <span className={s['an-dt__arrow']}>{arrow}</span>}
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>
