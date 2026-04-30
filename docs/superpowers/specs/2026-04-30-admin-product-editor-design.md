@@ -6,180 +6,214 @@
 
 ## Goal
 
-Permitir que administradores (`user_type = 'ADMIN'`) editem qualquer produto de qualquer vendedor através de uma página dedicada, single-page, focada em edições cirúrgicas (não fluxo guiado). O admin não cria produtos — apenas modifica produtos já existentes.
+Permitir que administradores (`user_type = 'ADMIN'`) editem qualquer produto de qualquer vendedor, **reusando o mesmo painel de edição que o seller já usa** (`ProductFormSinglePage` em modo edit). Sem duplicar UI, sem nova arquitetura de páginas — apenas estender o que existe para também aceitar o contexto admin.
 
 ## Non-goals
 
-- Admin **não** cria produtos do zero (a criação fica com sellers).
-- Admin **não** transfere produtos entre sellers (`seller_id` é imutável).
-- Sem notificação ao seller quando admin altera (decisão MVP — vide seção "Decisões")
-- Sem audit log estruturado por campo (decisão MVP — vide seção "Decisões")
+- Admin **não cria** produtos do zero (criação fica com sellers).
+- Admin **não transfere** produtos entre sellers (`seller_id` permanece imutável; o `state.data.sellerId` é hidratado a partir do produto).
+- Sem audit log estruturado por campo (decisão MVP — `updated_at` já existe e é tocado em qualquer save).
+- Sem notificação ao seller quando admin altera (decisão MVP).
+- Sem coluna `last_edited_by_admin` — decidido descartar.
 
-## Decisões já tomadas
+## Decisões consolidadas
 
 | # | Tópico | Decisão |
 |---|---|---|
-| 1 | UX | Página dedicada single-page (B), não wizard (A) |
-| 2 | Audit | Colunas `last_edited_by_admin` (uuid) + `last_edited_by_admin_at` (timestamptz) em `products` |
-| 3 | Notificação ao seller | Não notifica no MVP |
-| 4 | Layout | Todas as seções abertas e editáveis ao mesmo tempo |
-| 5 | Permissões | `seller_id` imutável; demais campos editáveis |
+| 1 | UX | Reusar `ProductFormSinglePage` (modo edição). **Mesma página do seller**. |
+| 2 | Audit | Apenas `updated_at` (já existente). Sem colunas novas. |
+| 3 | Notificação ao seller | Não notifica no MVP. |
+| 4 | `seller_id` | Imutável. Hidratado do produto, preservado no save. |
+| 5 | Permissões | RLS: `products`/`product_quality` já cobertos; `product_images` precisa de 3 policies novas (INSERT/UPDATE/DELETE para admin). |
 
 ## Arquitetura
 
-### Rota
-- **Nova:** `/admin/produtos/editar/:id` (registrada em `src/app/routes/admin.routes.tsx`)
-- Renderiza componente `AdminProductEditPage` lazy-loaded (segue o padrão das demais páginas admin)
+### Rota nova
 
-### Página
-**Arquivo:** `src/pages/admin/AdminProductEditPage.tsx` (+ `.module.css`)
+`src/app/routes/admin.routes.tsx`:
 
-Layout single-page com seções colapsáveis (todas começam expandidas), na seguinte ordem:
+```tsx
+const ProductFormSinglePage = lazy(() =>
+  import('@pages/seller/products/wizard/ProductFormSinglePage').then(m => ({ default: m.ProductFormSinglePage }))
+);
 
-1. **Cabeçalho** — nome, status, link para `/produto/<slug>`, badge "loja: \<brand_name\>" + link para perfil pública do seller, indicador "Última edição admin: \<data\>"
-2. **Informações Básicas** — nome, descrição, slug, preço, sale_price, discount_value, status
-3. **Categoria** — gender, category_id, subcategory_id (com queries para listas)
-4. **Qualidade & Materiais** — `product_quality.quality_level_id`, `product_quality.fabric_id`
-5. **Cores** — `color_data` (suporta os 2 formatos atuais: array de IDs, objeto `{colors: [names]}`)
-6. **Tamanhos & Estoque** — `size_data` + tabela de estoque por SKU/variação
-7. **Imagens** — listar `product_images` ordenadas por `is_primary` + `order`. Permitir reordenar, marcar primária, excluir, substituir, adicionar nova
-8. **Frete** — dimensões e peso (mesmas colunas que o seller wizard usa)
-9. **Exclusividade / Flags** — `is_exclusive`, `is_in_stock` (manual override)
-
-Cada seção é um sub-componente em `src/components/admin/product-edit/` (`BasicInfoSection.tsx`, `CategorySection.tsx`, etc), recebendo `{ product, onChange }`.
-
-**Botões fixos no rodapé (sticky):**
-- "Cancelar" (volta para `/admin/produtos`)
-- "Salvar alterações" (executa save)
-- Toast com sucesso/erro
-
-### Hook de domínio
-**Arquivo:** `src/hooks/admin/use-admin-product-edit.ts`
-
-Responsabilidades:
-- `loadProduct(productId)` → fetch completo do produto (joins com `product_images`, `product_quality`, `seller_profiles`, `product_categories`, `product_subcategories`)
-- `saveProduct(productId, partial)` → UPDATE no Supabase com `last_edited_by_admin = currentUser.id` + `last_edited_by_admin_at = now()`
-- `replaceImages(productId, newImages)` → orquestra upload, ordenação, exclusão de imagens
-- Não reusa `useSellerProducts` (scope diferente)
-
-### Lista admin
-**Arquivo modificado:** `src/pages/admin/AdminProductsPage.tsx`
-
-- Cada linha ganha botão **"Editar"** (`<Link to="/admin/produtos/editar/:id">`)
-- Coluna nova "Última edição": exibe data se `last_edited_by_admin_at` ≠ null, senão "—"
-- Hook `useAdminAllProducts` passa a selecionar `last_edited_by_admin_at`
-
-### Backend / Banco
-
-**Migration:** `supabase/migrations/<timestamp>_admin_product_edit_audit_and_rls.sql`
-
-```sql
--- 1. Audit columns
-ALTER TABLE products
-  ADD COLUMN last_edited_by_admin uuid REFERENCES users(id) ON DELETE SET NULL,
-  ADD COLUMN last_edited_by_admin_at timestamptz;
-
--- 2. RLS UPDATE policy: admins can update any product
-CREATE POLICY "admins_can_update_any_product"
-  ON products FOR UPDATE
-  USING (
-    EXISTS (SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.user_type = 'ADMIN')
-  )
-  WITH CHECK (
-    EXISTS (SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.user_type = 'ADMIN')
-  );
-
--- 3. Same UPDATE/INSERT/DELETE for related tables
---    product_images, product_quality (admins precisam tocar quando editam)
-CREATE POLICY "admins_can_manage_any_product_images" ON product_images
-  FOR ALL
-  USING (EXISTS (SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.user_type = 'ADMIN'))
-  WITH CHECK (EXISTS (SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.user_type = 'ADMIN'));
-
-CREATE POLICY "admins_can_manage_any_product_quality" ON product_quality
-  FOR ALL
-  USING (EXISTS (SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.user_type = 'ADMIN'))
-  WITH CHECK (EXISTS (SELECT 1 FROM users u WHERE u.id = auth.uid() AND u.user_type = 'ADMIN'));
+// dentro de adminRoutes
+{adminRelativeRoute('/produtos/editar/:id', ProductFormSinglePage)}
 ```
 
-> **Decisão sobre RLS:** policies separadas para admin vez de modificar a do seller. Mantém a regra "seller só acessa seus produtos" intacta e adiciona uma nova para admin. Mais auditável.
+Mesmo componente do seller, agora também montado sob o guard admin (`AdminLayout` + `RequireAdmin`).
 
-> **Atribuição de `last_edited_by_admin`:** feita no client (`useAdminProductEdit.saveProduct`) — incluímos no payload de UPDATE. RLS garante que só ADMIN consegue setar essa coluna (a policy de admin permite UPDATE; a de seller continua não tocando essas colunas porque a coluna não está no schema antigo do seller wizard).
+### Detecção de contexto admin no wizard
 
-> **Nota sobre o RLS atual:** se a tabela `products` já tem policy de UPDATE só para o owner (`auth.uid() = seller_id`), as duas policies coexistem (`PERMISSIVE`, lógica `OR`). Se for `RESTRICTIVE`, precisamos converter. Verificar antes da migration.
+`src/pages/seller/products/wizard/ProductFormSinglePage.tsx`:
+
+```ts
+const isAdminEditRoute = location.pathname.startsWith('/admin/produtos/editar/');
+const isSellerEditRoute = location.pathname.startsWith('/vendedor/produtos/editar/');
+const isEditRoute = isAdminEditRoute || isSellerEditRoute;
+
+const productIdFromUrl = productIdFromParams
+  ?? (isAdminEditRoute
+        ? location.pathname.split('/admin/produtos/editar/')[1]?.split('/')[0]?.trim() ?? null
+        : isSellerEditRoute
+          ? location.pathname.split('/vendedor/produtos/editar/')[1]?.split('/')[0]?.trim() ?? null
+          : null);
+```
+
+`isAdminEditRoute` propaga para os pontos abaixo.
+
+### Bypass do filtro de seller na hidratação
+
+`src/hooks/product/useSellerProducts.ts` — função `prepareProductForEdit` (linha ~634):
+
+```ts
+const prepareProductForEdit = useMutation({
+  mutationFn: async ({ productId, bypassSellerFilter = false }: {
+    productId: string;
+    bypassSellerFilter?: boolean;
+  }) => {
+    if (!user) throw new Error('Usuário não autenticado');
+
+    let sellerId: string | undefined;
+    if (!bypassSellerFilter) {
+      // caminho atual do seller
+      const { data: sellerProfile } = await supabase
+        .from('seller_profiles').select('id').eq('user_id', user.id).maybeSingle();
+      sellerId = sellerProfile?.id ?? user.id;
+    }
+
+    let q = supabase.from('products').select(/* ...campos atuais... */).eq('id', productId);
+    if (!bypassSellerFilter) q = q.eq('seller_id', sellerId);
+    const { data } = await q.maybeSingle();
+    /* resto idêntico */
+  }
+});
+```
+
+No wizard:
+
+```ts
+prepareProductForEdit({ productId: productIdFromUrl, bypassSellerFilter: isAdminEditRoute })
+```
+
+### Save permanece igual
+
+`saveProduct` no wizard chama `updateProductWithInventory(editingProductId, productData, inventoryItems)`. `productData.sellerId` vem de `state.data.sellerId`, que foi populado pela hidratação a partir do produto. Para admin, isso é o seller_id **do produto** (não do admin). Update preserva o seller_id correto.
+
+A RLS atual em `products` (`Admin can update products`) cobre o UPDATE direto. Operações relacionadas:
+- `product_quality`: policy `auth.role() = 'authenticated'` já cobre admin.
+- `product_inventory` / `product_inventory_*`: ⚠️ verificar antes do plano (provavelmente igual).
+- `product_images`: ❌ não cobre admin — precisa migration.
+
+### UI: badge de contexto admin
+
+Na top bar do wizard (acima da seção de informações básicas), quando `isAdminEditRoute === true`:
+
+```tsx
+{isAdminEditRoute && (
+  <div className={s.adminContextBadge} role="alert">
+    <FiShield /> Editando como administrador — Loja:{' '}
+    <strong>{state.data.brandName ?? '—'}</strong>
+    <a href={`/loja/${state.data.sellerSlug}`} target="_blank" rel="noreferrer">ver loja</a>
+  </div>
+);
+```
+
+`brandName` e `sellerSlug` precisam ser hidratados em `prepareProductForEdit` (já tem join com `seller_profiles` provavelmente — verificar).
+
+### Botão de saída / breadcrumb
+
+Quando `isAdminEditRoute`, o botão "voltar" navega para `/admin/produtos` (não `/vendedor/produtos`). Detecção pela URL.
+
+### Lista admin
+
+`src/pages/admin/AdminProductsPage.tsx`:
+- Cada linha ganha botão **"Editar"** → `<Link to={`/admin/produtos/editar/${product.id}`}>`
+- Sem coluna nova de auditoria (descartada).
+
+## Backend / Migration
+
+**Arquivo:** `supabase/migrations/<timestamp>_admin_product_images_rls.sql`
+
+```sql
+-- Admin pode gerenciar imagens de qualquer produto
+CREATE POLICY "Admin can insert product images"
+  ON product_images FOR INSERT
+  WITH CHECK (
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
+  );
+
+CREATE POLICY "Admin can update product images"
+  ON product_images FOR UPDATE
+  USING (
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
+  );
+
+CREATE POLICY "Admin can delete product images"
+  ON product_images FOR DELETE
+  USING (
+    EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND user_type = 'ADMIN')
+  );
+```
+
+Policies coexistem (PERMISSIVE) com as policies de seller. Sem mexer nas existentes.
+
+> **Verificar antes do plano:** `product_inventory`, `product_inventory_size_color`, `product_subcategories`, `product_color_variants` (ou nomes equivalentes que o save toca) — se são `auth.role() = 'authenticated'` (cobre admin) ou se são scoped por seller (precisa policy admin).
 
 ## Componentes — boundaries
 
-```
-AdminProductEditPage
-├── useAdminProductEdit(productId)    [hook]
-├── BasicInfoSection
-├── CategorySection
-├── QualitySection
-├── ColorSection
-├── SizeStockSection
-├── ImagesSection
-├── ShippingSection
-└── FlagsSection
-```
+Nenhum componente novo. Mudanças:
 
-Cada section é puro: recebe `value` e `onChange`. A página é o estado dono. Validação por seção (erros locais), submit valida o todo.
+```
+ProductFormSinglePage  (modificado: detecta admin route, badge, bypass filter)
+useSellerProducts      (modificado: prepareProductForEdit aceita bypassSellerFilter)
+AdminProductsPage      (modificado: botão Editar)
+admin.routes.tsx       (modificado: nova rota)
++ migration SQL
+```
 
 ## Fluxo de dados
 
-1. Usuário admin acessa `/admin/produtos` → clica em "Editar" na linha do produto X
-2. Navega para `/admin/produtos/editar/X`
-3. `AdminProductEditPage` monta → `useAdminProductEdit('X')` faz fetch
-4. Hook retorna `{ product, isLoading, save, error }`
-5. Página renderiza sections com `product` como valor inicial
-6. Usuário edita campos → estado local da página atualiza (não salva ainda)
-7. Click em "Salvar alterações":
-   - Hook chama `save(updatedProduct)` → UPDATE no Supabase com audit columns
-   - Toast de sucesso → navega para `/admin/produtos` (com flag pra atualizar a lista)
-8. Lista mostra "Última edição: \<agora\>" na linha
+1. Admin acessa `/admin/produtos` → clica "Editar" no produto X
+2. Navega para `/admin/produtos/editar/X` → renderiza `ProductFormSinglePage` sob `AdminLayout`
+3. Wizard detecta `isAdminEditRoute = true` via `location.pathname`
+4. `prepareProductForEdit({ productId: 'X', bypassSellerFilter: true })` carrega o produto sem filtro de seller
+5. Form hidrata: `state.data.sellerId = <seller_id do produto X>`, `state.data.brandName`, etc.
+6. Badge "Editando como administrador — Loja: \<X\>" no topo
+7. Admin altera campos, clica "Salvar Alterações"
+8. `saveProduct` → `updateProductWithInventory(productId, productData, inventoryItems)` — `productData.sellerId` é o original do produto
+9. UPDATE em `products` autorizado pela policy `Admin can update products`
+10. UPDATE em `product_images` (caso imagens mudem) autorizado pelas policies admin novas
+11. `updated_at` é tocado automaticamente; sem coluna `last_edited_by_admin`
+12. Toast sucesso → volta para `/admin/produtos`
 
 ## Tratamento de erros
 
-- **Produto não encontrado** (404): mostra "Produto não encontrado" + link para lista
-- **Sem permissão** (403): mostra "Você não tem permissão" — improvável (rota guarded), mas defensivo
-- **Falha no save**: toast de erro com mensagem do Supabase, mantém estado local intacto (usuário não perde edições)
-- **Falha em upload de imagem**: a imagem que falhou marca-se como erro inline; outras alterações ainda salvam
-- **Conflito (produto editado em paralelo)**: detectar via `updated_at` no fetch vs. `updated_at` no momento do save. Se diferente → modal "Outro usuário editou este produto. Recarregar?"
+- **Produto não encontrado** (RLS retorna nada mesmo com bypass): erro "Produto não encontrado" → redireciona `/admin/produtos`
+- **Sem permissão (não-admin acessa rota admin)**: `AdminLayout`/`RequireAdmin` já redireciona para login
+- **Falha no save**: toast com mensagem do Supabase, estado local preservado
+- **Conflito (produto editado em paralelo)**: fora do escopo MVP — aceitar last-write-wins com `updated_at`. Documentar como limitação.
 
 ## Testes
 
-Co-localizados em `src/pages/admin/__tests__/`:
+Adicionar:
+- `src/pages/seller/products/wizard/__tests__/ProductFormSinglePage.adminRoute.test.tsx` — verifica que rota admin propaga `bypassSellerFilter`, exibe badge, mantém `seller_id` no save
+- `src/hooks/product/__tests__/useSellerProducts.bypassSellerFilter.test.ts` — verifica que `prepareProductForEdit({ bypassSellerFilter: true })` não inclui `.eq('seller_id', ...)` na query
+- `src/pages/admin/__tests__/AdminProductsPage.editButton.test.tsx` — verifica botão "Editar" e navegação
 
-- `AdminProductEditPage.test.tsx` — renderização básica, hidratação a partir de produto mockado, callback de save
-- `AdminProductEditPage.permissions.test.tsx` — comportamento sem auth admin (redirect/erro)
-
-Hook:
-- `src/hooks/admin/__tests__/use-admin-product-edit.test.ts` — load, save, audit columns, error paths
+Testes existentes do fluxo seller devem continuar passando intactos (regressão zero).
 
 ## Code splitting
 
-`AdminProductEditPage` entra no chunk `seller-admin` (já configurado em `vite.config.ts` para `pages/admin`). Sem mudanças.
+`ProductFormSinglePage` está no chunk `seller-admin` (já configurado). Importado também por `admin.routes.tsx` — Vite resolve naturalmente.
 
-## Roteamento
+## SEO
 
-```tsx
-// admin.routes.tsx
-const AdminProductEditPage = lazy(() =>
-  import('@pages/admin/AdminProductEditPage').then(m => ({ default: m.AdminProductEditPage }))
-);
-
-// dentro do <Routes>
-{adminRelativeRoute('/produtos/editar/:id', AdminProductEditPage)}
-```
-
-## SEO / Helmet
-
-Página interna admin → `noIndex: true` no `PageHelmet`.
+Página interna admin → `noIndex: true` aplicado pela `PageHelmet` quando `isAdminEditRoute`.
 
 ## Pendências para a fase de plano
 
-- Validar nomes exatos das colunas (ex.: `is_in_stock`, `discount_value`, `quality_level_id`) lendo schema atualizado antes da migration
-- Confirmar se `product_quality` é 1:1 ou 1:N com `products` (na query de `useProductsExplore` aparece como array — investigar)
-- Confirmar storage path de imagens (mesmo bucket que seller wizard usa)
-- Conferir se há policies `RESTRICTIVE` em `products` que possam bloquear admin
-- Decidir copy dos textos pt-BR (header da página, labels das seções, mensagens de sucesso/erro)
+- Confirmar se `product_inventory` e tabelas auxiliares têm policy permissiva ou se precisam de admin policies adicionais
+- Confirmar exatamente o nome do field `brand_name` no join com `seller_profiles` na query do `prepareProductForEdit`
+- Decidir copy do badge admin (fica em pt-BR; texto curto)
+- Verificar se `MyProducts` (lista do seller) e `AdminProductsPage` mostram "Em edição por admin" em alguma flag — fora do escopo MVP, mas documentar como possível follow-up se sellers reclamarem
