@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import React from 'react';
 
 vi.mock('@hooks/admin/use-admin-all-products', () => ({
   useAdminAllProducts: () => ({

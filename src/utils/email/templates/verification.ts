@@ -4,7 +4,7 @@
  */
 
 import { escapeHtml } from '@utils/email/escape-html';
-import { wrapEmailLayout, APP_URL } from '@utils/email/layout';
+import { wrapEmailLayout } from '@utils/email/layout';
 import type { EmailTemplate } from '@utils/email/layout';
 
 export interface VerificationEmailData {
