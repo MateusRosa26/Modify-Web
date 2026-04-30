@@ -778,46 +778,18 @@ export const ProductDetailsPage: React.FC = () => {
                 ) : null}
               </div>
               
-              {/* Quality Badge - nível do produto */}
-              {product.quality?.quality_levels && (() => {
-                const levelName = (product.quality.quality_levels.name ?? '').toLowerCase().trim();
-                const styleKey = levelName === 'alta qualidade' ? 'alta qualidade' : levelName;
-                const s = QUALITY_BADGE_STYLES[styleKey] ?? QUALITY_BADGE_STYLES.basico;
-                const label = product.quality.quality_levels.display_name;
-                return (
-                  <span
-                    className="badge quality-badge"
-                    style={{
-                      backgroundColor: s.bg,
-                      borderColor: s.border,
-                      color: s.color,
-                      fontWeight: s.fontWeight as React.CSSProperties['fontWeight'],
-                      minWidth: QUALITY_BADGE_MIN_WIDTH,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                    title={product.quality.quality_levels.description || undefined}
-                  >
-                    {label}
-                  </span>
-                );
-              })()}
+              {/* Quality Badge - nível do produto (oculto) */}
+              <div className="pricing-block">
+                {hasDiscount && (
+                  <span className="original-price">{formatCurrency(product.price)}</span>
+                )}
+                <span className={`current-price ${hasDiscount ? 'price-discounted' : ''}`}>{formatCurrency(currentPrice)}</span>
+              </div>
             </div>
 
             <div className="product-title-section">
               <div className="product-title-row">
                 <h1 className="product-title">{product.name}</h1>
-                <div className="pricing-block">
-                  {hasDiscount && (
-                    <span className="original-price">{formatCurrency(product.price)}</span>
-                  )}
-                  <span className={`current-price ${hasDiscount ? 'price-discounted' : ''}`}>{formatCurrency(currentPrice)}</span>
-                </div>
-              </div>
-              
-              <div className="product-title-second-row">
-                <div className="product-title-spacer"></div>
                 {hasDiscount && (
                   <div className="discount-explanation">
                     <p className="discount-text">
