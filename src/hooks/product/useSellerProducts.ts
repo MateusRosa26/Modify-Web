@@ -629,27 +629,38 @@ export function useSellerProducts(filters: ProductFilters = {}) {
     },
   });
 
-  // Preparar dados para duplicação (não cria produto, apenas prepara dados)
-  // Preparar produto para edição
+  /**
+   * Prepara um produto existente para edição, hidratando todos os campos do wizard.
+   *
+   * @param productId  ID do produto a editar.
+   * @param bypassSellerFilter  Quando `true`, pula tanto o lookup em `seller_profiles`
+   *   quanto o filtro `.eq('seller_id', ...)`. Use APENAS em contextos admin verificados
+   *   (rota `/admin/produtos/editar/:id`). RLS no banco continua sendo a barreira de
+   *   segurança principal — esta flag só evita o filtro client-side.
+   */
   const prepareProductForEdit = useMutation({
-    mutationFn: async ({ productId }: { productId: string }) => {
+    mutationFn: async ({ productId, bypassSellerFilter = false }: { productId: string; bypassSellerFilter?: boolean }) => {
       if (!user) {
         throw new Error('Usuário não autenticado');
       }
 
-      // Buscar seller_profile para obter o ID correto
-      const { data: sellerProfile, error: profileError } = await supabase
-        .from('seller_profiles')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
+      let sellerId: string = user.id;
 
-      const sellerId = profileError || !sellerProfile ? user.id : sellerProfile.id;
+      if (!bypassSellerFilter) {
+        // Buscar seller_profile para obter o ID correto
+        const { data: sellerProfile, error: profileError } = await supabase
+          .from('seller_profiles')
+          .select('id')
+          .eq('user_id', user.id)
+          .single();
+
+        sellerId = profileError || !sellerProfile ? user.id : sellerProfile.id;
+      }
 
       // Buscar produto original com todos os dados
       // IMPORTANTE: Filtrar por seller_id para garantir que o produto pertence ao vendedor
       // IMPORTANTE: Especificar explicitamente a foreign key para product_exclusivity usando !product_id
-      const { data: originalProduct, error: fetchError } = await supabase
+      let productQuery = supabase
         .from('products')
         .select(`
           *,
@@ -702,11 +713,16 @@ export function useSellerProducts(filters: ProductFilters = {}) {
               construction_id,
               product_quality_id
             )
-          )
+          ),
+          seller_profile:seller_profiles(id, brand_name, slug)
         `)
-        .eq('id', productId)
-        .eq('seller_id', sellerId)
-        .single();
+        .eq('id', productId);
+
+      if (!bypassSellerFilter) {
+        productQuery = productQuery.eq('seller_id', sellerId);
+      }
+
+      const { data: originalProduct, error: fetchError } = await productQuery.single();
 
       if (fetchError) {
         if (fetchError.code === 'PGRST116') {
@@ -819,7 +835,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       const wizardData: any = {
         // ID do produto para edição
         editingProductId: productId,
-        
+
+        // Dados do seller (para exibição no badge admin)
+        brandName: originalProduct.seller_profile?.brand_name ?? null,
+        sellerSlug: originalProduct.seller_profile?.slug ?? null,
+
         // IMPORTANTE: sellerId é necessário para carregar cores customizadas
         sellerId: sellerId,
         

@@ -22,6 +22,13 @@ export function useProductUpdate() {
     setError(null);
 
     try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) {
+        setIsUpdating(false);
+        return { success: false, error: 'Usuário não autenticado' };
+      }
+      const currentUserId = authData.user.id;
+
       const productValidation = validateProductData(productData);
       if (!productValidation.isValid) {
         return { success: false, error: productValidation.errors.join(', ') };
@@ -38,6 +45,7 @@ export function useProductUpdate() {
       const colorVariants = Array.isArray(productData.colorVariants) ? productData.colorVariants : [];
       const colorImages = productData.colorImageOrder || productData.colorImages || [];
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const nowIso = new Date().toISOString();
       let validSizeChartId = productData.sizeTableId && uuidRegex.test(productData.sizeTableId) ? productData.sizeTableId : null;
       let validSubcategorySizeChartId = productData.subcategorySizeTableId && uuidRegex.test(productData.subcategorySizeTableId) ? productData.subcategorySizeTableId : null;
 
@@ -65,7 +73,9 @@ export function useProductUpdate() {
         is_on_demand: productData.isOnDemand ?? false,
         production_days: productData.isOnDemand ? (productData.productionDays ?? 7) : null,
         published_at: productData.publishDate?.toISOString(),
-        updated_at: new Date().toISOString()
+        updated_at: nowIso,
+        last_edited_by: currentUserId,
+        last_edited_at: nowIso
       };
       const updatePayload = Object.fromEntries(
         Object.entries(rawUpdate).filter(([, v]) => v !== undefined)

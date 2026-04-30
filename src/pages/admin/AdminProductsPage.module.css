@@ -302,3 +302,15 @@
   border: 1px solid #ddd;
   border-radius: 6px;
 }
+
+.admin-products-btn--edit {
+  background: #fff;
+  color: #1a1a2e;
+  border: 1px solid #d1d5db;
+}
+
+.admin-products-btn--edit:hover {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  color: #111827;
+}
