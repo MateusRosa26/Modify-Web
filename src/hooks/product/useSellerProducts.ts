@@ -713,7 +713,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
               construction_id,
               product_quality_id
             )
-          )
+          ),
+          seller_profile:seller_profiles(id, brand_name, slug)
         `)
         .eq('id', productId);
 
@@ -834,7 +835,11 @@ export function useSellerProducts(filters: ProductFilters = {}) {
       const wizardData: any = {
         // ID do produto para edição
         editingProductId: productId,
-        
+
+        // Dados do seller (para exibição no badge admin)
+        brandName: originalProduct.seller_profile?.brand_name ?? null,
+        sellerSlug: originalProduct.seller_profile?.slug ?? null,
+
         // IMPORTANTE: sellerId é necessário para carregar cores customizadas
         sellerId: sellerId,
         
