@@ -2126,3 +2126,41 @@
     box-shadow: none;
   }
 }
+
+/* =====================================================
+   Badge de contexto admin (rota /admin/produtos/editar/:id)
+   ===================================================== */
+.product-form__admin-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  margin: 1rem auto 0;
+  max-width: 1400px;
+  border: 1px solid #fcd34d;
+  background: #fef3c7;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  color: #78350f;
+}
+
+.product-form__admin-badge svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.product-form__admin-badge strong {
+  font-weight: 600;
+}
+
+.product-form__admin-badge-link {
+  margin-left: auto;
+  color: #78350f;
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.product-form__admin-badge-link:hover {
+  color: #451a03;
+}

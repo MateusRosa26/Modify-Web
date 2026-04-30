@@ -13,16 +13,17 @@ import { mapSubcategoryNameToClothingType, meetsGrammageForPoints } from '@utils
 import { supabase } from '@lib/supabase';
 import { AlertModal } from '@components/common/AlertModal';
 import type { AlertType } from '@components/common/AlertModal';
-import { 
-  FiUser, 
-  FiFolder, 
-  FiFolderPlus, 
-  FiFileText, 
-  FiImage, 
-  FiMaximize2, 
-  FiGrid, 
-  FiPackage, 
-  FiStar 
+import {
+  FiUser,
+  FiFolder,
+  FiFolderPlus,
+  FiFileText,
+  FiImage,
+  FiMaximize2,
+  FiGrid,
+  FiPackage,
+  FiStar,
+  FiShield,
 } from 'react-icons/fi';
 import { GenderStep } from './steps/GenderStep';
 import { CategoryStep } from './steps/CategoryStep';
@@ -94,6 +95,8 @@ export const ProductFormSinglePage: React.FC = () => {
     location.pathname,
     productIdFromParams,
   );
+  // Destino da navegação ao sair do wizard (Salvar/Sucesso): admin volta pra lista admin.
+  const exitPath = isAdminEditRoute ? '/admin/produtos' : '/vendedor/produtos';
 
   // Manter modo edição quando a URL é /vendedor/produtos/editar/:productId (ex.: após refresh)
   useEffect(() => {
@@ -903,7 +906,7 @@ export const ProductFormSinglePage: React.FC = () => {
           onAction: () => {
             setAlertModal(prev => ({ ...prev, isOpen: false }));
             // Redirecionar para lista de produtos
-            window.location.href = '/vendedor/produtos';
+            window.location.href = exitPath;
           },
         });
       } else {
@@ -1036,6 +1039,26 @@ export const ProductFormSinglePage: React.FC = () => {
           </span>
         </div>
       </header>
+
+      {isAdminEditRoute && (
+        <div className="product-form__admin-badge" role="status" aria-live="polite">
+          <FiShield aria-hidden="true" />
+          <span>
+            Editando como administrador — Loja:{' '}
+            <strong>{state.data.brandName ?? '—'}</strong>
+          </span>
+          {state.data.sellerSlug && (
+            <a
+              href={`/loja/${state.data.sellerSlug}`}
+              target="_blank"
+              rel="noreferrer"
+              className="product-form__admin-badge-link"
+            >
+              ver loja
+            </a>
+          )}
+        </div>
+      )}
 
       <div className="form-layout">
         {/* Menu Lateral Fixo */}
@@ -1352,7 +1375,7 @@ export const ProductFormSinglePage: React.FC = () => {
           const wasSuccess = alertModal.type === 'success';
           setAlertModal(prev => ({ ...prev, isOpen: false }));
           if (wasSuccess) {
-            window.location.href = '/vendedor/produtos';
+            window.location.href = exitPath;
           }
         }}
         onAction={alertModal.onAction}

@@ -152,6 +152,10 @@ export interface WizardData {
     order: number;
     imageType?: string;
   }>;
+
+  // Contexto admin (preenchidos por prepareProductForEdit em rota /admin/produtos/editar/:id)
+  brandName?: string | null;
+  sellerSlug?: string | null;
 }
 
 export interface WizardState {
