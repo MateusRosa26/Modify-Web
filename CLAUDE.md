@@ -78,6 +78,63 @@ Chunks manuais isolam código pesado do bundle principal. Ao mover arquivos, res
 ### Language
 UI is in Brazilian Portuguese (pt-BR). All user-facing strings, labels, and SEO metadata should be in Portuguese.
 
+## Model Routing — When to Delegate
+
+You (the main agent) run on **Opus**. Delegate aggressively to preserve context and cost — **but only when delegation cost < retry cost**. The wrong delegation produces output you'll have to redo in Opus, wiping out the savings.
+
+**Rule of thumb:** *if the task has a definite right answer and clear acceptance criteria, delegate. If it requires judgment or trade-offs, keep it.*
+
+### Delegate to `lookup` (Haiku) when:
+- "Where is X defined?"
+- "What version of Y is in package.json?"
+- "Does file Z exist?"
+- Reading a single file slice for a literal value
+- Atomic grep with one definitive answer
+
+Max 3 tool calls expected. If it needs more, it's not a lookup — it's investigation. Keep in Opus.
+
+### Delegate to `executor` (Sonnet) when:
+- You wrote a detailed plan with exact file paths and changes — no decisions left
+- Mechanical refactor (rename across files, extract function, move file)
+- Apply a known fix pattern across multiple files
+- Generate tests from a written spec
+- Run validation suite (lint + typecheck + tests) and report results
+
+The plan must be specific enough that Sonnet can't misinterpret. If the spec says "fix the bug", that's not specific.
+
+### Delegate to `playwright-runner` (Sonnet) when:
+- Take screenshot and validate visual state
+- Navigate flow and confirm element/text appears
+- Check console for errors after a deploy
+- Visual regression check on a known page
+- Single-feature browser validation (one URL, one assertion)
+
+Don't delegate flows with branching logic ("if A then click X, else click Y") — those need Opus to drive.
+
+### Keep in Opus (don't delegate) when:
+- Brainstorming, planning, decomposing problems
+- Code review with judgment ("is this safe?", "does this scale?")
+- Architectural decisions and trade-off analysis
+- Open-ended debugging without a clear hypothesis
+- User conversations about design and direction
+- Anything where the question itself isn't fully formed yet
+- Reading 3+ files to synthesize understanding
+
+### Anti-patterns (do NOT do):
+- Delegating a vague task to Sonnet "to save tokens" — you'll spend 2x fixing the result
+- Chaining delegations (Opus → Sonnet → Sonnet) — flatten to one level max
+- Using `lookup` for anything requiring 3+ files — Opus territory
+- Calling `executor` for "figure out how to do X" — executor doesn't figure out, it executes
+- Pre-emptively delegating "just because" — Opus is the default; delegation is the exception with a clear win
+
+### Pre-existing subagents (already use the right model):
+- `superpowers:code-reviewer` — Opus, for review with judgment (don't substitute)
+- `Explore` — for breadth-first codebase exploration
+- `Plan` — for architecting implementation strategy
+- `general-purpose` — Opus, for genuinely open-ended research
+
+Use those when they fit; the new `lookup`/`executor`/`playwright-runner` agents are for the gaps they don't cover.
+
 ## General Rules (Always Apply)
 
 - **Database**: NEVER write, modify, or delete Supabase data without explicit user confirmation in chat. Read-only by default.
