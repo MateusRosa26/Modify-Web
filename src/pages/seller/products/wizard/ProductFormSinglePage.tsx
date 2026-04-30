@@ -40,6 +40,7 @@ import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import type { ProductQualitySelection } from '@/types/product/quality-system.types';
 import { getEditRouteContext } from './edit-route-context';
+import { decideImageDeletes } from './image-save-flow';
 import './ProductWizard.css';          // Estilos-base dos steps (cores, tamanhos, estoque, etc.)
 import './ProductFormSinglePage.css'; // Overrides responsivos — carrega depois, maior especificidade
 
@@ -812,69 +813,74 @@ export const ProductFormSinglePage: React.FC = () => {
         }
         
         // Fazer upload das imagens
+        // SEGURANÇA: snapshot do que existe ANTES do upload, e só DELETA se upload bem-sucedido.
+        // Sem isso, qualquer falha de upload (rede/RLS/sessão) zera as imagens do produto.
         if (state.data.productImages && state.data.productImages.length > 0) {
-          try {
-            // Se estiver editando, deletar imagens antigas que não estão mais na lista
-            if (editingProductId) {
-              // Buscar imagens atuais do produto (id e image para remover do Storage)
-              const { data: existingImages } = await supabase
-                .from('product_images')
-                .select('id, image')
-                .eq('product_id', result.productId);
-              
-              // Identificar IDs das imagens que devem ser mantidas (imagens que têm ID do banco e não têm file novo)
-              const keptImageIds = state.data.productImages
-                .filter(img => {
-                  // Se tem file, é nova ou foi alterada
-                  // Se não tem file mas tem preview que é URL (não blob), é imagem existente
-                  return !img.file && img.preview && !img.preview.startsWith('blob:');
-                })
-                .map(img => {
-                  // Tentar extrair ID do preview se for URL do banco
-                  // Ou usar o ID se já estiver no formato correto
-                  return img.id && img.id.startsWith && !img.id.startsWith('temp_') ? img.id : null;
-                })
-                .filter(id => id !== null) as string[];
-              
-              // Deletar imagens que não estão mais na lista (banco + Storage)
-              if (existingImages && existingImages.length > 0) {
-                const toDelete = existingImages.filter(img => !keptImageIds.includes(img.id));
-                
-                if (toDelete.length > 0) {
-                  await supabase
-                    .from('product_images')
-                    .delete()
-                    .in('id', toDelete.map(img => img.id));
-                }
-              }
-            }
-            
-            // Filtrar apenas imagens novas (que têm file) para fazer upload
-            const newImageFiles = state.data.productImages
-              .filter(img => img.file !== null && img.file !== undefined)
-              .map(img => ({
-                id: img.id,
-                file: img.file!,
-                preview: img.preview,
-                isMain: img.isMain,
-                colorId: img.colorId,
-                colorName: img.colorName,
-              }));
-            
-            if (newImageFiles.length > 0) {
-              await uploadProductImages(
+          // 1) Snapshot das imagens existentes ANTES de qualquer mutação
+          let existingImagesSnapshot: { id: string; image: string }[] = [];
+          if (editingProductId) {
+            const { data: existing } = await supabase
+              .from('product_images')
+              .select('id, image')
+              .eq('product_id', result.productId);
+            existingImagesSnapshot = existing || [];
+          }
+
+          // 2) Imagens novas para upload (têm file local)
+          const newImageFiles = state.data.productImages
+            .filter(img => img.file !== null && img.file !== undefined)
+            .map(img => ({
+              id: img.id,
+              file: img.file!,
+              preview: img.preview,
+              isMain: img.isMain,
+              colorId: img.colorId,
+              colorName: img.colorName,
+            }));
+
+          // 3) Upload PRIMEIRO. DELETE só roda se upload teve sucesso completo.
+          let uploadSucceeded = true;
+          const uploadAttempted = newImageFiles.length;
+          if (uploadAttempted > 0) {
+            try {
+              const uploadedResults = await uploadProductImages(
                 newImageFiles,
                 result.productId,
                 state.data.sellerId!
               );
+              // uploadProductImages só joga se zero sucessos. Sucesso parcial conta como falha aqui:
+              // não vamos deletar as antigas se nem todas as novas subiram.
+              if (uploadedResults.length < uploadAttempted) {
+                uploadSucceeded = false;
+                const errorMessage = editingProductId
+                  ? `Algumas imagens falharam no upload (${uploadAttempted - uploadedResults.length}/${uploadAttempted}). Suas imagens originais foram preservadas — tente salvar novamente.`
+                  : `Algumas imagens falharam no upload (${uploadAttempted - uploadedResults.length}/${uploadAttempted}).`;
+                setSaveError(errorMessage);
+              }
+            } catch (imageError: any) {
+              console.error('Erro ao fazer upload de imagens:', imageError);
+              uploadSucceeded = false;
+              const errorMessage = editingProductId
+                ? 'Produto atualizado, mas houve erro ao enviar as imagens. Suas imagens originais foram preservadas — tente novamente.'
+                : 'Produto criado, mas houve erro ao enviar as imagens. Você pode adicioná-las depois.';
+              setSaveError(errorMessage);
             }
-          } catch (imageError: any) {
-            console.error('Erro ao fazer upload de imagens:', imageError);
-            // Não falhar o salvamento se apenas o upload de imagens falhar
-            const errorMessage = editingProductId 
-              ? 'Produto atualizado, mas houve erro ao fazer upload de algumas imagens. Você pode adicioná-las depois.'
-              : 'Produto criado, mas houve erro ao fazer upload de algumas imagens. Você pode adicioná-las depois.';
-            setSaveError(errorMessage);
+          }
+
+          // 4) Decidir DELETE via lógica pura (testada). Preserva imagens originais se upload falhou.
+          const decision = decideImageDeletes({
+            existingImagesSnapshot,
+            imagesInState: state.data.productImages,
+            isEditing: !!editingProductId,
+            uploadSucceeded,
+            uploadAttempted,
+          });
+          if (decision.shouldDelete && decision.idsToDelete.length > 0) {
+            const { error: deleteErr } = await supabase
+              .from('product_images')
+              .delete()
+              .in('id', decision.idsToDelete);
+            if (deleteErr) console.error('Erro ao limpar imagens antigas:', deleteErr);
           }
         }
 
