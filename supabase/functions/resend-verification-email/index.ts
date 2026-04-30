@@ -122,8 +122,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const appUrl = Deno.env.get('APP_URL') || Deno.env.get('VITE_APP_URL') || 'https://www.modifybr.com.br';
-    const verifyPath = userData.user_type === 'SELLER' ? '/seller/verify-email' : '/user/verify-email';
-    const verifyUrl = `${appUrl}${verifyPath}?token=${token}`;
     const year = new Date().getFullYear();
     const preheaderPadding = Array(100).fill('&#847;&zwnj;&nbsp;').join('');
 
@@ -163,39 +161,16 @@ Deno.serve(async (req: Request) => {
           </table>
         </td></tr>
         <tr><td style="padding:28px 24px;">
-          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;">Verifique seu email</p>
-          <p style="font-size:13px;color:#666;margin:0 0 20px;">Olá! Para confirmar seu cadastro no Modify, clique no botão abaixo ou use o código de verificação.</p>
-          <div style="text-align:center;margin:24px 0;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
-              <tr>
-                <td align="center" bgcolor="#1a1a1a" style="border-radius:8px;padding:12px 32px;text-align:center;mso-padding-alt:12px 32px;">
-                  <a href="${verifyUrl}" style="color:#ffffff;font-size:13px;font-weight:600;text-decoration:none;display:inline-block;text-align:center;line-height:100%;">
-                    Verificar Email
-                  </a>
-                </td>
-              </tr>
-            </table>
+          <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 6px;text-align:center;">Verifique seu email</p>
+          <p style="font-size:13px;color:#666;margin:0 0 24px;text-align:center;">Olá! Para confirmar seu cadastro no Modify, use o código de verificação abaixo.</p>
+          <div style="margin:28px 0;text-align:center;">
+            <div style="font-size:11px;color:#737373;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;">Código de verificação</div>
+            <div style="font-size:40px;font-weight:700;color:#1a1a1a;letter-spacing:8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">${verificationCode}</div>
           </div>
-          <div style="margin:20px 0;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td width="100%" style="width:100%;padding:3px 0;" valign="top">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                    <tr>
-                      <td bgcolor="#f9f9f9" style="border-radius:8px;padding:12px;">
-                        <div style="font-size:9px;color:#737373;text-transform:uppercase;letter-spacing:1px;">Código de verificação</div>
-                        <div style="font-size:12px;font-weight:600;color:#1a1a1a;margin-top:4px;">${verificationCode}</div>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </div>
-          <p style="font-size:12px;color:#737373;line-height:1.6;margin:16px 0 8px 0;">
-            Este link e código expiram em <strong>10 minutos</strong>.
+          <p style="font-size:12px;color:#737373;line-height:1.6;margin:16px 0 8px 0;text-align:center;">
+            Este código expira em <strong>10 minutos</strong>.
           </p>
-          <p style="font-size:12px;color:#a3a3a3;line-height:1.6;margin:0;">
+          <p style="font-size:12px;color:#a3a3a3;line-height:1.6;margin:0;text-align:center;">
             Se você não criou uma conta no Modify, ignore este email.
           </p>
           <div style="border-top:1px solid #f0f0f0;padding-top:16px;margin-top:24px;">
@@ -216,7 +191,7 @@ Deno.serve(async (req: Request) => {
   </table>
 </body>
 </html>`;
-    const emailText = `Verifique seu email — Modify\n\nOlá!\n\nPara confirmar seu cadastro no Modify, acesse o link abaixo ou use o código de verificação.\n\nLink de verificação:\n${verifyUrl}\n\nCódigo de verificação: ${verificationCode}\n\nEste link e código expiram em 10 minutos.\n\nSe você não criou uma conta no Modify, ignore este email.\n\n---\nModify — modifybr.com.br`;
+    const emailText = `Verifique seu email — Modify\n\nOlá!\n\nPara confirmar seu cadastro no Modify, use o código de verificação abaixo.\n\nCódigo de verificação: ${verificationCode}\n\nEste código expira em 10 minutos.\n\nSe você não criou uma conta no Modify, ignore este email.\n\n---\nModify — modifybr.com.br`;
 
     const sendEmailRes = await fetch(`${supabaseUrl}/functions/v1/send-email`, {
       method: 'POST',
