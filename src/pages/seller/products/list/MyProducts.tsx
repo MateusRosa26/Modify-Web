@@ -1223,15 +1223,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
                 'Em estoque'
               )}
             </span>
-            {product.qualityLevel && (
-              <span className={`${s['quality-badge']} ${product.qualityLevel === 'basico' ? s['quality-basico'] : product.qualityLevel === 'qualidade' ? s['quality-qualidade'] : product.qualityLevel === 'premium' ? s['quality-premium'] : product.qualityLevel === 'alta_qualidade' ? s['quality-alta_qualidade'] : product.qualityLevel === 'luxo' ? s['quality-luxo'] : ''}`}>
-                {product.qualityLevel === 'basico' ? 'Básico' :
-                 product.qualityLevel === 'qualidade' ? 'Qualidade' :
-                 product.qualityLevel === 'premium' ? 'Premium' :
-                 product.qualityLevel === 'alta_qualidade' ? 'Alta Qualidade' :
-                 product.qualityLevel === 'luxo' ? 'Luxo' : product.qualityLevel}
-              </span>
-            )}
+            {/* Badge de qualidade ocultada */}
           </div>
         </div>
       </div>

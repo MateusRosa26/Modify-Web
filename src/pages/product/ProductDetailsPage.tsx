@@ -47,19 +47,6 @@ import './ProductDetailsPage.css';
 
 const CARE_GUIDE_TOPIC = USER_GUIDE_DATA.find(t => t.id === 'guia-cuidados');
 
-/** Cores das badges de qualidade (mesmas do tailwind.config qualityBadge) */
-const QUALITY_BADGE_STYLES: Record<string, { bg: string; border: string; color: string; fontWeight: string }> = {
-  basico: { bg: '#9E9E9E', border: '#9E9E9E', color: '#171717', fontWeight: '900' },
-  qualidade: { bg: '#A3B18A', border: '#A3B18A', color: '#171717', fontWeight: '900' },
-  premium: { bg: '#C58F5C', border: '#C58F5C', color: '#171717', fontWeight: '900' },
-  alta_qualidade: { bg: '#112300', border: '#112300', color: '#FFFFFF', fontWeight: '700' },
-  'alta qualidade': { bg: '#112300', border: '#112300', color: '#FFFFFF', fontWeight: '700' },
-  luxo: { bg: '#0B1F3A', border: '#E5E4E2', color: '#FFFFFF', fontWeight: '700' },
-};
-
-/** Largura mínima da badge (tamanho da "Premium"); badges menores centralizam o texto */
-const QUALITY_BADGE_MIN_WIDTH = '5.5rem';
-
 /** Renderiza texto de especificação (Acabamento, Performance, etc.) com tooltips nos termos conhecidos */
 function renderSpecContent(text: string): React.ReactNode {
   const fallback = text || 'Não informado';
@@ -778,46 +765,18 @@ export const ProductDetailsPage: React.FC = () => {
                 ) : null}
               </div>
               
-              {/* Quality Badge - nível do produto */}
-              {product.quality?.quality_levels && (() => {
-                const levelName = (product.quality.quality_levels.name ?? '').toLowerCase().trim();
-                const styleKey = levelName === 'alta qualidade' ? 'alta qualidade' : levelName;
-                const s = QUALITY_BADGE_STYLES[styleKey] ?? QUALITY_BADGE_STYLES.basico;
-                const label = product.quality.quality_levels.display_name;
-                return (
-                  <span
-                    className="badge quality-badge"
-                    style={{
-                      backgroundColor: s.bg,
-                      borderColor: s.border,
-                      color: s.color,
-                      fontWeight: s.fontWeight as React.CSSProperties['fontWeight'],
-                      minWidth: QUALITY_BADGE_MIN_WIDTH,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                    title={product.quality.quality_levels.description || undefined}
-                  >
-                    {label}
-                  </span>
-                );
-              })()}
+              {/* Quality Badge - nível do produto (oculto) */}
+              <div className="pricing-block">
+                {hasDiscount && (
+                  <span className="original-price">{formatCurrency(product.price)}</span>
+                )}
+                <span className={`current-price ${hasDiscount ? 'price-discounted' : ''}`}>{formatCurrency(currentPrice)}</span>
+              </div>
             </div>
 
             <div className="product-title-section">
               <div className="product-title-row">
                 <h1 className="product-title">{product.name}</h1>
-                <div className="pricing-block">
-                  {hasDiscount && (
-                    <span className="original-price">{formatCurrency(product.price)}</span>
-                  )}
-                  <span className={`current-price ${hasDiscount ? 'price-discounted' : ''}`}>{formatCurrency(currentPrice)}</span>
-                </div>
-              </div>
-              
-              <div className="product-title-second-row">
-                <div className="product-title-spacer"></div>
                 {hasDiscount && (
                   <div className="discount-explanation">
                     <p className="discount-text">
