@@ -20,6 +20,38 @@ import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarous
 import s from './ExploreProductsPage.module.css';
 
 const EXPLORE_SIDEBAR_COLLAPSED_KEY = 'explore-sidebar-collapsed';
+const PRODUCTS_PER_PAGE = 24;
+
+function getPageFromURL(search: string): number {
+  const p = new URLSearchParams(search).get('page');
+  if (!p) return 1;
+  const n = parseInt(p, 10);
+  return Number.isFinite(n) && n >= 1 ? n : 1;
+}
+
+function getPageRange(current: number, total: number): Array<number | 'ellipsis-left' | 'ellipsis-right'> {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  if (current <= 4) return [1, 2, 3, 4, 5, 'ellipsis-right', total];
+  if (current >= total - 3) return [1, 'ellipsis-left', total - 4, total - 3, total - 2, total - 1, total];
+  return [1, 'ellipsis-left', current - 1, current, current + 1, 'ellipsis-right', total];
+}
+
+function buildFilterSearchParams(f: ProductFiltersData): URLSearchParams {
+  const sp = new URLSearchParams();
+  if (f.sortOrder) sp.set('sort', f.sortOrder);
+  if (f.categoryIds?.length) sp.set('category', f.categoryIds[0]);
+  if (f.subcategoryIds?.length) sp.set('subcategory', f.subcategoryIds[0]);
+  if (f.brandIds?.length) sp.set('brandIds', f.brandIds.join(','));
+  if (f.gender) sp.set('gender', f.gender);
+  if (f.priceRanges?.length) sp.set('priceRange', f.priceRanges[0]);
+  if (f.minPrice !== undefined) sp.set('minPrice', String(f.minPrice));
+  if (f.maxPrice !== undefined) sp.set('maxPrice', String(f.maxPrice));
+  if (f.sizes?.length) sp.set('sizes', f.sizes.join(','));
+  if (f.colors?.length) sp.set('colors', f.colors.join(','));
+  if (f.fabricIds?.length) sp.set('fabricIds', f.fabricIds.join(','));
+  if (f.qualityLevels?.length) sp.set('qualityLevels', f.qualityLevels.join(','));
+  return sp;
+}
 
 function isExploreFilterActive(key: string, filters: ProductFiltersData): boolean {
   switch (key) {
@@ -244,7 +276,15 @@ export const ExploreProductsPage: React.FC = () => {
     }
   }, [genderFromPath, categoryFromPath?.id, subcategoryFromPath?.id]);
 
-  const { products, isLoading } = useProductsExplore({ filters });
+  const [currentPage, setCurrentPage] = useState(() => getPageFromURL(location.search));
+
+  const { products, totalCount, isLoading } = useProductsExplore({
+    filters,
+    page: currentPage,
+    limit: PRODUCTS_PER_PAGE,
+  });
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / PRODUCTS_PER_PAGE));
 
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -325,31 +365,40 @@ export const ExploreProductsPage: React.FC = () => {
       }
       setFilters(prev => ({ ...prev, ...urlFilters }));
     }
+    setCurrentPage(getPageFromURL(location.search));
   }, [location.pathname, location.search, sortFromPath, genderFromPath]);
 
   // Sem handleProductClick — o ProductCard gera a URL canônica via <a href>
 
   const handleFiltersChange = (newFilters: ProductFiltersData) => {
     isManualChange.current = true;
-    const searchParams = new URLSearchParams();
-
-    if (newFilters.sortOrder) searchParams.set('sort', newFilters.sortOrder);
-    if (newFilters.categoryIds?.length) searchParams.set('category', newFilters.categoryIds[0]);
-    if (newFilters.subcategoryIds?.length) searchParams.set('subcategory', newFilters.subcategoryIds[0]);
-    if (newFilters.brandIds?.length) searchParams.set('brandIds', newFilters.brandIds.join(','));
-    if (newFilters.gender) searchParams.set('gender', newFilters.gender);
-    if (newFilters.priceRanges?.length) searchParams.set('priceRange', newFilters.priceRanges[0]);
-    if (newFilters.minPrice !== undefined) searchParams.set('minPrice', String(newFilters.minPrice));
-    if (newFilters.maxPrice !== undefined) searchParams.set('maxPrice', String(newFilters.maxPrice));
-    if (newFilters.sizes?.length) searchParams.set('sizes', newFilters.sizes.join(','));
-    if (newFilters.colors?.length) searchParams.set('colors', newFilters.colors.join(','));
-    if (newFilters.fabricIds?.length) searchParams.set('fabricIds', newFilters.fabricIds.join(','));
-    if (newFilters.qualityLevels?.length) searchParams.set('qualityLevels', newFilters.qualityLevels.join(','));
-
+    const searchParams = buildFilterSearchParams(newFilters);
     const queryString = searchParams.toString();
     navigate(`${location.pathname}${queryString ? `?${queryString}` : ''}`, { replace: true });
     setFilters(newFilters);
+    setCurrentPage(1);
   };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage < 1 || newPage > totalPages || newPage === currentPage) return;
+    isManualChange.current = true;
+    const searchParams = buildFilterSearchParams(filters);
+    if (newPage > 1) searchParams.set('page', String(newPage));
+    const queryString = searchParams.toString();
+    navigate(`${location.pathname}${queryString ? `?${queryString}` : ''}`);
+    setCurrentPage(newPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const buildPageHref = (pageNum: number): string => {
+    const sp = buildFilterSearchParams(filters);
+    if (pageNum > 1) sp.set('page', String(pageNum));
+    const qs = sp.toString();
+    return `${location.pathname}${qs ? `?${qs}` : ''}`;
+  };
+
+  const prevPageUrl = currentPage > 1 ? `${BASE_URL}${buildPageHref(currentPage - 1)}` : undefined;
+  const nextPageUrl = currentPage < totalPages ? `${BASE_URL}${buildPageHref(currentPage + 1)}` : undefined;
 
   // 404: gender invalido ou categoria/subcategoria inexistente no DB
   const isNotFound =
@@ -376,7 +425,7 @@ export const ExploreProductsPage: React.FC = () => {
 
   return (
     <>
-      <PageHelmet seoData={seoData} />
+      <PageHelmet seoData={seoData} prevPage={prevPageUrl} nextPage={nextPageUrl} />
       {(categoryFromPath || genderLabel) && (
         <StructuredData data={createCollectionPageSchema(
           seoTitle,
@@ -516,14 +565,74 @@ export const ExploreProductsPage: React.FC = () => {
                   <p>Não há produtos disponíveis com os filtros selecionados.</p>
                 </div>
               ) : (
-                <div className={s['explore-products-grid']}>
-                  {filteredProducts.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                    />
-                  ))}
-                </div>
+                <>
+                  <div className={s['explore-products-grid']}>
+                    {filteredProducts.map((product) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                      />
+                    ))}
+                  </div>
+
+                  {totalPages > 1 && !searchQuery.trim() && (
+                    <nav className={s['pagination']} aria-label="Paginação de produtos">
+                      <button
+                        type="button"
+                        className={s['pagination-btn']}
+                        onClick={() => handlePageChange(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        aria-label="Página anterior"
+                      >
+                        <FiChevronLeft size={18} />
+                      </button>
+
+                      <div className={s['pagination-numbers']}>
+                        {getPageRange(currentPage, totalPages).map((item, idx) => {
+                          if (item === 'ellipsis-left' || item === 'ellipsis-right') {
+                            return (
+                              <span key={`${item}-${idx}`} className={s['pagination-ellipsis']} aria-hidden="true">
+                                …
+                              </span>
+                            );
+                          }
+                          const isActive = item === currentPage;
+                          return (
+                            <a
+                              key={item}
+                              href={buildPageHref(item)}
+                              className={`${s['pagination-number']}${isActive ? ` ${s['is-active']}` : ''}`}
+                              aria-label={`Ir para página ${item}`}
+                              aria-current={isActive ? 'page' : undefined}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                handlePageChange(item);
+                              }}
+                            >
+                              {item}
+                            </a>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        className={s['pagination-btn']}
+                        onClick={() => handlePageChange(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        aria-label="Próxima página"
+                      >
+                        <FiChevronRight size={18} />
+                      </button>
+                    </nav>
+                  )}
+
+                  {totalCount > 0 && !searchQuery.trim() && (
+                    <p className={s['pagination-info']}>
+                      Mostrando {((currentPage - 1) * PRODUCTS_PER_PAGE) + 1}–{Math.min(currentPage * PRODUCTS_PER_PAGE, totalCount)} de {totalCount} produto{totalCount !== 1 ? 's' : ''}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           </div>

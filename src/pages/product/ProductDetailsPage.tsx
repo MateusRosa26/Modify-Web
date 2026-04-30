@@ -124,11 +124,11 @@ export const ProductDetailsPage: React.FC = () => {
     queryFn: async () => {
       if (!user) return false;
       const { data } = await supabase
-        .from('seller_profiles')
-        .select('id')
-        .eq('user_id', user.id)
+        .from('users')
+        .select('user_type')
+        .eq('id', user.id)
         .maybeSingle();
-      return !!data;
+      return data?.user_type === 'SELLER';
     },
     staleTime: Infinity,
     enabled: !!user,
