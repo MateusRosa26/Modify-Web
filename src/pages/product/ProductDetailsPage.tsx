@@ -47,19 +47,6 @@ import './ProductDetailsPage.css';
 
 const CARE_GUIDE_TOPIC = USER_GUIDE_DATA.find(t => t.id === 'guia-cuidados');
 
-/** Cores das badges de qualidade (mesmas do tailwind.config qualityBadge) */
-const QUALITY_BADGE_STYLES: Record<string, { bg: string; border: string; color: string; fontWeight: string }> = {
-  basico: { bg: '#9E9E9E', border: '#9E9E9E', color: '#171717', fontWeight: '900' },
-  qualidade: { bg: '#A3B18A', border: '#A3B18A', color: '#171717', fontWeight: '900' },
-  premium: { bg: '#C58F5C', border: '#C58F5C', color: '#171717', fontWeight: '900' },
-  alta_qualidade: { bg: '#112300', border: '#112300', color: '#FFFFFF', fontWeight: '700' },
-  'alta qualidade': { bg: '#112300', border: '#112300', color: '#FFFFFF', fontWeight: '700' },
-  luxo: { bg: '#0B1F3A', border: '#E5E4E2', color: '#FFFFFF', fontWeight: '700' },
-};
-
-/** Largura mínima da badge (tamanho da "Premium"); badges menores centralizam o texto */
-const QUALITY_BADGE_MIN_WIDTH = '5.5rem';
-
 /** Renderiza texto de especificação (Acabamento, Performance, etc.) com tooltips nos termos conhecidos */
 function renderSpecContent(text: string): React.ReactNode {
   const fallback = text || 'Não informado';
