@@ -38,6 +38,7 @@ import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
 import { useProductSubcategories } from '@hooks/product/use-product-categories';
 import { QualityDiagnostics } from '@components/diagnostics/QualityDiagnostics';
 import type { ProductQualitySelection } from '@/types/product/quality-system.types';
+import { getEditRouteContext } from './edit-route-context';
 import './ProductWizard.css';          // Estilos-base dos steps (cores, tamanhos, estoque, etc.)
 import './ProductFormSinglePage.css'; // Overrides responsivos — carrega depois, maior especificidade
 
@@ -88,8 +89,11 @@ export const ProductFormSinglePage: React.FC = () => {
   const { productId: productIdFromParams } = useParams<{ productId?: string }>();
   const location = useLocation();
   // Detectar rota de edição pelo pathname (mais confiável que params no primeiro render)
-  const isEditRoute = location.pathname.startsWith('/vendedor/produtos/editar/');
-  const productIdFromUrl = productIdFromParams ?? (isEditRoute ? location.pathname.split('/vendedor/produtos/editar/')[1]?.split('/')[0]?.trim() ?? null : null);
+  // Suporta tanto /vendedor/produtos/editar/:id quanto /admin/produtos/editar/:id
+  const { isAdminEditRoute, isEditRoute, productIdFromUrl } = getEditRouteContext(
+    location.pathname,
+    productIdFromParams,
+  );
 
   // Manter modo edição quando a URL é /vendedor/produtos/editar/:productId (ex.: após refresh)
   useEffect(() => {
@@ -233,7 +237,7 @@ export const ProductFormSinglePage: React.FC = () => {
 
     // Rota de EDIÇÃO: sempre buscar dados da API ao montar (garante formulário preenchido mesmo após refresh ou navegação)
     appliedEditProductIdRef.current = null;
-    prepareProductForEdit({ productId: productIdFromUrl })
+    prepareProductForEdit({ productId: productIdFromUrl, bypassSellerFilter: isAdminEditRoute })
       .then(() => {
         const raw = localStorage.getItem('product_edit_data');
         if (raw) {
@@ -242,7 +246,7 @@ export const ProductFormSinglePage: React.FC = () => {
         }
       })
       .catch((err) => console.error('Erro ao carregar produto para edição:', err));
-  }, [isEditRoute, productIdFromUrl]); // Reexecutar quando mudar a rota ou o productId
+  }, [isEditRoute, isAdminEditRoute, productIdFromUrl]); // Reexecutar quando mudar a rota ou o productId
 
   // ✅ CORREÇÃO: Carregar imagens do localStorage se ainda não foram carregadas
   // Isso garante que mesmo se o useEffect acima não tiver executado, as imagens serão carregadas
