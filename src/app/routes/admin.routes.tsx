@@ -57,6 +57,9 @@ const VisitorsExplorerPage = lazy(() =>
 const VisitorDetailPage = lazy(() =>
   import('@pages/admin/analytics').then(m => ({ default: m.VisitorDetailPage }))
 );
+const ProductFormSinglePage = lazy(() =>
+  import('@pages/seller/products/wizard/ProductFormSinglePage').then(m => ({ default: m.ProductFormSinglePage }))
+);
 
 const PageFallback = () => <div style={{ padding: '2rem', textAlign: 'center' }}>Carregando...</div>;
 
@@ -81,6 +84,18 @@ export const adminRoutes = (
         <AdminProtectedRoute>
           <AdminLayout>
             <AdminProductsPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path="/admin/produtos/editar/:id"
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <Suspense fallback={<PageFallback />}>
+              <ProductFormSinglePage />
+            </Suspense>
           </AdminLayout>
         </AdminProtectedRoute>
       }
@@ -208,6 +223,7 @@ export const AdminRoutesComponent: React.FC = () => (
   <Routes>
     {adminRelativeRoute('/', AdminDashboard)}
     {adminRelativeRoute('/produtos', AdminProductsPage)}
+    {adminRelativeRoute('/produtos/editar/:id', ProductFormSinglePage)}
     {adminRelativeRoute('/vendas', AdminSalesPage)}
     {adminRelativeRoute('/vendedores', AdminSellersPage)}
     {adminRelativeRoute('/usuarios', AdminUsersPage)}

@@ -307,6 +307,13 @@ export const AdminProductsPage: React.FC = () => {
                           >
                             Ver
                           </Link>
+                          <Link
+                            to={`/admin/produtos/editar/${product.id}`}
+                            className={`${s['admin-products-btn']} ${s['admin-products-btn--small']} ${s['admin-products-btn--edit']}`}
+                            aria-label={`Editar produto ${product.name}`}
+                          >
+                            Editar
+                          </Link>
                           <button
                             type="button"
                             className={
