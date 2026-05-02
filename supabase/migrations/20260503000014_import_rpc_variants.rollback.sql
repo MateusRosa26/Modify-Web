@@ -1,0 +1,7 @@
+-- Rollback: re-aplicar a versão anterior do RPC capturada via pg_get_functiondef
+-- em 2026-05-02 (antes desta migration). Note que a versão anterior:
+--   - Insere em nuvemshop_product_map APÓS o loop de inventory
+--   - Não captura v_inventory_id
+--   - Não popula nuvemshop_variant_map
+-- Em emergência, copiar de /tmp/import-rpc.txt (capturado no Pre-flight Step 0.4)
+-- ou aplicar a migration anterior 20260330000000_fix_import_nuvemshop_status_cast.sql.
