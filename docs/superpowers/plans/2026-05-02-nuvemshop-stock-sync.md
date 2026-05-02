@@ -2315,12 +2315,27 @@ Add migration `supabase/migrations/20260503000016c_decrement_with_suppress_rpc.s
 CREATE OR REPLACE FUNCTION decrement_inventory_with_suppress(
   p_inventory_id uuid,
   p_quantity int
-) RETURNS void LANGUAGE plpgsql SECURITY DEFINER AS $$
+) RETURNS void LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_new_qty int;
+  v_variant_map_id uuid;
 BEGIN
   PERFORM set_config('nuvemshop.suppress_trigger', 'true', true);
+
   UPDATE product_inventory
   SET quantity = GREATEST(0, quantity - p_quantity), updated_at = now()
-  WHERE id = p_inventory_id;
+  WHERE id = p_inventory_id
+  RETURNING quantity INTO v_new_qty;
+
+  -- IMPORTANTE (code-review Important #1, 2026-05-02): atualizar
+  -- last_synced_quantity em variant_map para que, mesmo que o suppress
+  -- não tenha pegado por algum motivo, o trigger trg_enqueue_ns_push
+  -- veja "já sincronizado" e não enfileire push echo.
+  UPDATE nuvemshop_variant_map
+  SET last_synced_quantity = v_new_qty, updated_at = now()
+  WHERE modify_inventory_id = p_inventory_id;
 END;
 $$;
 ```
@@ -2412,10 +2427,18 @@ CREATE OR REPLACE FUNCTION set_inventory_with_suppress(
   p_inventory_id uuid,
   p_new_quantity int,
   p_reason text DEFAULT 'ns_reconcile'
-) RETURNS void LANGUAGE plpgsql SECURITY DEFINER AS $$
+) RETURNS void LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public
+AS $$
 BEGIN
   PERFORM set_config('nuvemshop.suppress_trigger', 'true', true);
   PERFORM set_inventory_quantity(p_inventory_id, p_new_quantity, p_reason);
+
+  -- IMPORTANTE (code-review Important #1, 2026-05-02): atualizar
+  -- last_synced_quantity em variant_map junto, para defesa em camadas.
+  UPDATE nuvemshop_variant_map
+  SET last_synced_quantity = p_new_quantity, updated_at = now()
+  WHERE modify_inventory_id = p_inventory_id;
 END;
 $$;
 ```
@@ -3811,6 +3834,26 @@ Pré-requisitos P1-P4: Tasks 1-4. RLS: Task 11. Cron: Task 34.
 - `OrderItemSnapshot` em snapshot-diff bate com `items_snapshot` jsonb na migration 8.
 
 Sem inconsistências encontradas.
+
+---
+
+## Code Review (2026-05-02, pós-Phase 2)
+
+**superpowers:code-reviewer auditou os 16 commits das Phases 0–2 e classificou: "Safe to merge as-is. No critical risk."**
+
+### Issues Critical: 0
+
+### Issues Important — todas tratadas:
+- **#1 — `set_inventory_quantity` não seta suppress nem atualiza last_synced_quantity.** Tratado nos wrappers `decrement_inventory_with_suppress` (Step 21.2) e `set_inventory_with_suppress` (Step 22.2): ambos agora têm `UPDATE nuvemshop_variant_map SET last_synced_quantity = ...` para defesa em camadas.
+- **#2 — Snapshot da migration 1 reintroduzia a sobrecarga bugada se re-aplicada após migration 4.** Removida do snapshot em commit fix.
+- **#3 — Rollback de migration 14 era só doc, não executável.** Substituído pelo CREATE OR REPLACE FUNCTION com o corpo prévio capturado do DB.
+
+### Issues Nice-to-have — TODOs registrados:
+- **NTH-1 — WHEN clause do trigger é case-sensitive em `'true'`.** Documentar requisito lowercase no comentário; alternativa: trocar para `lower(coalesce(...,'')) IS DISTINCT FROM 'true'`. **Aplicar em Phase 7** quando for óbvio que worker está respeitando convenção lowercase.
+- **NTH-2 — Reconcile cria 1 row em `stock_ledger` + 1 em `inventory_transactions` (via trigger `audit_inventory_changes`).** Não é bug, só observabilidade. Documentar no comment do `set_inventory_quantity`.
+- **NTH-3 — Trigger `enqueue_ns_push_job` não checa `seller_integrations.is_active=false`.** Se token expirou (is_active=false) mas sync_enabled=true, jobs vão pra fila e falham no worker. Considerar adicionar `AND COALESCE(is_active, false)` no gate ou aceitar como fail-loud. **Decidir em Phase 7** após observar comportamento real.
+- **NTH-4 — Migration 2 (snapshot triggers) usa `IF NOT EXISTS` em vez de `CREATE OR REPLACE TRIGGER` (Postgres 17 suporta).** Não bloqueante. Aplicar se houver outra mudança de trigger no projeto.
+- **NTH-5 — Rollback da migration 4 reintroduz a função bugada propositalmente.** Comportamento intencional + documentado. Sem ação.
 
 ---
 

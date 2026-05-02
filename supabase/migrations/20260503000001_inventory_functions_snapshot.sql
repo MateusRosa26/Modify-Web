@@ -475,25 +475,11 @@ $function$;
 -- =========================================
 -- process_inventory_sale
 -- =========================================
-CREATE OR REPLACE FUNCTION public.process_inventory_sale(p_product_id uuid, p_variant_id uuid, p_quantity integer)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-    -- Processar venda
-    UPDATE public.product_inventory
-    SET 
-        available_quantity = available_quantity - p_quantity,
-        sold_quantity = sold_quantity + p_quantity,
-        updated_at = NOW()
-    WHERE product_id = p_product_id AND variant_id = p_variant_id;
-    
-    RETURN FOUND;
-END;
-$function$;
-
+-- NOTA: a sobrecarga BUGADA (p_product_id, p_variant_id, p_quantity) foi
+-- intencionalmente OMITIDA deste snapshot. Ela referencia coluna inexistente
+-- (sold_quantity) e é dropada pela migration 20260503000004. Reincluí-la
+-- aqui faria com que re-aplicar 0001 sozinho (após 0004) reintroduzisse o
+-- bug. Para "rollback completo de bug" use o rollback de 0004.
 
 CREATE OR REPLACE FUNCTION public.process_inventory_sale(product_id uuid, size_id uuid, color_id uuid, quantity integer, order_id uuid, user_id uuid, client_request_id uuid DEFAULT NULL::uuid)
  RETURNS json
