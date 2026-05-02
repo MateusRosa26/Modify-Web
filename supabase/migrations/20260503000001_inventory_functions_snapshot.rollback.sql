@@ -1,0 +1,5 @@
+-- Rollback: restaurar versões anteriores via pg_dump backup.
+-- Como o snapshot apenas registra o estado atual, rollback significa:
+-- (a) NÃO aplicar este migration, OU
+-- (b) reverter manualmente cada função se houver alteração posterior.
+-- Em emergência, baixar pg_dump pré-deploy e re-aplicar. Não automatizado.
