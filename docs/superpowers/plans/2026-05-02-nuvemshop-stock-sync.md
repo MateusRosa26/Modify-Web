@@ -200,13 +200,42 @@ Documentar a escolha aqui antes de prosseguir para Phase 9. Padrão recomendado:
 
 - [ ] **Step 0.6: Documentar resultado de 0.5 no plano**
 
-Editar este arquivo (`docs/superpowers/plans/2026-05-02-nuvemshop-stock-sync.md`) acrescentando logo abaixo do Step 0.5 uma seção `### Resultado Step 0.5 (preencher antes de Phase 9)` com:
-- versões de `pg_cron` / `pg_net` retornadas;
-- valor de `has_key` / `has_url`;
-- caminho escolhido para Task 34 (A, B1, B2 ou B3);
-- ajuste necessário em `20260503000017_pg_cron_jobs.sql` (se houver).
+### Resultado Step 0.5 (preenchido em 2026-05-02)
 
-Sem esta documentação, **não iniciar Task 34**.
+| Item | Resultado |
+|------|-----------|
+| `pg_cron` versão | 1.6 ✅ |
+| `pg_net` versão | 0.19.5 ✅ |
+| `supabase_vault` extensão | 0.3.1 ✅ |
+| GUC `supabase.url` em runtime | ❌ `unrecognized configuration parameter` (cron `referral-quarantine-release` falha consistentemente com este erro) |
+| GUC `supabase.service_role_key` em runtime | ❌ Mesmo erro |
+| Vault `supabase_service_role_key` decrypted | ✅ Funcional — cron `check-abandoned-carts-daily` executa com status `succeeded` usando `(SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'supabase_service_role_key' LIMIT 1)` |
+
+**Caminho escolhido para Task 34: B1 (Vault) + URL hardcoded.**
+
+Padrão a usar em `20260503000017_pg_cron_jobs.sql` (igual `check-abandoned-carts-daily`):
+
+```sql
+SELECT cron.schedule(
+  'nuvemshop-sync-worker',
+  '* * * * *',
+  $cron$
+    SELECT net.http_post(
+      url := 'https://ubbihsxoyvkprmtaqile.supabase.co/functions/v1/nuvemshop-sync-worker',
+      headers := jsonb_build_object(
+        'Authorization', 'Bearer ' || (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'supabase_service_role_key' LIMIT 1),
+        'Content-Type', 'application/json'
+      ),
+      body := '{}'::jsonb,
+      timeout_milliseconds := 30000
+    );
+  $cron$
+);
+```
+
+**Ajustes em Task 34:** substituir o uso de `current_setting('supabase.service_role_key')` e `current_setting('supabase.url')` pelo padrão acima nos três `cron.schedule` (worker 1min, stale-recovery 10min, drift-monitor 04:00). URL é hardcoded (`https://ubbihsxoyvkprmtaqile.supabase.co`); secret vem da vault.
+
+**Bug pré-existente flagado (fora do escopo):** o cron `referral-quarantine-release` está quebrado em produção desde antes deste projeto. Documentar no riscos (já é R6 efetivo) — não corrigir aqui.
 
 ---
 
