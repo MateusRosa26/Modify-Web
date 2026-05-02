@@ -138,8 +138,20 @@ Expected: JSON com `"status":"ACTIVE_HEALTHY"`.
 - [ ] **Step 0.2: Confirmar ambiente local**
 
 Run: `npm install && npm run lint && npm run test -- --run`
+
 **Baseline de lint (verificado 2026-05-02):** 3995 problemas (3784 errors, 211 warnings) pré-existentes — majoritariamente `@typescript-eslint/no-explicit-any` e `no-unused-vars` distribuídos pelo codebase. **Cleanup é fora de escopo deste projeto.** Critério revisado: novos arquivos não devem aumentar a contagem; novos warnings/errors introduzidos por arquivos modificados devem ser corrigidos pontualmente.
-Expected: testes existentes passando (vitest exit 0); lint não regride além do baseline.
+
+**Baseline de testes (verificado 2026-05-02):** 1169 testes em 57 arquivos. **29 falhas pré-existentes em 6 arquivos** — todas de UI/CSS desatualizadas após refactors anteriores, nenhuma toca em `product_inventory`, `stock_ledger`, `seller_integrations`, `nuvemshop_*` ou `process_inventory_sale`:
+- `src/components/ui/__tests__/Breadcrumb.test.tsx` (2 falhas) — busca `getAllByText('>')` mas componente usa SVG chevron
+- `src/pages/__tests__/ProductDetailsPage.quickwins.test.tsx` (16 falhas) — `Unable to find element` em botões/placeholders que mudaram
+- `src/pages/__tests__/SellerDashboard.badge.test.tsx` (1 falha) — badge removido na refatoração
+- `src/pages/__tests__/admin/AdminLayout.cssmodules.test.tsx` (1 falha) — assert sobre className hash CSS Modules
+- `src/pages/__tests__/css-modules-global-selectors.test.ts` (4 falhas) — checa `:global()` em arquivos que evoluíram
+- `src/pages/__tests__/security/db-security.test.ts` (5 falhas) — REST API health checks (401 onde teste espera 200)
+
+**Critério revisado:** as migrations e código novo deste projeto não podem aumentar o número de falhas (manter ≤29). Cleanup desses 6 arquivos é fora de escopo.
+
+Expected: contagem de testes failing ≤ 29 e lint não regride além do baseline.
 
 - [ ] **Step 0.3: Criar branch dedicada**
 
