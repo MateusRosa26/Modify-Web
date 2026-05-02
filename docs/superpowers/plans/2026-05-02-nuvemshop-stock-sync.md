@@ -266,8 +266,11 @@ for f in sorted(glob.glob("/tmp/inventory-snapshot/*.json")):
         rows = json.load(fh)
     out.append(f"-- =========================================\n-- {name}\n-- =========================================\n")
     for row in rows:
-        out.append(row[list(row.keys())[0]])
-        out.append("\n\n")
+        # rstrip + ';' é obrigatório: pg_get_functiondef NÃO termina com ';',
+        # então concatenar várias funções sem isso quebra a Management API
+        # com "syntax error at or near CREATE" no segundo bloco.
+        out.append(row[list(row.keys())[0]].rstrip() + ";\n")
+        out.append("\n")
 with open("supabase/migrations/20260503000001_inventory_functions_snapshot.sql","w") as fh:
     fh.write("".join(out))
 print("Wrote migration with", len([f for f in glob.glob('/tmp/inventory-snapshot/*.json')]), "function snapshots")
