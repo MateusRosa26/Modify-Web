@@ -1,0 +1,2 @@
+-- Rollback: como o snapshot só captura o estado atual e usa IF NOT EXISTS,
+-- reverter significa: NÃO aplicar este migration. Triggers já existem em produção.
