@@ -1,0 +1,12 @@
+DROP POLICY IF EXISTS "seller reads own variant_map" ON nuvemshop_variant_map;
+DROP POLICY IF EXISTS "seller reads own sync_queue" ON nuvemshop_sync_queue;
+DROP POLICY IF EXISTS "seller reads own processed_events" ON nuvemshop_processed_events;
+DROP POLICY IF EXISTS "seller reads own order_snapshots" ON nuvemshop_order_snapshots;
+DROP POLICY IF EXISTS "seller reads own rate_limit_state" ON nuvemshop_rate_limit_state;
+DROP POLICY IF EXISTS "seller reads own drift_alerts" ON nuvemshop_drift_alerts;
+ALTER TABLE nuvemshop_variant_map DISABLE ROW LEVEL SECURITY;
+ALTER TABLE nuvemshop_sync_queue DISABLE ROW LEVEL SECURITY;
+ALTER TABLE nuvemshop_processed_events DISABLE ROW LEVEL SECURITY;
+ALTER TABLE nuvemshop_order_snapshots DISABLE ROW LEVEL SECURITY;
+ALTER TABLE nuvemshop_rate_limit_state DISABLE ROW LEVEL SECURITY;
+ALTER TABLE nuvemshop_drift_alerts DISABLE ROW LEVEL SECURITY;
