@@ -91,8 +91,9 @@ interface ImportProduct {
   promotional_price: string | null;
   images: Array<{ src: string; position: number }>;
   variants: Array<{
+    id: number;
     values: string[];
-    stock: number;
+    stock: number | string;
     sku: string | null;
     price: string;
     weight: string | null;
@@ -334,6 +335,11 @@ async function importSingleProduct(
     color_name: string;
     standard_color_id: string | null;
     quantity: number;
+    // Campos opcionais para popular nuvemshop_variant_map (Task 10).
+    nuvemshop_variant_id?: number;
+    raw_color_value?: string | null;
+    raw_size_value?: string | null;
+    is_unlimited_stock?: boolean;
   }> = [];
 
   for (const variant of product.variants) {
@@ -349,15 +355,25 @@ async function importSingleProduct(
     if (colorId) colorIds.add(colorId);
     sizeNames.add(sizeName);
 
-    // Stock from variant
-    let stock = variant.stock;
-    if (stock === null || stock === undefined || (stock as unknown) === "") stock = 999;
+    // Stock from variant. NS uses '' (empty string) as the unlimited-stock
+    // sentinel; capture that fact BEFORE we substitute 999 so we can pass
+    // is_unlimited_stock to the import RPC for nuvemshop_variant_map.
+    const rawStock = variant.stock;
+    const isUnlimited = rawStock === "" || rawStock === null || rawStock === undefined;
+    const stock = isUnlimited ? 999 : rawStock;
 
     inventory.push({
       size_name: sizeName,
       color_name: colorName,
       standard_color_id: colorId,
       quantity: Number(stock) || 0,
+      // Campos novos para popular nuvemshop_variant_map no RPC (Task 10/Phase 1).
+      // Itens sem nuvemshop_variant_id (raros: imports antigos, edge cases) são
+      // ignorados pelo RPC (NULLIF guard).
+      nuvemshop_variant_id: variant.id,
+      raw_color_value: nsColor,
+      raw_size_value: nsSize,
+      is_unlimited_stock: isUnlimited,
     });
   }
 
