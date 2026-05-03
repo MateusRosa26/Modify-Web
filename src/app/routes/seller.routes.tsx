@@ -57,6 +57,9 @@ const ShippingSettings = lazy(() =>
 const IntegrationsPage = lazy(() =>
   import('@pages/seller/settings/IntegrationsPage').then(m => ({ default: m.IntegrationsPage }))
 )
+const NuvemshopSyncPage = lazy(() =>
+  import('@pages/seller/integrations/NuvemshopSyncPage').then(m => ({ default: m.NuvemshopSyncPage }))
+)
 
 const sellerRoute = (path: string, Page: React.ComponentType) => (
   <Route
@@ -90,6 +93,7 @@ export const SellerRoutes = () => (
     {sellerRoute('/vendedor/configuracoes-da-loja', StoreSettings)}
     {sellerRoute('/vendedor/configuracoes-de-envio', ShippingSettings)}
     {sellerRoute('/vendedor/integracoes', IntegrationsPage)}
+    {sellerRoute('/vendedor/integracoes/nuvemshop', NuvemshopSyncPage)}
     {sellerRoute('/vendedor/secoes-da-loja', StoreSections)}
     {sellerRoute('/vendedor/tabelas-de-medidas', SizeTablesManagement)}
     {sellerRoute('/vendedor/dados-pessoais', PersonalDataSettings)}
@@ -115,6 +119,7 @@ export const sellerRoutes = (
     {sellerRoute('/vendedor/configuracoes-da-loja', StoreSettings)}
     {sellerRoute('/vendedor/configuracoes-de-envio', ShippingSettings)}
     {sellerRoute('/vendedor/integracoes', IntegrationsPage)}
+    {sellerRoute('/vendedor/integracoes/nuvemshop', NuvemshopSyncPage)}
     {sellerRoute('/vendedor/secoes-da-loja', StoreSections)}
     {sellerRoute('/vendedor/tabelas-de-medidas', SizeTablesManagement)}
     {sellerRoute('/vendedor/dados-pessoais', PersonalDataSettings)}
@@ -159,6 +164,7 @@ export const SellerRoutesComponent: React.FC = () => (
     {sellerRelativeRoute('/configuracoes-da-loja', StoreSettings)}
     {sellerRelativeRoute('/configuracoes-de-envio', ShippingSettings)}
     {sellerRelativeRoute('/integracoes', IntegrationsPage)}
+    {sellerRelativeRoute('/integracoes/nuvemshop', NuvemshopSyncPage)}
     {sellerRelativeRoute('/secoes-da-loja', StoreSections)}
     {sellerRelativeRoute('/tabelas-de-medidas', SizeTablesManagement)}
     {sellerRelativeRoute('/dados-pessoais', PersonalDataSettings)}
