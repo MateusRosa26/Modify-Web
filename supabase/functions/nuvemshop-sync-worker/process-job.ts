@@ -228,8 +228,92 @@ async function processPush(job: Job): Promise<void> {
 // =====================================================================
 // Handlers ainda não implementados — Tasks 21-23.
 // =====================================================================
-async function processPull(_job: Job): Promise<void> {
-  throw new Error('not_implemented_yet:pull_stock_from_ns');
+// =====================================================================
+// processPull: NS notifica order/paid → decrementa Modify.quantity dos itens
+// daquela order. Usa decrement_inventory_with_suppress pra evitar push echo.
+// =====================================================================
+async function processPull(job: Job): Promise<void> {
+  const { ns_order_id } = job.payload as { ns_order_id?: number };
+  if (!ns_order_id) throw new Error('payload_missing_ns_order_id');
+
+  const creds = await loadCredentials(job.integration_id);
+  if (!creds.sync_enabled) throw new Error('sync_disabled_for_integration');
+
+  const orderRes = await fetch(
+    `${NS_API_BASE}/${creds.platform_store_id}/orders/${ns_order_id}`,
+    {
+      headers: {
+        'Authentication': `bearer ${creds.access_token}`,
+        'User-Agent': USER_AGENT,
+      },
+    },
+  );
+
+  await persistRateLimit(job.integration_id, orderRes.headers);
+
+  if (orderRes.status === 401) throw new Error('ns_token_expired');
+  if (orderRes.status === 404) throw new Error('ns_order_not_found');
+  if (orderRes.status === 429) throw new Error('ns_rate_limited');
+  if (!orderRes.ok) {
+    const text = await orderRes.text().catch(() => '');
+    throw new Error(`ns_order_fetch_${orderRes.status}:${text.slice(0, 200)}`);
+  }
+
+  // deno-lint-ignore no-explicit-any
+  const order = await orderRes.json() as { products?: any[]; payment_status?: string };
+  const items = order.products ?? [];
+  let decrementedCount = 0;
+  const skipped: number[] = [];
+
+  for (const item of items) {
+    const variantId = item.variant_id;
+    const qty = Number(item.quantity);
+    if (!variantId || !Number.isFinite(qty) || qty <= 0) continue;
+
+    const { data: vm } = await supabaseAdmin
+      .from('nuvemshop_variant_map')
+      .select('id, modify_inventory_id, product_map_id')
+      .eq('nuvemshop_variant_id', variantId)
+      .maybeSingle();
+
+    if (!vm) {
+      skipped.push(variantId);
+      continue;
+    }
+
+    const { error: rpcErr } = await supabaseAdmin.rpc('decrement_inventory_with_suppress', {
+      p_inventory_id: vm.modify_inventory_id,
+      p_quantity: qty,
+    });
+
+    if (rpcErr) {
+      throw new Error(`decrement_rpc_failed: ${rpcErr.message}`);
+    }
+
+    decrementedCount++;
+  }
+
+  // Snapshot do estado pra futuro diff em refund (Task 22).
+  await supabaseAdmin.from('nuvemshop_order_snapshots').upsert({
+    integration_id: job.integration_id,
+    nuvemshop_order_id: ns_order_id,
+    payment_status: order.payment_status ?? null,
+    items_snapshot: items.map((p) => ({
+      variant_id: p.variant_id,
+      quantity: Number(p.quantity) || 0,
+      refunded_quantity: Number(p.quantity_refunded) || 0,
+    })),
+    last_synced_at: new Date().toISOString(),
+  });
+
+  console.log(JSON.stringify({
+    event: 'pull_ok',
+    job_id: job.id,
+    ns_order_id,
+    items_total: items.length,
+    decremented: decrementedCount,
+    skipped_no_map: skipped.length,
+  }));
 }
 async function processReconcile(_job: Job): Promise<void> {
   throw new Error('not_implemented_yet:reconcile_stock_from_ns');
