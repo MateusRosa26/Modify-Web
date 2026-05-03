@@ -12,6 +12,10 @@ const supabaseAdmin = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
 );
 
+const TOKENS_ENCRYPTION_KEY = Deno.env.get('TOKENS_ENCRYPTION_KEY')!;
+const NS_API_BASE = 'https://api.nuvemshop.com.br/v1';
+const USER_AGENT = 'Modify (contato@modifybr.com.br)';
+
 export interface Job {
   id: string;
   integration_id: string;
@@ -19,6 +23,13 @@ export interface Job {
   payload: Record<string, unknown>;
   attempts: number;
   max_attempts: number;
+}
+
+interface NsCredentials {
+  platform_store_id: string;
+  access_token: string;
+  is_active: boolean;
+  sync_enabled: boolean;
 }
 
 export async function processJob(job: Job): Promise<void> {
@@ -63,12 +74,160 @@ async function markFailed(job: Job, errorMsg: string): Promise<void> {
       updated_at: new Date().toISOString(),
     })
     .eq('id', job.id);
+  console.error(JSON.stringify({
+    event: 'job_failed',
+    job_id: job.id,
+    job_type: job.job_type,
+    attempts: job.attempts,
+    is_last: isLastAttempt,
+    error: errorMsg,
+  }));
 }
 
-// Handlers — implementados nas Tasks 20-23.
-async function processPush(_job: Job): Promise<void> {
-  throw new Error('not_implemented_yet:push_stock_to_ns');
+async function loadCredentials(integrationId: string): Promise<NsCredentials> {
+  const { data, error } = await supabaseAdmin.rpc('get_ns_integration_credentials', {
+    p_integration_id: integrationId,
+    p_key: TOKENS_ENCRYPTION_KEY,
+  });
+  if (error) throw new Error(`credentials_rpc_failed: ${error.message}`);
+  const row = (data as NsCredentials[] | null)?.[0];
+  if (!row) throw new Error('integration_not_found');
+  if (!row.is_active) throw new Error('integration_inactive');
+  if (!row.access_token) throw new Error('access_token_missing');
+  return row;
 }
+
+async function persistRateLimit(integrationId: string, headers: Headers): Promise<void> {
+  const limit = headers.get('x-rate-limit-limit');
+  const remaining = headers.get('x-rate-limit-remaining');
+  const reset = headers.get('x-rate-limit-reset');
+  if (!limit || !remaining || !reset) return;
+  await supabaseAdmin.from('nuvemshop_rate_limit_state').upsert({
+    integration_id: integrationId,
+    remaining: Number(remaining),
+    reset_at: new Date(Date.now() + Number(reset)).toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+}
+
+// =====================================================================
+// processPush: empurra Modify.product_inventory.quantity → NS variant.stock
+// =====================================================================
+async function processPush(job: Job): Promise<void> {
+  const { variant_map_id, inventory_id } = job.payload as {
+    variant_map_id?: string;
+    inventory_id?: string;
+  };
+
+  if (!variant_map_id) {
+    throw new Error('payload_missing_variant_map_id');
+  }
+
+  // Carregar variant_map + product_map + inventory (joined).
+  const { data: vmRow, error: vmErr } = await supabaseAdmin
+    .from('nuvemshop_variant_map')
+    .select(`
+      id,
+      nuvemshop_variant_id,
+      last_synced_quantity,
+      is_unlimited_stock,
+      product_map:nuvemshop_product_map!inner(nuvemshop_product_id),
+      inventory:product_inventory!inner(quantity)
+    `)
+    .eq('id', variant_map_id)
+    .maybeSingle();
+
+  if (vmErr) throw new Error(`variant_map_lookup_failed: ${vmErr.message}`);
+  if (!vmRow) throw new Error('variant_map_not_found');
+
+  // NS estoque infinito → não empurra (push só faz sentido com numero finito).
+  if (vmRow.is_unlimited_stock) {
+    console.log(JSON.stringify({
+      event: 'push_skip_unlimited',
+      job_id: job.id,
+      variant_map_id,
+    }));
+    return;
+  }
+
+  // deno-lint-ignore no-explicit-any
+  const inv = vmRow.inventory as any;
+  // deno-lint-ignore no-explicit-any
+  const pm = vmRow.product_map as any;
+  const newQty = Array.isArray(inv) ? inv[0]?.quantity : inv?.quantity;
+  const productId = Array.isArray(pm) ? pm[0]?.nuvemshop_product_id : pm?.nuvemshop_product_id;
+
+  if (typeof newQty !== 'number') throw new Error('inventory_quantity_missing');
+  if (!productId) throw new Error('ns_product_id_missing');
+
+  // Anti-loop: se já está sincronizado, completa sem fazer nada.
+  if (newQty === vmRow.last_synced_quantity) {
+    console.log(JSON.stringify({
+      event: 'push_skip_already_synced',
+      job_id: job.id,
+      variant_map_id,
+      qty: newQty,
+    }));
+    return;
+  }
+
+  const creds = await loadCredentials(job.integration_id);
+  if (!creds.sync_enabled) throw new Error('sync_disabled_for_integration');
+
+  // PUT /products/{product_id}/variants/{variant_id} com {stock} legacy.
+  // Validação empírica do PATCH bulk fica em Task 35; Por ora, single-call.
+  const url = `${NS_API_BASE}/${creds.platform_store_id}/products/${productId}/variants/${vmRow.nuvemshop_variant_id}`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: {
+      'Authentication': `bearer ${creds.access_token}`,
+      'Content-Type': 'application/json',
+      'User-Agent': USER_AGENT,
+    },
+    body: JSON.stringify({ stock: newQty }),
+  });
+
+  await persistRateLimit(job.integration_id, res.headers);
+
+  if (res.status === 401) throw new Error('ns_token_expired');
+  if (res.status === 404) throw new Error('ns_variant_not_found');
+  if (res.status === 429) throw new Error('ns_rate_limited');
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`ns_api_error_${res.status}:${text.slice(0, 200)}`);
+  }
+
+  // Sucesso: marca last_synced_quantity para fechar o ciclo anti-loop.
+  const { error: updErr } = await supabaseAdmin
+    .from('nuvemshop_variant_map')
+    .update({
+      last_synced_quantity: newQty,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', variant_map_id);
+
+  if (updErr) {
+    // Push foi pra NS mas falhou em persistir last_synced. Próximo tick ainda
+    // vai tentar de novo — é idempotente porque NS aceita o mesmo stock.
+    console.error(JSON.stringify({
+      event: 'last_synced_update_failed',
+      job_id: job.id,
+      error: updErr.message,
+    }));
+  }
+
+  console.log(JSON.stringify({
+    event: 'push_ok',
+    job_id: job.id,
+    variant_map_id,
+    inventory_id,
+    qty: newQty,
+  }));
+}
+
+// =====================================================================
+// Handlers ainda não implementados — Tasks 21-23.
+// =====================================================================
 async function processPull(_job: Job): Promise<void> {
   throw new Error('not_implemented_yet:pull_stock_from_ns');
 }
