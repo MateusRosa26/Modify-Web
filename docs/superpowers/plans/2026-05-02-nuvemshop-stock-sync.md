@@ -3648,6 +3648,30 @@ git commit -m "feat(ns-sync): schedule pg_cron jobs (worker, stale-recovery, dri
 
 ## Phase 10 — Validação Pré-Piloto
 
+> **Estado em 2026-05-03:** Phases 0–9 completas e operacionais em produção.
+> 43 commits na branch `feat/nuvemshop-stock-sync`. Sistema gateado por
+> `seller_integrations.sync_enabled = false` em todos sellers — zero
+> impacto em produção até alguém ativar.
+>
+> **Validações já feitas no DB remoto:**
+> - 13 migrations aplicadas + idempotência confirmada (re-apply = `[]`)
+> - 9 edge functions deployed e respondendo (smoke tests por código HTTP)
+> - 32/32 vitest tests dos utilitários passando + 3/3 do hook
+> - Cron `nuvemshop-sync-worker` rodou 9× consecutivas com `status=succeeded`
+> - Cron `nuvemshop-stale-job-recovery` rodou e retornou 0 stale jobs
+> - Trigger `trg_enqueue_ns_push`: smoke-tested com `sync_enabled=false` →
+>   0 jobs enfileirados (gate funciona)
+> - RPCs `decrement_inventory_with_suppress` e `set_inventory_with_suppress`:
+>   smoke-tested com ROLLBACK → 0 jobs enfileirados (suppress funciona) +
+>   1 ledger insert confirmado
+> - TypeScript `tsc --noEmit` exit 0
+> - ESLint = 3784 errors (= baseline pré-projeto, zero regressão)
+> - Vitest = 1187 passed / 29 failed (mesmo baseline pré-projeto)
+>
+> **Tasks 35-38 abaixo dependem de uma loja NS real** (sandbox ou seller
+> piloto que aceite ser cobaia) — não há mais código a escrever, são
+> validações operacionais e rollout gradual.
+
 ### Task 35: Validação empírica `PATCH /products/stock-price`
 
 **Files:** nenhum, é validação manual.
