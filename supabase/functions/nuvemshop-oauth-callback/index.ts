@@ -156,6 +156,12 @@ Deno.serve(async (req) => {
       .eq("seller_id", sellerId)
       .eq("platform", "nuvemshop");
 
+    // 7. Register webhooks for stock sync (idempotent, non-blocking).
+    // Falhas individuais são logadas mas não derrubam o OAuth — sem
+    // webhooks o sync push (Modify→NS) ainda funciona; só o pull/reconcile
+    // (NS→Modify) precisa deles.
+    await registerNuvemshopWebhooks(storeId, accessToken);
+
     console.log(`NS OAuth complete: seller=${sellerId}, store=${storeId} (${storeName})`);
     return redirectSuccess();
 
@@ -164,3 +170,87 @@ Deno.serve(async (req) => {
     return redirectError("Erro interno. Tente novamente.");
   }
 });
+
+const NS_WEBHOOK_EVENTS = [
+  "order/paid",
+  "order/updated",
+  "order/cancelled",
+  "order/voided",
+  "app/uninstalled",
+];
+
+const NS_USER_AGENT = "Modify (contato@modifybr.com.br)";
+
+/**
+ * Registers stock-sync webhooks with Nuvemshop. Idempotent: lists existing
+ * webhooks first and only POSTs missing event/url combinations.
+ */
+async function registerNuvemshopWebhooks(storeId: string, accessToken: string): Promise<void> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  if (!supabaseUrl) {
+    console.warn(JSON.stringify({ event: "ns_webhook_register_skipped", reason: "no_supabase_url" }));
+    return;
+  }
+  const webhookUrl = `${supabaseUrl}/functions/v1/nuvemshop-webhook`;
+
+  const baseUrl = `https://api.nuvemshop.com.br/v1/${storeId}/webhooks`;
+  const headers = {
+    "Authentication": `bearer ${accessToken}`,
+    "User-Agent": NS_USER_AGENT,
+    "Content-Type": "application/json",
+  };
+
+  // 1. List existing webhooks to skip what we already have.
+  let existing: Array<{ event: string; url: string }> = [];
+  try {
+    const listRes = await fetch(baseUrl, { headers });
+    if (listRes.ok) {
+      existing = await listRes.json();
+    } else {
+      console.warn(JSON.stringify({
+        event: "ns_webhook_list_failed",
+        status: listRes.status,
+        store_id: storeId,
+      }));
+    }
+  } catch (e) {
+    console.warn(JSON.stringify({
+      event: "ns_webhook_list_threw",
+      message: (e as Error).message,
+      store_id: storeId,
+    }));
+  }
+
+  const haveEvents = new Set(
+    existing.filter((w) => w.url === webhookUrl).map((w) => w.event),
+  );
+
+  // 2. POST only missing combinations. Per-event failures don't block.
+  for (const event of NS_WEBHOOK_EVENTS) {
+    if (haveEvents.has(event)) continue;
+    try {
+      const res = await fetch(baseUrl, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ event, url: webhookUrl }),
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        console.error(JSON.stringify({
+          event: "ns_webhook_register_failed",
+          target: event,
+          status: res.status,
+          body: text.slice(0, 200),
+          store_id: storeId,
+        }));
+      }
+    } catch (e) {
+      console.error(JSON.stringify({
+        event: "ns_webhook_register_threw",
+        target: event,
+        message: (e as Error).message,
+        store_id: storeId,
+      }));
+    }
+  }
+}
