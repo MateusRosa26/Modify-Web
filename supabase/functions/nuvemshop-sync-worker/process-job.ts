@@ -443,6 +443,179 @@ async function processReconcile(job: Job): Promise<void> {
     skipped_no_map: skipped.length,
   }));
 }
-async function processBackfillThenPush(_job: Job): Promise<void> {
-  throw new Error('not_implemented_yet:backfill_then_push');
+// =====================================================================
+// processBackfillThenPush: produto está mapeado em nuvemshop_product_map
+// mas não em nuvemshop_variant_map (foi importado antes do sync 2-way).
+// Tenta matching heurístico variante por variante e re-enfileira push.
+// =====================================================================
+
+interface InventoryRow {
+  id: string;
+  size_name: string | null;
+  color_name: string | null;
+}
+
+// deno-lint-ignore no-explicit-any
+function matchInventoryVariant(nsVariant: any, inventory: InventoryRow[], colorIdx: number, sizeIdx: number): InventoryRow | null {
+  const nsColor = nsVariant.values?.[colorIdx] ?? null;
+  const nsSize = nsVariant.values?.[sizeIdx] ?? null;
+
+  if (nsColor === null && nsSize === null) return null;
+
+  const exact = inventory.find((r) => r.color_name === nsColor && r.size_name === nsSize);
+  if (exact) return exact;
+
+  const ci = inventory.find(
+    (r) =>
+      r.color_name?.toLowerCase() === nsColor?.toLowerCase() &&
+      r.size_name?.toLowerCase() === nsSize?.toLowerCase(),
+  );
+  if (ci) return ci;
+
+  if (nsColor !== null) {
+    const colorOnly = inventory.find((r) => r.color_name?.toLowerCase() === nsColor.toLowerCase());
+    if (colorOnly) return colorOnly;
+  }
+
+  return null;
+}
+
+async function processBackfillThenPush(job: Job): Promise<void> {
+  const { inventory_id, product_id } = job.payload as {
+    inventory_id?: string;
+    product_id?: string;
+  };
+  if (!product_id) throw new Error('payload_missing_product_id');
+
+  const { data: pm, error: pmErr } = await supabaseAdmin
+    .from('nuvemshop_product_map')
+    .select('id, nuvemshop_product_id')
+    .eq('modify_product_id', product_id)
+    .eq('integration_id', job.integration_id)
+    .maybeSingle();
+
+  if (pmErr) throw new Error(`product_map_lookup_failed: ${pmErr.message}`);
+  if (!pm) throw new Error('product_map_not_found');
+
+  const creds = await loadCredentials(job.integration_id);
+  if (!creds.sync_enabled) throw new Error('sync_disabled_for_integration');
+
+  // GET produto NS para descobrir variantes + atributos.
+  const prodRes = await fetch(
+    `${NS_API_BASE}/${creds.platform_store_id}/products/${pm.nuvemshop_product_id}`,
+    {
+      headers: {
+        'Authentication': `bearer ${creds.access_token}`,
+        'User-Agent': USER_AGENT,
+      },
+    },
+  );
+  await persistRateLimit(job.integration_id, prodRes.headers);
+
+  if (prodRes.status === 401) throw new Error('ns_token_expired');
+  if (prodRes.status === 404) throw new Error('ns_product_not_found');
+  if (prodRes.status === 429) throw new Error('ns_rate_limited');
+  if (!prodRes.ok) {
+    const text = await prodRes.text().catch(() => '');
+    throw new Error(`ns_product_fetch_${prodRes.status}:${text.slice(0, 200)}`);
+  }
+
+  // deno-lint-ignore no-explicit-any
+  const product = await prodRes.json() as { attributes?: any[]; variants?: any[] };
+
+  const { data: invRows, error: invErr } = await supabaseAdmin
+    .from('product_inventory')
+    .select('id, size_name, color_name')
+    .eq('product_id', product_id);
+  if (invErr) throw new Error(`inventory_lookup_failed: ${invErr.message}`);
+  if (!invRows || invRows.length === 0) throw new Error('inventory_empty_for_product');
+
+  // Atributos NS são strings tipo "Cor", "Tamanho". Pode vir traduzido.
+  // deno-lint-ignore no-explicit-any
+  const attrs = (product.attributes ?? []) as any[];
+  const attrName = (a: unknown) => {
+    if (typeof a === 'string') return a;
+    if (a && typeof a === 'object') {
+      // deno-lint-ignore no-explicit-any
+      const obj = a as any;
+      return obj.pt ?? obj['pt-BR'] ?? obj.es ?? obj.en ?? Object.values(obj)[0] ?? '';
+    }
+    return '';
+  };
+  const colorIdx = attrs.findIndex((a) => {
+    const s = String(attrName(a)).toLowerCase();
+    return s.includes('cor') || s.includes('color');
+  });
+  const sizeIdx = attrs.findIndex((a) => {
+    const s = String(attrName(a)).toLowerCase();
+    return s.includes('tamanho') || s.includes('size') || s.includes('talla');
+  });
+
+  let matched = 0;
+  const unmatched: number[] = [];
+
+  for (const v of (product.variants ?? [])) {
+    const inv = matchInventoryVariant(v, invRows, colorIdx, sizeIdx);
+    if (inv) {
+      const { error: insErr } = await supabaseAdmin.from('nuvemshop_variant_map').insert({
+        product_map_id: pm.id,
+        modify_inventory_id: inv.id,
+        nuvemshop_variant_id: v.id,
+        raw_color_value: v.values?.[colorIdx] ?? null,
+        raw_size_value: v.values?.[sizeIdx] ?? null,
+        is_unlimited_stock: v.stock === '' || v.stock === null || v.stock === undefined,
+      });
+      if (insErr && insErr.code !== '23505') {
+        // 23505 = unique violation, ok (idempotência); outros são erro real.
+        throw new Error(`variant_map_insert_failed: ${insErr.message}`);
+      }
+      matched++;
+    } else {
+      unmatched.push(v.id);
+    }
+  }
+
+  if (matched === 0) {
+    await supabaseAdmin
+      .from('nuvemshop_product_map')
+      .update({ sync_status: 'unmappable' })
+      .eq('id', pm.id);
+    console.warn(JSON.stringify({
+      event: 'backfill_unmappable',
+      job_id: job.id,
+      product_id,
+      ns_product_id: pm.nuvemshop_product_id,
+      ns_variants_total: product.variants?.length ?? 0,
+    }));
+    return;
+  }
+
+  // Re-enfileira o push agora que variant_map existe.
+  // (inventory_id pode ter sido específico no payload original; sem ele,
+  // a próxima task de push vai precisar identificar via inventory_id no
+  // payload — mantém igual para o trigger seguir empurrando alterações futuras.)
+  if (inventory_id) {
+    const { data: vm } = await supabaseAdmin
+      .from('nuvemshop_variant_map')
+      .select('id')
+      .eq('modify_inventory_id', inventory_id)
+      .maybeSingle();
+
+    if (vm) {
+      await supabaseAdmin.from('nuvemshop_sync_queue').insert({
+        integration_id: job.integration_id,
+        job_type: 'push_stock_to_ns',
+        payload: { variant_map_id: vm.id, inventory_id },
+      });
+    }
+  }
+
+  console.log(JSON.stringify({
+    event: 'backfill_ok',
+    job_id: job.id,
+    product_id,
+    ns_product_id: pm.nuvemshop_product_id,
+    matched,
+    unmatched: unmatched.length,
+  }));
 }
