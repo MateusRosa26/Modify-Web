@@ -315,8 +315,133 @@ async function processPull(job: Job): Promise<void> {
     skipped_no_map: skipped.length,
   }));
 }
-async function processReconcile(_job: Job): Promise<void> {
-  throw new Error('not_implemented_yet:reconcile_stock_from_ns');
+// =====================================================================
+// processReconcile: order/cancelled, order/voided ou order/updated → re-busca
+// estado autoritativo de cada variante envolvida e seta absoluto via
+// set_inventory_with_suppress. NS é a fonte da verdade pós-cancel/refund
+// porque o cliente cancelou o pedido lá.
+// =====================================================================
+async function processReconcile(job: Job): Promise<void> {
+  const { ns_order_id } = job.payload as { ns_order_id?: number };
+  if (!ns_order_id) throw new Error('payload_missing_ns_order_id');
+
+  const creds = await loadCredentials(job.integration_id);
+  if (!creds.sync_enabled) throw new Error('sync_disabled_for_integration');
+
+  // 1. GET /orders/{id} para descobrir quais items foram afetados.
+  const orderRes = await fetch(
+    `${NS_API_BASE}/${creds.platform_store_id}/orders/${ns_order_id}`,
+    {
+      headers: {
+        'Authentication': `bearer ${creds.access_token}`,
+        'User-Agent': USER_AGENT,
+      },
+    },
+  );
+
+  await persistRateLimit(job.integration_id, orderRes.headers);
+
+  if (orderRes.status === 401) throw new Error('ns_token_expired');
+  if (orderRes.status === 404) throw new Error('ns_order_not_found');
+  if (orderRes.status === 429) throw new Error('ns_rate_limited');
+  if (!orderRes.ok) {
+    const text = await orderRes.text().catch(() => '');
+    throw new Error(`ns_order_fetch_${orderRes.status}:${text.slice(0, 200)}`);
+  }
+
+  // deno-lint-ignore no-explicit-any
+  const order = await orderRes.json() as { products?: any[]; payment_status?: string };
+  const items = order.products ?? [];
+  let reconciled = 0;
+  let unlimitedSkipped = 0;
+  const skipped: number[] = [];
+
+  // 2. Para cada item, GET autoritativo da variante e set absoluto.
+  for (const item of items) {
+    const variantId = item.variant_id;
+    const productId = item.product_id;
+    if (!variantId || !productId) continue;
+
+    const { data: vm } = await supabaseAdmin
+      .from('nuvemshop_variant_map')
+      .select('id, modify_inventory_id')
+      .eq('nuvemshop_variant_id', variantId)
+      .maybeSingle();
+
+    if (!vm) {
+      skipped.push(variantId);
+      continue;
+    }
+
+    const varRes = await fetch(
+      `${NS_API_BASE}/${creds.platform_store_id}/products/${productId}/variants/${variantId}`,
+      {
+        headers: {
+          'Authentication': `bearer ${creds.access_token}`,
+          'User-Agent': USER_AGENT,
+        },
+      },
+    );
+    await persistRateLimit(job.integration_id, varRes.headers);
+
+    if (varRes.status === 401) throw new Error('ns_token_expired');
+    if (varRes.status === 429) throw new Error('ns_rate_limited');
+    if (!varRes.ok) {
+      // 404/5xx num único item não derruba a reconciliação inteira;
+      // log e segue. Próximo tick pega via stale-recovery se job não
+      // completar.
+      console.error(JSON.stringify({
+        event: 'reconcile_variant_fetch_failed',
+        job_id: job.id,
+        variant_id: variantId,
+        status: varRes.status,
+      }));
+      continue;
+    }
+
+    // deno-lint-ignore no-explicit-any
+    const variant = await varRes.json() as any;
+    const stockRaw = variant.stock;
+    // NS retorna "" para estoque infinito.
+    if (stockRaw === '' || stockRaw === null || stockRaw === undefined) {
+      unlimitedSkipped++;
+      continue;
+    }
+    const nsStock = Number(stockRaw);
+    if (!Number.isFinite(nsStock)) continue;
+
+    const { error: rpcErr } = await supabaseAdmin.rpc('set_inventory_with_suppress', {
+      p_inventory_id: vm.modify_inventory_id,
+      p_new_quantity: nsStock,
+      p_reason: 'ns_reconcile',
+    });
+
+    if (rpcErr) throw new Error(`set_with_suppress_failed: ${rpcErr.message}`);
+    reconciled++;
+  }
+
+  // 3. Atualiza snapshot com refunded_quantity para diff futuro.
+  await supabaseAdmin.from('nuvemshop_order_snapshots').upsert({
+    integration_id: job.integration_id,
+    nuvemshop_order_id: ns_order_id,
+    payment_status: order.payment_status ?? null,
+    items_snapshot: items.map((p) => ({
+      variant_id: p.variant_id,
+      quantity: Number(p.quantity) || 0,
+      refunded_quantity: Number(p.quantity_refunded) || 0,
+    })),
+    last_synced_at: new Date().toISOString(),
+  });
+
+  console.log(JSON.stringify({
+    event: 'reconcile_ok',
+    job_id: job.id,
+    ns_order_id,
+    items_total: items.length,
+    reconciled,
+    unlimited_skipped: unlimitedSkipped,
+    skipped_no_map: skipped.length,
+  }));
 }
 async function processBackfillThenPush(_job: Job): Promise<void> {
   throw new Error('not_implemented_yet:backfill_then_push');
