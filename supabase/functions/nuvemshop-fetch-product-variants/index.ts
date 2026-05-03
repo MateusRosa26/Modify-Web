@@ -65,9 +65,9 @@ Deno.serve(async (req) => {
   }
   if (!pm) return jsonResponse({ error: 'product_map_not_found' }, 404);
 
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
   const integration = pm.integration as any;
-  // deno-lint-ignore no-explicit-any
+   
   const seller = Array.isArray(integration) ? integration[0]?.seller : integration?.seller;
   const ownerUserId = Array.isArray(seller) ? seller[0]?.user_id : seller?.user_id;
   if (ownerUserId !== userId) return jsonResponse({ error: 'forbidden' }, 403);
@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: `ns_api_error_${nsRes.status}` }, 502);
   }
 
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
   const product = await nsRes.json() as { variants?: any[] };
 
   const { data: invRows, error: invErr } = await supabaseAdmin

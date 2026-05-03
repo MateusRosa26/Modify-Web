@@ -150,9 +150,9 @@ async function processPush(job: Job): Promise<void> {
     return;
   }
 
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
   const inv = vmRow.inventory as any;
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
   const pm = vmRow.product_map as any;
   const newQty = Array.isArray(inv) ? inv[0]?.quantity : inv?.quantity;
   const productId = Array.isArray(pm) ? pm[0]?.nuvemshop_product_id : pm?.nuvemshop_product_id;
@@ -259,7 +259,7 @@ async function processPull(job: Job): Promise<void> {
     throw new Error(`ns_order_fetch_${orderRes.status}:${text.slice(0, 200)}`);
   }
 
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
   const order = await orderRes.json() as { products?: any[]; payment_status?: string };
   const items = order.products ?? [];
   let decrementedCount = 0;
@@ -349,7 +349,7 @@ async function processReconcile(job: Job): Promise<void> {
     throw new Error(`ns_order_fetch_${orderRes.status}:${text.slice(0, 200)}`);
   }
 
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
   const order = await orderRes.json() as { products?: any[]; payment_status?: string };
   const items = order.products ?? [];
   let reconciled = 0;
@@ -399,7 +399,7 @@ async function processReconcile(job: Job): Promise<void> {
       continue;
     }
 
-    // deno-lint-ignore no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
     const variant = await varRes.json() as any;
     const stockRaw = variant.stock;
     // NS retorna "" para estoque infinito.
@@ -455,7 +455,7 @@ interface InventoryRow {
   color_name: string | null;
 }
 
-// deno-lint-ignore no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
 function matchInventoryVariant(nsVariant: any, inventory: InventoryRow[], colorIdx: number, sizeIdx: number): InventoryRow | null {
   const nsColor = nsVariant.values?.[colorIdx] ?? null;
   const nsSize = nsVariant.values?.[sizeIdx] ?? null;
@@ -520,7 +520,7 @@ async function processBackfillThenPush(job: Job): Promise<void> {
     throw new Error(`ns_product_fetch_${prodRes.status}:${text.slice(0, 200)}`);
   }
 
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
   const product = await prodRes.json() as { attributes?: any[]; variants?: any[] };
 
   const { data: invRows, error: invErr } = await supabaseAdmin
@@ -531,12 +531,12 @@ async function processBackfillThenPush(job: Job): Promise<void> {
   if (!invRows || invRows.length === 0) throw new Error('inventory_empty_for_product');
 
   // Atributos NS são strings tipo "Cor", "Tamanho". Pode vir traduzido.
-  // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
   const attrs = (product.attributes ?? []) as any[];
   const attrName = (a: unknown) => {
     if (typeof a === 'string') return a;
     if (a && typeof a === 'object') {
-      // deno-lint-ignore no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
       const obj = a as any;
       return obj.pt ?? obj['pt-BR'] ?? obj.es ?? obj.en ?? Object.values(obj)[0] ?? '';
     }

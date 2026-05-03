@@ -96,7 +96,7 @@ Deno.serve(async () => {
     for (const v of variants) {
       if (v.is_unlimited_stock) continue;
 
-      // deno-lint-ignore no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
       const pm = v.product_map as any;
       const productId = Array.isArray(pm) ? pm[0]?.nuvemshop_product_id : pm?.nuvemshop_product_id;
       if (!productId) continue;
@@ -121,14 +121,14 @@ Deno.serve(async () => {
         continue;
       }
 
-      // deno-lint-ignore no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
       const variant = await res.json() as any;
       const stockRaw = variant.stock;
       if (stockRaw === '' || stockRaw === null || stockRaw === undefined) continue;
       const nsStock = Number(stockRaw);
       if (!Number.isFinite(nsStock)) continue;
 
-      // deno-lint-ignore no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
       const inv = v.inventory as any;
       const modifyQty = Array.isArray(inv) ? inv[0]?.quantity : inv?.quantity;
       if (typeof modifyQty !== 'number') continue;
