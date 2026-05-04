@@ -79,11 +79,12 @@ CREATE TRIGGER trg_campaigns_updated_at
 
 Sem esse trigger, `updated_at` ficaria eternamente igual a `created_at` — quebraria `<lastmod>` no sitemap (seção 9).
 
-**Valores válidos em `auto_sort`:** `'rating'`, `'best_sellers'`, `'recent'`, `'random'`. Validado via:
+**Valores válidos em `auto_sort`:** `'rating'`, `'best_sellers'`, `'recent'`, `'random'`. Validado via constraints **adicionados ao CREATE TABLE acima** (ou via ALTER TABLE separado):
 
 ```sql
-CHECK (auto_sort <@ ARRAY['rating','best_sellers','recent','random']::text[])
-CHECK (cardinality(auto_sort) > 0)
+ALTER TABLE campaigns
+  ADD CONSTRAINT auto_sort_values CHECK (auto_sort <@ ARRAY['rating','best_sellers','recent','random']::text[]),
+  ADD CONSTRAINT auto_sort_not_empty CHECK (cardinality(auto_sort) > 0);
 ```
 
 **Slug:** auto-gerado a partir de `name` (NFD normalize → strip accents → lowercase → spaces para `-` → strip non-alphanum). Editável pelo admin. Validação `^[a-z0-9-]+$`. Blacklist de slugs reservados: `admin`, `api`, `auth`, `dev`, `index`.
@@ -216,7 +217,27 @@ Evita N+1 quando há múltiplas campanhas concorrentes na home.
 
 1. Audita o schema atual de `products`.
 2. Se as colunas não existem materializadas, cria view materializada `product_stats(product_id, avg_rating, total_sold)` com refresh por `pg_cron` a cada 1h (Supabase já tem `pg_cron` ativo — ver memory).
-3. RPC consulta `product_stats` no LEFT JOIN com `NULLS LAST` no ORDER BY pra produtos sem reviews/vendas não desaparecerem.
+3. **Refresh com `REFRESH MATERIALIZED VIEW CONCURRENTLY product_stats`** — exige `UNIQUE INDEX` em `product_id` (criar junto). Sem CONCURRENTLY, refresh trava SELECTs concorrentes.
+4. RPC consulta `product_stats` no LEFT JOIN com `NULLS LAST` no ORDER BY pra produtos sem reviews/vendas não desaparecerem.
+
+### 3.5. ORDER BY dinâmico no plpgsql
+
+O array `auto_sort` resolve em `ORDER BY` SQL — mas SQL não aceita ORDER BY parametrizado. RPC constrói via `EXECUTE format(...)`:
+
+```sql
+v_order_by := array_to_string(
+  ARRAY(SELECT CASE k
+    WHEN 'rating' THEN 'ps.avg_rating DESC NULLS LAST'
+    WHEN 'best_sellers' THEN 'ps.total_sold DESC NULLS LAST'
+    WHEN 'recent' THEN 'p.created_at DESC'
+    WHEN 'random' THEN 'RANDOM()'
+  END FROM unnest(p_auto_sort) k),
+  ', '
+);
+EXECUTE format('SELECT ... ORDER BY %s LIMIT %L', v_order_by, p_quota) ...;
+```
+
+CHECK constraint na coluna garante valores known-safe — sem risco de SQL injection mesmo com format/EXECUTE.
 
 ---
 
@@ -376,11 +397,14 @@ Campos ausentes/null usam defaults da tabela `campaigns`. Validação no início
 
 ### 7.3. Edição de banner
 
-Form de `seller_banners` ganha campo "Campanha vinculada":
-- Autocomplete por nome consultando **todas as campanhas** (ativas, agendadas, inativas, expiradas) — admin pode reativar e o banner já está apontado.
+Form de banner (tabela confirmada no plano) ganha campo "Campanha vinculada":
+- **Quem edita**: depende do contexto.
+  - **Admin** (via página admin de banners, se existir, ou nova): autocomplete mostra **todas** as campanhas (ativas, agendadas, inativas, expiradas). Pode vincular/desvincular qualquer uma.
+  - **Seller** (via dashboard de seller, se for o caso): autocomplete mostra apenas campanhas **publicamente visíveis** via RLS (ativas + dentro da janela). Limitação natural — seller não vê inativas, então não pode vinculá-las. Aceitável pro MVP.
 - Grava `campaign_id`.
 - Vazio = banner usa o link manual existente (não regride o comportamento atual).
-- Aviso visual quando a campanha vinculada está expirada/inativa: badge "⚠️ Inativa" ao lado do nome.
+- Aviso visual quando a campanha vinculada está expirada/inativa: badge "⚠️ Inativa" ao lado do nome (só visível pra admin, já que seller não consegue ver inativas).
+- **Decisão pro plano**: confirmar se a edição de banner é seller-only, admin-only, ou misto, consultando o componente de banner existente.
 
 ---
 
@@ -448,8 +472,10 @@ AS $$
   );
 $$;
 
-GRANT EXECUTE ON FUNCTION is_admin() TO authenticated, anon;
+GRANT EXECUTE ON FUNCTION is_admin() TO authenticated;
 ```
+
+(Não concedido a `anon`: anon sempre cairia no `EXISTS=false` por `auth.uid()=NULL`, grant é desnecessário e amplia superfície sem ganho.)
 
 `SECURITY DEFINER` faz a função executar com privilégios elevados, bypassando RLS de `users` e retornando o resultado correto sempre.
 
