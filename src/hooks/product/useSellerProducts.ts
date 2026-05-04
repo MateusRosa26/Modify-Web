@@ -169,11 +169,9 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         query = query.in('subcategory_id', filters.subcategoryIds);
       }
 
-      // Filtro de múltiplos gêneros (Unissex aparece quando Fem ou Masc está selecionado)
+      // Filtro de múltiplos gêneros (estrito: cada gênero mostra só ele mesmo)
       if (filters.genders && filters.genders.length > 0) {
-        const hasFemOrMasc = filters.genders.some(g => g === 'FEMININO' || g === 'MASCULINO');
-        const effectiveGenders = hasFemOrMasc ? [...new Set([...filters.genders, 'UNISEX'])] : filters.genders;
-        query = query.in('gender', effectiveGenders);
+        query = query.in('gender', filters.genders);
       }
 
       if (filters.search) {

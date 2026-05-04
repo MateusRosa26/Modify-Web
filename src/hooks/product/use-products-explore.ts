@@ -118,18 +118,10 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         productsQuery = productsQuery.gte('created_at', thirtyDaysAgo.toISOString());
       }
 
-      // Aplicar outros filtros (Unissex aparece em Fem e Masc)
+      // Filtro de gênero estrito: FEMININO mostra só FEMININO, MASCULINO só MASCULINO, UNISEX só UNISEX
       if (filters.gender) {
-        if (filters.gender === 'FEMININO') {
-          countQuery = countQuery.or('gender.eq.FEMININO,gender.eq.UNISEX');
-          productsQuery = productsQuery.or('gender.eq.FEMININO,gender.eq.UNISEX');
-        } else if (filters.gender === 'MASCULINO') {
-          countQuery = countQuery.or('gender.eq.MASCULINO,gender.eq.UNISEX');
-          productsQuery = productsQuery.or('gender.eq.MASCULINO,gender.eq.UNISEX');
-        } else {
-          countQuery = countQuery.eq('gender', 'UNISEX');
-          productsQuery = productsQuery.eq('gender', 'UNISEX');
-        }
+        countQuery = countQuery.eq('gender', filters.gender);
+        productsQuery = productsQuery.eq('gender', filters.gender);
       }
 
       if (filters.brandIds && filters.brandIds.length > 0) {
@@ -483,13 +475,7 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         }
         
         if (filters.gender) {
-          if (filters.gender === 'FEMININO') {
-            countQueryWithFilters = countQueryWithFilters.or('gender.eq.FEMININO,gender.eq.UNISEX');
-          } else if (filters.gender === 'MASCULINO') {
-            countQueryWithFilters = countQueryWithFilters.or('gender.eq.MASCULINO,gender.eq.UNISEX');
-          } else {
-            countQueryWithFilters = countQueryWithFilters.eq('gender', 'UNISEX');
-          }
+          countQueryWithFilters = countQueryWithFilters.eq('gender', filters.gender);
         }
         if (filters.brandIds && filters.brandIds.length > 0) {
           countQueryWithFilters = countQueryWithFilters.in('seller_id', filters.brandIds);

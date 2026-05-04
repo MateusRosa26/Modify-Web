@@ -393,13 +393,7 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
           query = query.eq('is_featured', config.filter.isFeatured);
         }
       if (config.filter.gender) {
-        if (config.filter.gender === 'FEMININO') {
-          query = query.or('gender.eq.FEMININO,gender.eq.UNISEX');
-        } else if (config.filter.gender === 'MASCULINO') {
-          query = query.or('gender.eq.MASCULINO,gender.eq.UNISEX');
-        } else {
-          query = query.eq('gender', 'UNISEX');
-        }
+        query = query.eq('gender', config.filter.gender);
       }
 
         // Aplicar ordenação

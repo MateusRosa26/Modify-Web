@@ -139,8 +139,8 @@ export function useRecommendedProducts(options: RecommendedProductsOptions) {
       } else if (algorithm === 'category-gender-price') {
         if (!categoryId) return [];
         query = query.eq('category_id', categoryId);
-        if (gender && gender !== 'UNISEX') {
-          query = query.or(`gender.eq.${gender},gender.eq.UNISEX`);
+        if (gender) {
+          query = query.eq('gender', gender);
         }
         if (price) {
           query = query.gte('price', price * 0.5).lte('price', price * 1.5);
