@@ -5,7 +5,7 @@ import { useProductsByIds } from '@hooks/product/useProductsByIds';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters } from '@components/product/ProductFilters';
-import { PageHelmet } from '@components/seo';
+import { PageHelmet, StructuredData } from '@components/seo';
 import { computeCampaignStatus } from '@types/campaign';
 import type { ProductFiltersData } from '@components/product/ProductFilters';
 import s from './CampaignPage.module.css';
@@ -67,6 +67,35 @@ export const CampaignPage: React.FC = () => {
         title={`${campaign.name} | Modify`}
         description={campaign.subtitle ?? campaign.description ?? `Coleção curada de marcas selecionadas`}
         canonical={`/campanha/${campaign.slug}`}
+      />
+      <StructuredData
+        data={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: campaign.name,
+            description: campaign.subtitle ?? campaign.description ?? '',
+            url: `https://www.modifybr.com.br/campanha/${campaign.slug}`,
+            mainEntity: {
+              '@type': 'ItemList',
+              itemListElement: products?.map((p, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                url: `https://www.modifybr.com.br/produto/${p.slug}`,
+                name: p.name,
+              })) ?? [],
+            },
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://www.modifybr.com.br/' },
+              { '@type': 'ListItem', position: 2, name: 'Campanhas', item: 'https://www.modifybr.com.br/' },
+              { '@type': 'ListItem', position: 3, name: campaign.name },
+            ],
+          },
+        ]}
       />
 
       {(campaign.hero_image_url || campaign.subtitle || campaign.description) && (
