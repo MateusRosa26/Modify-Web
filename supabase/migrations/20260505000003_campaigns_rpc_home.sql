@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION public.get_active_campaigns_with_products(
   p_section_limit int DEFAULT 10,
   p_max_campaigns int DEFAULT 2
 ) RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER STABLE
+LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
@@ -23,12 +23,12 @@ BEGIN
     -- (chama a RPC mas substitui product_limit no contexto via campanha temp)
     -- Mais simples: chama get_campaign_products e tunca client-side seria 30 por campaign
     -- Aqui pegamos só os primeiros p_section_limit IDs da resolução
-    SELECT jsonb_agg(t.product_id ORDER BY t.position)
+    SELECT jsonb_agg(t.product_id ORDER BY t.pos)
       INTO v_products
     FROM (
-      SELECT product_id, position
+      SELECT product_id, pos
       FROM public.get_campaign_products(v_campaign.id)
-      ORDER BY position
+      ORDER BY pos
       LIMIT p_section_limit
     ) t;
 

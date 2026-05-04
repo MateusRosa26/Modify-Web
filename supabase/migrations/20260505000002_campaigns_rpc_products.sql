@@ -4,10 +4,10 @@ CREATE OR REPLACE FUNCTION public.get_campaign_products(
   p_preview       boolean DEFAULT false
 ) RETURNS TABLE (
   product_id uuid,
-  position   int,
+  pos        int,
   source     text
 )
-LANGUAGE plpgsql SECURITY DEFINER STABLE
+LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
@@ -140,12 +140,12 @@ BEGIN
           LIMIT $5
         )
         SELECT product_id,
-               (ROW_NUMBER() OVER ())::int AS position,
+               (ROW_NUMBER() OVER ())::int AS pos,
                'pinned'::text AS source
         FROM pinned
         UNION ALL
         SELECT product_id,
-               ($6 + rn)::int AS position,
+               ($6 + rn)::int AS pos,
                'global'::text AS source
         FROM auto
       $q$, v_order_by_clause, v_order_by_clause)
@@ -177,7 +177,7 @@ BEGIN
         -- Retornar pinados primeiro
         RETURN QUERY
           SELECT tp.product_id,
-                 (ROW_NUMBER() OVER (ORDER BY tp.sort_order))::int AS position,
+                 (ROW_NUMBER() OVER (ORDER BY tp.sort_order))::int AS pos,
                  'pinned'::text AS source
           FROM tmp_pinned tp;
 
@@ -185,7 +185,7 @@ BEGIN
         FOREACH v_store IN ARRAY COALESCE(v_featured_ordered, ARRAY[]::uuid[]) LOOP
           RETURN QUERY EXECUTE format($q$
             SELECT p.id AS product_id,
-                   (%s + ROW_NUMBER() OVER (ORDER BY %s))::int AS position,
+                   (%s + ROW_NUMBER() OVER (ORDER BY %s))::int AS pos,
                    'featured'::text AS source
             FROM public.products p
             JOIN public.seller_profiles sp ON sp.id = p.seller_id
@@ -209,7 +209,7 @@ BEGIN
         FOREACH v_store IN ARRAY COALESCE(v_regular_shuffled, ARRAY[]::uuid[]) LOOP
           RETURN QUERY EXECUTE format($q$
             SELECT p.id AS product_id,
-                   (%s + ROW_NUMBER() OVER (ORDER BY %s))::int AS position,
+                   (%s + ROW_NUMBER() OVER (ORDER BY %s))::int AS pos,
                    'regular'::text AS source
             FROM public.products p
             JOIN public.seller_profiles sp ON sp.id = p.seller_id
@@ -234,7 +234,7 @@ BEGIN
     -- Sem slots: só retorna pinados
     RETURN QUERY
       SELECT tp.product_id,
-             (ROW_NUMBER() OVER (ORDER BY tp.sort_order))::int AS position,
+             (ROW_NUMBER() OVER (ORDER BY tp.sort_order))::int AS pos,
              'pinned'::text AS source
       FROM tmp_pinned tp;
   END IF;

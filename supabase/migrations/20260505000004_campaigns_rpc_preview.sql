@@ -3,7 +3,7 @@ CREATE OR REPLACE FUNCTION public.preview_campaign_products(
   p_extra_filters jsonb DEFAULT '{}'::jsonb
 ) RETURNS TABLE (
   product_id uuid,
-  position   int,
+  pos        int,
   source     text
 )
 LANGUAGE plpgsql SECURITY DEFINER
@@ -75,7 +75,7 @@ BEGIN
 
   -- Resolver via RPC principal
   RETURN QUERY
-    SELECT t.product_id, t.position, t.source
+    SELECT t.product_id, t.pos, t.source
     FROM public.get_campaign_products(v_temp_campaign_id, p_extra_filters, true) t;
 
   -- Limpa a campanha temporária (CASCADE limpa stores/products)
