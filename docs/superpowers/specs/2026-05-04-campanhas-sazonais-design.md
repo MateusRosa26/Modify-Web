@@ -62,7 +62,22 @@ CREATE INDEX idx_campaigns_active_window
   WHERE is_active = true;
 
 CREATE INDEX idx_campaigns_slug ON campaigns(slug);
+
+-- Trigger pra manter updated_at correto em UPDATEs
+CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.updated_at := now();
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_campaigns_updated_at
+  BEFORE UPDATE ON campaigns
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
+
+Sem esse trigger, `updated_at` ficaria eternamente igual a `created_at` — quebraria `<lastmod>` no sitemap (seção 9).
 
 **Valores válidos em `auto_sort`:** `'rating'`, `'best_sellers'`, `'recent'`, `'random'`. Validado via:
 
@@ -144,15 +159,21 @@ Esta lógica fica encapsulada na RPC.
 1. Carrega `campaign_products` ordenado por `sort_order` → bloco "pinados".
 2. Calcula filtros efetivos via merge (regras 3.0).
 3. Filtra produtos inválidos: `WHERE products.is_active = true AND products.has_stock = true AND stores.is_active = true`. Pinados também passam por esse filtro — produtos cujo seller foi desativado somem mesmo se pinados.
-4. Carrega `campaign_stores`. Se vazio → "todas as lojas ativas".
-5. Calcula slots: `slots = product_limit - len(pinados_validos)`. Se `slots <= 0`, pula passos 6-10.
-6. Distribui slots entre `F` lojas em destaque + `R` lojas regulares: cada loja recebe quota `ceil(slots / (F + R))`.
-7. Lojas destaque processadas em `sort_order` ascendente (NULLs no fim).
-8. Lojas regulares processadas em ordem aleatória (shuffle por request — não por seed diário, decisão fechada).
-9. Dentro de cada loja, produtos ordenados via `ORDER BY` construído a partir do array `auto_sort` (ex.: `ORDER BY ps.avg_rating DESC NULLS LAST, ps.total_sold DESC NULLS LAST, p.created_at DESC`). Cada loja contribui até sua quota.
-10. **Underfill aceito sem redistribuição**: se uma loja tem menos produtos que sua quota (após filtros), o resultado fica abaixo de `product_limit`. Não há re-balanceamento entre lojas. Decisão por simplicidade — admin pode aumentar `product_limit` ou ajustar filtros se quiser mais produtos.
+4. Carrega `campaign_stores`.
+5. Calcula slots: `slots = product_limit - len(pinados_validos)`. Se `slots <= 0`, pula passos 6-12.
+6. **Bifurcação por presença de marcas:**
+   - **6a) Sem marcas selecionadas (`campaign_stores` vazio = "todas as lojas"):** sem alocação per-store. Pool global de produtos: aplica filtros, ordena por `auto_sort`, pega os primeiros `slots`. Single SELECT, sem iteração por loja. Vai pro passo 11.
+   - **6b) Com marcas selecionadas:** continua passos 7-10 (alocação per-store).
+7. Distribui slots entre `F` lojas em destaque + `R` lojas regulares: cada loja recebe quota `ceil(slots / (F + R))`.
+8. Lojas destaque processadas em `sort_order` ascendente (NULLs no fim).
+9. Lojas regulares processadas em ordem aleatória (shuffle por request — não por seed diário, decisão fechada).
+10. Dentro de cada loja, produtos ordenados via `ORDER BY` construído a partir do array `auto_sort` (ex.: `ORDER BY ps.avg_rating DESC NULLS LAST, ps.total_sold DESC NULLS LAST, p.created_at DESC`). Cada loja contribui até sua quota.
+
+    **Underfill aceito sem redistribuição**: se uma loja tem menos produtos que sua quota (após filtros), o resultado fica abaixo de `product_limit`. Não há re-balanceamento. Admin pode aumentar `product_limit` ou ajustar filtros se quiser mais produtos.
 11. Deduplica contra os pinados.
-12. Concatena: `[pinados] + [destaque1.q, destaque2.q, ..., regular_X.q, regular_Y.q, ...]` e corta em `product_limit`.
+12. Concatena: `[pinados] + [resultado de 6a OU 6b]` e corta em `product_limit`.
+
+A bifurcação no passo 6 é crítica: sem ela, "todas as lojas" itera por *todas* as lojas ativas do site (potencialmente centenas), alocando ~1 produto por loja — query degrada e resultado fica subótimo.
 
 ### 3.2. Validação de visibilidade na RPC
 
@@ -418,7 +439,9 @@ Função reusável pra evitar a "RLS recursion gotcha" do Supabase (policies que
 
 ```sql
 CREATE OR REPLACE FUNCTION is_admin() RETURNS boolean
-LANGUAGE sql SECURITY DEFINER STABLE AS $$
+LANGUAGE sql SECURITY DEFINER STABLE
+SET search_path = public, pg_temp
+AS $$
   SELECT EXISTS (
     SELECT 1 FROM users
     WHERE id = auth.uid() AND user_type = 'ADMIN'
@@ -429,6 +452,8 @@ GRANT EXECUTE ON FUNCTION is_admin() TO authenticated, anon;
 ```
 
 `SECURITY DEFINER` faz a função executar com privilégios elevados, bypassando RLS de `users` e retornando o resultado correto sempre.
+
+**`SET search_path = public, pg_temp` é obrigatório em toda função `SECURITY DEFINER`** pra prevenir search_path injection (atacante com permissão de criar objetos não consegue hijackar a função). Aplica-se também a `get_campaign_products`, `get_active_campaigns_with_products`, `preview_campaign_products` e `set_updated_at`.
 
 ### 11.1. RLS — `campaigns`
 
@@ -478,11 +503,47 @@ CREATE POLICY "campaign_stores_admin_all" ON campaign_stores
 
 ### 11.3. RPCs e validação dentro do corpo
 
-Todas as RPCs são `SECURITY DEFINER` (bypassam RLS, executam com privilégios elevados). Por isso, **cada RPC valida visibilidade explicitamente** dentro do corpo — RLS sozinha não protege quando a função é SECURITY DEFINER.
+Todas as RPCs são `SECURITY DEFINER` com `SET search_path = public, pg_temp` (bypassam RLS, executam com privilégios elevados, blindadas contra search_path injection). Por isso, **cada RPC valida visibilidade explicitamente** dentro do corpo — RLS sozinha não protege quando a função é SECURITY DEFINER.
 
-- `get_campaign_products(p_campaign_id, p_extra_filters, p_preview)` — checa: ADMIN+preview OU campanha pública visível (regra completa em 3.2). Levanta exception se nenhum dos dois.
-- `get_active_campaigns_with_products(p_section_limit, p_max_campaigns)` — query interna já filtra `is_active AND now() BETWEEN starts_at AND ends_at`, sem necessidade de checagem extra (entrada não tem campaign_id).
-- `preview_campaign_products(p_config jsonb, p_extra_filters jsonb)` — guard no início:
+#### Assinaturas e tipos de retorno
+
+```sql
+-- Retorna lista ordenada de produtos (rows completos, com JOIN nos dados necessários pro card)
+get_campaign_products(
+  p_campaign_id   uuid,
+  p_extra_filters jsonb DEFAULT '{}'::jsonb,
+  p_preview       boolean DEFAULT false
+) RETURNS TABLE (
+  product_id   uuid,
+  position     int,            -- ordem final no resultado (1..product_limit)
+  source       text            -- 'pinned' | 'featured' | 'regular' | 'global' (debug)
+)
+
+-- Retorna campanhas + seus produtos resolvidos como JSON aninhado
+get_active_campaigns_with_products(
+  p_section_limit int DEFAULT 10,
+  p_max_campaigns int DEFAULT 2
+) RETURNS jsonb
+-- shape: [{ "campaign": {...}, "products": [{...}, ...] }, ...]
+
+-- Retorna mesma estrutura de get_campaign_products, mas a partir de config draft
+preview_campaign_products(
+  p_config        jsonb,
+  p_extra_filters jsonb DEFAULT '{}'::jsonb
+) RETURNS TABLE (
+  product_id   uuid,
+  position     int,
+  source       text
+)
+```
+
+Cliente faz fetch dos dados completos do produto via query existente em `useProductsByIds` (ou similar — confirmar nome no plano), passando `product_id[]` retornado pela RPC. Esse split (RPC retorna ordem + IDs; client busca dados) mantém a RPC enxuta e reusa cache de produtos.
+
+#### Validações específicas de cada RPC
+
+- `get_campaign_products` — checa: ADMIN+preview OU campanha pública visível (regra completa em 3.2). Levanta exception se nenhum dos dois.
+- `get_active_campaigns_with_products` — query interna já filtra `is_active AND show_on_home AND now() BETWEEN starts_at AND ends_at`, sem necessidade de checagem extra (entrada não tem campaign_id).
+- `preview_campaign_products` — guard no início:
   ```sql
   IF NOT is_admin() THEN
     RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
