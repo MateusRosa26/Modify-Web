@@ -1,0 +1,115 @@
+import React, { useState, useMemo } from 'react';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
+import { useCampaign, useCampaignProducts } from '@hooks/campaigns';
+import { useProductsByIds } from '@hooks/product/useProductsByIds';
+import { useAuth } from '@contexts/AuthContext';
+import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { ProductCard } from '@components/marketplace/Cards/ProductCard';
+import { ProductFilters } from '@components/product/ProductFilters';
+import { PageHelmet } from '@components/seo';
+import { computeCampaignStatus } from '@types/campaign';
+import type { ProductFiltersData } from '@components/product/ProductFilters';
+import s from './CampaignPage.module.css';
+
+export const CampaignPage: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const { user } = useAuth();
+  const isPreview = searchParams.get('preview') === 'true';
+  const isAdmin = (user as any)?.user_type === 'ADMIN';
+
+  const { data: campaign, isLoading: loadingCampaign } = useCampaign(slug);
+  const [filters, setFilters] = useState<ProductFiltersData>({});
+  const { data: resolved } = useCampaignProducts(
+    campaign?.id,
+    filters,
+    isPreview && isAdmin,
+  );
+  const productIds = useMemo(() => resolved?.map(r => r.product_id) ?? [], [resolved]);
+  const { data: products } = useProductsByIds(productIds);
+  const { trackEvent } = useAnalyticsUnified();
+
+  // Analytics
+  React.useEffect(() => {
+    if (campaign) {
+      trackEvent('campaign_view', {
+        campaign_id: campaign.id,
+        slug: campaign.slug,
+        name: campaign.name,
+      });
+    }
+  }, [campaign, trackEvent]);
+
+  if (loadingCampaign) return <div className={s.loading}>Carregando…</div>;
+
+  // 404: slug não existe ou não visível e não é admin preview
+  const status = campaign ? computeCampaignStatus(campaign) : null;
+  const isVisibleNow = status === 'ativa';
+  const canSeePreview = isPreview && isAdmin;
+  if (!campaign || (!isVisibleNow && !canSeePreview)) {
+    return (
+      <div className={s.notFound}>
+        <h1>Campanha não encontrada</h1>
+        <Link to="/" className={s.backLink}>Voltar ao início</Link>
+      </div>
+    );
+  }
+
+  const styleVars: React.CSSProperties = {
+    ['--campaign-theme' as string]: campaign.theme_color || undefined,
+    ['--campaign-bg' as string]: campaign.background_color || undefined,
+  };
+
+  return (
+    <div className={s.page} style={styleVars}>
+      <PageHelmet
+        title={`${campaign.name} | Modify`}
+        description={campaign.subtitle ?? campaign.description ?? `Coleção curada de marcas selecionadas`}
+        canonical={`/campanha/${campaign.slug}`}
+      />
+
+      {(campaign.hero_image_url || campaign.subtitle || campaign.description) && (
+        <div
+          className={s.hero}
+          style={campaign.hero_image_url ? { backgroundImage: `url(${campaign.hero_image_url})` } : undefined}
+        >
+          <div className={s.heroOverlay}>
+            <h1 className={s.heroTitle}>{campaign.name}</h1>
+            {campaign.subtitle && <p className={s.heroSubtitle}>{campaign.subtitle}</p>}
+            {campaign.description && <p className={s.heroDescription}>{campaign.description}</p>}
+          </div>
+        </div>
+      )}
+
+      <div className={s.layout}>
+        <aside className={s.sidebar}>
+          <ProductFilters
+            filters={filters}
+            onFiltersChange={setFilters}
+            availableCategories={campaign.filter_categories ?? undefined}
+            priceFloor={campaign.filter_min_price ?? undefined}
+            priceCeil={campaign.filter_max_price ?? undefined}
+            availableGenders={campaign.filter_gender ? [campaign.filter_gender] : undefined}
+            // availableStoreIds: lookup via campaign_stores (skip MVP, filtra na RPC)
+          />
+        </aside>
+
+        <main className={s.main}>
+          {products && products.length === 0 ? (
+            <div className={s.empty}>
+              <h2>Em breve novidades por aqui ✨</h2>
+              <p>Estamos preparando os produtos da coleção.</p>
+              <Link to="/tendencias" className={s.emptyCta}>Ver tendências</Link>
+            </div>
+          ) : (
+            <div className={s.grid}>
+              {products?.map(p => (
+                <ProductCard key={p.id} product={p as any} />
+              ))}
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};
