@@ -85,6 +85,10 @@ BEGIN
   END IF;
 
   -- 3. Pinados válidos (passando pelos filtros)
+  -- DROP IF EXISTS pra evitar erro 'relation already exists' quando RPC
+  -- é chamada múltiplas vezes na mesma transação (ex: dentro de
+  -- preview_campaign_products que invoca esta função após inserir campaign temp)
+  DROP TABLE IF EXISTS tmp_pinned;
   CREATE TEMP TABLE tmp_pinned ON COMMIT DROP AS
   SELECT cp.product_id, cp.sort_order
   FROM public.campaign_products cp

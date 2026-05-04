@@ -41,6 +41,15 @@ export const CampaignPage: React.FC = () => {
   const { data: products } = useProductsByIds(productIds);
   const { trackEvent } = useAnalyticsUnified();
 
+  // SEO — chamado SEMPRE antes de qualquer early return (Rules of Hooks).
+  // Quando campaign for null usa fallback; quando for preview adiciona noindex.
+  const seoData = usePageSEO({
+    title: campaign ? `${campaign.name} | Modify` : 'Campanha | Modify',
+    description: campaign?.subtitle ?? campaign?.description ?? 'Coleção curada de marcas selecionadas',
+    canonical: campaign ? `/campanha/${campaign.slug}` : undefined,
+    noIndex: isPreview || !campaign,
+  });
+
   // Analytics
   React.useEffect(() => {
     if (campaign) {
@@ -74,12 +83,6 @@ export const CampaignPage: React.FC = () => {
     ['--campaign-theme' as string]: campaign.theme_color || undefined,
     ['--campaign-bg' as string]: campaign.background_color || undefined,
   };
-
-  const seoData = usePageSEO({
-    title: `${campaign.name} | Modify`,
-    description: campaign.subtitle ?? campaign.description ?? 'Coleção curada de marcas selecionadas',
-    canonical: `/campanha/${campaign.slug}`,
-  });
 
   return (
     <div className={s.page} style={styleVars}>
