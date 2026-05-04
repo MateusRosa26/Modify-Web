@@ -1,3 +1,3 @@
 export * from './useCampaign';
 export * from './useActiveCampaigns';
-// export * from './useCampaignProducts';
+export * from './useCampaignProducts';
