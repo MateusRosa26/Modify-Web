@@ -36,7 +36,7 @@ export const AdminCampaignsPage: React.FC = () => {
 
       <div className={s.filters}>
         <label>Status:</label>
-        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as any)}>
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value as CampaignStatus | 'all')}>
           <option value="all">Todos</option>
           <option value="ativa">Ativa</option>
           <option value="agendada">Agendada</option>

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { CampaignFormPayload } from '@hooks/campaigns/admin/useCampaignForm';
+import type { AutoSortKey } from '@types/campaign';
 
 interface Props {
   form: CampaignFormPayload;
@@ -29,8 +30,8 @@ export const CampaignFiltersTab: React.FC<Props> = ({ form, onChange }) => {
     onChange({ auto_sort: sort.filter((_, idx) => idx !== i) });
   };
 
-  const addSortKey = (key: string) => {
-    onChange({ auto_sort: [...sort, key as any] });
+  const addSortKey = (key: AutoSortKey) => {
+    onChange({ auto_sort: [...sort, key] });
   };
 
   return (

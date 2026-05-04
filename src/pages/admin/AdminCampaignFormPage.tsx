@@ -36,7 +36,7 @@ export const AdminCampaignFormPage: React.FC = () => {
     auto_sort: ['rating', 'best_sellers', 'recent'],
     cta_label: 'Ver tudo',
     priority: 0,
-  } as any);
+  });
 
   // Hidrata form com campanha existente quando carregar
   useEffect(() => {
@@ -45,7 +45,7 @@ export const AdminCampaignFormPage: React.FC = () => {
         ...existing,
         starts_at: existing.starts_at.slice(0, 16),
         ends_at: existing.ends_at.slice(0, 16),
-      } as any);
+      });
     }
   }, [existing]);
 
@@ -67,12 +67,12 @@ export const AdminCampaignFormPage: React.FC = () => {
     if (isEdit && existing) {
       update({ id: existing.id, ...payload }, {
         onSuccess: () => navigate('/admin/campanhas'),
-        onError: (e: any) => alert(`Erro: ${e.message}`),
+        onError: (e: Error) => alert(`Erro: ${e.message}`),
       });
     } else {
       create(payload, {
         onSuccess: c => navigate(`/admin/campanhas/${c.id}`),
-        onError: (e: any) => alert(`Erro: ${e.message}`),
+        onError: (e: Error) => alert(`Erro: ${e.message}`),
       });
     }
   };

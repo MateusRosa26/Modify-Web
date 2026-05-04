@@ -44,11 +44,11 @@ export const CampaignBasicTab: React.FC<Props> = ({ form, onChange }) => {
 
       <label>
         Início (BRT)
-        <input type="datetime-local" value={form.starts_at as any} onChange={e => onChange({ starts_at: e.target.value as any })} />
+        <input type="datetime-local" value={form.starts_at} onChange={e => onChange({ starts_at: e.target.value })} />
       </label>
       <label>
         Fim (BRT)
-        <input type="datetime-local" value={form.ends_at as any} onChange={e => onChange({ ends_at: e.target.value as any })} />
+        <input type="datetime-local" value={form.ends_at} onChange={e => onChange({ ends_at: e.target.value })} />
       </label>
 
       <label>

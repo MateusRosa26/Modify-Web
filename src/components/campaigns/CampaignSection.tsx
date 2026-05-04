@@ -70,6 +70,7 @@ export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position
                   key={p.id}
                   onClick={() => trackEvent('campaign_section_click', { campaign_id: campaign.id, product_id: p.id })}
                 >
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                   <ProductCard product={p as any} />
                 </div>
               ))}
