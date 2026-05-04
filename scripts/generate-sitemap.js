@@ -226,6 +226,31 @@ async function fetchStores() {
   }));
 }
 
+async function fetchCampaigns() {
+  console.log('Buscando campanhas ativas...');
+  const now = new Date().toISOString();
+  const { data: campaigns, error } = await supabase
+    .from('campaigns')
+    .select('slug, updated_at')
+    .eq('is_active', true)
+    .lte('starts_at', now)
+    .gte('ends_at', now);
+
+  if (error) {
+    console.error('Erro ao buscar campanhas:', error);
+    return [];
+  }
+
+  console.log(`  ${campaigns?.length || 0} campanhas ativas encontradas`);
+
+  return (campaigns || []).map(c => ({
+    url: `/campanha/${c.slug}`,
+    lastmod: c.updated_at,
+    changefreq: 'daily',
+    priority: '0.8',
+  }));
+}
+
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -234,11 +259,12 @@ async function generateSitemap() {
 
   try {
     // Buscar tudo em paralelo
-    const [categoryUrls, productUrls, blogUrls, storeUrls] = await Promise.all([
+    const [categoryUrls, productUrls, blogUrls, storeUrls, campaignUrls] = await Promise.all([
       fetchCategories(),
       fetchProducts(),
       Promise.resolve(fetchBlogPosts()),
       fetchStores(),
+      fetchCampaigns(),
     ]);
 
     // Gerar sitemaps individuais
@@ -277,11 +303,18 @@ async function generateSitemap() {
       sitemapFiles.push({ filename: 'sitemap-blog.xml', lastmod: BUILD_DATE });
     }
 
-    // 6. Sitemap Index
+    // 6. Campaigns
+    if (campaignUrls.length > 0) {
+      writeFile('sitemap-campaigns.xml', generateSitemapXML(campaignUrls));
+      sitemapFiles.push({ filename: 'sitemap-campaigns.xml', lastmod: BUILD_DATE });
+      console.log(`Added ${campaignUrls.length} campaigns to sitemap`);
+    }
+
+    // 7. Sitemap Index
     writeFile('sitemap.xml', generateSitemapIndex(sitemapFiles));
 
     // Resumo
-    const totalUrls = STATIC_URLS.length + categoryUrls.length + productUrls.length + storeUrls.length + blogUrls.length;
+    const totalUrls = STATIC_URLS.length + categoryUrls.length + productUrls.length + storeUrls.length + blogUrls.length + campaignUrls.length;
     console.log(`\nSitemap gerado com sucesso!`);
     console.log(`  Total de URLs: ${totalUrls}`);
     console.log(`  - Estaticas: ${STATIC_URLS.length}`);
@@ -289,6 +322,7 @@ async function generateSitemap() {
     console.log(`  - Produtos: ${productUrls.length}`);
     console.log(`  - Lojas: ${storeUrls.length}`);
     console.log(`  - Blog: ${blogUrls.length}`);
+    console.log(`  - Campanhas: ${campaignUrls.length}`);
     console.log(`  Sitemaps gerados: ${sitemapFiles.length + 1} (index + ${sitemapFiles.length} filhos)`);
     console.log(`  URL: ${BASE_URL}/sitemap.xml\n`);
 
