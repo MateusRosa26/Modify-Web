@@ -59,6 +59,12 @@ interface ProductFiltersProps {
   variant?: 'sheet';
   /** Quando fornecido, restringe todos os filtros aos produtos deste vendedor */
   sellerId?: string;
+  // Props opcionais para restringir universo (campanhas):
+  availableCategories?: string[];
+  availableStoreIds?: string[];
+  priceFloor?: number;
+  priceCeil?: number;
+  availableGenders?: string[];
 }
 
 interface Brand {
@@ -71,7 +77,7 @@ interface SizesData {
   footwearSizes: string[];
 }
 
-export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false, variant, sellerId }) => {
+export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFiltersChange, hideBrandFilter = false, variant, sellerId, availableCategories, availableStoreIds, priceFloor, priceCeil, availableGenders }) => {
   const [localFilters, setLocalFilters] = useState<ProductFiltersData>(filters);
   const [isCollapsed, setIsCollapsed] = useState(variant !== 'sheet'); // sheet = sempre expandido
   const [brandSearch, setBrandSearch] = useState('');
@@ -232,18 +238,22 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     staleTime: 10 * 60 * 1000, // 10 minutos
   });
 
-  // Filtrar marcas baseado na busca (com debounce)
+  // Filtrar marcas baseado na busca (com debounce) e availableStoreIds
   const filteredBrands = useMemo(() => {
-    if (!debouncedBrandSearch.trim()) {
-      return brands;
+    let result = brands;
+    if (availableStoreIds) {
+      result = result.filter(brand => availableStoreIds.includes(brand.id));
     }
-    
+    if (!debouncedBrandSearch.trim()) {
+      return result;
+    }
+
     const searchLower = debouncedBrandSearch.toLowerCase().trim();
-    return brands.filter(brand => {
+    return result.filter(brand => {
       if (!brand?.brand_name) return false;
       return brand.brand_name.toLowerCase().includes(searchLower);
     });
-  }, [brands, debouncedBrandSearch]);
+  }, [brands, debouncedBrandSearch, availableStoreIds]);
 
   // Verificar se não há resultados na busca
   const hasNoBrandResults = debouncedBrandSearch.trim() && filteredBrands.length === 0;
@@ -1936,33 +1946,39 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 />
                 <span>Todos</span>
               </label>
-              <label className="filter-option">
-                <input
-                  type="radio"
-                  name="gender"
-                  checked={localFilters.gender === 'UNISEX'}
-                  onChange={() => handleGenderChange('UNISEX')}
-                />
-                <span>Unissex</span>
-              </label>
-              <label className="filter-option">
-                <input
-                  type="radio"
-                  name="gender"
-                  checked={localFilters.gender === 'FEMININO'}
-                  onChange={() => handleGenderChange('FEMININO')}
-                />
-                <span>Feminino</span>
-              </label>
-              <label className="filter-option">
-                <input
-                  type="radio"
-                  name="gender"
-                  checked={localFilters.gender === 'MASCULINO'}
-                  onChange={() => handleGenderChange('MASCULINO')}
-                />
-                <span>Masculino</span>
-              </label>
+              {(!availableGenders || availableGenders.includes('UNISEX')) && (
+                <label className="filter-option">
+                  <input
+                    type="radio"
+                    name="gender"
+                    checked={localFilters.gender === 'UNISEX'}
+                    onChange={() => handleGenderChange('UNISEX')}
+                  />
+                  <span>Unissex</span>
+                </label>
+              )}
+              {(!availableGenders || availableGenders.includes('FEMININO')) && (
+                <label className="filter-option">
+                  <input
+                    type="radio"
+                    name="gender"
+                    checked={localFilters.gender === 'FEMININO'}
+                    onChange={() => handleGenderChange('FEMININO')}
+                  />
+                  <span>Feminino</span>
+                </label>
+              )}
+              {(!availableGenders || availableGenders.includes('MASCULINO')) && (
+                <label className="filter-option">
+                  <input
+                    type="radio"
+                    name="gender"
+                    checked={localFilters.gender === 'MASCULINO'}
+                    onChange={() => handleGenderChange('MASCULINO')}
+                  />
+                  <span>Masculino</span>
+                </label>
+              )}
               </div>
             </div>
           </div>
@@ -1995,7 +2011,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                   <input
                     type="text"
                     className={`price-input ${priceErrors.min ? 'price-input-error' : ''}`}
-                    placeholder="Mínimo"
+                    placeholder={priceFloor !== undefined ? String(priceFloor) : 'Mínimo'}
                     value={minPriceInput}
                     onChange={(e) => handlePriceChange('min', e.target.value)}
                     onBlur={() => handlePriceBlur('min')}
@@ -2014,7 +2030,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                   <input
                     type="text"
                     className={`price-input ${priceErrors.max ? 'price-input-error' : ''}`}
-                    placeholder="Máximo"
+                    placeholder={priceCeil !== undefined ? String(priceCeil) : 'Máximo'}
                     value={maxPriceInput}
                     onChange={(e) => handlePriceChange('max', e.target.value)}
                     onBlur={() => handlePriceBlur('max')}
@@ -2039,7 +2055,11 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
               {categories.length === 0 ? (
                 <p style={{ fontSize: '0.875rem', color: '#666', margin: 0 }}>Carregando categorias...</p>
               ) : (
-                sortCategoriesByFixedOrder(categories).map((category: any) => (
+                sortCategoriesByFixedOrder(
+                  availableCategories
+                    ? categories.filter((c: any) => availableCategories.includes(c.id))
+                    : categories
+                ).map((category: any) => (
                   <label key={category.id} className="filter-checkbox">
                     <input
                       type="checkbox"

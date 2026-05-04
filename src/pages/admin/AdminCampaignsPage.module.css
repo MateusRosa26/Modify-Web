@@ -1,0 +1,16 @@
+.page { padding: 32px; max-width: 1280px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.newButton {
+  background: #e6a57e; color: #fff; padding: 10px 20px; border-radius: 8px;
+  text-decoration: none; font-weight: 600;
+}
+.filters { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+.table th { background: #f9f9f9; font-weight: 600; }
+.action { margin-right: 8px; color: #e6a57e; cursor: pointer; background: none; border: none; padding: 0; text-decoration: underline; font-size: 14px; }
+.badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+.badgeativa { background: #d4edda; color: #155724; }
+.badgeagendada { background: #d1ecf1; color: #0c5460; }
+.badgeexpirada { background: #f8d7da; color: #721c24; }
+.badgedesligada { background: #e2e3e5; color: #383d41; }

@@ -83,6 +83,9 @@ const PixPaymentPage = lazy(() =>
 const AffiliateLandingPage = lazy(() =>
   import('@pages/public/AffiliateLandingPage').then(m => ({ default: m.AffiliateLandingPage }))
 )
+const CampaignPage = lazy(() =>
+  import('@pages/campaign/CampaignPage').then(m => ({ default: m.CampaignPage }))
+)
 
 // Exporta os elementos das rotas para uso direto
 export const publicRoutes = (
@@ -109,7 +112,10 @@ export const publicRoutes = (
       <Route path="/loja/:slug/:category" element={<StorePage />} />
       <Route path="/loja/:slug/:category/:subcategory" element={<StorePage />} />
 
-      {/* 3. Rotas dinâmicas de catálogo por último */}
+      {/* 3. Rotas de campanha (antes das dinâmicas para evitar conflito com /:gender) */}
+      <Route path="/campanha/:slug" element={<CampaignPage />} />
+
+      {/* 4. Rotas dinâmicas de catálogo por último */}
       <Route path="/:gender" element={<ExploreProductsPage />} />
       <Route path="/:gender/:category" element={<ExploreProductsPage />} />
       <Route path="/:gender/:category/:subcategory" element={<ExploreProductsPage />} />

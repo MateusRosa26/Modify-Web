@@ -9,6 +9,8 @@ import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { StoreCard } from '@components/marketplace/Cards/StoreCard';
 import { useStoreBanners } from '@hooks/store/use-store-banners';
 import { SellerBannerCarousel } from '@components/marketplace/SellerBannerCarousel';
+import { useActiveCampaigns } from '@hooks/campaigns';
+import { CampaignSection } from '@components/campaigns';
 import { ROUTES } from '@constants/routes';
 import { buildStoreUrl, buildCategoryUrl, ALL_GENDERS_SLUG } from '@utils/url';
 // Ícones SVG das categorias
@@ -79,6 +81,8 @@ export const MarketplacePage = () => {
 
   // Banners dos vendedores: embaralhados na queryFn, todas as lojas ativas com banner
   const { banners, isLoading: isBannersLoading } = useStoreBanners();
+
+  const { data: activeCampaigns } = useActiveCampaigns({ sectionLimit: 10, maxCampaigns: 2 });
 
   // Busca de produtos
   const { products: searchResults, isLoading: isLoadingSearch } = useProductSearch({
@@ -199,6 +203,11 @@ export const MarketplacePage = () => {
                 </div>
               </section>
             )}
+
+            {/* Campanhas sazonais */}
+            {activeCampaigns?.map((data, i) => (
+              <CampaignSection key={data.campaign.id} data={data} position={i} />
+            ))}
 
             {/* Explorar Lojas */}
             <section className="marketplace-section">
