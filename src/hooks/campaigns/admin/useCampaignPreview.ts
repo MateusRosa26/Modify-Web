@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import type { CampaignProductResolved } from '@types/campaign';
+import type { CampaignProductResolved } from '@/types/campaign';
 
 export interface CampaignPreviewConfig {
   filter_categories?: string[] | null;

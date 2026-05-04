@@ -3,10 +3,11 @@ import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { useCampaign, useCampaignProducts } from '@hooks/campaigns';
 import { useProductsByIds } from '@hooks/product/useProductsByIds';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
+import { usePageSEO } from '@hooks/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters } from '@components/product/ProductFilters';
 import { PageHelmet, StructuredData } from '@components/seo';
-import { computeCampaignStatus } from '@types/campaign';
+import { computeCampaignStatus } from '@/types/campaign';
 import type { ProductFiltersData } from '@components/product/ProductFilters';
 import s from './CampaignPage.module.css';
 
@@ -21,9 +22,19 @@ export const CampaignPage: React.FC = () => {
 
   const { data: campaign, isLoading: loadingCampaign } = useCampaign(slug);
   const [filters, setFilters] = useState<ProductFiltersData>({});
+
+  // Mapeia ProductFiltersData -> CampaignExtraFilters (forma esperada pela RPC)
+  const extraFilters = useMemo(() => ({
+    category: filters.categoryIds?.[0],
+    gender: filters.gender ?? undefined,
+    min_price: filters.minPrice,
+    max_price: filters.maxPrice,
+    store_ids: filters.brandIds,
+  }), [filters]);
+
   const { data: resolved } = useCampaignProducts(
     campaign?.id,
-    filters,
+    extraFilters,
     isPreview,
   );
   const productIds = useMemo(() => resolved?.map(r => r.product_id) ?? [], [resolved]);
@@ -33,10 +44,13 @@ export const CampaignPage: React.FC = () => {
   // Analytics
   React.useEffect(() => {
     if (campaign) {
-      trackEvent('campaign_view', {
-        campaign_id: campaign.id,
-        slug: campaign.slug,
-        name: campaign.name,
+      trackEvent({
+        event_type: 'campaign_view',
+        event_data: {
+          campaign_id: campaign.id,
+          slug: campaign.slug,
+          name: campaign.name,
+        },
       });
     }
   }, [campaign, trackEvent]);
@@ -61,13 +75,15 @@ export const CampaignPage: React.FC = () => {
     ['--campaign-bg' as string]: campaign.background_color || undefined,
   };
 
+  const seoData = usePageSEO({
+    title: `${campaign.name} | Modify`,
+    description: campaign.subtitle ?? campaign.description ?? 'Coleção curada de marcas selecionadas',
+    canonical: `/campanha/${campaign.slug}`,
+  });
+
   return (
     <div className={s.page} style={styleVars}>
-      <PageHelmet
-        title={`${campaign.name} | Modify`}
-        description={campaign.subtitle ?? campaign.description ?? `Coleção curada de marcas selecionadas`}
-        canonical={`/campanha/${campaign.slug}`}
-      />
+      <PageHelmet seoData={seoData} />
       <StructuredData
         data={[
           {

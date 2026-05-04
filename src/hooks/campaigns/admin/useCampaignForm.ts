@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import type { Campaign } from '@types/campaign';
+import type { Campaign } from '@/types/campaign';
 
 export type CampaignFormPayload = Partial<Omit<Campaign, 'id' | 'created_at' | 'updated_at'>> & {
   name: string;

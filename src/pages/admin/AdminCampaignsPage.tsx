@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdminCampaigns } from '@hooks/campaigns/admin/useAdminCampaigns';
 import { useDeleteCampaign } from '@hooks/campaigns/admin/useCampaignForm';
-import { computeCampaignStatus, type CampaignStatus } from '@types/campaign';
+import { computeCampaignStatus, type CampaignStatus } from '@/types/campaign';
 import s from './AdminCampaignsPage.module.css';
 
 const STATUS_LABELS: Record<CampaignStatus, string> = {

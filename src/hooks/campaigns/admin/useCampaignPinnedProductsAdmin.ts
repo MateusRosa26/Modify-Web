@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import type { CampaignPinnedProduct } from '@types/campaign';
+import type { CampaignPinnedProduct } from '@/types/campaign';
 
 export function useCampaignPinnedProducts(campaignId: string | undefined) {
   return useQuery({

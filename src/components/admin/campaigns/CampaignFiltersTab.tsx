@@ -1,6 +1,6 @@
 import React from 'react';
 import type { CampaignFormPayload } from '@hooks/campaigns/admin/useCampaignForm';
-import type { AutoSortKey } from '@types/campaign';
+import type { AutoSortKey } from '@/types/campaign';
 
 interface Props {
   form: CampaignFormPayload;
@@ -78,7 +78,7 @@ export const CampaignFiltersTab: React.FC<Props> = ({ form, onChange }) => {
           ))}
         </ol>
 
-        <select onChange={e => { if (e.target.value) { addSortKey(e.target.value); e.target.value = ''; } }}>
+        <select onChange={e => { if (e.target.value) { addSortKey(e.target.value as AutoSortKey); e.target.value = ''; } }}>
           <option value="">+ Adicionar critério…</option>
           {SORT_KEYS.filter(k => !sort.includes(k)).map(k => (
             <option key={k} value={k}>{SORT_LABELS[k]}</option>

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import type { Campaign } from '@types/campaign';
+import type { Campaign } from '@/types/campaign';
 
 export interface UseCampaignOptions {
   enabled?: boolean;

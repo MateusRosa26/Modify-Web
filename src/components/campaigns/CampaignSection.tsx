@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { useProductsByIds } from '@hooks/product/useProductsByIds';
 import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
-import type { CampaignWithProducts } from '@types/campaign';
+import type { CampaignWithProducts } from '@/types/campaign';
 import s from './CampaignSection.module.css';
 
 interface CampaignSectionProps {
@@ -23,10 +23,13 @@ export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          trackEvent('campaign_section_view', {
-            campaign_id: campaign.id,
-            slug: campaign.slug,
-            position,
+          trackEvent({
+            event_type: 'campaign_section_view',
+            event_data: {
+              campaign_id: campaign.id,
+              slug: campaign.slug,
+              position,
+            },
           });
           observer.disconnect();
         }
@@ -56,7 +59,7 @@ export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position
           <Link
             to={`/campanha/${campaign.slug}`}
             className={s.cta}
-            onClick={() => trackEvent('campaign_cta_click', { campaign_id: campaign.id, cta_label: campaign.cta_label })}
+            onClick={() => trackEvent({ event_type: 'campaign_cta_click', event_data: { campaign_id: campaign.id, cta_label: campaign.cta_label } })}
           >
             {campaign.cta_label}
           </Link>
@@ -68,7 +71,7 @@ export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position
             : products!.map(p => (
                 <div
                   key={p.id}
-                  onClick={() => trackEvent('campaign_section_click', { campaign_id: campaign.id, product_id: p.id })}
+                  onClick={() => trackEvent({ event_type: 'campaign_section_click', product_id: p.id, event_data: { campaign_id: campaign.id } })}
                 >
                   {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                   <ProductCard product={p as any} />

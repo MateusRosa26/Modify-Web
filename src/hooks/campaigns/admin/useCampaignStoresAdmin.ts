@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import type { CampaignStore } from '@types/campaign';
+import type { CampaignStore } from '@/types/campaign';
 
 export function useCampaignStores(campaignId: string | undefined) {
   return useQuery({

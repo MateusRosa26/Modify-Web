@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import type { CampaignWithProducts } from '@types/campaign';
+import type { CampaignWithProducts } from '@/types/campaign';
 
 export interface UseActiveCampaignsOptions {
   sectionLimit?: number;
