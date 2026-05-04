@@ -38,9 +38,9 @@ CREATE TABLE campaigns (
   starts_at       timestamptz NOT NULL,
   ends_at         timestamptz NOT NULL,
   priority        int NOT NULL DEFAULT 0,           -- maior = aparece primeiro na home
-  is_active       boolean NOT NULL DEFAULT true,    -- kill switch manual independente das datas
+  is_active       boolean NOT NULL DEFAULT false,   -- kill switch manual; default FALSE (admin ativa explicitamente)
   show_on_home    boolean NOT NULL DEFAULT true,    -- exibir como seção na MarketplacePage
-  product_limit   int NOT NULL DEFAULT 30,          -- cap total de produtos resolvidos
+  product_limit   int NOT NULL DEFAULT 30 CHECK (product_limit > 0), -- cap total de produtos
   -- filtros opcionais (qualquer combinação)
   filter_categories  text[],
   filter_gender      text,                          -- 'FEMININO' | 'MASCULINO' | null
@@ -71,7 +71,9 @@ CHECK (auto_sort <@ ARRAY['rating','best_sellers','recent','random']::text[])
 CHECK (cardinality(auto_sort) > 0)
 ```
 
-**Slug:** auto-gerado a partir de `name` (kebab-case ASCII), editável pelo admin. Validação `^[a-z0-9-]+$`. Blacklist de slugs reservados: `admin`, `api`, `auth`, `dev`, `index`.
+**Slug:** auto-gerado a partir de `name` (NFD normalize → strip accents → lowercase → spaces para `-` → strip non-alphanum). Editável pelo admin. Validação `^[a-z0-9-]+$`. Blacklist de slugs reservados: `admin`, `api`, `auth`, `dev`, `index`.
+
+**Tratamento de colisão de slug (UX):** ao salvar, se o slug colide com outro existente, form auto-sufixa com `-2`, `-3`, ... e exibe aviso "Slug ajustado para evitar conflito: `dia-das-maes-2`. Quer manter ou editar?". Admin pode aceitar ou alterar manualmente.
 
 ### 2.2. Tabela `campaign_stores` (marcas selecionadas)
 
@@ -152,18 +154,31 @@ Esta lógica fica encapsulada na RPC.
 11. Deduplica contra os pinados.
 12. Concatena: `[pinados] + [destaque1.q, destaque2.q, ..., regular_X.q, regular_Y.q, ...]` e corta em `product_limit`.
 
-### 3.2. Validação `?preview=true`
+### 3.2. Validação de visibilidade na RPC
 
-Quando `p_preview = true`, RPC executa:
+`get_campaign_products` é `SECURITY DEFINER` (executa com privilégios elevados, **bypassa RLS**). Por isso, **valida visibilidade explicitamente no corpo da função** — RLS sozinha não basta.
+
 ```sql
-SELECT user_type INTO v_role FROM users WHERE id = auth.uid();
-IF v_role <> 'ADMIN' THEN
-  -- ignora flag de preview, comportamento padrão (404 se fora da janela)
-  p_preview := false;
+-- No início da RPC:
+IF p_preview AND is_admin() THEN
+  -- ADMIN em modo preview: ignora janela, qualquer campanha é visível
+  NULL;
+ELSIF EXISTS (
+  SELECT 1 FROM campaigns
+  WHERE id = p_campaign_id
+    AND is_active = true
+    AND now() BETWEEN starts_at AND ends_at
+) THEN
+  -- Campanha publicamente visível: ok
+  NULL;
+ELSE
+  RAISE EXCEPTION 'Campaign not visible' USING ERRCODE = '42501';
 END IF;
 ```
 
-Se ADMIN, RPC retorna mesmo se `is_active=false` ou fora da janela. Sem ADMIN ou sem auth, flag ignorada. **Validação 100% server-side** — frontend não pode forjar.
+Onde `is_admin()` é a função helper definida em 11.0. Sem essa checagem, qualquer usuário autenticado conseguiria chamar a RPC com qualquer `campaign_id` e receber produtos de campanhas inativas/expiradas.
+
+Sem ADMIN ou sem auth, flag `p_preview` é ignorada (efetivamente cai no segundo branch). **Validação 100% server-side** — frontend não pode forjar.
 
 ### 3.3. RPC batch para a home
 
@@ -228,11 +243,11 @@ Renderiza uma campanha como seção da home, no mesmo padrão visual de Trending
   - `filter_min_price` da campanha vira piso do range no slider de preço; `filter_max_price` vira teto.
   - Se há `campaign_stores`, o filtro "Loja" mostra só essas marcas. Se `campaign_stores` vazio, mostra todas as lojas ativas (comportamento original do `ExploreProductsPage`).
   - Implementação: `<ExploreFilters>` (nome confirmado no plano) ganha props opcionais `availableCategories?: string[]`, `availableStores?: string[]`, `priceFloor?: number`, `priceCeil?: number`, `availableGenders?: string[]`. Se prop `undefined`, comportamento atual (todos disponíveis). Se array, restringe.
-- **Grid:** `<ProductCard>` idêntico, paginação/scroll infinito como `ExploreProductsPage`.
+- **Grid:** `<ProductCard>` idêntico ao do resto do site. **Sem paginação/scroll infinito**: a página renderiza `product_limit` produtos (default 30) numa carga só. Razão: `auto_sort` pode incluir `random`, que re-embaralha a cada request; paginar com cursor não é estável. Como campanhas têm cap pequeno por design (curadoria), 30 produtos cabem em uma tela com scroll natural. Filtros UI re-disparam a RPC e re-renderizam o grid completo.
 - **SEO:** `<PageHelmet>` com `title = "{name} | Modify"`, canonical `/campanha/{slug}`, JSON-LD `CollectionPage` + `BreadcrumbList`.
 - **Estados:**
   - Slug inexistente, `is_active=false`, fora da janela → 404.
-  - Zero produtos → estado vazio amigável ("Em breve…").
+  - Zero produtos → estado vazio amigável: título "Em breve novidades por aqui ✨" + texto curto + botão CTA "Ver tendências" linkando pra `/tendencias` (evita dead-end de UX).
   - `?preview=true` para usuário ADMIN (validado server-side via RPC, ver 3.2) → bypass das checks de janela/ativo. Não-ADMIN tem flag silenciosamente ignorada.
 - Dispara `campaign_view` em pageview (custom event com metadata; não duplica com pageview automático do `useAnalyticsUnified` porque traz `campaign_id`).
 
@@ -246,16 +261,20 @@ Renderiza uma campanha como seção da home, no mesmo padrão visual de Trending
 
 ## 6. Hooks
 
+Convenção: arquivos camelCase, prefixo `use`, hooks de admin em subpasta `admin/` (alinha com convenção do CLAUDE.md, sem sufixo `.admin.ts`).
+
 ```
 src/hooks/campaigns/
-├── useCampaign.ts                  — fetch por slug; aceita { preview?: boolean } pra ADMIN
-├── useActiveCampaigns.ts           — lista campanhas pra home (RPC batch get_active_campaigns_with_products)
-├── useCampaignProducts.ts          — resolve produtos da página dedicada (com filtros UI extras)
-├── useCampaigns.admin.ts           — lista admin (todas, inclusive inativas), staleTime: 0
-├── useCampaignForm.admin.ts        — create/update mutations
-├── useCampaignStores.admin.ts     — gerenciar marcas (add/remove/featured/sort)
-├── useCampaignPinnedProducts.admin.ts — gerenciar pinados (add/remove/sort)
-└── useCampaignPreview.admin.ts    — chama RPC preview_campaign_products(p_config jsonb) com config draft do form
+├── index.ts
+├── useCampaign.ts                       — fetch por slug; aceita { preview?: boolean }
+├── useActiveCampaigns.ts                — lista pra home (RPC get_active_campaigns_with_products)
+├── useCampaignProducts.ts               — resolve produtos da página dedicada
+└── admin/
+    ├── useAdminCampaigns.ts             — lista admin (todas, staleTime: 0)
+    ├── useCampaignForm.ts               — create/update mutations
+    ├── useCampaignStoresAdmin.ts        — add/remove/featured/sort de marcas
+    ├── useCampaignPinnedProductsAdmin.ts — add/remove/sort de pinados
+    └── useCampaignPreview.ts            — RPC preview_campaign_products(p_config jsonb)
 ```
 
 **Cache:** queries públicas com `staleTime: 5min`. Queries admin com `staleTime: 0` (admin precisa ver mudança imediatamente). Admin mutations invalidam keys públicas e admin via `queryClient.invalidateQueries({ queryKey: ['campaigns'] })`.
@@ -291,7 +310,7 @@ Estrutura em **4 abas** + painel de **Preview** ao lado:
 - Multi-select de lojas com busca por nome.
 - Lista das selecionadas com:
   - Toggle "⭐ Destaque" por loja.
-  - Drag-to-reorder pras destaque (sort_order).
+  - Drag-to-reorder pras destaque (sort_order) via `@dnd-kit/core` + `@dnd-kit/sortable`.
   - Lojas regulares ficam abaixo, sem ordem visual.
 - Vazio = "todas as marcas" (notificar admin via texto).
 
@@ -300,16 +319,39 @@ Estrutura em **4 abas** + painel de **Preview** ao lado:
 - Dropdown de `filter_gender`.
 - Range slider de `filter_min_price` / `filter_max_price`.
 - Lista drag-to-reorder de `auto_sort` (`rating`, `best_sellers`, `recent`, `random`); botão "+ critério" mostra os ainda não adicionados.
-  - Drag implementado com `@dnd-kit/core` + `@dnd-kit/sortable` (mesma lib usada nas outras abas Marcas e Produtos).
+
+> Drag-and-drop nas abas Marcas, Filtros e Pinados implementado com `@dnd-kit/core` + `@dnd-kit/sortable` (mesma lib em todas as 3).
 
 **Aba 4 — Produtos pinados**
 - Busca de produtos por nome ou loja.
 - Lista dos pinados com drag-to-reorder e botão "remover".
 
 **Painel de Preview** (lateral, sticky):
-- Reusa `<CampaignSection>` em modo "draft": ao invés de chamar a RPC com `campaign_id`, chama RPC nova `preview_campaign_products(p_config jsonb, p_extra_filters jsonb)` que aceita a config inteira do form como JSON e roda o algoritmo 3.1 sem persistir nada. RPC `SECURITY DEFINER` com check `auth.uid()` ADMIN.
-- Atualiza em tempo real (debounce 500ms) via `useCampaignPreview.admin.ts`.
+- Reusa `<CampaignSection>` em modo "draft": ao invés de chamar a RPC com `campaign_id`, chama RPC nova `preview_campaign_products(p_config jsonb, p_extra_filters jsonb)` que aceita a config inteira do form como JSON e roda o algoritmo 3.1 sem persistir nada. RPC `SECURITY DEFINER` com guard `IF NOT is_admin() THEN RAISE EXCEPTION` no início.
+- Atualiza em tempo real (debounce 500ms) via `useCampaignPreview` (admin/).
 - **MVP cut**: se a RPC `preview_campaign_products` ficar fora do MVP (custo de implementação ~1 dia), o preview cai pro fluxo "salve primeiro, depois pré-visualize" via botão "Pré-visualizar" (seção 7.1) que abre `/campanha/{slug}?preview=true`.
+
+**Schema do `p_config jsonb`** (espelha estrutura de uma campanha + relacionamentos):
+```json
+{
+  "filter_categories": ["Vestidos","Saias"],
+  "filter_gender": "FEMININO",
+  "filter_min_price": 100,
+  "filter_max_price": null,
+  "auto_sort": ["rating","best_sellers","recent"],
+  "product_limit": 30,
+  "stores": [
+    {"store_id": "uuid-A", "is_featured": true,  "sort_order": 1},
+    {"store_id": "uuid-B", "is_featured": true,  "sort_order": 2},
+    {"store_id": "uuid-C", "is_featured": false, "sort_order": null}
+  ],
+  "pinned_products": [
+    {"product_id": "uuid-X", "sort_order": 0},
+    {"product_id": "uuid-Y", "sort_order": 1}
+  ]
+}
+```
+Campos ausentes/null usam defaults da tabela `campaigns`. Validação no início da RPC valida tipos e arrays vs `auto_sort` permitido.
 
 ### 7.3. Edição de banner
 
@@ -370,6 +412,24 @@ Atribuição de pedido (`orders.source_campaign_id`) **fora do MVP**.
 
 `AdminProtectedRoute` no front + policies RLS abaixo no banco.
 
+### 11.0. Helper `is_admin()`
+
+Função reusável pra evitar a "RLS recursion gotcha" do Supabase (policies que leem `users` falham se `users` tem RLS restritiva):
+
+```sql
+CREATE OR REPLACE FUNCTION is_admin() RETURNS boolean
+LANGUAGE sql SECURITY DEFINER STABLE AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM users
+    WHERE id = auth.uid() AND user_type = 'ADMIN'
+  );
+$$;
+
+GRANT EXECUTE ON FUNCTION is_admin() TO authenticated, anon;
+```
+
+`SECURITY DEFINER` faz a função executar com privilégios elevados, bypassando RLS de `users` e retornando o resultado correto sempre.
+
 ### 11.1. RLS — `campaigns`
 
 ```sql
@@ -386,13 +446,15 @@ CREATE POLICY "campaigns_select_public_active" ON campaigns
 -- ADMIN: leitura/escrita total
 CREATE POLICY "campaigns_admin_all" ON campaigns
   FOR ALL TO authenticated
-  USING ((SELECT user_type FROM users WHERE id = auth.uid()) = 'ADMIN')
-  WITH CHECK ((SELECT user_type FROM users WHERE id = auth.uid()) = 'ADMIN');
+  USING (is_admin())
+  WITH CHECK (is_admin());
 ```
 
 ### 11.2. RLS — `campaign_stores` e `campaign_products`
 
 ```sql
+ALTER TABLE campaign_stores ENABLE ROW LEVEL SECURITY;
+
 -- Leitura pública: amarrada à visibilidade da campanha
 CREATE POLICY "campaign_stores_select_public" ON campaign_stores
   FOR SELECT TO anon, authenticated
@@ -408,17 +470,24 @@ CREATE POLICY "campaign_stores_select_public" ON campaign_stores
 -- ADMIN: full access
 CREATE POLICY "campaign_stores_admin_all" ON campaign_stores
   FOR ALL TO authenticated
-  USING ((SELECT user_type FROM users WHERE id = auth.uid()) = 'ADMIN')
-  WITH CHECK ((SELECT user_type FROM users WHERE id = auth.uid()) = 'ADMIN');
+  USING (is_admin())
+  WITH CHECK (is_admin());
 ```
 
 (Mesma estrutura pra `campaign_products`.)
 
-### 11.3. RPCs
+### 11.3. RPCs e validação dentro do corpo
 
-- `get_campaign_products(p_campaign_id, p_extra_filters, p_preview)` — `SECURITY DEFINER`. Internamente checa: se `p_preview=true`, valida ADMIN; senão exige campanha visível por RLS.
-- `get_active_campaigns_with_products(p_section_limit, p_max_campaigns)` — `SECURITY DEFINER`, pública.
-- `preview_campaign_products(p_config jsonb, p_extra_filters jsonb)` — `SECURITY DEFINER`, exige ADMIN no início ou levanta exception.
+Todas as RPCs são `SECURITY DEFINER` (bypassam RLS, executam com privilégios elevados). Por isso, **cada RPC valida visibilidade explicitamente** dentro do corpo — RLS sozinha não protege quando a função é SECURITY DEFINER.
+
+- `get_campaign_products(p_campaign_id, p_extra_filters, p_preview)` — checa: ADMIN+preview OU campanha pública visível (regra completa em 3.2). Levanta exception se nenhum dos dois.
+- `get_active_campaigns_with_products(p_section_limit, p_max_campaigns)` — query interna já filtra `is_active AND now() BETWEEN starts_at AND ends_at`, sem necessidade de checagem extra (entrada não tem campaign_id).
+- `preview_campaign_products(p_config jsonb, p_extra_filters jsonb)` — guard no início:
+  ```sql
+  IF NOT is_admin() THEN
+    RAISE EXCEPTION 'Admin access required' USING ERRCODE = '42501';
+  END IF;
+  ```
 
 ---
 
@@ -443,17 +512,20 @@ src/
 ├── pages/
 │   ├── campaign/
 │   │   ├── CampaignPage.tsx
-│   │   └── CampaignPage.module.css
+│   │   ├── CampaignPage.module.css
+│   │   └── __tests__/CampaignPage.test.tsx
 │   └── admin/
 │       ├── AdminCampaignsPage.tsx
 │       ├── AdminCampaignsPage.module.css
 │       ├── AdminCampaignFormPage.tsx
-│       └── AdminCampaignFormPage.module.css
+│       ├── AdminCampaignFormPage.module.css
+│       └── __tests__/AdminCampaignFormPage.test.tsx
 ├── components/
 │   ├── campaigns/
 │   │   ├── CampaignSection.tsx
 │   │   ├── CampaignSection.module.css
-│   │   └── CampaignHero.tsx
+│   │   ├── CampaignHero.tsx
+│   │   └── __tests__/CampaignSection.test.tsx
 │   └── admin/campaigns/
 │       ├── CampaignBasicTab.tsx
 │       ├── CampaignStoresTab.tsx
@@ -465,21 +537,31 @@ src/
 │   ├── useCampaign.ts
 │   ├── useActiveCampaigns.ts
 │   ├── useCampaignProducts.ts
-│   ├── useCampaigns.admin.ts
-│   ├── useCampaignForm.admin.ts
-│   ├── useCampaignStores.admin.ts
-│   └── useCampaignPinnedProducts.admin.ts
+│   ├── __tests__/useCampaignProducts.test.ts
+│   └── admin/
+│       ├── useAdminCampaigns.ts
+│       ├── useCampaignForm.ts
+│       ├── useCampaignStoresAdmin.ts
+│       ├── useCampaignPinnedProductsAdmin.ts
+│       └── useCampaignPreview.ts
 ├── types/
 │   └── campaign.ts
 └── utils/
-    └── campaign-slug.ts             (slugify + validação + blacklist)
+    ├── campaign-slug.ts             (slugify + validação + blacklist)
+    └── __tests__/campaign-slug.test.ts
 
 supabase/migrations/
-└── 20260505_campaigns.sql            (data ajustada quando plano executar)
+└── YYYYMMDD_campaigns.sql            (data definida no momento da execução do plano)
 
 scripts/
 └── generate-sitemap.js              (alteração: incluir campanhas ativas)
 ```
+
+**RPCs criadas (na migration):**
+- `is_admin()` — helper de role check
+- `get_campaign_products(p_campaign_id, p_extra_filters, p_preview)`
+- `get_active_campaigns_with_products(p_section_limit, p_max_campaigns)`
+- `preview_campaign_products(p_config, p_extra_filters)`
 
 ---
 
