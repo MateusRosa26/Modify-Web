@@ -2,20 +2,12 @@
 -- Campanhas Sazonais — schema, helpers, trigger
 -- =====================================================
 
--- Helper: is_admin() (SECURITY DEFINER pra bypassar RLS de users e
--- evitar a "RLS recursion gotcha" — policies não podem depender de
--- queries que dependem das próprias policies)
-CREATE OR REPLACE FUNCTION public.is_admin() RETURNS boolean
-LANGUAGE sql SECURITY DEFINER STABLE
-SET search_path = public, pg_temp
-AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.users
-    WHERE id = auth.uid() AND user_type = 'ADMIN'
-  );
-$$;
-
-GRANT EXECUTE ON FUNCTION public.is_admin() TO authenticated;
+-- Helper: is_admin()
+-- NOTA: já definida em 20260406300000_fix_rls_infinite_recursion.sql com
+-- corpo funcionalmente idêntico (SECURITY DEFINER STABLE, mesma query,
+-- já com GRANT EXECUTE TO authenticated, service_role).
+-- Reusamos a função existente — sem CREATE OR REPLACE pra evitar qualquer
+-- chance de regressão em policies/usuários atuais que dependem dela.
 
 -- Trigger genérico pra updated_at
 CREATE OR REPLACE FUNCTION public.set_updated_at() RETURNS trigger
