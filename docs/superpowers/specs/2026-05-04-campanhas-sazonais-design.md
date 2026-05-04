@@ -453,7 +453,7 @@ GRANT EXECUTE ON FUNCTION is_admin() TO authenticated, anon;
 
 `SECURITY DEFINER` faz a função executar com privilégios elevados, bypassando RLS de `users` e retornando o resultado correto sempre.
 
-**`SET search_path = public, pg_temp` é obrigatório em toda função `SECURITY DEFINER`** pra prevenir search_path injection (atacante com permissão de criar objetos não consegue hijackar a função). Aplica-se também a `get_campaign_products`, `get_active_campaigns_with_products`, `preview_campaign_products` e `set_updated_at`.
+**`SET search_path = public, pg_temp` é obrigatório em toda função `SECURITY DEFINER`** pra prevenir search_path injection (atacante com permissão de criar objetos não consegue hijackar a função). Aplica-se a `is_admin`, `get_campaign_products`, `get_active_campaigns_with_products` e `preview_campaign_products`. Triggers como `set_updated_at` não precisam (rodam como o user invocador, sem privilégio elevado).
 
 ### 11.1. RLS — `campaigns`
 
