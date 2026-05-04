@@ -64,7 +64,12 @@ CREATE INDEX idx_campaigns_active_window
 CREATE INDEX idx_campaigns_slug ON campaigns(slug);
 ```
 
-**Valores válidos em `auto_sort`:** `'rating'`, `'best_sellers'`, `'recent'`, `'random'`. Validado por CHECK constraint na coluna garantindo que todo elemento do array está nesse conjunto.
+**Valores válidos em `auto_sort`:** `'rating'`, `'best_sellers'`, `'recent'`, `'random'`. Validado via:
+
+```sql
+CHECK (auto_sort <@ ARRAY['rating','best_sellers','recent','random']::text[])
+CHECK (cardinality(auto_sort) > 0)
+```
 
 **Slug:** auto-gerado a partir de `name` (kebab-case ASCII), editável pelo admin. Validação `^[a-z0-9-]+$`. Blacklist de slugs reservados: `admin`, `api`, `auth`, `dev`, `index`.
 
@@ -113,38 +118,69 @@ ALTER TABLE seller_banners
 
 ## 3. Algoritmo de resolução de produtos
 
-Implementado como RPC PostgreSQL `get_campaign_products(p_campaign_id uuid, p_extra_filters jsonb)`.
+Implementado como RPC PostgreSQL `get_campaign_products(p_campaign_id uuid, p_extra_filters jsonb DEFAULT '{}'::jsonb, p_preview boolean DEFAULT false)`.
 
-**Passos:**
+### 3.0. Semântica do merge de filtros
+
+**Filtros da campanha (admin) e filtros da UI (usuário) se combinam por interseção dura.** Filtros da UI **só podem restringir mais** o universo da campanha; nunca expandi-lo.
+
+| Filtro | Campanha define | UI envia | Resultado |
+|---|---|---|---|
+| `category` | `['Vestidos','Saias']` | `'Vestidos'` | `'Vestidos'` (válido) |
+| `category` | `['Vestidos','Saias']` | `'Calças'` | Filtro UI **silenciosamente ignorado** (fora do universo); resultado = ['Vestidos','Saias'] |
+| `min_price` | `100` | `50` | `100` (campanha prevalece, UI ignorada) |
+| `min_price` | `100` | `150` | `150` (UI restringe mais) |
+| `max_price` | `300` | `400` | `300` (campanha prevalece) |
+| `gender` | `'FEMININO'` | `'MASCULINO'` | `'FEMININO'` (UI ignorada) |
+| `store_id` | campaign_stores = [A,B,C] | `[A]` | `[A]` (válido) |
+| `store_id` | campaign_stores = [A,B,C] | `[D]` | Ignorado; resultado = [A,B,C] |
+
+Esta lógica fica encapsulada na RPC.
+
+### 3.1. Passos da resolução
 
 1. Carrega `campaign_products` ordenado por `sort_order` → bloco "pinados".
-2. Aplica filtros globais da campanha (`filter_categories`, `filter_gender`, `filter_min_price`, `filter_max_price`) **+** filtros extras vindos da UI (`p_extra_filters` da página dedicada).
-3. Filtra produtos inativos: `WHERE products.is_active = true AND products.has_stock = true`. Mesmo pinados são removidos se inativos.
-4. Carrega `campaign_stores`. Se vazio → "todas as lojas".
-5. Calcula slots: `slots = product_limit - len(pinados_validos)`.
-6. Distribui slots entre `F` lojas em destaque + `R` lojas regulares: cada loja recebe `ceil(slots / (F + R))`.
-7. Lojas destaque processadas em `sort_order` ascendente.
-8. Lojas regulares processadas em ordem aleatória (shuffle por request, ou seed por dia — decidido na implementação; default: por request).
-9. Dentro de cada loja, produtos ordenados via `ORDER BY` construído a partir do array `auto_sort` (ex.: `ORDER BY avg_rating DESC NULLS LAST, total_sold DESC NULLS LAST, created_at DESC`).
-10. Deduplica contra os pinados.
-11. Concatena: `[pinados] + [destaque1, destaque1, ..., destaque2, destaque2, ..., regular_X, regular_X, ..., regular_Y, regular_Y, ...]` e corta em `product_limit`.
+2. Calcula filtros efetivos via merge (regras 3.0).
+3. Filtra produtos inválidos: `WHERE products.is_active = true AND products.has_stock = true AND stores.is_active = true`. Pinados também passam por esse filtro — produtos cujo seller foi desativado somem mesmo se pinados.
+4. Carrega `campaign_stores`. Se vazio → "todas as lojas ativas".
+5. Calcula slots: `slots = product_limit - len(pinados_validos)`. Se `slots <= 0`, pula passos 6-10.
+6. Distribui slots entre `F` lojas em destaque + `R` lojas regulares: cada loja recebe quota `ceil(slots / (F + R))`.
+7. Lojas destaque processadas em `sort_order` ascendente (NULLs no fim).
+8. Lojas regulares processadas em ordem aleatória (shuffle por request — não por seed diário, decisão fechada).
+9. Dentro de cada loja, produtos ordenados via `ORDER BY` construído a partir do array `auto_sort` (ex.: `ORDER BY ps.avg_rating DESC NULLS LAST, ps.total_sold DESC NULLS LAST, p.created_at DESC`). Cada loja contribui até sua quota.
+10. **Underfill aceito sem redistribuição**: se uma loja tem menos produtos que sua quota (após filtros), o resultado fica abaixo de `product_limit`. Não há re-balanceamento entre lojas. Decisão por simplicidade — admin pode aumentar `product_limit` ou ajustar filtros se quiser mais produtos.
+11. Deduplica contra os pinados.
+12. Concatena: `[pinados] + [destaque1.q, destaque2.q, ..., regular_X.q, regular_Y.q, ...]` e corta em `product_limit`.
 
-### 3.1. RPC batch para a home
+### 3.2. Validação `?preview=true`
 
-`get_active_campaigns_with_products()` retorna em **uma chamada**:
+Quando `p_preview = true`, RPC executa:
+```sql
+SELECT user_type INTO v_role FROM users WHERE id = auth.uid();
+IF v_role <> 'ADMIN' THEN
+  -- ignora flag de preview, comportamento padrão (404 se fora da janela)
+  p_preview := false;
+END IF;
+```
 
-- Lista de campanhas com `is_active=true`, `show_on_home=true`, `now() BETWEEN starts_at AND ends_at`, ordenadas por `priority DESC, starts_at DESC`.
-- Para cada campanha, os primeiros 10 produtos resolvidos (preview da home).
+Se ADMIN, RPC retorna mesmo se `is_active=false` ou fora da janela. Sem ADMIN ou sem auth, flag ignorada. **Validação 100% server-side** — frontend não pode forjar.
+
+### 3.3. RPC batch para a home
+
+`get_active_campaigns_with_products(p_section_limit int DEFAULT 10, p_max_campaigns int DEFAULT 2)` retorna em **uma chamada**:
+
+- Lista de campanhas com `is_active=true`, `show_on_home=true`, `now() BETWEEN starts_at AND ends_at`, ordenadas por `priority DESC, starts_at DESC`, **limitadas a `p_max_campaigns`** (default 2 — evita poluir home com 3+ campanhas concorrentes empurrando Trending pra baixo).
+- Para cada campanha, executa o algoritmo 3.1 com `product_limit = p_section_limit` (default 10) — não cortando dos 30 do `product_limit` da campanha. A home pede 10, a página dedicada pede `product_limit`.
 
 Evita N+1 quando há múltiplas campanhas concorrentes na home.
 
-### 3.2. Materialização de stats
+### 3.4. Materialização de stats
 
 `avg_rating` e `total_sold` precisam estar materializados em `products` (ou em uma view materializada `product_stats`) pra `auto_sort = 'rating' | 'best_sellers'` escalar. O plano de implementação:
 
 1. Audita o schema atual de `products`.
-2. Se as colunas não existem materializadas, cria view materializada `product_stats(product_id, avg_rating, total_sold, ...)` com refresh por cron (ex.: a cada 1h) ou trigger em `order_items`/`product_reviews`.
-3. RPC consulta `product_stats` no JOIN.
+2. Se as colunas não existem materializadas, cria view materializada `product_stats(product_id, avg_rating, total_sold)` com refresh por `pg_cron` a cada 1h (Supabase já tem `pg_cron` ativo — ver memory).
+3. RPC consulta `product_stats` no LEFT JOIN com `NULLS LAST` no ORDER BY pra produtos sem reviews/vendas não desaparecerem.
 
 ---
 
@@ -189,15 +225,16 @@ Renderiza uma campanha como seção da home, no mesmo padrão visual de Trending
 - **Hero opcional:** se `hero_image_url` ou `subtitle` ou `description` existirem → bloco hero no topo com imagem/cores do tema.
 - **Sidebar de filtros:** mesmo componente do `ExploreProductsPage` (todos os filtros: categoria, gênero, tamanho, cor, preço, loja, ordenação, etc.).
   - Filtros restritos ao **universo** da campanha: se admin definiu `filter_categories = ['Vestidos','Saias']`, sidebar só mostra essas duas como opções.
-  - `filter_min_price` da campanha vira piso do range no slider de preço.
-  - Se há `campaign_stores`, o filtro "Loja" mostra só essas marcas.
+  - `filter_min_price` da campanha vira piso do range no slider de preço; `filter_max_price` vira teto.
+  - Se há `campaign_stores`, o filtro "Loja" mostra só essas marcas. Se `campaign_stores` vazio, mostra todas as lojas ativas (comportamento original do `ExploreProductsPage`).
+  - Implementação: `<ExploreFilters>` (nome confirmado no plano) ganha props opcionais `availableCategories?: string[]`, `availableStores?: string[]`, `priceFloor?: number`, `priceCeil?: number`, `availableGenders?: string[]`. Se prop `undefined`, comportamento atual (todos disponíveis). Se array, restringe.
 - **Grid:** `<ProductCard>` idêntico, paginação/scroll infinito como `ExploreProductsPage`.
 - **SEO:** `<PageHelmet>` com `title = "{name} | Modify"`, canonical `/campanha/{slug}`, JSON-LD `CollectionPage` + `BreadcrumbList`.
 - **Estados:**
   - Slug inexistente, `is_active=false`, fora da janela → 404.
   - Zero produtos → estado vazio amigável ("Em breve…").
-  - `?preview=true` para usuário ADMIN → bypass das checks de janela/ativo.
-- Dispara `campaign_view` em pageview.
+  - `?preview=true` para usuário ADMIN (validado server-side via RPC, ver 3.2) → bypass das checks de janela/ativo. Não-ADMIN tem flag silenciosamente ignorada.
+- Dispara `campaign_view` em pageview (custom event com metadata; não duplica com pageview automático do `useAnalyticsUnified` porque traz `campaign_id`).
 
 ### 5.3. Reuso obrigatório
 
@@ -211,16 +248,17 @@ Renderiza uma campanha como seção da home, no mesmo padrão visual de Trending
 
 ```
 src/hooks/campaigns/
-├── useCampaign.ts                  — fetch por slug com validação de janela
-├── useActiveCampaigns.ts           — lista campanhas pra home (RPC batch)
+├── useCampaign.ts                  — fetch por slug; aceita { preview?: boolean } pra ADMIN
+├── useActiveCampaigns.ts           — lista campanhas pra home (RPC batch get_active_campaigns_with_products)
 ├── useCampaignProducts.ts          — resolve produtos da página dedicada (com filtros UI extras)
-├── useCampaigns.admin.ts           — lista admin (todas, inclusive inativas)
+├── useCampaigns.admin.ts           — lista admin (todas, inclusive inativas), staleTime: 0
 ├── useCampaignForm.admin.ts        — create/update mutations
-├── useCampaignStores.admin.ts      — gerenciar marcas (add/remove/featured/sort)
-└── useCampaignPinnedProducts.admin.ts — gerenciar pinados (add/remove/sort)
+├── useCampaignStores.admin.ts     — gerenciar marcas (add/remove/featured/sort)
+├── useCampaignPinnedProducts.admin.ts — gerenciar pinados (add/remove/sort)
+└── useCampaignPreview.admin.ts    — chama RPC preview_campaign_products(p_config jsonb) com config draft do form
 ```
 
-**Cache:** queries públicas com `staleTime: 5min`. Admin mutations invalidam queries relevantes via `queryClient.invalidateQueries`.
+**Cache:** queries públicas com `staleTime: 5min`. Queries admin com `staleTime: 0` (admin precisa ver mudança imediatamente). Admin mutations invalidam keys públicas e admin via `queryClient.invalidateQueries({ queryKey: ['campaigns'] })`.
 
 ---
 
@@ -257,27 +295,29 @@ Estrutura em **4 abas** + painel de **Preview** ao lado:
   - Lojas regulares ficam abaixo, sem ordem visual.
 - Vazio = "todas as marcas" (notificar admin via texto).
 
-**Aba 3 — Filtros**
+**Aba 3 — Filtros e ordenação**
 - Multi-select de `filter_categories` (a partir das categorias existentes em `products`).
 - Dropdown de `filter_gender`.
 - Range slider de `filter_min_price` / `filter_max_price`.
 - Lista drag-to-reorder de `auto_sort` (`rating`, `best_sellers`, `recent`, `random`); botão "+ critério" mostra os ainda não adicionados.
+  - Drag implementado com `@dnd-kit/core` + `@dnd-kit/sortable` (mesma lib usada nas outras abas Marcas e Produtos).
 
 **Aba 4 — Produtos pinados**
 - Busca de produtos por nome ou loja.
 - Lista dos pinados com drag-to-reorder e botão "remover".
 
 **Painel de Preview** (lateral, sticky):
-- Reusa `<CampaignSection>` com a configuração atual (sem persistir).
-- Atualiza em tempo real (debounce 300ms) conforme admin mexe.
+- Reusa `<CampaignSection>` em modo "draft": ao invés de chamar a RPC com `campaign_id`, chama RPC nova `preview_campaign_products(p_config jsonb, p_extra_filters jsonb)` que aceita a config inteira do form como JSON e roda o algoritmo 3.1 sem persistir nada. RPC `SECURITY DEFINER` com check `auth.uid()` ADMIN.
+- Atualiza em tempo real (debounce 500ms) via `useCampaignPreview.admin.ts`.
+- **MVP cut**: se a RPC `preview_campaign_products` ficar fora do MVP (custo de implementação ~1 dia), o preview cai pro fluxo "salve primeiro, depois pré-visualize" via botão "Pré-visualizar" (seção 7.1) que abre `/campanha/{slug}?preview=true`.
 
 ### 7.3. Edição de banner
 
 Form de `seller_banners` ganha campo "Campanha vinculada":
-- Autocomplete por nome.
+- Autocomplete por nome consultando **todas as campanhas** (ativas, agendadas, inativas, expiradas) — admin pode reativar e o banner já está apontado.
 - Grava `campaign_id`.
 - Vazio = banner usa o link manual existente (não regride o comportamento atual).
-- Aviso visual quando a campanha vinculada está expirada/inativa.
+- Aviso visual quando a campanha vinculada está expirada/inativa: badge "⚠️ Inativa" ao lado do nome.
 
 ---
 
@@ -303,8 +343,9 @@ Form de `seller_banners` ganha campo "Campanha vinculada":
 
 - `<title>` `<meta description>` `<meta og:*>` via `<PageHelmet>`.
 - Canonical: `https://www.modifybr.com.br/campanha/{slug}`.
-- JSON-LD `CollectionPage` + `BreadcrumbList` (Home → Campanhas → {nome}).
+- JSON-LD `CollectionPage` (com `mainEntity: ItemList` listando `Product` resolvidos) + `BreadcrumbList` (Home → Campanhas → {nome}).
 - `scripts/generate-sitemap.js` consulta `campaigns` ativas (`is_active=true AND now() BETWEEN starts_at AND ends_at`) e adiciona URLs `/campanha/{slug}` ao sitemap com `<lastmod>=updated_at`, `<priority>=0.8`.
+- **Sitemap dinâmico vs build-time**: MVP aceita staleness — sitemap gerado no `npm run build` (que roda a cada deploy Vercel). Admin que cria campanha entre deploys pode esperar staleness até próximo deploy. Pós-MVP, considerar sitemap dinâmico via edge function `/sitemap.xml` ou trigger de re-deploy via webhook Vercel ao salvar campanha. Documentado como dívida técnica conhecida.
 - Campanha expirada → 404 (sem redirect). `campaign_slug_redirects` fica fora do MVP.
 
 ---
@@ -325,10 +366,59 @@ Atribuição de pedido (`orders.source_campaign_id`) **fora do MVP**.
 
 ---
 
-## 11. Permissões
+## 11. Permissões e RLS
 
-- Endpoints admin (criar/editar/excluir campanhas, gerenciar stores/products) protegidos via `AdminProtectedRoute` + RLS Supabase exigindo `auth.user.user_type = 'ADMIN'`.
-- RPC `get_campaign_products` e `get_active_campaigns_with_products` `SECURITY DEFINER`, públicas (qualquer um pode ler campanhas ativas).
+`AdminProtectedRoute` no front + policies RLS abaixo no banco.
+
+### 11.1. RLS — `campaigns`
+
+```sql
+ALTER TABLE campaigns ENABLE ROW LEVEL SECURITY;
+
+-- Leitura pública: só campanhas ativas dentro da janela
+CREATE POLICY "campaigns_select_public_active" ON campaigns
+  FOR SELECT TO anon, authenticated
+  USING (
+    is_active = true
+    AND now() BETWEEN starts_at AND ends_at
+  );
+
+-- ADMIN: leitura/escrita total
+CREATE POLICY "campaigns_admin_all" ON campaigns
+  FOR ALL TO authenticated
+  USING ((SELECT user_type FROM users WHERE id = auth.uid()) = 'ADMIN')
+  WITH CHECK ((SELECT user_type FROM users WHERE id = auth.uid()) = 'ADMIN');
+```
+
+### 11.2. RLS — `campaign_stores` e `campaign_products`
+
+```sql
+-- Leitura pública: amarrada à visibilidade da campanha
+CREATE POLICY "campaign_stores_select_public" ON campaign_stores
+  FOR SELECT TO anon, authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM campaigns c
+      WHERE c.id = campaign_stores.campaign_id
+        AND c.is_active = true
+        AND now() BETWEEN c.starts_at AND c.ends_at
+    )
+  );
+
+-- ADMIN: full access
+CREATE POLICY "campaign_stores_admin_all" ON campaign_stores
+  FOR ALL TO authenticated
+  USING ((SELECT user_type FROM users WHERE id = auth.uid()) = 'ADMIN')
+  WITH CHECK ((SELECT user_type FROM users WHERE id = auth.uid()) = 'ADMIN');
+```
+
+(Mesma estrutura pra `campaign_products`.)
+
+### 11.3. RPCs
+
+- `get_campaign_products(p_campaign_id, p_extra_filters, p_preview)` — `SECURITY DEFINER`. Internamente checa: se `p_preview=true`, valida ADMIN; senão exige campanha visível por RLS.
+- `get_active_campaigns_with_products(p_section_limit, p_max_campaigns)` — `SECURITY DEFINER`, pública.
+- `preview_campaign_products(p_config jsonb, p_extra_filters jsonb)` — `SECURITY DEFINER`, exige ADMIN no início ou levanta exception.
 
 ---
 
@@ -417,12 +507,25 @@ Cortáveis sem virar dívida estrutural:
 
 ---
 
-## 15. Decisões em aberto pro plano de implementação
+## 15. Estratégia de testes
+
+- **Vitest unit:** `slugify` + blacklist de slugs reservados (`utils/campaign-slug.ts`). Testes co-localizados em `__tests__/`.
+- **Vitest + RTL:** `<CampaignSection>` rendering com mocks; estados (loading, vazio, erro). Form admin: validação de campos, transição de abas, drag-to-reorder.
+- **RPC tests:** fixtures Supabase locais (ou `pgtap` se já adotado) cobrindo:
+  - Algoritmo 3.1 com cada combinação (só pinados; só marcas; pinados + marcas + filtros; underfill; preview ADMIN; preview não-ADMIN).
+  - RLS: verifica que SELECT público só retorna ativas; INSERT/UPDATE só funciona pra ADMIN.
+  - Merge de filtros UI: campanha + UI compatível, UI fora do universo (ignorado).
+- **E2E (Playwright se houver no projeto):** smoke test de `/campanha/dia-das-maes` em produção/staging.
+
+## 16. Decisões em aberto pro plano de implementação
 
 1. Nome da tabela de banners (confirmar `seller_banners` ou outra).
-2. Se `products` já tem `avg_rating`/`total_sold` materializados ou se cria view.
-3. Nome exato do componente de filtros do `ExploreProductsPage` e se ele aceita a customização proposta.
+2. Se `products` já tem `avg_rating`/`total_sold` materializados, `is_active`, `has_stock`. Se `stores` tem `is_active`. **Crítico** — schema real pode divergir.
+3. Nome exato do componente de filtros do `ExploreProductsPage` e viabilidade das props `availableCategories`/`availableStores`/`priceFloor`/etc.
 4. Posicionamento exato da seção na home: acima de Trending? Em slot específico? (sugestão: acima de Trending pro Dia das Mães; configurar pós-lançamento se necessário).
 5. Se a query de listagem de campanhas no admin usa pagination ou carrega tudo (provável: tudo, volume baixo).
+6. Se `pg_cron` já está habilitado no projeto Supabase pra refresh da view materializada (memory diz que sim — confirmar no plano).
+7. Lib de drag-and-drop já presente no projeto (verificar `package.json`); se não, adicionar `@dnd-kit/core` + `@dnd-kit/sortable`.
+8. Se Playwright já está integrado pra testes E2E.
 
 Estas decisões ficam pro `writing-plans` resolver com leitura do código.
