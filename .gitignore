@@ -46,3 +46,6 @@ supabase/.temp/
 
 # Deno lock file for edge function dependencies — managed per deploy
 supabase/functions/ingest-analytics/deno.lock
+
+# Git worktrees (Superpowers)
+.worktrees/
