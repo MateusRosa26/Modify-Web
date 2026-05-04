@@ -33,6 +33,12 @@ const AdminWithdrawalsPage = lazy(() =>
 const AdminAffiliateTiersPage = lazy(() =>
   import('@pages/admin/AdminAffiliateTiersPage').then(m => ({ default: m.AdminAffiliateTiersPage }))
 );
+const AdminCampaignsPage = lazy(() =>
+  import('@pages/admin/AdminCampaignsPage').then(m => ({ default: m.AdminCampaignsPage }))
+);
+const AdminCampaignFormPage = lazy(() =>
+  import('@pages/admin/AdminCampaignFormPage').then(m => ({ default: m.AdminCampaignFormPage }))
+);
 const AnalyticsLayout = lazy(() =>
   import('@pages/admin/analytics').then(m => ({ default: m.AnalyticsLayout }))
 );
@@ -171,6 +177,26 @@ export const adminRoutes = (
       }
     />
     <Route
+      path="/admin/campanhas"
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminCampaignsPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
+      path="/admin/campanhas/:id"
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <AdminCampaignFormPage />
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
       path={`${ROUTES.ADMIN_ANALYTICS}/*`}
       element={
         <AdminProtectedRoute>
@@ -231,6 +257,8 @@ export const AdminRoutesComponent: React.FC = () => (
     {adminRelativeRoute('/affiliates', AdminAffiliatesPage)}
     {adminRelativeRoute('/affiliates/withdrawals', AdminWithdrawalsPage)}
     {adminRelativeRoute('/affiliates/tiers', AdminAffiliateTiersPage)}
+    {adminRelativeRoute('/campanhas', AdminCampaignsPage)}
+    {adminRelativeRoute('/campanhas/:id', AdminCampaignFormPage)}
     <Route
       path="/analytics/*"
       element={
