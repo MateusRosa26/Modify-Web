@@ -686,15 +686,38 @@ Cortáveis sem virar dívida estrutural:
   - Merge de filtros UI: campanha + UI compatível, UI fora do universo (ignorado).
 - **E2E (Playwright se houver no projeto):** smoke test de `/campanha/dia-das-maes` em produção/staging.
 
-## 16. Decisões em aberto pro plano de implementação
+## 16. Reality check — auditoria do schema (2026-05-04)
 
-1. Nome da tabela de banners (confirmar `seller_banners` ou outra).
-2. Se `products` já tem `avg_rating`/`total_sold` materializados, `is_active`, `has_stock`. Se `stores` tem `is_active`. **Crítico** — schema real pode divergir.
-3. Nome exato do componente de filtros do `ExploreProductsPage` e viabilidade das props `availableCategories`/`availableStores`/`priceFloor`/etc.
-4. Posicionamento exato da seção na home: acima de Trending? Em slot específico? (sugestão: acima de Trending pro Dia das Mães; configurar pós-lançamento se necessário).
-5. Se a query de listagem de campanhas no admin usa pagination ou carrega tudo (provável: tudo, volume baixo).
-6. Se `pg_cron` já está habilitado no projeto Supabase pra refresh da view materializada (memory diz que sim — confirmar no plano).
-7. Lib de drag-and-drop já presente no projeto (verificar `package.json`); se não, adicionar `@dnd-kit/core` + `@dnd-kit/sortable`.
-8. Se Playwright já está integrado pra testes E2E.
+Auditoria do banco real ajustou várias premissas do spec. Resumo:
 
-Estas decisões ficam pro `writing-plans` resolver com leitura do código.
+### Schema real (confirmado via Supabase MCP)
+
+| Spec dizia | Realidade |
+|---|---|
+| `stores(id)` | `seller_profiles(id)` |
+| `stores.is_active` | `seller_profiles.is_active` ✓ |
+| `products.is_active` | `products.status` (enum) — `status = 'ACTIVE'` é o equivalente |
+| `products.has_stock` | `products.is_in_stock` (boolean materializado) |
+| `avg_rating` materializar via view | `products.average_rating` **já materializado** ✓ |
+| `total_sold` materializar via view | `products.sales_count` **já materializado** ✓ |
+| `seller_banners` table | **Não existe.** Banners são colunas em `seller_profiles` (`cover_image`, `vertical_banner`, `banner_2`, `banner_3`) — específicos por seller |
+
+### Implicações no plano
+
+1. **`product_stats` view materializada NÃO é necessária.** Colunas `average_rating`, `sales_count`, `total_reviews` já existem em `products`. Auto_sort consulta colunas diretas, sem JOIN extra.
+2. **`auto_sort = 'best_sellers'` ordena por `sales_count`** (não `total_sold`).
+3. **FK em `campaign_stores.store_id` aponta para `seller_profiles(id)`.** Mantém o nome `store_id` (semântica frontend ≠ schema).
+4. **Filtro de produtos válidos: `products.status = 'ACTIVE' AND products.is_in_stock = true AND seller_profiles.is_active = true`.**
+5. **Banner integration sai do MVP.** Não há tabela de banners marketplace-wide. Vira dívida pós-MVP — implementação do banner é separada e estática.
+6. **`users.user_type = 'ADMIN'` confirmado** — pattern já em uso.
+7. **`@dnd-kit/core@^6.3.1`, `@dnd-kit/sortable@^10.0.0` já em `package.json`.** Sem nova dep.
+8. **Componente de filtros: `<ProductFilters>`** em `src/components/product/ProductFilters.tsx:74`. Já tem props extensíveis (`categoryIds`, `minPrice`, `maxPrice`, `sellerId`).
+9. **Datepicker = `<input type="date">` nativo.** Sem lib.
+10. **Form admin usa `useState` manual + função `setForm()`**, não React Hook Form. Pattern em `AdminCouponsPage.tsx`.
+11. **Sem Playwright E2E** — só Vitest + RTL. Smoke test E2E sai do MVP, vira manual QA.
+
+### Decisões pós-audit ainda em aberto pro plano
+
+1. Posicionamento exato da nova seção na home (`MarketplacePage.tsx:188-267` mostra: Banners → Lojas → Trending → Novidades → Promoções). Sugestão pro Dia das Mães: acima de "Lojas" (visibilidade máxima).
+2. `useProductsByIds` hook não existe. Plano cria.
+3. RLS de `users.user_type` — verificar se permite `auth.uid()` ler própria row. `is_admin()` `SECURITY DEFINER` resolve independente.
