@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useNuvemshopIntegration } from '@hooks/seller/use-nuvemshop-integration';
 import { NuvemshopImportFlow } from '@components/nuvemshop/NuvemshopImportFlow';
 import './IntegrationsPage.css';
@@ -167,6 +167,13 @@ export const IntegrationsPage: React.FC = () => {
                 >
                   Importar Produtos
                 </button>
+
+                <Link
+                  to="/vendedor/integracoes/nuvemshop"
+                  className="integration-card__btn integration-card__btn--secondary"
+                >
+                  Sincronização de estoque
+                </Link>
 
                 {/* Disconnect */}
                 <button
