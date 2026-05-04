@@ -49,3 +49,6 @@ supabase/functions/ingest-analytics/deno.lock
 
 # Git worktrees (Superpowers)
 .worktrees/
+
+# QA artifacts (Playwright runner screenshots)
+qa-*.png
