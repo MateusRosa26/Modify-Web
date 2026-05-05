@@ -49,7 +49,11 @@ export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position
   };
 
   return (
-    <section ref={sectionRef} className={s.section} style={styleVars}>
+    <section
+      ref={sectionRef}
+      className={`${s.section} marketplace-campaign-section`}
+      style={styleVars}
+    >
       <div className={s.container}>
         <header className={s.header}>
           <div>
