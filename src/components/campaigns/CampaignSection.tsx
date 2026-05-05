@@ -13,7 +13,10 @@ interface CampaignSectionProps {
 
 export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position = 0 }) => {
   const { campaign, product_ids } = data;
-  const { data: products, isLoading } = useProductsByIds(product_ids);
+  // Defesa: home mostra no máximo 5 produtos em 1 linha; o resto fica
+  // só na página dedicada da campanha (CTA "Ver tudo").
+  const limitedIds = product_ids.slice(0, 5);
+  const { data: products, isLoading } = useProductsByIds(limitedIds);
   const { trackEvent } = useAnalyticsUnified();
   const sectionRef = useRef<HTMLElement>(null);
 

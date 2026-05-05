@@ -43,9 +43,12 @@
   font-weight: 400;
 }
 
+/* 5 produtos máximo em 1 linha — nunca quebra. No desktop usa grid 5 colunas
+   iguais; no mobile usa scroll horizontal pra manter os 5 visíveis sem
+   esmagar os cards. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -62,6 +65,17 @@
   100% { background-position: -200% 0; }
 }
 
-@media (max-width: 600px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 768px) {
+  .grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 45vw;
+    grid-template-columns: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .grid > * { scroll-snap-align: start; }
+  .grid::-webkit-scrollbar { display: none; }
 }

@@ -82,7 +82,7 @@ export const MarketplacePage = () => {
   // Banners dos vendedores: embaralhados na queryFn, todas as lojas ativas com banner
   const { banners, isLoading: isBannersLoading } = useStoreBanners();
 
-  const { data: activeCampaigns } = useActiveCampaigns({ sectionLimit: 10, maxCampaigns: 2 });
+  const { data: activeCampaigns } = useActiveCampaigns({ sectionLimit: 5, maxCampaigns: 2 });
 
   // Busca de produtos
   const { products: searchResults, isLoading: isLoadingSearch } = useProductSearch({
@@ -204,11 +204,6 @@ export const MarketplacePage = () => {
               </section>
             )}
 
-            {/* Campanhas sazonais */}
-            {activeCampaigns?.map((data, i) => (
-              <CampaignSection key={data.campaign.id} data={data} position={i} />
-            ))}
-
             {/* Explorar Lojas */}
             <section className="marketplace-section">
               <div className="container">
@@ -231,6 +226,11 @@ export const MarketplacePage = () => {
                 )}
               </div>
             </section>
+
+            {/* Campanhas sazonais — abaixo das Lojas, acima das seções de produto */}
+            {activeCampaigns?.map((data, i) => (
+              <CampaignSection key={data.campaign.id} data={data} position={i} />
+            ))}
 
             {/* Recomendados */}
             <section className="marketplace-section products-section">
