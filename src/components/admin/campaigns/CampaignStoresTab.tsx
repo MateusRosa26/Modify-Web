@@ -73,42 +73,47 @@ export const CampaignStoresTab: React.FC<Props> = ({ campaignId, disabled }) => 
 
   return (
     <div className={s.gridSingle}>
-      <div className={s.searchBox}>
-        <span className={s.searchIcon}>🔍</span>
-        <input
-          className={s.input}
-          type="text"
-          placeholder="Buscar marca por nome…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
-        {searchResults.length > 0 && (
-          <ul className={s.searchResults}>
-            {searchResults.map(r => (
-              <li key={r.id} onClick={() => addStore(r.id)}>
-                {r.brand_name} <code>{r.slug}</code>
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className={s.subgroup}>
+        <h3 className={s.subgroupTitle}>Adicionar marca</h3>
+        <div className={s.searchBox}>
+          <span className={s.searchIcon}>🔍</span>
+          <input
+            className={s.input}
+            type="text"
+            placeholder="Buscar marca por nome…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+          {searchResults.length > 0 && (
+            <ul className={s.searchResults}>
+              {searchResults.map(r => (
+                <li key={r.id} onClick={() => addStore(r.id)}>
+                  {r.brand_name} <code>{r.slug}</code>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
 
-      {stores.length === 0 ? (
-        <div className={s.empty}>
-          Nenhuma marca selecionada. <strong>Vazio = todas as marcas.</strong>
-        </div>
-      ) : (
-        <ul className={s.list}>
-          {stores.map(store => (
-            <li key={store.store_id} className={s.listItem}>
-              <span className={s.listItemMain}>
-                {store.store_id.slice(0, 8)}…
-                {store.is_featured && store.sort_order && (
-                  <span className={s.featuredBadge} style={{ marginLeft: 8 }}>
-                    ⭐ #{store.sort_order}
-                  </span>
-                )}
-              </span>
+      <div className={s.subgroup}>
+        <h3 className={s.subgroupTitle}>
+          Marcas selecionadas {stores.length > 0 && `(${stores.length})`}
+        </h3>
+        {stores.length === 0 ? (
+          <div className={s.empty}>
+            Nenhuma marca selecionada. <strong>Vazio = todas as marcas.</strong>
+          </div>
+        ) : (
+          <ul className={s.list}>
+            {stores.map(store => (
+              <li key={store.store_id} className={s.listItem}>
+                <span className={s.listItemMain}>
+                  {store.store_id.slice(0, 8)}…
+                  {store.is_featured && store.sort_order && (
+                    <span className={s.featuredBadge}>⭐ #{store.sort_order}</span>
+                  )}
+                </span>
               <button
                 type="button"
                 className={`${s.iconBtn} ${store.is_featured ? s.featuredActive : ''}`}
@@ -149,7 +154,8 @@ export const CampaignStoresTab: React.FC<Props> = ({ campaignId, disabled }) => 
             </li>
           ))}
         </ul>
-      )}
+        )}
+      </div>
     </div>
   );
 };

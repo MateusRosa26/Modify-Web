@@ -62,37 +62,47 @@ export const CampaignPinnedProductsTab: React.FC<Props> = ({ campaignId, disable
 
   return (
     <div className={s.gridSingle}>
-      <div className={s.searchBox}>
-        <span className={s.searchIcon}>🔍</span>
-        <input
-          className={s.input}
-          type="text"
-          placeholder="Buscar produto pelo nome…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-        />
-        {searchResults.length > 0 && (
-          <ul className={s.searchResults}>
-            {searchResults.map(p => (
-              <li key={p.id} onClick={() => addProduct(p.id)}>
-                {p.name} — R$ {p.price.toFixed(2)}
-              </li>
-            ))}
-          </ul>
-        )}
+      <div className={s.subgroup}>
+        <h3 className={s.subgroupTitle}>Adicionar produto</h3>
+        <span className={s.helper}>
+          Produtos pinados aparecem antes dos resolvidos pelos filtros.
+        </span>
+        <div className={s.searchBox}>
+          <span className={s.searchIcon}>🔍</span>
+          <input
+            className={s.input}
+            type="text"
+            placeholder="Buscar produto pelo nome…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+          {searchResults.length > 0 && (
+            <ul className={s.searchResults}>
+              {searchResults.map(p => (
+                <li key={p.id} onClick={() => addProduct(p.id)}>
+                  {p.name} — R$ {p.price.toFixed(2)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
 
-      {pinned.length === 0 ? (
-        <div className={s.empty}>Nenhum produto fixado.</div>
-      ) : (
-        <ul className={s.list}>
-          {[...pinned]
-            .sort((a, b) => a.sort_order - b.sort_order)
-            .map(p => (
-              <li key={p.product_id} className={s.listItem}>
-                <span className={s.listItemMain}>
-                  #{p.sort_order + 1} — {p.product_id.slice(0, 8)}…
-                </span>
+      <div className={s.subgroup}>
+        <h3 className={s.subgroupTitle}>
+          Produtos fixados {pinned.length > 0 && `(${pinned.length})`}
+        </h3>
+        {pinned.length === 0 ? (
+          <div className={s.empty}>Nenhum produto fixado.</div>
+        ) : (
+          <ul className={s.list}>
+            {[...pinned]
+              .sort((a, b) => a.sort_order - b.sort_order)
+              .map(p => (
+                <li key={p.product_id} className={s.listItem}>
+                  <span className={s.listItemMain}>
+                    #{p.sort_order + 1} — {p.product_id.slice(0, 8)}…
+                  </span>
                 <button
                   type="button"
                   className={s.iconBtn}
@@ -118,9 +128,10 @@ export const CampaignPinnedProductsTab: React.FC<Props> = ({ campaignId, disable
                   ✕
                 </button>
               </li>
-            ))}
-        </ul>
-      )}
+              ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 };

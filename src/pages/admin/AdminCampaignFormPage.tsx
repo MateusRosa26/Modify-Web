@@ -24,6 +24,8 @@ const STATUS_LABEL: Record<string, string> = {
   rascunho: 'Rascunho',
 };
 
+type TabId = 'identity' | 'filters' | 'stores' | 'pinned';
+
 export const AdminCampaignFormPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -35,6 +37,7 @@ export const AdminCampaignFormPage: React.FC = () => {
   const { mutate: create, isPending: creating } = useCreateCampaign();
   const { mutate: update, isPending: updating } = useUpdateCampaign();
 
+  const [tab, setTab] = useState<TabId>('identity');
   const [form, setForm] = useState<CampaignFormPayload>({
     name: '',
     slug: '',
@@ -100,14 +103,26 @@ export const AdminCampaignFormPage: React.FC = () => {
 
   const isPending = creating || updating;
 
-  // Aplica background_color da campanha como bg da página inteira (espelha o público)
   const pageStyle: React.CSSProperties = form.background_color
     ? { ['--admin-page-bg' as string]: form.background_color }
     : {};
 
+  const sortCount = form.auto_sort?.length ?? 0;
+  const filtersActiveCount =
+    (form.filter_gender ? 1 : 0) +
+    (form.filter_min_price != null ? 1 : 0) +
+    (form.filter_max_price != null ? 1 : 0) +
+    (form.filter_categories?.length ? 1 : 0);
+
+  const TABS: Array<{ id: TabId; label: string; badge?: string | number }> = [
+    { id: 'identity', label: 'Identidade & datas' },
+    { id: 'filters', label: 'Filtros', badge: filtersActiveCount + sortCount || undefined },
+    { id: 'stores', label: 'Marcas' },
+    { id: 'pinned', label: 'Produtos pinados' },
+  ];
+
   return (
     <div className={s.page} style={pageStyle}>
-      {/* Header sticky */}
       <header className={s.stickyHeader}>
         <div className={s.stickyHeaderInner}>
           <div className={s.headerLeft}>
@@ -142,64 +157,38 @@ export const AdminCampaignFormPage: React.FC = () => {
       </header>
 
       <div className={s.content}>
-        {/* Hero editável full-width — visualmente idêntico à campanha pública */}
         <div className={s.heroBlock}>
           <EditableHero form={form} onChange={updateForm} />
         </div>
 
-        {/* 2-col: config (esquerda, sticky) + preview de produtos (direita) */}
+        <nav className={s.tabs}>
+          {TABS.map(t => (
+            <button
+              key={t.id}
+              className={`${s.tab} ${tab === t.id ? s.tabActive : ''}`}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+              {t.badge ? <span className={s.tabBadge}>{t.badge}</span> : null}
+            </button>
+          ))}
+        </nav>
+
         <div className={s.layout}>
-          <aside className={s.sidebar}>
-            <details className={s.accordion} open>
-              <summary className={s.accordionSummary}>
-                Identidade & visibilidade
-                <span className={s.summaryHint}>{form.slug || 'sem slug'}</span>
-              </summary>
-              <div className={s.accordionBody}>
-                <CampaignBasicTab form={form} onChange={updateForm} />
-              </div>
-            </details>
+          <div className={s.tabPanel}>
+            {tab === 'identity' && <CampaignBasicTab form={form} onChange={updateForm} />}
+            {tab === 'filters' && <CampaignFiltersTab form={form} onChange={updateForm} />}
+            {tab === 'stores' && (
+              <CampaignStoresTab campaignId={existing?.id} disabled={!existing} />
+            )}
+            {tab === 'pinned' && (
+              <CampaignPinnedProductsTab campaignId={existing?.id} disabled={!existing} />
+            )}
+          </div>
 
-            <details className={s.accordion} open>
-              <summary className={s.accordionSummary}>
-                Filtros & ordenação
-                <span className={s.summaryHint}>
-                  {form.auto_sort?.length ?? 0} critério{(form.auto_sort?.length ?? 0) !== 1 ? 's' : ''}
-                </span>
-              </summary>
-              <div className={s.accordionBody}>
-                <CampaignFiltersTab form={form} onChange={updateForm} />
-              </div>
-            </details>
-
-            <details className={s.accordion}>
-              <summary className={s.accordionSummary}>
-                Marcas
-                <span className={s.summaryHint}>
-                  {existing ? 'editar' : 'salve para gerenciar'}
-                </span>
-              </summary>
-              <div className={s.accordionBody}>
-                <CampaignStoresTab campaignId={existing?.id} disabled={!existing} />
-              </div>
-            </details>
-
-            <details className={s.accordion}>
-              <summary className={s.accordionSummary}>
-                Produtos pinados
-                <span className={s.summaryHint}>
-                  {existing ? 'editar' : 'salve para gerenciar'}
-                </span>
-              </summary>
-              <div className={s.accordionBody}>
-                <CampaignPinnedProductsTab campaignId={existing?.id} disabled={!existing} />
-              </div>
-            </details>
-          </aside>
-
-          <main>
+          <aside className={s.previewCol}>
             <LiveProductsPreview campaignId={existing?.id} />
-          </main>
+          </aside>
         </div>
       </div>
     </div>
