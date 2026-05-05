@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { resolveProductsColorSwatches } from '@lib/colors';
 
 const SELECT = `
   id,
@@ -57,8 +58,22 @@ export function useProductsByIds(ids: string[], enabled = true) {
           : [];
         return { ...p, images };
       });
-      const idMap = new Map(sorted.map(p => [(p as { id: string }).id, p]));
-      return ids.map(id => idMap.get(id)).filter(Boolean) as typeof sorted;
+
+      // Resolve color_swatches em batch (nome + hex) — sem isso o ProductCard
+      // cai no fallback local getColorHexByName e mostra cores erradas.
+      const withSellerId = sorted.map(p => ({
+        ...p,
+        seller_id: ((p as { seller_id?: string }).seller_id ?? '') as string,
+      }));
+      const swatches = await resolveProductsColorSwatches(withSellerId);
+
+      const withSwatches = sorted.map((p, i) => ({
+        ...p,
+        color_swatches: swatches[i]?.length ? swatches[i] : undefined,
+      }));
+
+      const idMap = new Map(withSwatches.map(p => [(p as { id: string }).id, p]));
+      return ids.map(id => idMap.get(id)).filter(Boolean) as typeof withSwatches;
     },
     enabled: enabled && ids.length > 0,
     staleTime: 5 * 60_000,
