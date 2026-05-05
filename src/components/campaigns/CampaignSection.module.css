@@ -1,6 +1,33 @@
 /* CampaignSection — usa as classes globais .marketplace-section / .section-header /
    .section-title / .section-link das outras seções da home. Aqui só o que é
-   específico de campanha (subtitle abaixo do título e o grid de produtos). */
+   específico de campanha (subtitle abaixo do título e o grid de produtos).
+
+   Os :global() são defensivos: forçam transparência e spacing mesmo se algum
+   outro CSS injete cor de fundo em .section-title/.section-header dentro
+   de uma seção de campanha. */
+
+:global(.marketplace-page .marketplace-section.marketplace-campaign-section),
+:global(.marketplace-page .marketplace-section.marketplace-campaign-section .section-header),
+:global(.marketplace-page .marketplace-section.marketplace-campaign-section .section-title),
+:global(.marketplace-page .marketplace-section.marketplace-campaign-section .section-link) {
+  background: transparent;
+  background-color: transparent;
+}
+
+/* Garante separação visual da seção que vem ANTES e DEPOIS da campaign,
+   mesmo que regras adjacentes (`.marketplace-section + .marketplace-section`)
+   tentem zerar o spacing. Especificidade 0,3,1 — supera o reset 0,3,0. */
+:global(.marketplace-page .marketplace-main > section.marketplace-campaign-section) {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+:global(.marketplace-page .marketplace-main > section.marketplace-campaign-section + section) {
+  margin-top: 0;
+  padding-top: 0;
+}
 
 .titleBlock {
   display: flex;
