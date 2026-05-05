@@ -69,22 +69,6 @@ div.marketplace-page header::after {
   padding-top: 0;
 }
 
-/* Exceção: campanhas precisam preservar seu próprio spacing vertical
-   pra não colarem na seção anterior nem na próxima (ex: Lojas).
-   Reaplica o padding definido em CampaignSection.module.css. */
-.marketplace-main > section.marketplace-campaign-section,
-.marketplace-main > section.marketplace-campaign-section + section {
-  padding-top: 48px;
-  margin-top: 0;
-}
-
-@media (max-width: 768px) {
-  .marketplace-main > section.marketplace-campaign-section,
-  .marketplace-main > section.marketplace-campaign-section + section {
-    padding-top: 32px;
-  }
-}
-
 /* Remover linha específica entre banner e primeira seção */
 .marketplace-main > .marketplace-banners + .marketplace-section {
   border-top: none;

@@ -34,7 +34,7 @@ export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position
           observer.disconnect();
         }
       },
-      { threshold: 0.5 }
+      { threshold: 0.5 },
     );
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
@@ -45,29 +45,33 @@ export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position
 
   const styleVars: React.CSSProperties = {
     ['--campaign-theme' as string]: campaign.theme_color || undefined,
-    ['--campaign-bg' as string]: campaign.background_color || undefined,
   };
 
   return (
     <section
       ref={sectionRef}
-      className={`${s.section} marketplace-campaign-section`}
+      className="marketplace-section marketplace-campaign-section"
       style={styleVars}
     >
-      <div className={s.container}>
-        <header className={s.header}>
-          <div>
-            <h2 className={s.title}>{campaign.name}</h2>
+      <div className="container">
+        <div className="section-header">
+          <div className={s.titleBlock}>
+            <h2 className="section-title">{campaign.name}</h2>
             {campaign.subtitle && <p className={s.subtitle}>{campaign.subtitle}</p>}
           </div>
           <Link
             to={`/campanha/${campaign.slug}`}
-            className={s.cta}
-            onClick={() => trackEvent({ event_type: 'campaign_cta_click', event_data: { campaign_id: campaign.id, cta_label: campaign.cta_label } })}
+            className="section-link"
+            onClick={() =>
+              trackEvent({
+                event_type: 'campaign_cta_click',
+                event_data: { campaign_id: campaign.id, cta_label: campaign.cta_label },
+              })
+            }
           >
             {campaign.cta_label}
           </Link>
-        </header>
+        </div>
 
         <div className={s.grid}>
           {isLoading
@@ -75,7 +79,13 @@ export const CampaignSection: React.FC<CampaignSectionProps> = ({ data, position
             : products!.map(p => (
                 <div
                   key={p.id}
-                  onClick={() => trackEvent({ event_type: 'campaign_section_click', product_id: p.id, event_data: { campaign_id: campaign.id } })}
+                  onClick={() =>
+                    trackEvent({
+                      event_type: 'campaign_section_click',
+                      product_id: p.id,
+                      event_data: { campaign_id: campaign.id },
+                    })
+                  }
                 >
                   {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                   <ProductCard product={p as any} />

@@ -1,48 +1,20 @@
-/* CampaignSection.module.css */
-.section {
-  padding: 48px 0;
-  background: var(--campaign-bg, transparent);
-}
+/* CampaignSection — usa as classes globais .marketplace-section / .section-header /
+   .section-title / .section-link das outras seções da home. Aqui só o que é
+   específico de campanha (subtitle abaixo do título e o grid de produtos). */
 
-.container {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-.header {
+.titleBlock {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin-bottom: 24px;
-  border-bottom: 2px solid var(--campaign-theme, #e6a57e);
-  padding-bottom: 12px;
-}
-
-.title {
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0;
-  color: var(--campaign-theme, inherit);
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .subtitle {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #666;
-  margin: 4px 0 0;
+  margin: 0;
+  font-weight: 400;
 }
-
-.cta {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--campaign-theme, #e6a57e);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: opacity 0.15s;
-}
-
-.cta:hover { opacity: 0.7; }
 
 .grid {
   display: grid;
@@ -51,7 +23,7 @@
 }
 
 .skeleton {
-  aspect-ratio: 3/4;
+  aspect-ratio: 3 / 4;
   background: linear-gradient(90deg, #f0f0f0 0%, #e0e0e0 50%, #f0f0f0 100%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
@@ -64,6 +36,5 @@
 }
 
 @media (max-width: 600px) {
-  .header { flex-direction: column; align-items: flex-start; }
   .grid { grid-template-columns: repeat(2, 1fr); }
 }
