@@ -118,14 +118,16 @@ export const CampaignPage: React.FC = () => {
         ]}
       />
 
-      <CampaignHero
-        name={campaign.name}
-        subtitle={campaign.subtitle}
-        description={campaign.description}
-        heroImageUrl={campaign.hero_image_url}
-        themeColor={campaign.theme_color}
-        backgroundColor={campaign.background_color}
-      />
+      {(campaign.hero_image_url || campaign.subtitle || campaign.description) && (
+        <CampaignHero
+          name={campaign.name}
+          subtitle={campaign.subtitle}
+          description={campaign.description}
+          heroImageUrl={campaign.hero_image_url}
+          themeColor={campaign.theme_color}
+          backgroundColor={campaign.background_color}
+        />
+      )}
 
       <div className={s.layout}>
         <aside className={s.sidebar}>
