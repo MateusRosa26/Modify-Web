@@ -1,0 +1,63 @@
+.hero {
+  height: 280px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--campaign-theme, #e6a57e);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero.compact { height: 200px; }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.5));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 32px;
+  color: #fff;
+}
+
+.title {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.compact .title { font-size: 24px; }
+
+.subtitle {
+  font-size: 18px;
+  margin: 8px 0 0;
+  opacity: 0.95;
+}
+
+.compact .subtitle { font-size: 14px; }
+
+.description {
+  font-size: 14px;
+  margin: 12px 0 0;
+  max-width: 680px;
+  opacity: 0.9;
+}
+
+.compact .description { font-size: 12px; max-width: 100%; }
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .hero { height: 200px; }
+  .title { font-size: 28px; }
+}

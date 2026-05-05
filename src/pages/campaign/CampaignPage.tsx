@@ -6,6 +6,7 @@ import { useAnalyticsUnified } from '@hooks/analytics/use-analytics-unified';
 import { usePageSEO } from '@hooks/seo';
 import { ProductCard } from '@components/marketplace/Cards/ProductCard';
 import { ProductFilters } from '@components/product/ProductFilters';
+import { CampaignHero } from '@components/campaigns';
 import { PageHelmet, StructuredData } from '@components/seo';
 import { computeCampaignStatus } from '@/types/campaign';
 import type { ProductFiltersData } from '@components/product/ProductFilters';
@@ -117,18 +118,14 @@ export const CampaignPage: React.FC = () => {
         ]}
       />
 
-      {(campaign.hero_image_url || campaign.subtitle || campaign.description) && (
-        <div
-          className={s.hero}
-          style={campaign.hero_image_url ? { backgroundImage: `url(${campaign.hero_image_url})` } : undefined}
-        >
-          <div className={s.heroOverlay}>
-            <h1 className={s.heroTitle}>{campaign.name}</h1>
-            {campaign.subtitle && <p className={s.heroSubtitle}>{campaign.subtitle}</p>}
-            {campaign.description && <p className={s.heroDescription}>{campaign.description}</p>}
-          </div>
-        </div>
-      )}
+      <CampaignHero
+        name={campaign.name}
+        subtitle={campaign.subtitle}
+        description={campaign.description}
+        heroImageUrl={campaign.hero_image_url}
+        themeColor={campaign.theme_color}
+        backgroundColor={campaign.background_color}
+      />
 
       <div className={s.layout}>
         <aside className={s.sidebar}>

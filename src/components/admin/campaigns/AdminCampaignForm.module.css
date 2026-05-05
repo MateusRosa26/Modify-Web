@@ -1,0 +1,245 @@
+/* Form primitives compartilhados entre os 4 tabs do AdminCampaignFormPage */
+
+.section {
+  background: #fff;
+  border: 1px solid #ececec;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.section + .section { margin-top: 0; }
+
+.sectionTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 14px;
+}
+
+.sectionHint {
+  font-size: 12px;
+  color: #888;
+  margin: -8px 0 14px;
+  line-height: 1.5;
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.gridSingle { display: grid; gap: 14px; }
+
+.fullRow { grid-column: 1 / -1; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+}
+
+.helper {
+  font-size: 11px;
+  color: #888;
+  margin-top: 2px;
+}
+
+.helper strong { color: #444; }
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.15);
+}
+
+.textarea { resize: vertical; min-height: 72px; }
+
+.inlineRange {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.inlineRange .input { flex: 1; }
+.inlineRange span { font-size: 13px; color: #666; }
+
+.colorRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.colorPicker {
+  width: 44px;
+  height: 36px;
+  padding: 2px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #fff;
+}
+
+.colorClear {
+  background: none;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #666;
+}
+
+.colorClear:hover { background: #f8f8f8; }
+
+.checkboxRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkboxRow input { accent-color: #e6a57e; cursor: pointer; }
+.checkboxRow:hover { background: #fafafa; }
+
+/* Listas (sort, marcas, produtos pinados) */
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.listItem {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.listItemMain { flex: 1; font-size: 14px; color: #333; min-width: 0; }
+.listItemMain code { color: #999; font-size: 12px; margin-left: 6px; }
+
+.iconBtn {
+  background: #fff;
+  border: 1px solid #d8d8d8;
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #555;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconBtn:hover:not(:disabled) { background: #f4f4f4; border-color: #bbb; }
+.iconBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+.iconBtn.danger:hover { background: #fff0f0; border-color: #f5a5a5; color: #c44; }
+
+.featuredBadge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #b87f5e;
+  background: rgba(230, 165, 126, 0.15);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* Search */
+
+.searchBox { position: relative; }
+
+.searchBox .input { padding-left: 36px; }
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #999;
+  pointer-events: none;
+  font-size: 14px;
+}
+
+.searchResults {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  border: 1px solid #ececec;
+  border-radius: 8px;
+  background: #fff;
+  max-height: 240px;
+  overflow-y: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.searchResults li {
+  padding: 10px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #f4f4f4;
+  font-size: 14px;
+}
+
+.searchResults li:last-child { border-bottom: none; }
+.searchResults li:hover { background: #fafafa; }
+
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: #888;
+  font-size: 13px;
+  border: 1px dashed #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.empty strong { color: #555; }
+
+.lockedNotice {
+  padding: 16px;
+  background: #fff8ef;
+  border: 1px solid #f3d8b8;
+  border-radius: 8px;
+  color: #8a5a30;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+}

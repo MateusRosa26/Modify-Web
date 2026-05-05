@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import { useCampaignPinnedProducts, useUpsertPinnedProduct, useRemovePinnedProduct } from '@hooks/campaigns/admin/useCampaignPinnedProductsAdmin';
+import {
+  useCampaignPinnedProducts,
+  useUpsertPinnedProduct,
+  useRemovePinnedProduct,
+} from '@hooks/campaigns/admin/useCampaignPinnedProductsAdmin';
+import s from './AdminCampaignForm.module.css';
 
 interface Props { campaignId: string | undefined; disabled?: boolean }
 interface Product { id: string; name: string; price: number; seller_id: string }
@@ -31,7 +36,13 @@ export const CampaignPinnedProductsTab: React.FC<Props> = ({ campaignId, disable
   const [search, setSearch] = useState('');
   const { data: searchResults = [] } = useProductsSearch(search);
 
-  if (disabled) return <p>Salve a campanha primeiro para gerenciar produtos pinados.</p>;
+  if (disabled) {
+    return (
+      <div className={s.lockedNotice}>
+        Salve a campanha primeiro para gerenciar produtos pinados.
+      </div>
+    );
+  }
   if (!campaignId) return null;
 
   const addProduct = (product_id: string) => {
@@ -51,29 +62,74 @@ export const CampaignPinnedProductsTab: React.FC<Props> = ({ campaignId, disable
 
   return (
     <div>
-      <input type="text" placeholder="Buscar produto pelo nome…"
-             value={search} onChange={e => setSearch(e.target.value)}
-             style={{ width: '100%', padding: 8 }} />
-      {searchResults.length > 0 && (
-        <ul style={{ listStyle: 'none', padding: 0, border: '1px solid #ddd' }}>
-          {searchResults.map(p => (
-            <li key={p.id} style={{ padding: 8, cursor: 'pointer' }} onClick={() => addProduct(p.id)}>
-              {p.name} — R$ {p.price.toFixed(2)}
-            </li>
-          ))}
-        </ul>
-      )}
+      <section className={s.section}>
+        <h3 className={s.sectionTitle}>Adicionar produto fixo</h3>
+        <p className={s.sectionHint}>
+          Produtos pinados aparecem antes dos produtos resolvidos pelos filtros automáticos.
+        </p>
+        <div className={s.searchBox}>
+          <span className={s.searchIcon}>🔍</span>
+          <input
+            className={s.input}
+            type="text"
+            placeholder="Buscar produto pelo nome…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+          />
+          {searchResults.length > 0 && (
+            <ul className={s.searchResults}>
+              {searchResults.map(p => (
+                <li key={p.id} onClick={() => addProduct(p.id)}>
+                  {p.name} — R$ {p.price.toFixed(2)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
 
-      <ul style={{ listStyle: 'none', padding: 0, marginTop: 16 }}>
-        {pinned.sort((a, b) => a.sort_order - b.sort_order).map(p => (
-          <li key={p.product_id} style={{ display: 'flex', gap: 8, padding: 8, borderBottom: '1px solid #eee' }}>
-            <span style={{ flex: 1 }}>#{p.sort_order + 1} — {p.product_id.slice(0, 8)}…</span>
-            <button onClick={() => move(p.product_id, -1)}>↑</button>
-            <button onClick={() => move(p.product_id, 1)}>↓</button>
-            <button onClick={() => remove({ campaign_id: campaignId, product_id: p.product_id })}>✕</button>
-          </li>
-        ))}
-      </ul>
+      <section className={s.section}>
+        <h3 className={s.sectionTitle}>Produtos pinados</h3>
+        {pinned.length === 0 ? (
+          <div className={s.empty}>Nenhum produto fixado.</div>
+        ) : (
+          <ul className={s.list}>
+            {[...pinned]
+              .sort((a, b) => a.sort_order - b.sort_order)
+              .map(p => (
+                <li key={p.product_id} className={s.listItem}>
+                  <span className={s.listItemMain}>
+                    #{p.sort_order + 1} — {p.product_id.slice(0, 8)}…
+                  </span>
+                  <button
+                    type="button"
+                    className={s.iconBtn}
+                    onClick={() => move(p.product_id, -1)}
+                    aria-label="Subir"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className={s.iconBtn}
+                    onClick={() => move(p.product_id, 1)}
+                    aria-label="Descer"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    className={`${s.iconBtn} ${s.danger}`}
+                    onClick={() => remove({ campaign_id: campaignId, product_id: p.product_id })}
+                    aria-label="Remover"
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 };

@@ -9,26 +9,6 @@
   color: #e6a57e; text-decoration: underline;
 }
 
-.hero {
-  height: 280px;
-  background-size: cover;
-  background-position: center;
-  background-color: var(--campaign-theme, #e6a57e);
-  position: relative;
-}
-
-.heroOverlay {
-  position: absolute; inset: 0;
-  background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.5));
-  display: flex; flex-direction: column; justify-content: flex-end;
-  padding: 32px;
-  color: #fff;
-}
-
-.heroTitle { font-size: 36px; margin: 0; }
-.heroSubtitle { font-size: 18px; margin: 8px 0 0; opacity: 0.95; }
-.heroDescription { font-size: 14px; margin: 12px 0 0; max-width: 680px; opacity: 0.9; }
-
 .layout {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -68,6 +48,4 @@
 
 @media (max-width: 768px) {
   .layout { grid-template-columns: 1fr; }
-  .hero { height: 200px; }
-  .heroTitle { font-size: 28px; }
 }
