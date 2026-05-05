@@ -89,7 +89,7 @@ export const AdminCampaignFormPage: React.FC = () => {
   const liveStatus = useMemo(() => {
     try {
       return computeCampaignStatus({
-        ...form,
+        is_active: !!form.is_active,
         starts_at: new Date(form.starts_at).toISOString(),
         ends_at: new Date(form.ends_at).toISOString(),
       });
