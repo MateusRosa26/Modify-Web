@@ -171,6 +171,11 @@
 .iconBtn:hover:not(:disabled) { background: #f4f4f4; border-color: #bbb; }
 .iconBtn:disabled { opacity: 0.4; cursor: not-allowed; }
 .iconBtn.danger:hover { background: #fff0f0; border-color: #f5a5a5; color: #c44; }
+.iconBtn.featuredActive {
+  background: rgba(230, 165, 126, 0.15);
+  border-color: #e6a57e;
+  color: #b87f3e;
+}
 
 .featuredBadge {
   font-size: 11px;

@@ -2,18 +2,20 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAdminCampaigns } from '@hooks/campaigns/admin/useAdminCampaigns';
-import { useCreateCampaign, useUpdateCampaign, type CampaignFormPayload } from '@hooks/campaigns/admin/useCampaignForm';
+import {
+  useCreateCampaign,
+  useUpdateCampaign,
+  type CampaignFormPayload,
+} from '@hooks/campaigns/admin/useCampaignForm';
 import { isValidSlugFormat, isReservedSlug } from '@utils/campaign-slug';
 import { computeCampaignStatus } from '@/types/campaign';
 import { CampaignBasicTab } from '@components/admin/campaigns/CampaignBasicTab';
 import { CampaignStoresTab } from '@components/admin/campaigns/CampaignStoresTab';
 import { CampaignFiltersTab } from '@components/admin/campaigns/CampaignFiltersTab';
 import { CampaignPinnedProductsTab } from '@components/admin/campaigns/CampaignPinnedProductsTab';
-import { CampaignHero } from '@components/campaigns';
+import { EditableHero } from '@components/admin/campaigns/EditableHero';
+import { LiveProductsPreview } from '@components/admin/campaigns/LiveProductsPreview';
 import s from './AdminCampaignFormPage.module.css';
-
-const TABS = ['Básico', 'Marcas', 'Filtros', 'Produtos pinados'] as const;
-type Tab = typeof TABS[number];
 
 const STATUS_LABEL: Record<string, string> = {
   ativa: 'Ativa',
@@ -33,7 +35,6 @@ export const AdminCampaignFormPage: React.FC = () => {
   const { mutate: create, isPending: creating } = useCreateCampaign();
   const { mutate: update, isPending: updating } = useUpdateCampaign();
 
-  const [tab, setTab] = useState<Tab>('Básico');
   const [form, setForm] = useState<CampaignFormPayload>({
     name: '',
     slug: '',
@@ -85,7 +86,6 @@ export const AdminCampaignFormPage: React.FC = () => {
     }
   };
 
-  // Status calculado a partir do form em edição (live)
   const liveStatus = useMemo(() => {
     try {
       return computeCampaignStatus({
@@ -100,82 +100,107 @@ export const AdminCampaignFormPage: React.FC = () => {
 
   const isPending = creating || updating;
 
+  // Aplica background_color da campanha como bg da página inteira (espelha o público)
+  const pageStyle: React.CSSProperties = form.background_color
+    ? { ['--admin-page-bg' as string]: form.background_color }
+    : {};
+
   return (
-    <div className={s.page}>
-      <header className={s.header}>
-        <div className={s.headerLeft}>
-          <div className={s.breadcrumb}>
-            <Link to="/admin/campanhas">Campanhas</Link>
-            <span>/</span>
-            <span>{isEdit ? 'Editar' : 'Nova'}</span>
+    <div className={s.page} style={pageStyle}>
+      {/* Header sticky */}
+      <header className={s.stickyHeader}>
+        <div className={s.stickyHeaderInner}>
+          <div className={s.headerLeft}>
+            <div className={s.breadcrumb}>
+              <Link to="/admin/campanhas">Campanhas</Link>
+              <span>/</span>
+              <span>{isEdit ? 'Editar' : 'Nova'}</span>
+            </div>
+            <h1 className={s.title}>
+              {isEdit ? existing?.name ?? 'Carregando…' : (form.name || 'Nova campanha')}
+            </h1>
           </div>
-          <h1 className={s.title}>
-            {isEdit ? existing?.name ?? 'Carregando…' : 'Nova campanha'}
-          </h1>
-        </div>
-        <div className={s.headerActions}>
-          {liveStatus && (
-            <span
-              className={`${s.statusBadge} ${
-                liveStatus === 'ativa' ? s.active : liveStatus === 'agendada' ? s.scheduled : ''
-              }`}
-            >
-              {STATUS_LABEL[liveStatus] ?? liveStatus}
-            </span>
-          )}
-          <button onClick={onSave} className={s.saveButton} disabled={isPending}>
-            {isPending ? 'Salvando…' : 'Salvar'}
-          </button>
+          <div className={s.headerActions}>
+            {liveStatus && (
+              <span
+                className={`${s.statusBadge} ${
+                  liveStatus === 'ativa'
+                    ? s.active
+                    : liveStatus === 'agendada'
+                    ? s.scheduled
+                    : ''
+                }`}
+              >
+                {STATUS_LABEL[liveStatus] ?? liveStatus}
+              </span>
+            )}
+            <button onClick={onSave} className={s.saveButton} disabled={isPending}>
+              {isPending ? 'Salvando…' : 'Salvar'}
+            </button>
+          </div>
         </div>
       </header>
 
-      <nav className={s.tabs}>
-        {TABS.map(t => (
-          <button
-            key={t}
-            className={`${s.tab} ${tab === t ? s.tabActive : ''}`}
-            onClick={() => setTab(t)}
-          >
-            {t}
-          </button>
-        ))}
-      </nav>
-
-      <div className={s.layout}>
-        <div className={s.formCol}>
-          {tab === 'Básico' && <CampaignBasicTab form={form} onChange={updateForm} />}
-          {tab === 'Marcas' && (
-            <CampaignStoresTab campaignId={existing?.id} disabled={!existing} />
-          )}
-          {tab === 'Filtros' && <CampaignFiltersTab form={form} onChange={updateForm} />}
-          {tab === 'Produtos pinados' && (
-            <CampaignPinnedProductsTab campaignId={existing?.id} disabled={!existing} />
-          )}
+      <div className={s.content}>
+        {/* Hero editável full-width — visualmente idêntico à campanha pública */}
+        <div className={s.heroBlock}>
+          <EditableHero form={form} onChange={updateForm} />
         </div>
 
-        <aside className={s.previewCol}>
-          <span className={s.previewLabel}>Preview do hero</span>
-          <div className={s.previewFrame}>
-            <CampaignHero
-              name={form.name}
-              subtitle={form.subtitle}
-              description={form.description}
-              heroImageUrl={form.hero_image_url}
-              themeColor={form.theme_color}
-              backgroundColor={form.background_color}
-              compact
-            />
-            <div className={s.previewMeta}>
-              <span><strong>CTA:</strong> {form.cta_label || 'Ver tudo'}</span>
-              <span><strong>Limite:</strong> {form.product_limit ?? 30} produtos</span>
-              <span><strong>Home:</strong> {form.show_on_home ? 'Sim' : 'Não'}</span>
-              <span><strong>Prioridade:</strong> {form.priority ?? 0}</span>
-            </div>
-          </div>
-          <div className={s.previewUrl}>
-            modifybr.com.br/campanha/<strong>{form.slug || '...'}</strong>
-          </div>
-        </aside>
+        {/* 2-col: config (esquerda, sticky) + preview de produtos (direita) */}
+        <div className={s.layout}>
+          <aside className={s.sidebar}>
+            <details className={s.accordion} open>
+              <summary className={s.accordionSummary}>
+                Identidade & visibilidade
+                <span className={s.summaryHint}>{form.slug || 'sem slug'}</span>
+              </summary>
+              <div className={s.accordionBody}>
+                <CampaignBasicTab form={form} onChange={updateForm} />
+              </div>
+            </details>
+
+            <details className={s.accordion} open>
+              <summary className={s.accordionSummary}>
+                Filtros & ordenação
+                <span className={s.summaryHint}>
+                  {form.auto_sort?.length ?? 0} critério{(form.auto_sort?.length ?? 0) !== 1 ? 's' : ''}
+                </span>
+              </summary>
+              <div className={s.accordionBody}>
+                <CampaignFiltersTab form={form} onChange={updateForm} />
+              </div>
+            </details>
+
+            <details className={s.accordion}>
+              <summary className={s.accordionSummary}>
+                Marcas
+                <span className={s.summaryHint}>
+                  {existing ? 'editar' : 'salve para gerenciar'}
+                </span>
+              </summary>
+              <div className={s.accordionBody}>
+                <CampaignStoresTab campaignId={existing?.id} disabled={!existing} />
+              </div>
+            </details>
+
+            <details className={s.accordion}>
+              <summary className={s.accordionSummary}>
+                Produtos pinados
+                <span className={s.summaryHint}>
+                  {existing ? 'editar' : 'salve para gerenciar'}
+                </span>
+              </summary>
+              <div className={s.accordionBody}>
+                <CampaignPinnedProductsTab campaignId={existing?.id} disabled={!existing} />
+              </div>
+            </details>
+          </aside>
+
+          <main>
+            <LiveProductsPreview campaignId={existing?.id} />
+          </main>
+        </div>
       </div>
     </div>
   );

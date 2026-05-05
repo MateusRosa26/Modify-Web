@@ -1,19 +1,34 @@
+/* Layout: a página admin imita visualmente a campanha pública.
+   Hero editável full-width no topo + grid 2-col (config sticky + preview de produtos). */
+
 .page {
-  padding: 24px clamp(16px, 3vw, 32px);
-  max-width: 1480px;
-  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--admin-page-bg, #fafafa);
 }
 
-.header {
+/* Header sticky */
+
+.stickyHeader {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid #ececec;
+}
+
+.stickyHeaderInner {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 14px clamp(16px, 3vw, 32px);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 20px;
   flex-wrap: wrap;
 }
 
-.headerLeft { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.headerLeft { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
 .breadcrumb {
   font-size: 12px;
@@ -27,7 +42,7 @@
 .breadcrumb a:hover { color: #e6a57e; }
 
 .title {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 700;
   color: #222;
   margin: 0;
@@ -38,15 +53,17 @@
   max-width: 600px;
 }
 
-.headerActions { display: flex; gap: 8px; align-items: center; }
+.headerActions { display: flex; gap: 10px; align-items: center; }
 
 .statusBadge {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
   background: #f1f1f1;
   color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .statusBadge.active { background: #e8f5ee; color: #2a7a4a; }
@@ -55,11 +72,11 @@
 .saveButton {
   background: #e6a57e;
   color: #fff;
-  padding: 10px 22px;
+  padding: 9px 22px;
   border-radius: 8px;
   border: none;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.1s ease;
 }
@@ -68,96 +85,96 @@
 .saveButton:active:not(:disabled) { transform: translateY(1px); }
 .saveButton:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid #ececec;
-  margin-bottom: 20px;
-  overflow-x: auto;
-  scrollbar-width: none;
+/* Conteúdo principal */
+
+.content {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 32px);
 }
 
-.tabs::-webkit-scrollbar { display: none; }
+.heroBlock { margin-bottom: 24px; }
 
-.tab {
-  background: none;
-  border: none;
-  padding: 12px 16px;
-  cursor: pointer;
-  font-size: 14px;
-  color: #777;
-  font-weight: 500;
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.tab:hover { color: #444; }
-
-.tabActive {
-  color: #e6a57e;
-  border-bottom-color: #e6a57e;
-  font-weight: 600;
-}
-
-/* Layout split: form (esquerda) + preview sticky (direita) */
+/* 2-col: config sidebar + products preview, simulando o layout do public CampaignPage */
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: 360px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
 }
 
-.formCol { min-width: 0; }
-
-.previewCol {
+.sidebar {
   position: sticky;
-  top: 24px;
+  top: 84px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
-.previewLabel {
-  font-size: 11px;
-  font-weight: 600;
-  color: #999;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
+.sidebar::-webkit-scrollbar { width: 6px; }
+.sidebar::-webkit-scrollbar-thumb { background: #e0e0e0; border-radius: 3px; }
 
-.previewFrame {
+/* Accordion sections */
+
+.accordion {
+  background: #fff;
   border: 1px solid #ececec;
   border-radius: 12px;
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.15s ease;
 }
 
-.previewMeta {
-  padding: 14px 16px;
-  background: #fafafa;
-  border-top: 1px solid #ececec;
+.accordion[open] { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); }
+
+.accordionSummary {
+  padding: 14px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  font-size: 12px;
-  color: #666;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+  transition: background 0.1s ease;
 }
 
-.previewMeta strong { color: #333; }
+.accordionSummary::-webkit-details-marker { display: none; }
+.accordionSummary:hover { background: #fafafa; }
 
-.previewUrl {
+.accordionSummary::after {
+  content: '▾';
+  font-size: 12px;
+  color: #aaa;
+  transition: transform 0.2s ease;
+}
+
+.accordion[open] .accordionSummary::after { transform: rotate(180deg); }
+
+.summaryHint {
   font-size: 11px;
   color: #999;
-  word-break: break-all;
-  padding: 0 4px;
+  font-weight: 400;
+  margin-left: 8px;
 }
-.previewUrl strong { color: #e6a57e; }
+
+.accordionBody {
+  padding: 4px 18px 18px;
+  border-top: 1px solid #f4f4f4;
+}
+
+/* Mobile */
 
 @media (max-width: 1024px) {
   .layout { grid-template-columns: 1fr; }
-  .previewCol { position: static; order: -1; }
+  .sidebar {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
 }

@@ -72,89 +72,84 @@ export const CampaignStoresTab: React.FC<Props> = ({ campaignId, disabled }) => 
   };
 
   return (
-    <div>
-      <section className={s.section}>
-        <h3 className={s.sectionTitle}>Adicionar marca</h3>
-        <div className={s.searchBox}>
-          <span className={s.searchIcon}>🔍</span>
-          <input
-            className={s.input}
-            type="text"
-            placeholder="Buscar marca por nome…"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-          {searchResults.length > 0 && (
-            <ul className={s.searchResults}>
-              {searchResults.map(r => (
-                <li key={r.id} onClick={() => addStore(r.id)}>
-                  {r.brand_name} <code>{r.slug}</code>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      <section className={s.section}>
-        <h3 className={s.sectionTitle}>Marcas selecionadas</h3>
-        {stores.length === 0 ? (
-          <div className={s.empty}>
-            Nenhuma marca selecionada. <strong>Vazio = todas as marcas.</strong>
-          </div>
-        ) : (
-          <ul className={s.list}>
-            {stores.map(store => (
-              <li key={store.store_id} className={s.listItem}>
-                <span className={s.listItemMain}>
-                  {store.store_id.slice(0, 8)}…
-                  {store.is_featured && store.sort_order && (
-                    <span className={s.featuredBadge} style={{ marginLeft: 8 }}>
-                      ⭐ destaque #{store.sort_order}
-                    </span>
-                  )}
-                </span>
-                <label className={s.checkboxRow} style={{ padding: '4px 10px', border: 'none' }}>
-                  <input
-                    type="checkbox"
-                    checked={store.is_featured}
-                    onChange={() => toggleFeatured(store.store_id, store.is_featured)}
-                  />
-                  Destaque
-                </label>
-                {store.is_featured && (
-                  <>
-                    <button
-                      type="button"
-                      className={s.iconBtn}
-                      onClick={() => moveFeatured(store.store_id, -1)}
-                      aria-label="Subir"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      className={s.iconBtn}
-                      onClick={() => moveFeatured(store.store_id, 1)}
-                      aria-label="Descer"
-                    >
-                      ↓
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  className={`${s.iconBtn} ${s.danger}`}
-                  onClick={() => remove({ campaign_id: campaignId, store_id: store.store_id })}
-                  aria-label="Remover"
-                >
-                  ✕
-                </button>
+    <div className={s.gridSingle}>
+      <div className={s.searchBox}>
+        <span className={s.searchIcon}>🔍</span>
+        <input
+          className={s.input}
+          type="text"
+          placeholder="Buscar marca por nome…"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+        />
+        {searchResults.length > 0 && (
+          <ul className={s.searchResults}>
+            {searchResults.map(r => (
+              <li key={r.id} onClick={() => addStore(r.id)}>
+                {r.brand_name} <code>{r.slug}</code>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </div>
+
+      {stores.length === 0 ? (
+        <div className={s.empty}>
+          Nenhuma marca selecionada. <strong>Vazio = todas as marcas.</strong>
+        </div>
+      ) : (
+        <ul className={s.list}>
+          {stores.map(store => (
+            <li key={store.store_id} className={s.listItem}>
+              <span className={s.listItemMain}>
+                {store.store_id.slice(0, 8)}…
+                {store.is_featured && store.sort_order && (
+                  <span className={s.featuredBadge} style={{ marginLeft: 8 }}>
+                    ⭐ #{store.sort_order}
+                  </span>
+                )}
+              </span>
+              <button
+                type="button"
+                className={`${s.iconBtn} ${store.is_featured ? s.featuredActive : ''}`}
+                onClick={() => toggleFeatured(store.store_id, store.is_featured)}
+                aria-label="Destaque"
+                title={store.is_featured ? 'Remover destaque' : 'Marcar destaque'}
+              >
+                ⭐
+              </button>
+              {store.is_featured && (
+                <>
+                  <button
+                    type="button"
+                    className={s.iconBtn}
+                    onClick={() => moveFeatured(store.store_id, -1)}
+                    aria-label="Subir"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className={s.iconBtn}
+                    onClick={() => moveFeatured(store.store_id, 1)}
+                    aria-label="Descer"
+                  >
+                    ↓
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                className={`${s.iconBtn} ${s.danger}`}
+                onClick={() => remove({ campaign_id: campaignId, store_id: store.store_id })}
+                aria-label="Remover"
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };
