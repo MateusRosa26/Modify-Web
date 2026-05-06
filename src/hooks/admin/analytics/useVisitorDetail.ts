@@ -80,7 +80,7 @@ export function useVisitorDetail(visitorId: string | undefined) {
 
       const profilePromise = supabase
         .from('v_visitor_with_user')
-        .select('visitor_id, first_seen_at, last_seen_at, total_sessions, total_events, first_utm_source, first_utm_medium, first_utm_campaign, first_referrer, first_landing_page, last_utm_source, last_utm_medium, last_utm_campaign, last_referrer, last_landing_page, last_device_type, last_browser, last_os, last_country, last_region, last_city, user_id, user_email, user_name, user_role, user_avatar, first_channel_group, last_channel_group')
+        .select('visitor_id, first_seen_at, last_seen_at, total_sessions, total_events, first_utm_source, first_utm_medium, first_utm_campaign, first_utm_term, first_utm_content, first_referrer, first_landing_page, first_gclid, first_fbclid, last_utm_source, last_utm_medium, last_utm_campaign, last_utm_term, last_utm_content, last_referrer, last_landing_page, last_gclid, last_fbclid, last_device_type, last_browser, last_os, last_country, last_region, last_city, user_id, user_email, user_name, user_role, user_avatar, first_channel_group, last_channel_group')
         .eq('visitor_id', visitorId)
         .maybeSingle();
 
