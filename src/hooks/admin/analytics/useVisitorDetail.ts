@@ -24,6 +24,12 @@ export interface VisitorProfileFull {
   lastRegion: string | null;
   lastCity: string | null;
   userId: string | null;
+  userEmail: string | null;
+  userName: string | null;
+  userRole: string | null;
+  userAvatar: string | null;
+  firstChannelGroup: string | null;
+  lastChannelGroup: string | null;
 }
 
 export interface VisitorSession {
@@ -64,8 +70,8 @@ export function useVisitorDetail(visitorId: string | undefined) {
       if (!visitorId) return { profile: null, sessions: [], orders: [] };
 
       const profilePromise = supabase
-        .from('visitor_profile')
-        .select('visitor_id, first_seen_at, last_seen_at, total_sessions, total_events, first_utm_source, first_utm_medium, first_utm_campaign, first_referrer, first_landing_page, last_utm_source, last_utm_medium, last_utm_campaign, last_referrer, last_landing_page, last_device_type, last_browser, last_os, last_country, last_region, last_city, user_id')
+        .from('v_visitor_with_user')
+        .select('visitor_id, first_seen_at, last_seen_at, total_sessions, total_events, first_utm_source, first_utm_medium, first_utm_campaign, first_referrer, first_landing_page, last_utm_source, last_utm_medium, last_utm_campaign, last_referrer, last_landing_page, last_device_type, last_browser, last_os, last_country, last_region, last_city, user_id, user_email, user_name, user_role, user_avatar, first_channel_group, last_channel_group')
         .eq('visitor_id', visitorId)
         .maybeSingle();
 
@@ -103,6 +109,12 @@ export function useVisitorDetail(visitorId: string | undefined) {
         lastRegion: profileRow.last_region,
         lastCity: profileRow.last_city,
         userId: profileRow.user_id,
+        userEmail: profileRow.user_email,
+        userName: profileRow.user_name,
+        userRole: profileRow.user_role,
+        userAvatar: profileRow.user_avatar,
+        firstChannelGroup: profileRow.first_channel_group,
+        lastChannelGroup: profileRow.last_channel_group,
       } : null;
 
       const sessionsRaw = (sessionRows as Array<{
