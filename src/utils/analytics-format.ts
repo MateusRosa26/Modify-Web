@@ -61,3 +61,43 @@ export function formatDurationSeconds(s: number | null | undefined): string {
   if (s < 3600) return `${Math.floor(s / 60)}m ${s % 60}s`;
   return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
 }
+
+const PT_PLURALIZE = {
+  hour: (n: number) => n === 1 ? 'hora' : 'horas',
+  day:  (n: number) => n === 1 ? 'dia'  : 'dias',
+  week: (n: number) => n === 1 ? 'semana' : 'semanas',
+};
+
+function startOfDay(d: Date): Date {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+export function formatRelativeTime(ts: number | string, now: number = Date.now()): string {
+  const t = typeof ts === 'string' ? new Date(ts).getTime() : ts;
+  if (!Number.isFinite(t)) return '—';
+  const diff = now - t;
+
+  // Same-day, recent: minutes/hours
+  if (diff < 60_000) return 'agora';
+  if (diff < 3600_000) return `há ${Math.floor(diff / 60_000)} min`;
+
+  const dTs = new Date(t);
+  const dNow = new Date(now);
+  const dayDiff = Math.round((startOfDay(dNow).getTime() - startOfDay(dTs).getTime()) / (24 * 3600_000));
+
+  if (dayDiff <= 0) {
+    // Same calendar day, more than 1h ago
+    const h = Math.floor(diff / 3600_000);
+    return `há ${h} ${PT_PLURALIZE.hour(h)}`;
+  }
+  if (dayDiff === 1) {
+    return `ontem ${String(dTs.getHours()).padStart(2, '0')}:${String(dTs.getMinutes()).padStart(2, '0')}`;
+  }
+  if (dayDiff < 14) {
+    return `há ${dayDiff} ${PT_PLURALIZE.day(dayDiff)}`;
+  }
+  const weeks = Math.floor(dayDiff / 7);
+  return `há ${weeks} ${PT_PLURALIZE.week(weeks)}`;
+}

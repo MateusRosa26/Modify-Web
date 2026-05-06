@@ -18,3 +18,4 @@ export { OutcomeBadge, deriveOutcome } from './OutcomeBadge';
 export type { SessionOutcome } from './OutcomeBadge';
 export { SessionHeatmap } from './SessionHeatmap';
 export type { HeatmapBucket } from './SessionHeatmap';
+export { RelativeTime } from './RelativeTime';
