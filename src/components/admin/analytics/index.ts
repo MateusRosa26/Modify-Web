@@ -15,7 +15,7 @@ export { SessionTimeline } from './SessionTimeline';
 export type { TimelineEvent } from './SessionTimeline';
 export { SessionDrawer } from './SessionDrawer';
 export { OutcomeBadge, deriveOutcome } from './OutcomeBadge';
-export type { SessionOutcome } from './OutcomeBadge';
+export type { Outcome, SessionOutcome } from './OutcomeBadge';
 export { SessionHeatmap } from './SessionHeatmap';
 export type { HeatmapBucket } from './SessionHeatmap';
 export { RelativeTime } from './RelativeTime';
