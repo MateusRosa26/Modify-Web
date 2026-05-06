@@ -1,8 +1,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { IncomingEvent, IngestContext } from "./types.ts";
+import { classifySource } from "./source-classifier.ts";
 
 export function buildVisitorUpsert(ev: IncomingEvent, ctx: IngestContext) {
   const now = new Date().toISOString();
+  const classified = classifySource(ev.referrer, {
+    source: ev.utm_source ?? undefined,
+    medium: ev.utm_medium ?? undefined,
+    gclid: ev.gclid ?? undefined,
+    fbclid: ev.fbclid ?? undefined,
+  });
   return {
     visitor_id: ev.visitor_id,
     // session_id is consulted by upsert_visitor_profile to know whether this
@@ -10,8 +17,8 @@ export function buildVisitorUpsert(ev: IncomingEvent, ctx: IngestContext) {
     session_id: ev.session_id,
     last_seen_at: now,
     // first-touch (the DB will keep the existing value via on conflict do update — see writeVisitor below)
-    first_utm_source: ev.utm_source ?? null,
-    first_utm_medium: ev.utm_medium ?? null,
+    first_utm_source: ev.utm_source ?? classified.source,
+    first_utm_medium: ev.utm_medium ?? classified.medium,
     first_utm_campaign: ev.utm_campaign ?? null,
     first_utm_term: ev.utm_term ?? null,
     first_utm_content: ev.utm_content ?? null,
@@ -19,9 +26,10 @@ export function buildVisitorUpsert(ev: IncomingEvent, ctx: IngestContext) {
     first_landing_page: ev.page_url ?? null,
     first_gclid: ev.gclid ?? null,
     first_fbclid: ev.fbclid ?? null,
+    first_channel_group: classified.channel_group,
     // last-touch
-    last_utm_source: ev.utm_source ?? null,
-    last_utm_medium: ev.utm_medium ?? null,
+    last_utm_source: ev.utm_source ?? classified.source,
+    last_utm_medium: ev.utm_medium ?? classified.medium,
     last_utm_campaign: ev.utm_campaign ?? null,
     last_utm_term: ev.utm_term ?? null,
     last_utm_content: ev.utm_content ?? null,
@@ -29,6 +37,7 @@ export function buildVisitorUpsert(ev: IncomingEvent, ctx: IngestContext) {
     last_landing_page: ev.page_url ?? null,
     last_gclid: ev.gclid ?? null,
     last_fbclid: ev.fbclid ?? null,
+    last_channel_group: classified.channel_group,
     last_device_type: ctx.ua.device_type,
     last_browser: ctx.ua.browser ?? null,
     last_os: ctx.ua.os ?? null,
@@ -42,6 +51,12 @@ export function buildVisitorUpsert(ev: IncomingEvent, ctx: IngestContext) {
 }
 
 export function buildSessionUpsert(ev: IncomingEvent, ctx: IngestContext) {
+  const classified = classifySource(ev.referrer, {
+    source: ev.utm_source ?? undefined,
+    medium: ev.utm_medium ?? undefined,
+    gclid: ev.gclid ?? undefined,
+    fbclid: ev.fbclid ?? undefined,
+  });
   return {
     session_id: ev.session_id,
     visitor_id: ev.visitor_id,
@@ -61,14 +76,15 @@ export function buildSessionUpsert(ev: IncomingEvent, ctx: IngestContext) {
     pages_viewed: ev.event_type === "page_view" ? 1 : 0,
     events_count: 1,
     is_bounce: null,
-    utm_source: ev.utm_source ?? null,
-    utm_medium: ev.utm_medium ?? null,
+    utm_source: ev.utm_source ?? classified.source,
+    utm_medium: ev.utm_medium ?? classified.medium,
     utm_campaign: ev.utm_campaign ?? null,
     utm_term: ev.utm_term ?? null,
     utm_content: ev.utm_content ?? null,
     gclid: ev.gclid ?? null,
     fbclid: ev.fbclid ?? null,
     referrer: ev.referrer ?? null,
+    channel_group: classified.channel_group,
     is_bot: ctx.is_bot,
     bot_reason: ctx.bot_reason ?? null,
   };
