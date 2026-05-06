@@ -10,13 +10,21 @@ export interface VisitorProfileFull {
   firstUtmSource: string | null;
   firstUtmMedium: string | null;
   firstUtmCampaign: string | null;
+  firstUtmTerm: string | null;
+  firstUtmContent: string | null;
   firstReferrer: string | null;
   firstLandingPage: string | null;
+  firstGclid: string | null;
+  firstFbclid: string | null;
   lastUtmSource: string | null;
   lastUtmMedium: string | null;
   lastUtmCampaign: string | null;
+  lastUtmTerm: string | null;
+  lastUtmContent: string | null;
   lastReferrer: string | null;
   lastLandingPage: string | null;
+  lastGclid: string | null;
+  lastFbclid: string | null;
   lastDeviceType: string | null;
   lastBrowser: string | null;
   lastOs: string | null;
@@ -44,6 +52,7 @@ export interface VisitorSession {
   deviceType: string | null;
   country: string | null;
   isBounce: boolean | null;
+  channelGroup: string | null;
   /** Ordered list of distinct page paths visited during the session, derived from page_view events. */
   pageJourney: string[];
 }
@@ -77,7 +86,7 @@ export function useVisitorDetail(visitorId: string | undefined) {
 
       const sessionsPromise = supabase
         .from('analytics_session')
-        .select('session_id, started_at, duration_seconds, landing_page, exit_page, pages_viewed, events_count, utm_source, device_type, country, is_bounce')
+        .select('session_id, started_at, duration_seconds, landing_page, exit_page, pages_viewed, events_count, utm_source, device_type, country, is_bounce, channel_group')
         .eq('visitor_id', visitorId)
         .order('started_at', { ascending: false })
         .limit(200);
@@ -86,39 +95,51 @@ export function useVisitorDetail(visitorId: string | undefined) {
       if (e1) throw e1;
       if (e2) throw e2;
 
-      const profile: VisitorProfileFull | null = profileRow ? {
-        visitorId: profileRow.visitor_id,
-        firstSeenAt: profileRow.first_seen_at,
-        lastSeenAt: profileRow.last_seen_at,
-        totalSessions: profileRow.total_sessions,
-        totalEvents: profileRow.total_events,
-        firstUtmSource: profileRow.first_utm_source,
-        firstUtmMedium: profileRow.first_utm_medium,
-        firstUtmCampaign: profileRow.first_utm_campaign,
-        firstReferrer: profileRow.first_referrer,
-        firstLandingPage: profileRow.first_landing_page,
-        lastUtmSource: profileRow.last_utm_source,
-        lastUtmMedium: profileRow.last_utm_medium,
-        lastUtmCampaign: profileRow.last_utm_campaign,
-        lastReferrer: profileRow.last_referrer,
-        lastLandingPage: profileRow.last_landing_page,
-        lastDeviceType: profileRow.last_device_type,
-        lastBrowser: profileRow.last_browser,
-        lastOs: profileRow.last_os,
-        lastCountry: profileRow.last_country,
-        lastRegion: profileRow.last_region,
-        lastCity: profileRow.last_city,
-        userId: profileRow.user_id,
-        userEmail: profileRow.user_email,
-        userName: profileRow.user_name,
-        userRole: profileRow.user_role,
-        userAvatar: profileRow.user_avatar,
-        firstChannelGroup: profileRow.first_channel_group,
-        lastChannelGroup: profileRow.last_channel_group,
+      // Cast to a loose record so we can safely access columns that may not yet exist
+      // in the view (gclid, fbclid, utm_term, utm_content) without TS errors.
+      const pr = profileRow as Record<string, string | number | boolean | null | undefined> | null;
+
+      const profile: VisitorProfileFull | null = pr ? {
+        visitorId: pr.visitor_id as string,
+        firstSeenAt: pr.first_seen_at as string,
+        lastSeenAt: pr.last_seen_at as string,
+        totalSessions: pr.total_sessions as number,
+        totalEvents: pr.total_events as number,
+        firstUtmSource: (pr.first_utm_source as string | null) ?? null,
+        firstUtmMedium: (pr.first_utm_medium as string | null) ?? null,
+        firstUtmCampaign: (pr.first_utm_campaign as string | null) ?? null,
+        firstUtmTerm: (pr.first_utm_term as string | null) ?? null,
+        firstUtmContent: (pr.first_utm_content as string | null) ?? null,
+        firstReferrer: (pr.first_referrer as string | null) ?? null,
+        firstLandingPage: (pr.first_landing_page as string | null) ?? null,
+        firstGclid: (pr.first_gclid as string | null) ?? null,
+        firstFbclid: (pr.first_fbclid as string | null) ?? null,
+        lastUtmSource: (pr.last_utm_source as string | null) ?? null,
+        lastUtmMedium: (pr.last_utm_medium as string | null) ?? null,
+        lastUtmCampaign: (pr.last_utm_campaign as string | null) ?? null,
+        lastUtmTerm: (pr.last_utm_term as string | null) ?? null,
+        lastUtmContent: (pr.last_utm_content as string | null) ?? null,
+        lastReferrer: (pr.last_referrer as string | null) ?? null,
+        lastLandingPage: (pr.last_landing_page as string | null) ?? null,
+        lastGclid: (pr.last_gclid as string | null) ?? null,
+        lastFbclid: (pr.last_fbclid as string | null) ?? null,
+        lastDeviceType: (pr.last_device_type as string | null) ?? null,
+        lastBrowser: (pr.last_browser as string | null) ?? null,
+        lastOs: (pr.last_os as string | null) ?? null,
+        lastCountry: (pr.last_country as string | null) ?? null,
+        lastRegion: (pr.last_region as string | null) ?? null,
+        lastCity: (pr.last_city as string | null) ?? null,
+        userId: (pr.user_id as string | null) ?? null,
+        userEmail: (pr.user_email as string | null) ?? null,
+        userName: (pr.user_name as string | null) ?? null,
+        userRole: (pr.user_role as string | null) ?? null,
+        userAvatar: (pr.user_avatar as string | null) ?? null,
+        firstChannelGroup: (pr.first_channel_group as string | null) ?? null,
+        lastChannelGroup: (pr.last_channel_group as string | null) ?? null,
       } : null;
 
       const sessionsRaw = (sessionRows as Array<{
-        session_id: string; started_at: string; duration_seconds: number | null; landing_page: string | null; exit_page: string | null; pages_viewed: number; events_count: number; utm_source: string | null; device_type: string | null; country: string | null; is_bounce: boolean | null;
+        session_id: string; started_at: string; duration_seconds: number | null; landing_page: string | null; exit_page: string | null; pages_viewed: number; events_count: number; utm_source: string | null; device_type: string | null; country: string | null; is_bounce: boolean | null; channel_group: string | null;
       }> ?? []);
 
       // Fetch page_view events for these sessions in one round-trip.
@@ -157,6 +178,7 @@ export function useVisitorDetail(visitorId: string | undefined) {
         deviceType: r.device_type,
         country: r.country,
         isBounce: r.is_bounce,
+        channelGroup: r.channel_group,
         pageJourney: journeysBySession.get(r.session_id) ?? [],
       }));
 
