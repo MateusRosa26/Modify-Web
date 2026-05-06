@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAnalyticsFilters } from './useAnalyticsFilters';
 
@@ -10,6 +10,21 @@ export interface AnalyticsKpis {
   pagesPerSession: number;
   botSessions: number;
   humanSessions: number;
+}
+
+export interface AnalyticsKpisDelta {
+  /** Signed percent change vs. previous-period equivalent. e.g., +12.5 means up 12.5%. */
+  sessions: number;
+  uniqueVisitors: number;
+  avgSessionDurationSeconds: number;
+  bounceRate: number;
+}
+
+export interface AnalyticsKpisWithDelta extends AnalyticsKpis {
+  // Previous-period values, parallel-fetched.
+  previous: AnalyticsKpis | null;
+  // Computed deltas (signed percentages). null if previous is null OR previous metric is 0.
+  delta: AnalyticsKpisDelta | null;
 }
 
 interface MarketplaceDailyRow {
@@ -83,37 +98,73 @@ function aggregateFromSessions(rows: SessionRow[], includeBots: boolean): Analyt
   };
 }
 
-export function useAnalyticsKpis() {
-  const { filters, toRange } = useAnalyticsFilters();
-  const range = toRange();
+function previousRange(startISO: string, endISO: string): { startISO: string; endISO: string } {
+  const start = new Date(startISO).getTime();
+  const end = new Date(endISO).getTime();
+  const span = end - start;
+  return {
+    startISO: new Date(start - span).toISOString(),
+    endISO: startISO,
+  };
+}
+
+function pctDelta(current: number, prev: number): number {
+  if (!Number.isFinite(prev) || prev === 0) return 0;
+  return ((current - prev) / prev) * 100;
+}
+
+async function loadKpisFor(
+  range: { startISO: string; endISO: string },
+  useRollup: boolean,
+  includeBots: boolean,
+  device: string,
+): Promise<AnalyticsKpis> {
   const startDate = range.startISO.slice(0, 10);
   const endDate = range.endISO.slice(0, 10);
+
+  if (useRollup) {
+    // Fast path: pre-aggregated rollup table (no device dim).
+    const { data, error } = await supabase
+      .from('analytics_marketplace_daily')
+      .select('date, sessions_total, sessions_human, sessions_bot, unique_visitors_daily, avg_session_duration_seconds, bounce_rate, pages_per_session')
+      .gte('date', startDate)
+      .lte('date', endDate)
+      .order('date', { ascending: true });
+    if (error) throw error;
+    return reduceRows((data as MarketplaceDailyRow[]) ?? [], includeBots);
+  }
+  // Device filter active: query analytics_session directly.
+  const { data, error } = await supabase
+    .from('analytics_session')
+    .select('duration_seconds, is_bounce, is_bot, pages_viewed, visitor_id')
+    .gte('started_at', range.startISO)
+    .lt('started_at', range.endISO)
+    .eq('device_type', device);
+  if (error) throw error;
+  return aggregateFromSessions((data as SessionRow[]) ?? [], includeBots);
+}
+
+export function useAnalyticsKpis(): UseQueryResult<AnalyticsKpisWithDelta> {
+  const { filters, toRange } = useAnalyticsFilters();
+  const range = toRange();
   const useRollup = filters.device === 'all';
 
   return useQuery({
-    queryKey: ['admin-analytics', 'kpis', startDate, endDate, filters.includeBots, filters.device],
+    queryKey: ['admin-analytics', 'kpis-with-delta', range.startISO, range.endISO, filters.includeBots, filters.device],
     staleTime: 60_000,
-    queryFn: async (): Promise<AnalyticsKpis> => {
-      if (useRollup) {
-        // Fast path: pre-aggregated rollup table (no device dim).
-        const { data, error } = await supabase
-          .from('analytics_marketplace_daily')
-          .select('date, sessions_total, sessions_human, sessions_bot, unique_visitors_daily, avg_session_duration_seconds, bounce_rate, pages_per_session')
-          .gte('date', startDate)
-          .lte('date', endDate)
-          .order('date', { ascending: true });
-        if (error) throw error;
-        return reduceRows((data as MarketplaceDailyRow[]) ?? [], filters.includeBots);
-      }
-      // Device filter active: query analytics_session directly.
-      const { data, error } = await supabase
-        .from('analytics_session')
-        .select('duration_seconds, is_bounce, is_bot, pages_viewed, visitor_id')
-        .gte('started_at', range.startISO)
-        .lt('started_at', range.endISO)
-        .eq('device_type', filters.device);
-      if (error) throw error;
-      return aggregateFromSessions((data as SessionRow[]) ?? [], filters.includeBots);
+    queryFn: async (): Promise<AnalyticsKpisWithDelta> => {
+      const prev = previousRange(range.startISO, range.endISO);
+      const [current, previous] = await Promise.all([
+        loadKpisFor(range, useRollup, filters.includeBots, filters.device),
+        loadKpisFor(prev, useRollup, filters.includeBots, filters.device).catch(() => null),
+      ]);
+      const delta: AnalyticsKpisDelta | null = previous ? {
+        sessions: pctDelta(current.sessions, previous.sessions),
+        uniqueVisitors: pctDelta(current.uniqueVisitors, previous.uniqueVisitors),
+        avgSessionDurationSeconds: pctDelta(current.avgSessionDurationSeconds, previous.avgSessionDurationSeconds),
+        bounceRate: pctDelta(current.bounceRate, previous.bounceRate),
+      } : null;
+      return { ...current, previous, delta };
     },
   });
 }
