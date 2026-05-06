@@ -146,8 +146,7 @@ Exemplos por template:
 | Pedido | buyer_order_confirmation, buyer_order_delivered, buyer_order_update_cancellation, order_invoice |
 | Envio | buyer_order_shipped, seller_shipping_label_reminder, seller_post_reminder, seller_post_reminder_urgent, seller_shipment_confirmed |
 | Vendas | seller_new_sale, seller_order_delivered, seller_order_cancellation |
-| Pagamento | seller_payment_failed |
-| Sua Loja | seller_welcome, seller_activation_nudge, seller_first_product, seller_reengagement |
+| Sua Loja | seller_welcome, seller_activation_nudge, seller_reengagement |
 | Novidades | buyer_reengagement, buyer_review_reminder |
 
 ### Badges de Status (opcionais, por contexto)
@@ -160,12 +159,12 @@ Usados quando o email comunica um estado claro:
 | ENVIADO | #E3F2FD | #1565C0 | buyer_order_shipped |
 | ENTREGUE | #E8F5E9 | #2E7D32 | buyer_order_delivered, seller_order_delivered |
 | CANCELADO | #FFEBEE | #C62828 | buyer_order_update_cancellation, seller_order_cancellation |
-| URGENTE | #FFF3E0 | #E65100 | seller_post_reminder_urgent, seller_payment_failed |
+| URGENTE | #FFF3E0 | #E65100 | seller_post_reminder_urgent |
 | LEMBRETE | #FFF8E1 | #F57F17 | seller_post_reminder, seller_shipping_label_reminder, buyer_review_reminder |
 | NOVA VENDA | #E8F5E9 | #2E7D32 | seller_new_sale |
 | RESOLVIDO | #E8F5E9 | #2E7D32 | seller_ticket_resolved, buyer_ticket_resolved |
 
-Templates sem badge: verification, password_reset, welcome, support_ticket, order_invoice, seller_welcome, seller_activation_nudge, seller_first_product, seller_reengagement, buyer_reengagement.
+Templates sem badge: verification, password_reset, welcome, support_ticket, order_invoice, seller_welcome, seller_activation_nudge, seller_reengagement, buyer_reengagement.
 
 ### Botão CTA
 
@@ -247,13 +246,11 @@ Emails disparados por uma ação direta do usuário ou evento crítico do sistem
 - seller_new_sale, seller_order_delivered, seller_order_cancellation
 - seller_shipment_confirmed
 - seller_shipping_label_reminder, seller_post_reminder, seller_post_reminder_urgent
-- seller_payment_failed
 - seller_welcome (disparado por verificação de email — ação direta do usuário)
 
 ### Marketing/Engajamento (precisam de opt-out)
 Emails iniciados pelo sistema sem ação direta do usuário:
 - **seller_activation_nudge** — nudge 3 dias após verificação
-- **seller_first_product** — congratulação automática
 - **seller_reengagement** — 30 dias inativo
 - **buyer_reengagement** — 45 dias inativo
 - **buyer_review_reminder** — 5 dias após entrega (nota: enviado dentro de 5 dias do evento, pode ser argumentado como transacional, mas classificamos como marketing por precaução)
@@ -324,7 +321,7 @@ Mudanças em relação à interface atual:
 - `customStyles` → **removido** (todos os estilos são inline)
 - **Novos:** `preheader`, `categoryTag`, `badge`, `footerContext`, `isMarketing`
 
-Os 3 templates inline em `templates.ts` (verification, password_reset, welcome) devem ser extraídos para arquivos próprios em `templates/` para consistência. Total: 25 arquivos em `templates/`, zero templates inline em `templates.ts`.
+Os 3 templates inline em `templates.ts` (verification, password_reset, welcome) devem ser extraídos para arquivos próprios em `templates/` para consistência. Total: 23 arquivos em `templates/`, zero templates inline em `templates.ts`.
 
 ---
 
@@ -332,7 +329,7 @@ Os 3 templates inline em `templates.ts` (verification, password_reset, welcome) 
 
 ### Problema
 
-13 dos 25 templates inserem dados de usuário diretamente no HTML sem escape, criando vulnerabilidade XSS. Alguns templates definem `escapeHtml()` localmente, outros não.
+11 dos 23 templates inserem dados de usuário diretamente no HTML sem escape, criando vulnerabilidade XSS. Alguns templates definem `escapeHtml()` localmente, outros não.
 
 ### Solução
 
@@ -460,17 +457,11 @@ Suporte: https://...
 
 **seller_order_cancellation** — Tom factual, sem dramatizar. Badge CANCELADO. Tipo do evento + motivo (quando disponível). CTA "Ver detalhes do pedido".
 
-### Pagamento (tom: urgente mas respeitoso)
-
-**seller_payment_failed** — Tom de alerta respeitoso. Badge URGENTE. Botão vermelho. Info cards: plano, mês referência, comissão atual. Consequência clara: downgrade para Free (15%). CTA "Atualizar pagamento" (botão vermelho).
-
 ### Sua Loja (tom: encorajador, mentor)
 
 **seller_welcome** — Tom caloroso. Mensagem de boas-vindas à comunidade. 3 passos de onboarding (cadastrar produtos, configurar frete, ir ao ar). CTA "Acessar minha loja".
 
 **seller_activation_nudge** (3 dias) — Tom gentil de lembrete. "Sua loja está quase pronta." 3 passos simplificados. Estimativa de tempo (10 min). CTA "Cadastrar primeiro produto".
-
-**seller_first_product** — Tom de celebração. "Sua loja está no ar!" Dicas de sucesso (fotos, descrições, variedade). CTA "Cadastrar mais produtos".
 
 **seller_reengagement** (30 dias) — Tom de "sentimos sua falta" sem ser dramático. Benefícios de lojas ativas. Ações que pode tomar. CTA "Acessar minha loja".
 
@@ -493,7 +484,6 @@ Suporte: https://...
 - Marketing: curiosidade leve, sem clickbait ("Tem novidades na Modify", "Sua loja está quase pronta")
 
 Subjects que precisam ser encurtados na migração:
-- `seller_payment_failed`: "Atenção: não conseguimos processar o pagamento do seu plano Modify" (64 chars) → "Pagamento pendente do seu plano Modify" (38 chars)
 - `seller_shipping_label_reminder`: "Próximo passo do pedido #X: gerar etiqueta de envio" (52 chars) → "Pedido #X: gere a etiqueta de envio" (35 chars)
 
 ---
@@ -509,7 +499,7 @@ O template `seller_new_sale` usa emojis no subject e corpo (🎉📝📦💚). T
 A página de preview deve:
 - Manter a sidebar com lista de templates
 - Atualizar os labels se necessário
-- Garantir que todos os 25 templates renderizam no novo layout
+- Garantir que todos os 23 templates renderizam no novo layout
 - Adicionar toggle desktop/mobile (iframe width 600px vs 375px) para testar responsividade
 - Manter os mock data existentes (já estão bons)
 
@@ -530,7 +520,7 @@ src/utils/email/
     ├── welcome.ts                    ← EXTRAÍDO de templates.ts + MIGRADO
     ├── buyer-order-confirmation.ts   ← MIGRADO
     ├── buyer-order-delivered.ts      ← MIGRADO
-    ├── ... (todos os 25 templates)   ← MIGRADO
+    ├── ... (todos os 23 templates)   ← MIGRADO
     └── support-ticket.ts             ← MIGRADO
 ```
 
@@ -572,13 +562,11 @@ src/utils/email/
 - seller_shipment_confirmed
 - seller_new_sale
 
-### Onda 3 — Seller e Engajamento (9 templates)
+### Onda 3 — Seller e Engajamento (7 templates)
 - seller_welcome
 - seller_activation_nudge
-- seller_first_product
 - seller_order_delivered
 - seller_order_cancellation
-- seller_payment_failed
 - seller_reengagement
 - buyer_reengagement
 - buyer_review_reminder

@@ -25,7 +25,6 @@ import { sellerOrderCancellationTemplate } from './templates/seller-order-cancel
 import { buyerOrderUpdateCancellationTemplate } from './templates/buyer-order-update-cancellation';
 import { buyerReviewReminderTemplate } from './templates/buyer-review-reminder';
 import { sellerActivationNudgeTemplate } from './templates/seller-activation-nudge';
-import { sellerFirstProductTemplate } from './templates/seller-first-product';
 import { sellerReengagementTemplate } from './templates/seller-reengagement';
 import { sellerTicketResolvedTemplate } from './templates/seller-ticket-resolved';
 import { buyerTicketResolvedTemplate } from './templates/buyer-ticket-resolved';
@@ -55,7 +54,6 @@ export const templates = {
   buyer_order_update_cancellation: buyerOrderUpdateCancellationTemplate,
   buyer_review_reminder: buyerReviewReminderTemplate,
   seller_activation_nudge: sellerActivationNudgeTemplate,
-  seller_first_product: sellerFirstProductTemplate,
   seller_reengagement: sellerReengagementTemplate,
   seller_ticket_resolved: sellerTicketResolvedTemplate,
   buyer_ticket_resolved: buyerTicketResolvedTemplate,

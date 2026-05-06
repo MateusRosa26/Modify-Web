@@ -42,9 +42,6 @@ export type { BuyerReviewReminderData } from './templates/buyer-review-reminder.
 export { sellerWelcomeTemplate } from './templates/seller-welcome.ts';
 export type { SellerWelcomeEmailData } from './templates/seller-welcome.ts';
 
-export { sellerFirstProductTemplate } from './templates/seller-first-product.ts';
-export type { SellerFirstProductData } from './templates/seller-first-product.ts';
-
 export { sellerActivationNudgeTemplate } from './templates/seller-activation-nudge.ts';
 export type { SellerActivationNudgeData } from './templates/seller-activation-nudge.ts';
 
