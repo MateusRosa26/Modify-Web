@@ -11,6 +11,8 @@ export interface VisitorRow {
   firstUtmSource: string | null;
   lastUtmSource: string | null;
   lastCountry: string | null;
+  lastRegion: string | null;
+  lastCity: string | null;
   lastDeviceType: string | null;
   lastChannelGroup: string | null;
   userId: string | null;
@@ -29,6 +31,8 @@ interface RawRow {
   first_utm_source: string | null;
   last_utm_source: string | null;
   last_country: string | null;
+  last_region: string | null;
+  last_city: string | null;
   last_device_type: string | null;
   last_channel_group: string | null;
   user_id: string | null;
@@ -93,7 +97,7 @@ export function useVisitorList(
       let query = supabase
         .from('v_visitor_with_user')
         .select(
-          'visitor_id, first_seen_at, last_seen_at, total_sessions, total_events, first_utm_source, last_utm_source, last_country, last_device_type, user_id, user_email, user_name, user_role, user_avatar, last_channel_group',
+          'visitor_id, first_seen_at, last_seen_at, total_sessions, total_events, first_utm_source, last_utm_source, last_country, last_region, last_city, last_device_type, user_id, user_email, user_name, user_role, user_avatar, last_channel_group',
           { count: 'exact' }
         )
         .gte('last_seen_at', range.startISO)
@@ -124,6 +128,8 @@ export function useVisitorList(
         firstUtmSource: r.first_utm_source,
         lastUtmSource: r.last_utm_source,
         lastCountry: r.last_country,
+        lastRegion: r.last_region,
+        lastCity: r.last_city,
         lastDeviceType: r.last_device_type,
         lastChannelGroup: r.last_channel_group,
         userId: r.user_id,

@@ -8,7 +8,7 @@ const mockResp = { data: [
   { visitor_id: 'v1', first_seen_at: '2026-04-29T08:00:00Z', last_seen_at: '2026-05-01T08:00:00Z',
     total_sessions: 3, total_events: 7,
     first_utm_source: 'google', last_utm_source: 'instagram',
-    last_country: 'BR', last_device_type: 'mobile', last_channel_group: 'Social',
+    last_country: 'BR', last_region: 'SP', last_city: 'São Paulo', last_device_type: 'mobile', last_channel_group: 'Social',
     user_id: 'u1', user_email: 'maria@example.com', user_name: 'Maria', user_role: 'client', user_avatar: null },
 ], count: 1, error: null };
 
