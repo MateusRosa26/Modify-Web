@@ -18,3 +18,4 @@ export type { VisitorRow, VisitorListResult, VisitorSortKey } from './useVisitor
 export { useSessionHeatmap } from './useSessionHeatmap';
 export { useVisitorDetail } from './useVisitorDetail';
 export type { VisitorDetail, VisitorProfileFull, VisitorSession, VisitorOrder } from './useVisitorDetail';
+export { useConversionKpi, type ConversionKpi } from './useConversionKpi';
