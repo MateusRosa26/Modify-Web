@@ -1,3 +1,12 @@
+export type ChannelGroup = 'Direct' | 'Organic' | 'Social' | 'Paid' | 'Referral' | 'Email';
+
+export interface TimelinePoint {
+  date: string;
+  sessions: number;
+  uniqueVisitors: number;
+  byChannel: Record<ChannelGroup, number>;
+}
+
 export type AnalyticsPeriod = 'today' | '7d' | '30d' | '90d' | 'custom';
 
 export type AnalyticsDevice = 'all' | 'mobile' | 'desktop' | 'tablet';
