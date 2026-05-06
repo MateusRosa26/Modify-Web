@@ -1,4 +1,4 @@
-import { useQuery, UseQueryResult } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAnalyticsFilters } from './useAnalyticsFilters';
 

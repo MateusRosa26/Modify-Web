@@ -32,7 +32,12 @@ export const StackedTimelineChart: React.FC<Props> = ({ data, height = 260 }) =>
       <AreaChart data={flat} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
         <XAxis dataKey="date" tick={{ fontSize: 11 }} />
         <YAxis tick={{ fontSize: 11 }} />
-        <Tooltip formatter={(v: number) => v.toLocaleString('pt-BR')} />
+        <Tooltip
+          formatter={(v) => {
+            const n = typeof v === 'number' ? v : Number(v);
+            return Number.isFinite(n) ? n.toLocaleString('pt-BR') : String(v);
+          }}
+        />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         {CHANNELS.map(c => (
           <Area key={c} type="monotone" dataKey={c} stackId="1" stroke={COLORS[c]} fill={COLORS[c]} fillOpacity={0.85} />

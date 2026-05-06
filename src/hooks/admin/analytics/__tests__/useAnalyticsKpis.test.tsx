@@ -8,7 +8,7 @@ let rollupResponse: any = { data: [], error: null };
 
 vi.mock('@lib/supabase', () => ({
   supabase: {
-    from: vi.fn((table: string) => ({
+    from: vi.fn(() => ({
       select: () => ({
         gte: (_col: string, fromDate: string) => ({
           lte: (_col2: string, toDate: string) => {
