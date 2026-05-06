@@ -22,3 +22,5 @@ export { RelativeTime } from './RelativeTime';
 export { ChannelBadge } from './ChannelBadge';
 export { VisitorIdentity } from './VisitorIdentity';
 export { JourneyBreadcrumb } from './JourneyBreadcrumb';
+export { AcquisitionBars } from './AcquisitionBars';
+export { StackedTimelineChart } from './StackedTimelineChart';
