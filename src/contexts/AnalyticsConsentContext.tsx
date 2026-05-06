@@ -4,7 +4,6 @@
  * ao aceitar o banner, o pixel passe a carregar na mesma sessão.
  */
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { supabase } from '@lib/supabase';
 import { enqueueEventWithEnrichment, disableQueue, enableQueue } from '@utils/collect/event-queue';
 import type { CollectedEventType } from '@utils/collect/types';
 
@@ -99,45 +98,16 @@ export const AnalyticsConsentProvider: React.FC<AnalyticsConsentProviderProps> =
 
   const trackEvent = useCallback(
     async (eventData: any) => {
-      if (consent === null) {
-        try {
-          enqueueEventWithEnrichment({
-            event_type: eventData.event_type as CollectedEventType,
-            user_id: null,
-            product_id: eventData.product_id,
-            seller_id: eventData.seller_id,
-            event_data: eventData.event_data,
-          });
-          return null;
-        } catch (e: any) {
-          if (import.meta.env.DEV) console.error('Erro ao rastrear evento anônimo:', e);
-          return null;
-        }
-      }
-
+      if (consent === false) return null; // queue já desabilitada por requestConsent('reject')
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          if (import.meta.env.DEV) console.warn('useAnalyticsConsent não deve ser usado para usuários logados. Use useAnalytics.');
-          return null;
-        }
-
-        if (consent === true) {
-          enqueueEventWithEnrichment({
-            event_type: eventData.event_type as CollectedEventType,
-            user_id: null,
-            product_id: eventData.product_id,
-            seller_id: eventData.seller_id,
-            event_data: eventData.event_data,
-          });
-          return null;
-        }
-
-        // consent === false: queue is disabled, event is silently dropped.
+        enqueueEventWithEnrichment({
+          event_type: eventData.event_type as CollectedEventType,
+          product_id: eventData.product_id,
+          seller_id: eventData.seller_id,
+          event_data: eventData.event_data,
+        });
         return null;
       } catch (err: any) {
-        // O único caminho async que pode lançar é supabase.auth.getUser().
-        // Falhar silenciosamente: telemetria não deve interromper o usuário.
         if (import.meta.env.DEV) console.error('Erro ao rastrear evento:', err);
         return null;
       }
