@@ -21,3 +21,4 @@ export type { HeatmapBucket } from './SessionHeatmap';
 export { RelativeTime } from './RelativeTime';
 export { ChannelBadge } from './ChannelBadge';
 export { VisitorIdentity } from './VisitorIdentity';
+export { JourneyBreadcrumb } from './JourneyBreadcrumb';
