@@ -57,137 +57,38 @@ export interface UnifiedAnalyticsState {
 
 export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
   const { user } = useAuthSupabase();
-  
-  // SEMPRE chamar todos os hooks na mesma ordem (regra dos hooks do React)
   const analytics = useAnalytics();
   const consentAnalytics = useAnalyticsConsent();
-  
-  // Se usuário está logado, usar sistema existente (useAnalytics)
-  if (user) {
-    
-    return {
-      // Estado de tracking
-      isTracking: analytics.isTracking,
-      trackingError: analytics.trackingError,
-      
-      // Métodos de tracking (sistema existente)
-      trackProductView: analytics.trackProductView,
-      trackStoreView: analytics.trackStoreView,
-      trackCartAdd: analytics.trackCartAdd,
-      trackOrderReview: analytics.trackOrderReview,
-      trackSale: analytics.trackSale,
-      
-      // Método genérico
-      trackEvent: analytics.trackEvent,
-      
-      // Reset de erro
-      resetError: analytics.resetError,
-      
-      // Estado de consentimento (usuários logados consentem implicitamente)
-      consent: true, // Usuários logados sempre "consentem" implicitamente
-      sessionId: (user as any)?.id, // Usar ID do usuário como session_id
-      isLoading: false,
-      error: null,
-      
-      // Métodos de consentimento (não aplicáveis para usuários logados)
-      requestConsent: undefined,
-      clearConsent: undefined,
-      retryPendingEvents: undefined
-    };
-  }
-  
-  // Se usuário não está logado, usar sistema de consentimento (useAnalyticsConsent)
-  
-  // Adaptar interface do useAnalyticsConsent para ser compatível com useAnalytics
-  const adaptedTrackProductView = (productId: string, sellerId: string, additionalData?: any) => {
-    consentAnalytics.trackEvent({
-      event_type: 'product_view',
-      product_id: productId,
-      seller_id: sellerId,
-      event_data: additionalData
-    });
-  };
-  
-  const adaptedTrackStoreView = (sellerId: string, additionalData?: any) => {
-    consentAnalytics.trackEvent({
-      event_type: 'store_view',
-      seller_id: sellerId,
-      event_data: additionalData
-    });
-  };
-  
-  const adaptedTrackCartAdd = (productId: string, sellerId: string, quantity: number = 1, additionalData?: any) => {
-    consentAnalytics.trackEvent({
-      event_type: 'cart_add',
-      product_id: productId,
-      seller_id: sellerId,
-      event_data: {
-        quantity,
-        ...additionalData
-      }
-    });
-  };
-  
-  const adaptedTrackOrderReview = (orderData: any, sellerId: string) => {
-    consentAnalytics.trackEvent({
-      event_type: 'order_review',
-      seller_id: sellerId,
-      event_data: {
-        order_data: orderData
-      }
-    });
-  };
-  
-  const adaptedTrackSale = (orderId: string, total: number, sellerId: string, additionalData?: any) => {
-    consentAnalytics.trackEvent({
-      event_type: 'sale',
-      seller_id: sellerId,
-      event_data: {
-        order_id: orderId,
-        total,
-        ...additionalData
-      }
-    });
-  };
-  
-  const adaptedTrackEvent = (eventData: any) => {
+  const dualWrite = import.meta.env.VITE_ANALYTICS_LEGACY_DUAL_WRITE === 'true';
+
+  const track = (eventData: any) => {
     consentAnalytics.trackEvent(eventData);
+    if (dualWrite && user) analytics.trackEvent(eventData);
   };
-  
-  const adaptedResetError = () => {
-    // useAnalyticsConsent não tem resetError, mas podemos limpar o estado
-    if (consentAnalytics.clearConsent) {
-      consentAnalytics.clearConsent();
-    }
-  };
-  
+
   return {
-    // Estado de tracking (adaptado)
     isTracking: consentAnalytics.isLoading,
     trackingError: consentAnalytics.error,
-    
-    // Estado de consentimento
-    consent: consentAnalytics.consent,
-    sessionId: consentAnalytics.sessionId,
+    consent: user ? true : consentAnalytics.consent,
+    sessionId: user ? (user as any)?.id : consentAnalytics.sessionId,
     isLoading: consentAnalytics.isLoading,
     error: consentAnalytics.error,
-    
-    // Métodos de tracking (adaptados)
-    trackProductView: adaptedTrackProductView,
-    trackStoreView: adaptedTrackStoreView,
-    trackCartAdd: adaptedTrackCartAdd,
-    trackOrderReview: adaptedTrackOrderReview,
-    trackSale: adaptedTrackSale,
-    
-    // Método genérico
-    trackEvent: adaptedTrackEvent,
-    
-    // Reset de erro
-    resetError: adaptedResetError,
-    
-    // Métodos de consentimento
+
+    trackProductView: (productId, sellerId, additionalData) =>
+      track({ event_type: 'product_view', product_id: productId, seller_id: sellerId, event_data: additionalData }),
+    trackStoreView: (sellerId, additionalData) =>
+      track({ event_type: 'store_view', seller_id: sellerId, event_data: additionalData }),
+    trackCartAdd: (productId, sellerId, quantity = 1, additionalData) =>
+      track({ event_type: 'cart_add', product_id: productId, seller_id: sellerId, event_data: { quantity, ...additionalData } }),
+    trackOrderReview: (orderData, sellerId) =>
+      track({ event_type: 'order_review', seller_id: sellerId, event_data: { order_data: orderData } }),
+    trackSale: (orderId, total, sellerId, additionalData) =>
+      track({ event_type: 'sale', seller_id: sellerId, event_data: { order_id: orderId, total, ...additionalData } }),
+
+    trackEvent: track,
+    resetError: () => consentAnalytics.clearConsent?.(),
     requestConsent: consentAnalytics.requestConsent,
     clearConsent: consentAnalytics.clearConsent,
-    retryPendingEvents: consentAnalytics.retryPendingEvents
+    retryPendingEvents: consentAnalytics.retryPendingEvents,
   };
 };
