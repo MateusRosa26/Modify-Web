@@ -13,7 +13,6 @@
 // - Conformidade legal total (LGPD/GDPR)
 
 import { useAuthSupabase } from '../auth/use-auth-supabase';
-import { useAnalytics } from './use-analytics';
 import { useAnalyticsConsent } from './use-analytics-consent';
 
 // Re-exportar tipos do useAnalytics para compatibilidade
@@ -57,14 +56,9 @@ export interface UnifiedAnalyticsState {
 
 export const useAnalyticsUnified = (): UnifiedAnalyticsState => {
   const { user } = useAuthSupabase();
-  const analytics = useAnalytics();
   const consentAnalytics = useAnalyticsConsent();
-  const dualWrite = import.meta.env.VITE_ANALYTICS_LEGACY_DUAL_WRITE === 'true';
 
-  const track = (eventData: any) => {
-    consentAnalytics.trackEvent(eventData);
-    if (dualWrite && user) analytics.trackEvent(eventData);
-  };
+  const track = (eventData: any) => consentAnalytics.trackEvent(eventData);
 
   return {
     isTracking: consentAnalytics.isLoading,

@@ -132,6 +132,13 @@ export interface TrackingResponse {
   error?: string;
 }
 
+/**
+ * @deprecated Use `useAnalyticsUnified` from `./use-analytics-unified` instead.
+ * The unified hook routes all events through the consent pipeline. This
+ * legacy hook is preserved only for direct callers that haven't migrated yet.
+ * It should be removed in a follow-up PR once all call sites use the unified
+ * hook or `useAnalyticsConsent.trackEvent` directly.
+ */
 export const useAnalytics = () => {
   // QueryClient para invalidação de cache
   const queryClient = useQueryClient();
