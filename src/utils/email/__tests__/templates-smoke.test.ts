@@ -136,10 +136,6 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_seller: 'Maria',
     addProductUrl: 'https://www.modifybr.com.br/vendedor/produtos/novo',
   },
-  seller_first_product: {
-    nome_seller: 'Maria',
-    addProductUrl: 'https://www.modifybr.com.br/vendedor/produtos/novo',
-  },
   seller_reengagement: {
     nome_seller: 'Maria',
     dashboardUrl: 'https://www.modifybr.com.br/vendedor',
@@ -198,8 +194,8 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
 describe('Email templates smoke tests', () => {
   const templateKeys = Object.keys(templates);
 
-  it('has exactly 28 templates', () => {
-    expect(templateKeys).toHaveLength(28);
+  it('has exactly 27 templates', () => {
+    expect(templateKeys).toHaveLength(27);
   });
 
   templateKeys.forEach((key) => {

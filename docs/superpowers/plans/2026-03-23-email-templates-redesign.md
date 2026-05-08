@@ -40,16 +40,14 @@
 | `src/utils/email/templates/seller-new-sale.ts` | REWRITE | Migrate + remove emojis |
 | `src/utils/email/templates/seller-welcome.ts` | REWRITE | Migrate to new layout |
 | `src/utils/email/templates/seller-activation-nudge.ts` | REWRITE | Migrate to new layout |
-| `src/utils/email/templates/seller-first-product.ts` | REWRITE | Migrate to new layout |
 | `src/utils/email/templates/seller-order-delivered.ts` | REWRITE | Migrate to new layout |
 | `src/utils/email/templates/seller-order-cancellation.ts` | REWRITE | Migrate to new layout |
-| `src/utils/email/templates/seller-payment-failed.ts` | REWRITE | Migrate to new layout |
 | `src/utils/email/templates/seller-reengagement.ts` | REWRITE | Migrate to new layout |
 | `src/utils/email/templates/buyer-reengagement.ts` | REWRITE | Migrate to new layout |
 | `src/utils/email/templates/buyer-review-reminder.ts` | REWRITE | Migrate to new layout |
 | `src/utils/email/__tests__/escape-html.test.ts` | CREATE | Tests for escapeHtml + sanitizeUrl |
 | `src/utils/email/__tests__/layout.test.ts` | CREATE | Tests for wrapEmailLayout + buildCtaButton + buildInfoGrid |
-| `src/utils/email/__tests__/templates-smoke.test.ts` | CREATE | Smoke tests: all 25 templates return valid {subject, html, text} |
+| `src/utils/email/__tests__/templates-smoke.test.ts` | CREATE | Smoke tests: all 23 templates return valid {subject, html, text} |
 | `src/utils/email/__tests__/layout.test.ts` | CREATE | Tests for wrapEmailLayout |
 
 ---
@@ -413,7 +411,7 @@ git commit -m "feat(email): rewrite layout.ts with Modern Card design system"
 
 The file should contain ONLY:
 1. Re-export of `EmailTemplate` type from layout
-2. Import of all 25 template functions from `./templates/` folder
+2. Import of all 23 template functions from `./templates/` folder
 3. The `templates` map object
 
 Remove the 3 inline template functions (`verificationTemplate`, `passwordResetTemplate`, `welcomeTemplate`), the `APP_URL` constant, and the `TemplateData` interface. Each template now defines its own typed data interface. `TemplateData` was only used by the 3 inline templates — no external consumers depend on it (verified: only `EmailService.sendEmail()` uses `templateFn(data)` with `any` cast).
@@ -441,8 +439,6 @@ import { sellerOrderCancellationTemplate } from './templates/seller-order-cancel
 import { buyerOrderUpdateCancellationTemplate } from './templates/buyer-order-update-cancellation';
 import { buyerReviewReminderTemplate } from './templates/buyer-review-reminder';
 import { sellerActivationNudgeTemplate } from './templates/seller-activation-nudge';
-import { sellerFirstProductTemplate } from './templates/seller-first-product';
-import { sellerPaymentFailedTemplate } from './templates/seller-payment-failed';
 import { sellerReengagementTemplate } from './templates/seller-reengagement';
 import { sellerTicketResolvedTemplate } from './templates/seller-ticket-resolved';
 import { buyerTicketResolvedTemplate } from './templates/buyer-ticket-resolved';
@@ -468,8 +464,6 @@ export const templates = {
   buyer_order_update_cancellation: buyerOrderUpdateCancellationTemplate,
   buyer_review_reminder: buyerReviewReminderTemplate,
   seller_activation_nudge: sellerActivationNudgeTemplate,
-  seller_first_product: sellerFirstProductTemplate,
-  seller_payment_failed: sellerPaymentFailedTemplate,
   seller_reengagement: sellerReengagementTemplate,
   seller_ticket_resolved: sellerTicketResolvedTemplate,
   buyer_ticket_resolved: buyerTicketResolvedTemplate,
@@ -545,7 +539,7 @@ git commit -m "refactor(email): remove emojis from EmailService logs"
 
 Add state `viewMode: 'desktop' | 'mobile'` with toggle buttons above the iframe. Desktop = 600px width (matches email card `width="600"`), Mobile = 375px width.
 
-`seller_plan_change` was removed from the project — do NOT add it. The TEMPLATE_KEYS list should have exactly 25 entries matching the `templates` map.
+`seller_plan_change`, `seller_payment_failed` and `seller_first_product` were removed from the project — do NOT add them. The TEMPLATE_KEYS list should have exactly 23 entries matching the `templates` map.
 
 Update TEMPLATE_LABELS to include category tags:
 ```typescript
@@ -569,8 +563,6 @@ const TEMPLATE_LABELS: Record<string, string> = {
   buyer_order_update_cancellation: '[Pedido] Cancelamento buyer',
   buyer_review_reminder: '[Novidades] Lembrete avaliar',
   seller_activation_nudge: '[Sua Loja] Nudge ativação (3d)',
-  seller_first_product: '[Sua Loja] Primeiro produto',
-  seller_payment_failed: '[Pagamento] Pagamento pendente',
   seller_reengagement: '[Sua Loja] Reengajamento (30d)',
   seller_ticket_resolved: '[Suporte] Ticket resolvido seller',
   buyer_ticket_resolved: '[Suporte] Ticket resolvido buyer',
@@ -799,7 +791,7 @@ git commit -m "feat(email): migrate Wave 2 — Pedido and Envio templates (10)"
 
 ---
 
-## Task 8: Wave 3 — Seller e Engajamento (9 templates)
+## Task 8: Wave 3 — Seller e Engajamento (7 templates)
 
 ### Template specs:
 
@@ -819,14 +811,6 @@ preheader: 'Seu primeiro produto leva menos de 10 minutos.'
 subject: `${nome_seller}, sua loja está quase pronta`
 ```
 
-**seller-first-product.ts**
-```
-categoryTag: 'Sua Loja' | badge: none
-footerContext: 'seller' | isMarketing: true
-preheader: 'Dicas para aumentar suas vendas na Modify.'
-subject: `Sua loja está no ar, ${nome_seller}!`
-```
-
 **seller-order-delivered.ts**
 ```
 categoryTag: 'Vendas' | badge: ENTREGUE (#E8F5E9/#2E7D32)
@@ -841,15 +825,6 @@ categoryTag: 'Vendas' | badge: CANCELADO (#FFEBEE/#C62828)
 footerContext: 'seller' | isMarketing: false
 preheader: `Atualização sobre o pedido #${numero_pedido}.`
 subject: `Pedido #${numero_pedido} — atualização`
-```
-
-**seller-payment-failed.ts**
-```
-categoryTag: 'Pagamento' | badge: URGENTE (#FFF3E0/#E65100)
-footerContext: 'seller' | isMarketing: false
-preheader: 'Atualize seu pagamento para manter seu plano.'
-subject: 'Pagamento pendente do seu plano Modify'
-ctaColor: '#DC2626'
 ```
 
 **seller-reengagement.ts**
@@ -876,20 +851,20 @@ preheader: `Como foi sua experiência com a ${nome_marca}?`
 subject: `${nome_cliente}, avalie sua compra`
 ```
 
-- [ ] **Step 1: Rewrite all 9 template files**
+- [ ] **Step 1: Rewrite all 7 template files**
 - [ ] **Step 2: Verify build compiles** — `npx tsc --noEmit`
-- [ ] **Step 3: Verify all 9 render correctly in EmailPreviewPage**
+- [ ] **Step 3: Verify all 7 render correctly in EmailPreviewPage**
 - [ ] **Step 4: Run full test suite** — `npx vitest run`
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/utils/email/templates/seller-welcome.ts src/utils/email/templates/seller-activation-nudge.ts src/utils/email/templates/seller-first-product.ts src/utils/email/templates/seller-order-delivered.ts src/utils/email/templates/seller-order-cancellation.ts src/utils/email/templates/seller-payment-failed.ts src/utils/email/templates/seller-reengagement.ts src/utils/email/templates/buyer-reengagement.ts src/utils/email/templates/buyer-review-reminder.ts
-git commit -m "feat(email): migrate Wave 3 — Seller and Engajamento templates (9)"
+git add src/utils/email/templates/seller-welcome.ts src/utils/email/templates/seller-activation-nudge.ts src/utils/email/templates/seller-order-delivered.ts src/utils/email/templates/seller-order-cancellation.ts src/utils/email/templates/seller-reengagement.ts src/utils/email/templates/buyer-reengagement.ts src/utils/email/templates/buyer-review-reminder.ts
+git commit -m "feat(email): migrate Wave 3 — Seller and Engajamento templates (7)"
 ```
 
 ---
 
-## Task 9: Smoke tests for all 25 templates
+## Task 9: Smoke tests for all 23 templates
 
 **Files:**
 - Create: `src/utils/email/__tests__/templates-smoke.test.ts`
@@ -922,8 +897,6 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
   buyer_order_update_cancellation: { nome_cliente: 'João', numero_pedido: 'ORD-001', tipo_evento: 'Cancelado' },
   buyer_review_reminder: { nome_cliente: 'João', numero_pedido: 'ORD-001', nome_marca: 'Loja' },
   seller_activation_nudge: { nome_seller: 'Maria' },
-  seller_first_product: { nome_seller: 'Maria' },
-  seller_payment_failed: { nome_seller: 'Maria', nome_plano: 'Plus', mes_referencia: 'jan/2026', comissao_atual: '12%' },
   seller_reengagement: { nome_seller: 'Maria' },
   seller_ticket_resolved: { nome_seller: 'Maria', numero_ticket: '42', assunto_ticket: 'Envio' },
   buyer_ticket_resolved: { nome_cliente: 'João', numero_ticket: '43', assunto_ticket: 'Rastreio' },
@@ -933,8 +906,8 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
 describe('Email templates smoke tests', () => {
   const templateKeys = Object.keys(templates);
 
-  it('has exactly 25 templates', () => {
-    expect(templateKeys).toHaveLength(25);
+  it('has exactly 23 templates', () => {
+    expect(templateKeys).toHaveLength(23);
   });
 
   templateKeys.forEach((key) => {
@@ -1018,6 +991,6 @@ Expected: No errors
 Run: `npm run build`
 Expected: Build succeeds
 
-- [ ] **Step 4: Visual review of ALL 25 templates** in EmailPreviewPage (desktop + mobile)
+- [ ] **Step 4: Visual review of ALL 23 templates** in EmailPreviewPage (desktop + mobile)
 
 - [ ] **Step 5: Final commit if any fixes needed**

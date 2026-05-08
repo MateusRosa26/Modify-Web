@@ -27,6 +27,7 @@ export interface IncomingEvent {
   gclid?: string; fbclid?: string;
   // anything else (legacy fields) goes here and is stored under event_data
   event_data?: Record<string, unknown>;
+  channel_group?: string;
 }
 
 export interface IncomingBatch {

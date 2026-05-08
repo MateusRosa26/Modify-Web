@@ -66,3 +66,49 @@ Deno.test("buildEventRows preserves event_data JSONB for legacy fields", () => {
   const rows = buildEventRows([ev], ctx);
   assertEquals(rows[0].event_data.quantity, 2);
 });
+
+Deno.test("buildSessionUpsert applies classifier when UTM is missing — google referrer", () => {
+  const ev: IncomingEvent = {
+    ...baseEvent,
+    utm_source: undefined, utm_medium: undefined, utm_campaign: undefined,
+    referrer: "https://www.google.com/",
+  };
+  const s = buildSessionUpsert(ev, ctx) as any;
+  assertEquals(s.utm_source, "google");
+  assertEquals(s.utm_medium, "organic");
+  assertEquals(s.channel_group, "Organic");
+});
+
+Deno.test("buildSessionUpsert preserves explicit UTM (no classifier override)", () => {
+  const ev: IncomingEvent = {
+    ...baseEvent,
+    utm_source: "newsletter", utm_medium: "email", referrer: "https://google.com/",
+  };
+  const s = buildSessionUpsert(ev, ctx) as any;
+  assertEquals(s.utm_source, "newsletter");
+  assertEquals(s.utm_medium, "email");
+  assertEquals(s.channel_group, "Email");
+});
+
+Deno.test("buildSessionUpsert classifies direct when nothing present", () => {
+  const ev: IncomingEvent = {
+    ...baseEvent,
+    utm_source: undefined, utm_medium: undefined, referrer: undefined,
+  };
+  const s = buildSessionUpsert(ev, ctx) as any;
+  assertEquals(s.utm_source, "(direct)");
+  assertEquals(s.channel_group, "Direct");
+});
+
+Deno.test("buildVisitorUpsert applies classifier to first_* and last_* and sets channel_group", () => {
+  const ev: IncomingEvent = {
+    ...baseEvent,
+    utm_source: undefined, utm_medium: undefined,
+    referrer: "https://l.instagram.com/?u=x",
+  };
+  const u = buildVisitorUpsert(ev, ctx) as any;
+  assertEquals(u.first_utm_source, "instagram");
+  assertEquals(u.last_utm_source, "instagram");
+  assertEquals(u.first_channel_group, "Social");
+  assertEquals(u.last_channel_group, "Social");
+});

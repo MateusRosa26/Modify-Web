@@ -89,6 +89,7 @@ export function enqueueEventWithEnrichment(partial: PartialEvent): void {
   const event: CollectedEvent = {
     session_id: enrichment.session_id as string,
     visitor_id: enrichment.visitor_id as string,
+    user_id: (enrichment.user_id ?? null) as string | null,
     referrer: enrichment.referrer as string | undefined,
     utm_source: enrichment.utm_source as string | undefined,
     utm_medium: enrichment.utm_medium as string | undefined,

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { enqueueEventWithEnrichment, __clearQueueForTests } from '../event-queue';
+import { getAnalyticsEnrichment } from '../init';
 
 vi.mock('../init', () => ({
   getAnalyticsEnrichment: vi.fn(() => ({
@@ -63,5 +64,55 @@ describe('enqueueEventWithEnrichment', () => {
       page_path: '/prev',
       duration_ms: 1234,
     });
+  });
+});
+
+describe('enqueueEventWithEnrichment — user_id forwarding', () => {
+  beforeEach(() => {
+    __clearQueueForTests();
+    Object.defineProperty(window, 'location', {
+      value: { href: 'https://x.com/y', pathname: '/y' },
+      writable: true,
+      configurable: true,
+    });
+    document.title = 'Page Y';
+  });
+
+  it('forwards user_id from enrichment into the event', async () => {
+    vi.mocked(getAnalyticsEnrichment).mockReturnValueOnce({
+      session_id: 'sess-2',
+      visitor_id: 'vis-2',
+      user_id: 'user-abc',
+      referrer: undefined,
+      utm_source: undefined,
+      utm_medium: undefined,
+    });
+    const transport = await import('../transport');
+    for (let i = 0; i < 10; i++) {
+      enqueueEventWithEnrichment({ event_type: 'page_view' });
+    }
+    await new Promise((r) => setTimeout(r, 0));
+    const calls = (transport.sendBatch as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+    const batch = calls[calls.length - 1][0] as Array<Record<string, unknown>>;
+    expect(batch[0].user_id).toBe('user-abc');
+  });
+
+  it('forwards user_id as null when enrichment returns null', async () => {
+    vi.mocked(getAnalyticsEnrichment).mockReturnValueOnce({
+      session_id: 'sess-3',
+      visitor_id: 'vis-3',
+      user_id: null,
+      referrer: undefined,
+      utm_source: undefined,
+      utm_medium: undefined,
+    });
+    const transport = await import('../transport');
+    for (let i = 0; i < 10; i++) {
+      enqueueEventWithEnrichment({ event_type: 'page_view' });
+    }
+    await new Promise((r) => setTimeout(r, 0));
+    const calls = (transport.sendBatch as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+    const batch = calls[calls.length - 1][0] as Array<Record<string, unknown>>;
+    expect(batch[0].user_id).toBeNull();
   });
 });

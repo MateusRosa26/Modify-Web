@@ -1,0 +1,31 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.direct .dot { background: var(--channel-direct); }
+.organic .dot { background: var(--channel-organic); }
+.social .dot { background: var(--channel-social); }
+.paid .dot { background: var(--channel-paid); }
+.referral .dot { background: var(--channel-referral); }
+.email .dot { background: var(--channel-email); }
+
+.label {
+  font-weight: 500;
+  color: var(--text-default, #111827);
+}
+
+.source {
+  color: var(--text-muted, #6b7280);
+  font-weight: 400;
+}

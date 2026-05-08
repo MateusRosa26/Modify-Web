@@ -28,4 +28,5 @@ export interface CollectedEvent {
   utm_term?: string; utm_content?: string;
   gclid?: string; fbclid?: string;
   event_data?: Record<string, unknown>;
+  channel_group?: string;
 }

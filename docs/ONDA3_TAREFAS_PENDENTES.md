@@ -6,13 +6,11 @@ Use esta lista para anotar e ir fazendo no Supabase e no ambiente quando for mex
 
 ## Resumo do que já está feito no código
 
-- **4 templates de e-mail** (S4, S5, S14, S15) em `src/utils/email/templates/`, registrados em `templates.ts` e na página de preview `/dev/email-preview`.
+- **1 template de e-mail** (S4) em `src/utils/email/templates/`, registrado em `templates.ts` e na página de preview `/dev/email-preview`.
 - **Migração** criada em `supabase/migrations/20250301000000_onda3_seller_emails.sql` (ainda **não aplicada** no banco).
 - **Edge Functions** criadas/alteradas no repositório:
   - `verify-email-token` e `verify-email-code`: passam a gravar `email_verified_at` ao verificar e-mail.
   - `check-seller-activation-reminder`: envia S4 (nudge 3 dias); deve ser chamada por cron.
-  - `notify-first-product`: envia S5 (primeiro produto); chamada pelo front ao criar/editar produto ACTIVE.
-- **Frontend:** ao criar ou atualizar produto com status ACTIVE, chama `notify-first-product` (em `product-creation.ts` e `product-update.ts`).
 - **Documentação:** `docs/MENSAGERIA_ONDA3_SPEC.md` e `docs/PLANEJAMENTO_MENSAGERIA_ONDA3.md`.
 
 ---
@@ -21,7 +19,7 @@ Use esta lista para anotar e ir fazendo no Supabase e no ambiente quando for mex
 
 ### 1. Rodar a migração no Supabase
 
-**O que faz:** Cria a coluna `email_verified_at` na tabela `users` e a tabela `seller_email_events`. Sem isso, o cron S4 e a função S5 vão falhar ou não vão conseguir gravar “já enviei”.
+**O que faz:** Cria a coluna `email_verified_at` na tabela `users` e a tabela `seller_email_events`. Sem isso, o cron S4 vai falhar ou não vai conseguir gravar “já enviei”.
 
 **Como fazer:**
 
@@ -40,14 +38,13 @@ Use esta lista para anotar e ir fazendo no Supabase e no ambiente quando for mex
 
 ### 2. Fazer deploy das Edge Functions no Supabase
 
-**O que faz:** As funções que estão na pasta `supabase/functions/` precisam estar publicadas no projeto Supabase para rodar em produção. Isso vale tanto para as **novas** (S4 e S5) quanto para as **alteradas** (verify-email-token e verify-email-code, que agora gravam `email_verified_at`).
+**O que faz:** As funções que estão na pasta `supabase/functions/` precisam estar publicadas no projeto Supabase para rodar em produção. Isso vale tanto para a **nova** (S4) quanto para as **alteradas** (verify-email-token e verify-email-code, que agora gravam `email_verified_at`).
 
 **Funções que precisam estar em produção:**
 
 - `verify-email-token` (atualizada)
 - `verify-email-code` (atualizada)
 - `check-seller-activation-reminder` (nova — S4)
-- `notify-first-product` (nova — S5)
 
 **Como fazer (Supabase CLI):**
 
@@ -57,13 +54,12 @@ Use esta lista para anotar e ir fazendo no Supabase e no ambiente quando for mex
 4. Envie as funções:
    - `supabase functions deploy verify-email-token`
    - `supabase functions deploy verify-email-code`
-   - `supabase functions deploy check-seller-activation-reminder`
-   - `supabase functions deploy notify-first-product`  
+   - `supabase functions deploy check-seller-activation-reminder`  
    (Ou, se o comando permitir deploy de todas de uma vez, use conforme a documentação do CLI.)
 
 **Se você não usa CLI:** verifique no painel do Supabase como as Edge Functions são publicadas no seu fluxo (por exemplo, via GitHub integration ou outro CI). Garanta que essas quatro funções estejam atualizadas/publicadas.
 
-**Anotar:** [ ] Deploy das Edge Functions (verify-email-token, verify-email-code, check-seller-activation-reminder, notify-first-product) feito (data: ___)
+**Anotar:** [ ] Deploy das Edge Functions (verify-email-token, verify-email-code, check-seller-activation-reminder) feito (data: ___)
 
 ---
 
@@ -103,40 +99,21 @@ Use esta lista para anotar e ir fazendo no Supabase e no ambiente quando for mex
 
 ### 5. Testar o preview dos e-mails
 
-**O que faz:** Garantir que os 4 templates (S4, S5, S14, S15) aparecem e renderizam certo na página de preview.
+**O que faz:** Garantir que o template S4 aparece e renderiza certo na página de preview.
 
 **Como fazer:**
 
 1. Na pasta do projeto, rode `npm run dev`.
 2. No navegador, acesse a rota de preview (ex.: `http://localhost:8080/dev/email-preview` ou a porta que o seu `npm run dev` usar).
-3. No menu lateral, selecione cada um dos templates da Onda 3:
+3. No menu lateral, selecione o template da Onda 3:
    - Nudge ativação 3 dias (S4)
-   - Primeiro produto (S5)
-   - Mudança de plano (S14)
-   - Pagamento pendente (S15)
 4. Confira se o assunto e o corpo do e-mail aparecem corretos, sem erro na tela e com textos em português.
 
-**Anotar:** [ ] Preview dos 4 templates da Onda 3 testado (data: ___)
+**Anotar:** [ ] Preview do template S4 testado (data: ___)
 
 ---
 
-### 6. Testar o S5 (primeiro produto) em ambiente real ou de teste
-
-**O que faz:** Garantir que, quando um seller publica o **primeiro** produto (status ACTIVE), o e-mail S5 é enviado **uma vez** e não volta a ser enviado para aquele seller.
-
-**Como fazer:**
-
-1. Use um usuário seller de teste que **ainda não tenha nenhum produto ACTIVE**.
-2. Crie e publique **um** produto (status ACTIVE) por esse seller (fluxo normal de criação de produto).
-3. Confira se o e-mail S5 chegou na caixa de e-mail do seller (e se o conteúdo está correto).
-4. Crie um **segundo** produto ACTIVE com o mesmo seller (ou altere outro para ACTIVE).
-5. Confira que **não** foi enviado outro e-mail S5 (envio único).
-
-**Anotar:** [ ] S5 testado (primeiro produto → e-mail enviado; segundo produto → e-mail não reenviado). Data: ___
-
----
-
-### 7. Testar o S4 (nudge 3 dias) — quando der
+### 6. Testar o S4 (nudge 3 dias) — quando der
 
 **O que faz:** Garantir que o cron S4 envia o e-mail “sua loja está quase pronta” para sellers que verificaram o e-mail há 3 dias e ainda não têm produto, e só uma vez.
 
@@ -152,18 +129,8 @@ Use esta lista para anotar e ir fazendo no Supabase e no ambiente quando for mex
 ## Checklist rápido (para colar onde você anota)
 
 - [ ] 1. Migração Onda 3 executada no Supabase
-- [ ] 2. Deploy das Edge Functions (verify-email-token, verify-email-code, check-seller-activation-reminder, notify-first-product)
+- [ ] 2. Deploy das Edge Functions (verify-email-token, verify-email-code, check-seller-activation-reminder)
 - [ ] 3. Cron do S4 agendado (1x/dia)
 - [ ] 4. (Opcional) Backfill de email_verified_at para usuários já verificados
-- [ ] 5. Preview dos 4 templates testado
-- [ ] 6. S5 (primeiro produto) testado em ambiente real/teste
-- [ ] 7. S4 (nudge 3 dias) testado quando possível
-
----
-
-## Lembrete: S14 e S15
-
-- **S14 (mudança de plano):** template e preview prontos. O envio automático fica para quando existir fluxo de mudança de plano no painel/API (hoje a mudança é manual no banco).
-- **S15 (pagamento pendente):** template e preview prontos. O gatilho (webhook de falha de cobrança, segundo aviso, downgrade) fica para revisitar no futuro.
-
-Nenhuma tarefa pendente no Supabase para S14 e S15 no momento.
+- [ ] 5. Preview do template S4 testado
+- [ ] 6. S4 (nudge 3 dias) testado quando possível

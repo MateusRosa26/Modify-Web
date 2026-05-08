@@ -53,3 +53,36 @@ describe('formatDurationSeconds', () => {
     expect(formatDurationSeconds(7320)).toBe('2h 2m');
   });
 });
+
+import { formatRelativeTime } from '../analytics-format';
+
+describe('formatRelativeTime', () => {
+  const now = new Date('2026-05-05T12:00:00Z').getTime();
+
+  it('< 60s returns "agora"', () => {
+    expect(formatRelativeTime(now - 30_000, now)).toBe('agora');
+  });
+  it('minutes', () => {
+    expect(formatRelativeTime(now - 5 * 60_000, now)).toBe('há 5 min');
+  });
+  it('hours within today', () => {
+    expect(formatRelativeTime(now - 3 * 3600_000, now)).toBe('há 3 horas');
+  });
+  it('yesterday with HH:MM', () => {
+    const ts = new Date('2026-05-04T14:22:00Z').getTime();
+    const result = formatRelativeTime(ts, now);
+    // Allow timezone wiggle: must start with "ontem " and contain a HH:MM token.
+    expect(result).toMatch(/^ontem \d{2}:\d{2}$/);
+  });
+  it('days range', () => {
+    const ts = new Date('2026-05-02T10:00:00Z').getTime();
+    expect(formatRelativeTime(ts, now)).toBe('há 3 dias');
+  });
+  it('weeks beyond ~14 days', () => {
+    const ts = new Date('2026-04-15T10:00:00Z').getTime();
+    expect(formatRelativeTime(ts, now)).toBe('há 2 semanas');
+  });
+  it('accepts ISO string input', () => {
+    expect(formatRelativeTime('2026-05-05T11:55:00Z', now)).toBe('há 5 min');
+  });
+});

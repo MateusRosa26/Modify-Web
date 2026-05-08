@@ -24,3 +24,37 @@
   font-style: italic;
   font-size: 0.8125rem;
 }
+
+.visitors__filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.visitors__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #374151;
+  user-select: none;
+  cursor: pointer;
+}
+
+.visitors__search {
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+  padding: 6px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+}
+
+.visitors__search:focus {
+  outline: none;
+  border-color: #e6a57e;
+  box-shadow: 0 0 0 3px rgba(230, 165, 126, 0.18);
+}

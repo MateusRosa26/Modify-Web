@@ -27,3 +27,15 @@
   --letter-spacing-h2: -0.02em;
   --letter-spacing-h3-h6: -0.01em;
 }
+
+/* ============================================
+   Analytics — Channel palette
+   ============================================ */
+:root {
+  --channel-direct: #6b7280;
+  --channel-organic: #2563eb;
+  --channel-social:  #9333ea;
+  --channel-paid:    #16a34a;
+  --channel-referral:#d97706;
+  --channel-email:   #0d9488;
+}

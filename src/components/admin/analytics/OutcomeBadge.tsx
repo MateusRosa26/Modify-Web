@@ -1,45 +1,46 @@
 import React from 'react';
 import s from './OutcomeBadge.module.css';
 
-export type SessionOutcome = 'engaged' | 'bounce' | 'short' | 'unknown';
+export type Outcome = 'compra' | 'carrinho' | 'explorou' | 'saiu' | 'bounce';
+/** @deprecated Use `Outcome` instead. */
+export type SessionOutcome = Outcome;
 
 interface OutcomeBadgeProps {
-  outcome: SessionOutcome;
+  outcome: Outcome;
 }
 
-const LABELS: Record<SessionOutcome, string> = {
-  engaged: 'Engajado',
-  bounce: 'Bounce',
-  short: 'Saída precoce',
-  unknown: '—',
+const LABELS: Record<Outcome, { label: string; icon: string; cls: string }> = {
+  compra:   { label: 'Compra',   icon: '✅', cls: 'compra' },
+  carrinho: { label: 'Carrinho', icon: '🛒', cls: 'carrinho' },
+  explorou: { label: 'Explorou', icon: '🔍', cls: 'explorou' },
+  saiu:     { label: 'Saiu',     icon: '⚪', cls: 'saiu' },
+  bounce:   { label: 'Bounce',   icon: '❌', cls: 'bounce' },
 };
 
 export const OutcomeBadge: React.FC<OutcomeBadgeProps> = ({ outcome }) => {
-  if (outcome === 'unknown') return <span className={s['an-outcome--unknown']}>—</span>;
+  const o = LABELS[outcome];
   return (
-    <span className={`${s['an-outcome']} ${s[`an-outcome--${outcome}`]}`}>
-      {LABELS[outcome]}
+    <span className={`${s.badge} ${s[o.cls]}`}>
+      <span aria-hidden>{o.icon}</span>
+      <span>{o.label}</span>
     </span>
   );
 };
 
-/**
- * Derive a session outcome from the fields available on a SessionRow.
- *  - bounce: server-flagged is_bounce (1 page, <10s)
- *  - short:  pagesViewed <= 1 AND durationSeconds < 30s (no bounce flag yet)
- *  - engaged: pagesViewed >= 2 OR durationSeconds >= 30s
- *  - unknown: not enough signal
- */
-export function deriveOutcome(input: {
+export interface DeriveOutcomeInput {
   pagesViewed: number;
   durationSeconds: number | null;
   isBounce: boolean | null;
-}): SessionOutcome {
-  if (input.isBounce === true) return 'bounce';
-  if (input.pagesViewed >= 2) return 'engaged';
-  if (input.durationSeconds !== null && input.durationSeconds >= 30) return 'engaged';
-  if (input.pagesViewed <= 1 && (input.durationSeconds === null || input.durationSeconds < 30)) {
-    return 'short';
-  }
-  return 'unknown';
+  hasSale?: boolean;
+  hasCartAdd?: boolean;
+}
+
+export function deriveOutcome(i: DeriveOutcomeInput): Outcome {
+  if (i.hasSale) return 'compra';
+  if (i.hasCartAdd) return 'carrinho';
+  if (i.isBounce === true) return 'bounce';
+  const dur = i.durationSeconds ?? 0;
+  if (i.pagesViewed <= 1 && dur < 10) return 'bounce';
+  if (i.pagesViewed >= 3 || dur >= 60) return 'explorou';
+  return 'saiu';
 }

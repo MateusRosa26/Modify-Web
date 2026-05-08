@@ -1,0 +1,9 @@
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  color: var(--text-muted, #6b7280);
+  background: #fafafa;
+  border-radius: 8px;
+}

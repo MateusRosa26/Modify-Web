@@ -41,3 +41,20 @@
   color: #e6a57e;
   font-size: 0.75rem;
 }
+
+.overview__acq {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.overview__split {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+@media (max-width: 900px) {
+  .overview__split { grid-template-columns: 1fr; }
+}

@@ -26,7 +26,6 @@ const TEMPLATE_KEYS = [
   'buyer_order_update_cancellation',
   'buyer_review_reminder',
   'seller_activation_nudge',
-  'seller_first_product',
   'seller_reengagement',
   'seller_ticket_resolved',
   'buyer_ticket_resolved',
@@ -175,10 +174,6 @@ const MOCK_DATA: Record<string, Record<string, unknown>> = {
     nome_seller: 'Maria',
     addProductUrl: 'https://www.modifybr.com.br/vendedor/produtos/novo',
   },
-  seller_first_product: {
-    nome_seller: 'Maria',
-    addProductUrl: 'https://www.modifybr.com.br/vendedor/produtos/novo',
-  },
   seller_reengagement: {
     nome_seller: 'Maria',
     dashboardUrl: 'https://www.modifybr.com.br/vendedor',
@@ -283,7 +278,6 @@ const TEMPLATE_LABELS: Record<string, string> = {
   buyer_order_update_cancellation: '[Pedido] Cancelamento buyer',
   buyer_review_reminder: '[Novidades] Lembrete avaliar',
   seller_activation_nudge: '[Sua Loja] Nudge ativação (3d)',
-  seller_first_product: '[Sua Loja] Primeiro produto',
   seller_reengagement: '[Sua Loja] Reengajamento (30d)',
   seller_ticket_resolved: '[Suporte] Ticket resolvido seller',
   buyer_ticket_resolved: '[Suporte] Ticket resolvido buyer',

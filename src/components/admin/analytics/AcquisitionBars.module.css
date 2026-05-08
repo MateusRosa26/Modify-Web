@@ -1,0 +1,73 @@
+.list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.item { width: 100%; }
+
+.bar {
+  display: grid;
+  grid-template-columns: 130px 1fr 120px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.bar:hover { background: var(--surface-hover, #f9fafb); }
+
+.track {
+  position: relative;
+  height: 14px;
+  background: #f3f4f6;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  transition: width 200ms ease;
+}
+
+.count {
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pct {
+  color: var(--text-muted, #6b7280);
+}
+
+.sources {
+  list-style: none;
+  padding: 4px 0 4px 36px;
+  margin: 4px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-default, #111827);
+}
+
+.sourceName {
+  flex: 1;
+  font-family: var(--font-family-mono, monospace);
+  font-size: 12px;
+}
+
+.empty {
+  color: var(--text-muted, #6b7280);
+  text-align: center;
+  padding: 24px 8px;
+}

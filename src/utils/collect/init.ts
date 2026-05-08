@@ -5,6 +5,7 @@ import { getSessionId } from './session';
 import { captureUtmParams, getUtm } from './utm';
 import { getDeviceType, type DeviceType } from './device';
 import { startFlushTimer } from './event-queue';
+import { getCurrentUserId } from './user-context';
 
 const VISITOR_KEY = 'modify_visitor_id';
 
@@ -46,6 +47,7 @@ export function getAnalyticsEnrichment(): Record<string, unknown> {
   return {
     session_id: getSessionId(),
     visitor_id: getVisitorId(),
+    user_id: getCurrentUserId(),
     device_type: cachedDeviceType || getDeviceType(),
     is_first_visit: isFirstVisit,
     referrer: typeof document !== 'undefined' ? document.referrer : undefined,

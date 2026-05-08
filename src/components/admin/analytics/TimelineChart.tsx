@@ -1,12 +1,9 @@
 import React from 'react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import s from './TimelineChart.module.css';
+import type { TimelinePoint } from '@hooks/admin/analytics/types';
 
-export interface TimelinePoint {
-  date: string; // ISO 'YYYY-MM-DD'
-  sessions: number;
-  uniqueVisitors: number;
-}
+export type { TimelinePoint };
 
 interface TimelineChartProps {
   data: TimelinePoint[];

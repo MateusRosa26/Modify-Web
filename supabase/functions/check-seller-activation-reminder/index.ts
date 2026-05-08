@@ -35,13 +35,14 @@ Deno.serve(async (req: Request) => {
     const { createClient } = await import('jsr:@supabase/supabase-js@2');
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-    // Janela: verificou entre 3 e 4 dias atrás (evita reenvio no mesmo dia)
+    // Janela: verificou entre 3 e 7 dias atrás. Janela maior + guard de envio único
+    // (PK seller_email_events) evita reenvio e cobre quem caiu fora da execução do dia 3.
     const { data: users, error: usersError } = await supabase
       .from('users')
       .select('id')
       .eq('is_email_verified', true)
       .not('email_verified_at', 'is', null)
-      .gte('email_verified_at', new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString())
+      .gte('email_verified_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
       .lt('email_verified_at', new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString());
 
     if (usersError) {
@@ -92,7 +93,14 @@ Deno.serve(async (req: Request) => {
 
       if (existing) continue;
 
-      const { data: { user } } = await supabase.auth.admin.getUserById(userId);
+      let user: { email?: string | null; user_metadata?: { name?: string } } | null = null;
+      try {
+        const result = await supabase.auth.admin.getUserById(userId);
+        user = result.data?.user ?? null;
+      } catch (authErr) {
+        console.error('[check-seller-activation-reminder] getUserById:', authErr);
+        continue;
+      }
       if (!user?.email) continue;
 
       const nome_seller = user.user_metadata?.name || user.email?.split('@')[0] || 'Vendedor';

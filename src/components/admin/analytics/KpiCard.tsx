@@ -52,7 +52,12 @@ function Sparkline({ values }: { values: number[] }): React.ReactElement | null 
 }
 
 export const KpiCard: React.FC<KpiCardProps> = ({ label, value, format = 'integer', deltaPercent, loading, sparkline }) => {
-  const direction = deltaPercent === undefined ? null : deltaPercent >= 0 ? 'up' : 'down';
+  const FLAT_THRESHOLD = 0.5;
+  const direction =
+    deltaPercent === undefined ? null
+    : Math.abs(deltaPercent) < FLAT_THRESHOLD ? 'flat'
+    : deltaPercent > 0 ? 'up'
+    : 'down';
   return (
     <div className={s['an-kpi']}>
       <div className={s['an-kpi__label']}>{label}</div>
@@ -64,12 +69,18 @@ export const KpiCard: React.FC<KpiCardProps> = ({ label, value, format = 'intege
             <div className={s['an-kpi__value']}>{formatValue(value, format)}</div>
             {sparkline && sparkline.length >= 2 && <Sparkline values={sparkline} />}
           </div>
-          {deltaPercent !== undefined && (
+          {deltaPercent !== undefined && direction !== null && (
             <div
-              className={`${s['an-kpi__delta']} ${direction === 'up' ? s['an-kpi__delta--up'] : s['an-kpi__delta--down']}`}
-              data-direction={direction ?? undefined}
+              className={`${s['an-kpi__delta']} ${
+                direction === 'up'   ? s['an-kpi__delta--up']
+                : direction === 'down' ? s['an-kpi__delta--down']
+                : s['an-kpi__delta--flat']
+              }`}
+              data-direction={direction}
             >
-              <span aria-hidden>{direction === 'up' ? '↑' : '↓'}</span>
+              {direction !== 'flat' && (
+                <span aria-hidden>{direction === 'up' ? '▲' : '▼'}</span>
+              )}
               <span>{Math.abs(deltaPercent).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</span>
             </div>
           )}

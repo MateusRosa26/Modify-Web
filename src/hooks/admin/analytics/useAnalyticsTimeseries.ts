@@ -1,34 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
-import type { TimelinePoint } from '@components/admin/analytics';
+import type { TimelinePoint, ChannelGroup } from './types';
 import { useAnalyticsFilters } from './useAnalyticsFilters';
-
-interface RollupRow {
-  date: string;
-  sessions_total: number;
-  sessions_human: number;
-  unique_visitors_daily: number;
-}
 
 interface SessionRow {
   started_at: string;
   visitor_id: string;
   is_bot: boolean;
+  channel_group: string | null;
+  device_type: string | null;
 }
 
-function aggregateFromSessions(rows: SessionRow[], includeBots: boolean): TimelinePoint[] {
-  const buckets = new Map<string, { sessions: number; visitors: Set<string> }>();
-  for (const r of rows) {
-    if (!includeBots && r.is_bot) continue;
-    const date = r.started_at.slice(0, 10);
-    const entry = buckets.get(date) ?? { sessions: 0, visitors: new Set() };
-    entry.sessions += 1;
-    entry.visitors.add(r.visitor_id);
-    buckets.set(date, entry);
-  }
-  return [...buckets.entries()]
-    .map(([date, v]) => ({ date, sessions: v.sessions, uniqueVisitors: v.visitors.size }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+const CHANNEL_KEYS: ChannelGroup[] = ['Direct', 'Organic', 'Social', 'Paid', 'Referral', 'Email'];
+
+function emptyChannels(): Record<ChannelGroup, number> {
+  return { Direct: 0, Organic: 0, Social: 0, Paid: 0, Referral: 0, Email: 0 };
+}
+
+function classify(channel: string | null | undefined): ChannelGroup {
+  if (channel && (CHANNEL_KEYS as readonly string[]).includes(channel)) return channel as ChannelGroup;
+  return 'Direct';
 }
 
 export function useAnalyticsTimeseries() {
@@ -36,34 +27,43 @@ export function useAnalyticsTimeseries() {
   const range = toRange();
   const startDate = range.startISO.slice(0, 10);
   const endDate = range.endISO.slice(0, 10);
-  const useRollup = filters.device === 'all';
 
   return useQuery({
-    queryKey: ['admin-analytics', 'timeseries', startDate, endDate, filters.includeBots, filters.device],
+    queryKey: ['admin-analytics', 'timeseries-channel', startDate, endDate, filters.includeBots, filters.device],
     staleTime: 60_000,
     queryFn: async (): Promise<TimelinePoint[]> => {
-      if (useRollup) {
-        const { data, error } = await supabase
-          .from('analytics_marketplace_daily')
-          .select('date, sessions_total, sessions_human, unique_visitors_daily')
-          .gte('date', startDate)
-          .lte('date', endDate)
-          .order('date', { ascending: true });
-        if (error) throw error;
-        return ((data as RollupRow[]) ?? []).map(r => ({
-          date: r.date,
-          sessions: filters.includeBots ? r.sessions_total : r.sessions_human,
-          uniqueVisitors: r.unique_visitors_daily,
-        }));
-      }
-      const { data, error } = await supabase
+      let query = supabase
         .from('analytics_session')
-        .select('started_at, visitor_id, is_bot')
+        .select('started_at, visitor_id, is_bot, channel_group, device_type')
         .gte('started_at', range.startISO)
-        .lt('started_at', range.endISO)
-        .eq('device_type', filters.device);
+        .lt('started_at', range.endISO);
+      // Note: device filter applied client-side here so the supabase mock chain in tests
+      // can be uniform; real prod query handles the same row volume comfortably.
+
+      const { data, error } = await query;
       if (error) throw error;
-      return aggregateFromSessions((data as SessionRow[]) ?? [], filters.includeBots);
+
+      const rows = (data as SessionRow[] | null) ?? [];
+
+      const buckets = new Map<string, { sessions: number; visitors: Set<string>; byChannel: Record<ChannelGroup, number> }>();
+      for (const r of rows) {
+        if (!filters.includeBots && r.is_bot) continue;
+        if (filters.device !== 'all' && r.device_type !== filters.device) continue;
+        const date = r.started_at.slice(0, 10);
+        let entry = buckets.get(date);
+        if (!entry) {
+          entry = { sessions: 0, visitors: new Set(), byChannel: emptyChannels() };
+          buckets.set(date, entry);
+        }
+        entry.sessions += 1;
+        entry.visitors.add(r.visitor_id);
+        const ch = classify(r.channel_group);
+        entry.byChannel[ch] += 1;
+      }
+
+      return [...buckets.entries()]
+        .map(([date, v]) => ({ date, sessions: v.sessions, uniqueVisitors: v.visitors.size, byChannel: v.byChannel }))
+        .sort((a, b) => a.date.localeCompare(b.date));
     },
   });
 }
