@@ -195,7 +195,11 @@
       "mcp__supabase__get_project",
       "Bash(awk -F= '{print $1\"=[\"length\\($2\\)\" chars]\"}')",
       "Bash(mkdir -p /tmp/visual-tests/2026-04-24)",
-      "Bash(mkdir -p /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/docs/reports/visual)"
+      "Bash(mkdir -p /mnt/c/Users/mateu/OneDrive/Desktop/ModifyWeb/Modify-Web/docs/reports/visual)",
+      "Bash(npm test *)",
+      "Bash(kill -0 1949)",
+      "Bash(awk '{print $2}')",
+      "Bash(echo \"EXIT=$?\")"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
