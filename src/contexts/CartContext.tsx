@@ -394,9 +394,28 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCheckoutScopeState(null);
       return;
     }
-    checkoutScope.forEach(id => removeFromCart(id));
+    const idsToRemove = new Set(checkoutScope);
+    const itemsToRemove = cartItems.filter(item => idsToRemove.has(item.id));
+    const remaining = cartItems.filter(item => !idsToRemove.has(item.id));
+
+    setCartItems(remaining);
     setCheckoutScopeState(null);
-  }, [checkoutScope, removeFromCart]);
+
+    if (user) {
+      // Best-effort server cleanup post-checkout. Do NOT roll back on
+      // individual failures — the order is paid, the items are "spent",
+      // and rolling the cart back would show items the user already bought.
+      Promise.all(
+        itemsToRemove.map(item =>
+          removeServerItem(item).catch(err => {
+            console.error('[Cart] clearCheckoutItems server sync failed:', err);
+          })
+        )
+      ).then(() => writeCartCache(remaining));
+    } else {
+      writeCartCache(remaining);
+    }
+  }, [cartItems, checkoutScope, user, removeServerItem]);
 
   // Quando o carrinho ganha mais itens do mesmo vendedor que o escopo atual, incluir no checkout (cotação com todos os itens da loja)
   useEffect(() => {
