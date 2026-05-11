@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useCart } from '@contexts/CartContext';
 import { FaCheckCircle, FaClock, FaTimesCircle, FaExclamationCircle } from 'react-icons/fa';
 import { FiPackage, FiTruck, FiHome } from 'react-icons/fi';
 import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
@@ -22,6 +23,19 @@ export const UserOrderStatus: React.FC = () => {
   const status = searchParams.get('status');
   const collectionStatus = searchParams.get('collection_status');
   const statusValue = status || collectionStatus;
+
+  const location = useLocation();
+  const { clearCheckoutItems } = useCart();
+  const fromCheckout = (location.state as { fromCheckout?: boolean } | null)?.fromCheckout === true;
+  const hasClearedCart = useRef(false);
+
+  useEffect(() => {
+    if (!fromCheckout) return;
+    if (hasClearedCart.current) return;
+    if (statusValue !== 'approved' && statusValue !== 'pending' && statusValue !== 'in_process') return;
+    hasClearedCart.current = true;
+    clearCheckoutItems();
+  }, [fromCheckout, statusValue, clearCheckoutItems]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
