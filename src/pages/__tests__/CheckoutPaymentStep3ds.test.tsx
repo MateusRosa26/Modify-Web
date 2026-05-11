@@ -141,7 +141,7 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     expect(screen.getByTitle('Autenticação 3DS')).toHaveAttribute('src', 'https://bank.example.com/3ds');
   });
 
-  it('shows success screen after challenge completes with PAID order', async () => {
+  it('navigates to approved status after challenge completes with PAID order', async () => {
     mockProcessCardPayment.mockResolvedValue({
       payment_id: 999,
       status: 'pending',
@@ -161,11 +161,14 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/pedido confirmado/i)).toBeInTheDocument();
+      expect(mockNavigate).toHaveBeenCalledWith(
+        '/minha-conta/pedidos/order-123/status?status=approved',
+        { state: { fromCheckout: true } }
+      );
     });
   });
 
-  it('shows rejected screen after challenge completes with FAILED order', async () => {
+  it('navigates to rejected status after challenge completes with FAILED order', async () => {
     mockProcessCardPayment.mockResolvedValue({
       payment_id: 999,
       status: 'pending',
@@ -185,7 +188,10 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText(/pagamento recusado/i)).toBeInTheDocument();
+      expect(mockNavigate).toHaveBeenCalledWith(
+        '/minha-conta/pedidos/order-123/status?status=rejected',
+        { state: { fromCheckout: true } }
+      );
     });
   });
 
@@ -227,7 +233,7 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     });
   });
 
-  it('shows pending_card screen when poll does not resolve in time', async () => {
+  it('navigates to pending status when poll does not resolve in time', async () => {
     mockProcessCardPayment.mockResolvedValue({
       payment_id: 999,
       status: 'pending',
@@ -237,6 +243,9 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     });
     // Simulate slow webhook — order stays PENDING through all poll attempts
     mockSingle.mockResolvedValue({ data: { payment_status: 'PENDING' }, error: null });
+    // Phase 2 edge function also returns PENDING (avoids TypeError from undefined destructuring)
+    const { supabase: mockSupabase } = await import('@lib/supabase');
+    vi.mocked(mockSupabase.functions.invoke).mockResolvedValue({ data: { payment_status: 'PENDING' }, error: null } as never);
 
     renderComponent();
     await fillCardFormAndSubmit();
@@ -252,13 +261,16 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
       window.dispatchEvent(new MessageEvent('message', { data: { status: 'COMPLETE' } }));
     });
 
-    // Advance fake timers past the 2×2000ms sleeps in the polling loop
+    // Run all pending fake timers to completion (Phase 1: 2×2000ms, Phase 2: 2×3000ms)
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(10000);
+      await vi.runAllTimersAsync();
     });
 
-    expect(screen.getByText(/pagamento em análise/i)).toBeInTheDocument();
-  });
+    expect(mockNavigate).toHaveBeenCalledWith(
+      '/minha-conta/pedidos/order-123/status?status=pending',
+      { state: { fromCheckout: true } }
+    );
+  }, 30000);
 });
 
 describe('CheckoutPaymentStepV2 — Pix flow', () => {

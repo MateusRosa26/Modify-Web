@@ -336,6 +336,12 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     setThreeDsInfo(null);
     if (!createdOrderId) return;
 
+    const navigateToStatus = (status: 'approved' | 'rejected' | 'pending') => {
+      navigate(`/minha-conta/pedidos/${createdOrderId}/status?status=${status}`, {
+        state: { fromCheckout: true },
+      });
+    };
+
     // Phase 1: Quick DB polls (webhook may have already updated)
     for (let i = 0; i < 3; i++) {
       const { data } = await supabase
@@ -345,11 +351,11 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         .maybeSingle();
 
       if (data?.payment_status === 'PAID') {
-        handleSuccess({ payment_id: 0, status: 'approved', order_id: createdOrderId });
+        navigateToStatus('approved');
         return;
       }
       if (data?.payment_status === 'FAILED') {
-        setPaymentResult({ type: 'rejected', data: { payment_id: 0, status: 'rejected', order_id: createdOrderId } });
+        navigateToStatus('rejected');
         return;
       }
       if (i < 2) await sleep(2000);
@@ -363,11 +369,11 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         });
 
         if (!error && data?.payment_status === 'PAID') {
-          handleSuccess({ payment_id: 0, status: 'approved', order_id: createdOrderId });
+          navigateToStatus('approved');
           return;
         }
         if (!error && data?.payment_status === 'FAILED') {
-          setPaymentResult({ type: 'rejected', data: { payment_id: 0, status: 'rejected', order_id: createdOrderId } });
+          navigateToStatus('rejected');
           return;
         }
       } catch (err) {
@@ -377,12 +383,15 @@ export const CheckoutPaymentStepV2: React.FC = () => {
     }
 
     // Final fallback: still pending after all attempts
-    setPaymentResult({ type: 'pending_card', data: { payment_id: 0, status: 'pending', order_id: createdOrderId } });
+    navigateToStatus('pending');
   };
 
   const handleChallengeTimeout = () => {
     setThreeDsInfo(null);
-    setPaymentResult({ type: 'pending_card', data: { payment_id: 0, status: 'pending', order_id: createdOrderId ?? '' } });
+    if (!createdOrderId) return;
+    navigate(`/minha-conta/pedidos/${createdOrderId}/status?status=pending`, {
+      state: { fromCheckout: true },
+    });
   };
 
   // M-5: checar também carrinho não vazio e total > 0
