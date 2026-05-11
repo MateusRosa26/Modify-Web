@@ -14,11 +14,12 @@
 **Tech Stack:** React 19 + TypeScript + Vite, Supabase Postgres + Edge Functions (Deno), Vitest + React Testing Library.
 
 **Pre-existing context (já validado):**
-- Schema atual de `addresses` e `seller_addresses` no remoto: confirmado via MCP que **não** tem `number` nem `neighborhood` (migration `20260417000000` existe no repo mas nunca foi aplicada — última aplicada é `20260414000001`).
+- Schema atual de `addresses` (23 rows) e `seller_addresses` (9 rows) no remoto: confirmado via MCP que **não** tem `number` nem `neighborhood`. Última migration aplicada: `20260414000001`. Migration órfã `20260417000000_add_neighborhood_to_addresses.sql` foi removida do repo nesta branch (era tentativa anterior incompleta; substituída pela migration desta task).
 - `me-shipping-purchase/index.ts:1031-1056` envia `number: ''` literalmente, causando "NUMERO" na etiqueta.
 - `UserAddressForm.tsx` usa `<select>` de cidades com lista hardcoded (~250 cidades) — apaga `city` quando UF muda e cidade não está na lista.
 - `PersonalDataSettings.tsx:314` concatena `street + number` antes de salvar, perdendo separação.
-- `use-seller-personal-data.ts:230,290` tenta atualizar coluna `neighborhood` que ainda não existe → falha silenciosa do PostgREST.
+- `use-seller-personal-data.ts:231,290` envia `neighborhood` em coluna inexistente. **Não é falha silenciosa**: o código tem `throw addressError` (linha 249) e `throw sellerAddrError` (linha 317), então qualquer seller que tente salvar dados pessoais com endereço HOJE recebe erro real (`column "neighborhood" does not exist`). Isso eleva a urgência da Task 1 (migration) — ela sozinha já desbloqueia um bug crítico que afeta 100% dos sellers ao editar endereço.
+- `me-shipping-quote/index.ts:223,237` só seleciona `id, postal_code, address_type, street_address, city, state` — cotação não usa número/bairro, então NÃO precisa ser tocada por este plano.
 
 **Out of scope:**
 - Reimpressão/cancelamento de etiquetas já compradas no ME.
@@ -61,8 +62,8 @@
 -- Adiciona colunas para separar número (predial) e bairro nos endereços.
 -- O número fica em coluna própria (em vez de concatenado em street_address)
 -- e o bairro passa a existir (não existia em produção, apesar de coletado no form do seller).
--- Migration 20260417000000 (que adicionava só neighborhood) nunca foi aplicada em produção;
--- esta migration usa IF NOT EXISTS então é idempotente caso a antiga seja aplicada antes.
+-- A migration órfã 20260417000000 (que adicionava só neighborhood) foi removida do repo
+-- nesta branch — esta migration consolida tudo. Mantém IF NOT EXISTS por idempotência.
 
 ALTER TABLE public.addresses
   ADD COLUMN IF NOT EXISTS number VARCHAR(30),
@@ -78,18 +79,28 @@ COMMENT ON COLUMN public.seller_addresses.number IS 'Número predial separado de
 COMMENT ON COLUMN public.seller_addresses.neighborhood IS 'Bairro. NULL para endereços antigos que não coletavam este campo.';
 ```
 
-- [ ] **Step 1.2: Aplicar migration no remoto via Management API**
+- [ ] **Step 1.2: Aplicar migration no remoto via MCP `apply_migration`**
 
-```bash
-# Via MCP Supabase tools no Claude Code: usar apply_migration
-# Ou via curl direto:
-curl -X POST "https://api.supabase.com/v1/projects/ubbihsxoyvkprmtaqile/database/query" \
-  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d "{\"query\": \"$(cat supabase/migrations/20260511000000_add_address_split_fields.sql | tr '\n' ' ')\"}"
+**IMPORTANTE:** usar `mcp__supabase__apply_migration` (não `execute_sql` ou curl `/database/query` direto). Apenas `apply_migration` registra a versão na tabela `supabase_migrations.schema_migrations`, evitando drift quando alguém rodar `supabase db pull` no futuro.
+
+```
+Tool call (Claude Code):
+  name: mcp__supabase__apply_migration
+  project_id: ubbihsxoyvkprmtaqile
+  name: add_address_split_fields
+  query: <conteúdo de supabase/migrations/20260511000000_add_address_split_fields.sql>
 ```
 
-Expected: HTTP 200, query executa sem erro.
+Expected: response com `version` registrada, sem erro.
+
+**Fallback (apenas se MCP indisponível):** Management API com `SUPABASE_ACCESS_TOKEN` — endpoint `/v1/projects/{id}/database/migrations` (POST), NÃO o `/database/query`. Este último executa o SQL mas não registra na schema_migrations.
+
+```bash
+curl -X POST "https://api.supabase.com/v1/projects/ubbihsxoyvkprmtaqile/database/migrations" \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "$(jq -Rs --arg name 'add_address_split_fields' '{name: $name, query: .}' supabase/migrations/20260511000000_add_address_split_fields.sql)"
+```
 
 - [ ] **Step 1.3: Verificar colunas existem**
 
@@ -102,17 +113,21 @@ curl -X POST "https://api.supabase.com/v1/projects/ubbihsxoyvkprmtaqile/database
 
 Expected: 4 rows (number+neighborhood em addresses e seller_addresses).
 
-- [ ] **Step 1.4: Commit**
+- [ ] **Step 1.4: Commit (inclui remoção da migration órfã)**
 
 ```bash
 git add supabase/migrations/20260511000000_add_address_split_fields.sql
+git rm supabase/migrations/20260417000000_add_neighborhood_to_addresses.sql 2>/dev/null || true
 git commit -m "feat(db): add number and neighborhood columns to address tables
 
 Cria colunas number e neighborhood em addresses e seller_addresses para
 suportar separação correta dos campos antes de enviar ao Melhor Envio.
 
 Colunas são NULL-able — endereços antigos com número embutido em
-street_address continuam funcionando via parser de fallback no consumidor."
+street_address continuam funcionando via parser de fallback no consumidor.
+
+Remove migration órfã 20260417000000 (tentativa anterior incompleta que
+nunca foi aplicada em produção — consolidada nesta migration)."
 ```
 
 ---
@@ -2390,7 +2405,7 @@ Após PR criado: relatar URL do PR para o usuário e pedir review.
 
 | Risco | Mitigação |
 |---|---|
-| Migration falha por coluna já existir (caso `20260417000000` seja aplicada simultaneamente) | `ADD COLUMN IF NOT EXISTS` torna idempotente |
+| Migration falha por coluna já existir | `ADD COLUMN IF NOT EXISTS` torna idempotente |
 | Edge function deploy quebra em produção antes do schema ter as colunas | Aplicar migration **primeiro** (Task 1), depois deploy (Task 3.7) |
 | User abre `/minha-conta/enderecos` e cidade some por mudança de form | Mudança de `<select>` para texto preserva valor existente — testado em Task 12 |
 | Endereço legado quebra na tela do seller | Parser de fallback no Step 7.1 trata; banner indica que precisa atualizar |
@@ -2398,6 +2413,9 @@ Após PR criado: relatar URL do PR para o usuário e pedir review.
 | RLS bloqueia leitura dos novos campos | ALTER TABLE não toca RLS — `SELECT *` continua respeitando policies existentes |
 | `address_line_2` interpretado como `complement` no payload ME quebra layout | Já era assim antes (linha 1048) — não muda comportamento |
 | Form do seller esqueceu de algum input separado | Smoke (Step 7.3) cobre via teste manual |
+| Sellers atualmente bloqueados (erro em PersonalDataSettings) continuam sem conseguir salvar até Task 1 rodar | Aplicar Task 1 PRIMEIRO no remoto — destrava 100% dos sellers em produção |
+| MCP indisponível para aplicar migration | Usar Management API `/database/migrations` (registra na schema_migrations); NUNCA usar `/database/query` direto |
+| `me-shipping-quote` (cotação) lê campos novos sem fallback | Não lê — confirmado em linhas 223,237 que SELECT é restrito a `id, postal_code, address_type, street_address, city, state`. Fora de escopo desta task. |
 
 ---
 
