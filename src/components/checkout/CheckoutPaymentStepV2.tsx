@@ -313,7 +313,17 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       startLoadingMessages();
       const orderId = await prepareOrder();
       const result = await processPixPayment({ orderId, payerEmail: user.email, payerCpf });
-      setPaymentResult({ type: 'pending_pix', data: result });
+
+      const { data: orderRow } = await supabase
+        .from('orders')
+        .select('pix_access_token')
+        .eq('id', result.order_id)
+        .single();
+      const token = (orderRow as { pix_access_token?: string } | null)?.pix_access_token ?? '';
+
+      navigate(`/pedido/${result.order_id}/pix?token=${token}`, {
+        state: { fromCheckout: true },
+      });
     } catch (err) {
       setCreatedOrderId(null);
       setFormError(err instanceof Error ? err.message : 'Erro ao gerar Pix');

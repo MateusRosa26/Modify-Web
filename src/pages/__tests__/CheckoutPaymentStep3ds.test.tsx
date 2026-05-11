@@ -41,11 +41,12 @@ vi.mock('@hooks/checkout/useCreateOrder', () => ({
 }));
 
 const mockProcessCardPayment = vi.fn();
+const mockProcessPixPayment = vi.fn();
 vi.mock('@hooks/checkout/useTransparentPayment', () => ({
   useTransparentPayment: () => ({
     isSdkLoaded: true,
     processCardPayment: mockProcessCardPayment,
-    processPixPayment: vi.fn(),
+    processPixPayment: mockProcessPixPayment,
     processBoletoPayment: vi.fn(),
     getCardBrand: vi.fn().mockResolvedValue(null),
     getInstallmentOptions: vi.fn().mockResolvedValue([]),
@@ -57,17 +58,19 @@ vi.mock('@hooks/checkout/useTransparentPayment', () => ({
 
 // Mock supabase for polling + user data
 const mockSingle = vi.fn();
+const mockOrderSingle = vi.fn();
 const mockUserSingle = vi.fn().mockResolvedValue({ data: { cpf: '12345678909', first_name: 'João', last_name: 'Silva' }, error: null });
 vi.mock('@lib/supabase', () => ({
   supabase: {
     from: (table: string) => ({
       select: () => ({
         eq: () => ({
-          single: table === 'users' ? mockUserSingle : mockSingle,
+          single: table === 'users' ? mockUserSingle : table === 'orders' ? mockOrderSingle : mockSingle,
           maybeSingle: table === 'users' ? mockUserSingle : mockSingle,
         }),
       }),
     }),
+    functions: { invoke: vi.fn() },
   },
 }));
 
@@ -96,6 +99,8 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     vi.clearAllMocks();
     vi.useRealTimers();
     mockNavigate.mockClear();
+    mockProcessPixPayment.mockClear();
+    mockOrderSingle.mockClear();
     mockCreateOrder.mockResolvedValue({ id: 'order-123' });
   });
 
@@ -253,5 +258,41 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     });
 
     expect(screen.getByText(/pagamento em análise/i)).toBeInTheDocument();
+  });
+});
+
+describe('CheckoutPaymentStepV2 — Pix flow', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useRealTimers();
+    mockNavigate.mockClear();
+    mockProcessPixPayment.mockClear();
+    mockOrderSingle.mockClear();
+    mockCreateOrder.mockResolvedValue({ id: 'order-123', order_number: 'ABC123' });
+  });
+
+  it('navigates to PixPaymentPage with token after Pix is generated', async () => {
+    mockProcessPixPayment.mockResolvedValue({
+      payment_id: 999,
+      status: 'pending',
+      status_detail: 'pending_waiting_payment',
+      order_id: 'order-123',
+      qr_code: 'PIX-CODE',
+      qr_code_base64: 'base64',
+    });
+    mockOrderSingle.mockResolvedValue({ data: { pix_access_token: 'TOKEN-XYZ' }, error: null });
+
+    renderComponent();
+    // Trocar para tab Pix
+    await userEvent.click(screen.getByRole('button', { name: /^pix$/i }));
+    await userEvent.type(screen.getByLabelText(/cpf/i), '12345678909');
+    await userEvent.click(screen.getByRole('button', { name: /finalizar compra|gerar pix/i }));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        '/pedido/order-123/pix?token=TOKEN-XYZ',
+        { state: { fromCheckout: true } }
+      );
+    });
   });
 });
