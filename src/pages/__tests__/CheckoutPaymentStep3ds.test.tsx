@@ -184,6 +184,25 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     });
   });
 
+  it('navigates to status page when card payment is rejected', async () => {
+    mockProcessCardPayment.mockResolvedValue({
+      payment_id: 999,
+      status: 'rejected',
+      status_detail: 'cc_rejected_insufficient_amount',
+      order_id: 'order-123',
+    });
+
+    renderComponent();
+    await fillCardFormAndSubmit();
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        '/minha-conta/pedidos/order-123/status?status=rejected',
+        { state: { fromCheckout: true } }
+      );
+    });
+  });
+
   it('shows pending_card screen when poll does not resolve in time', async () => {
     mockProcessCardPayment.mockResolvedValue({
       payment_id: 999,

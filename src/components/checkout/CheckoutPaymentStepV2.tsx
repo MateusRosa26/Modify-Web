@@ -280,7 +280,9 @@ export const CheckoutPaymentStepV2: React.FC = () => {
           state: { fromCheckout: true },
         });
       } else if (result.status === 'rejected') {
-        setPaymentResult({ type: 'rejected', data: result });
+        navigate(`/minha-conta/pedidos/${result.order_id}/status?status=rejected`, {
+          state: { fromCheckout: true },
+        });
       } else if (result.status_detail === 'pending_challenge' && result.three_ds_info?.external_resource_url) {
         setThreeDsInfo(result.three_ds_info);
       } else {
