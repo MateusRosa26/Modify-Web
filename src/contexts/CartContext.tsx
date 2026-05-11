@@ -29,6 +29,7 @@ interface CartContextType {
   updateQuantity: (itemId: string, quantity: number) => void;
   clearCart: () => void;
   setCheckoutScope: (itemIds: string[] | null) => void;
+  clearCheckoutItems: () => void;
   /** Itens considerados no checkout: quando há escopo (uma loja), só esses; senão todo o carrinho. */
   checkoutItems: CartItem[];
   totalItems: number;
@@ -388,6 +389,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCheckoutScopeState(itemIds);
   }, []);
 
+  const clearCheckoutItems = useCallback(() => {
+    if (checkoutScope === null || checkoutScope.length === 0) {
+      setCheckoutScopeState(null);
+      return;
+    }
+    checkoutScope.forEach(id => removeFromCart(id));
+    setCheckoutScopeState(null);
+  }, [checkoutScope, removeFromCart]);
+
   // Quando o carrinho ganha mais itens do mesmo vendedor que o escopo atual, incluir no checkout (cotação com todos os itens da loja)
   useEffect(() => {
     if (checkoutScope === null || checkoutScope.length === 0 || cartItems.length === 0) return;
@@ -423,6 +433,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       updateQuantity,
       clearCart,
       setCheckoutScope,
+      clearCheckoutItems,
       checkoutItems,
       totalItems,
       totalPrice,
