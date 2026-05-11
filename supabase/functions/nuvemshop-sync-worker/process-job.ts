@@ -455,10 +455,21 @@ interface InventoryRow {
   color_name: string | null;
 }
 
+// NS retorna `attribute values` como objetos localizados ({pt, en, ...}) ou strings.
+function localizedNsValue(v: unknown): string | null {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'string') return v;
+  if (typeof v === 'object') {
+    const obj = v as Record<string, string>;
+    return obj.pt ?? obj['pt-BR'] ?? obj['pt_BR'] ?? obj.es ?? obj.en ?? Object.values(obj)[0] ?? null;
+  }
+  return String(v);
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- deno-lint-ignore no-explicit-any
 function matchInventoryVariant(nsVariant: any, inventory: InventoryRow[], colorIdx: number, sizeIdx: number): InventoryRow | null {
-  const nsColor = nsVariant.values?.[colorIdx] ?? null;
-  const nsSize = nsVariant.values?.[sizeIdx] ?? null;
+  const nsColor = localizedNsValue(nsVariant.values?.[colorIdx]);
+  const nsSize = localizedNsValue(nsVariant.values?.[sizeIdx]);
 
   if (nsColor === null && nsSize === null) return null;
 
@@ -561,8 +572,8 @@ async function processBackfillThenPush(job: Job): Promise<void> {
         product_map_id: pm.id,
         modify_inventory_id: inv.id,
         nuvemshop_variant_id: v.id,
-        raw_color_value: v.values?.[colorIdx] ?? null,
-        raw_size_value: v.values?.[sizeIdx] ?? null,
+        raw_color_value: localizedNsValue(v.values?.[colorIdx]),
+        raw_size_value: localizedNsValue(v.values?.[sizeIdx]),
         is_unlimited_stock: v.stock === '' || v.stock === null || v.stock === undefined,
       });
       if (insErr && insErr.code !== '23505') {

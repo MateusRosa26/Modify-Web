@@ -42,4 +42,31 @@ describe('matchVariants', () => {
     const ns: NSVariant = { id: 6, values: ['Azul', 'P'] };
     expect(matchVariants(ns, inv, 0, 1)).toBeNull();
   });
+
+  it('handles NS localized object values (e.g. {pt, en}) — exact match', () => {
+    const ns: NSVariant = {
+      id: 7,
+      values: [{ pt: 'Vermelho', en: 'Red' }, { pt: 'M', en: 'M' }],
+    };
+    const res = matchVariants(ns, inventory, 0, 1);
+    expect(res?.id).toBe('b');
+  });
+
+  it('handles NS localized object values with pt-BR key', () => {
+    const ns: NSVariant = {
+      id: 8,
+      values: [{ 'pt-BR': 'Azul Marinho' }, { 'pt-BR': 'P' }],
+    };
+    const res = matchVariants(ns, inventory, 0, 1);
+    expect(res?.id).toBe('a');
+  });
+
+  it('handles localized object values case-insensitive', () => {
+    const ns: NSVariant = {
+      id: 9,
+      values: [{ pt: 'azul marinho' }, { pt: 'p' }],
+    };
+    const res = matchVariants(ns, inventory, 0, 1);
+    expect(res?.id).toBe('a');
+  });
 });
