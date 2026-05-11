@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { FiCheckCircle, FiAlertCircle, FiInfo, FiX } from 'react-icons/fi';
 import s from './AlertModal.module.css';
 
@@ -78,7 +79,7 @@ export const AlertModal: React.FC<AlertModalProps> = ({
     }
   };
 
-  return (
+  return createPortal(
     <div className={s['alert-modal-overlay']} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
         className={`${s['alert-modal-content']} ${s[`alert-modal-${type}`]}`}
@@ -145,6 +146,7 @@ export const AlertModal: React.FC<AlertModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
