@@ -5,35 +5,24 @@ import { useQuery } from '@tanstack/react-query';
 import { useCart } from '@contexts/CartContext';
 import { useCheckoutContext } from '@contexts/CheckoutContext';
 import { useCreateOrder } from '@hooks/checkout/useCreateOrder';
-import { useTransparentPayment, translateMpError, type TransparentPaymentResult, type CardInputs, type InstallmentOption } from '@hooks/checkout/useTransparentPayment';
+import { useTransparentPayment, type CardInputs, type InstallmentOption } from '@hooks/checkout/useTransparentPayment';
 import { InstallmentSelector } from './InstallmentSelector';
-import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
-import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { formatCurrency } from '@utils/formatters';
 import { supabase } from '@lib/supabase';
 import { ThreeDsChallengeModal } from './ThreeDsChallengeModal';
 import { CardBrandDisplay, detectBrandFromBin, type CardBrand } from './CardBrandIcon';
-import { PixResultInline } from './PixResultInline';
 import { CheckoutTrustBadges, CheckoutProcessorBadge } from './CheckoutTrustBadges';
-import { useShippingSelection } from '@hooks/shipping/useShippingSelection';
 import './CheckoutPaymentStepV2.css';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 type PaymentTab = 'credit_card' | 'pix';
 
-interface PaymentResult {
-  type: 'success' | 'pending_pix' | 'pending_card' | 'rejected';
-  data: TransparentPaymentResult;
-}
-
 export const CheckoutPaymentStepV2: React.FC = () => {
-  const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice, removeFromCart, setCheckoutScope } = useCart();
+  const { checkoutItems: cartItems, checkoutTotalPrice: totalPrice } = useCart();
   const { state } = useCheckoutContext();
-  const { clearAll: clearShippingSelections } = useShippingSelection();
   const { user } = useAuthSupabase();
-  const canTrackMetaPixel = useCanTrackMetaPixel();
   const navigate = useNavigate();
   const { createOrder, isLoading: isCreatingOrder, error: orderError } = useCreateOrder();
   const {
@@ -78,7 +67,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<PaymentTab>('credit_card');
   const [customerNotes, setCustomerNotes] = useState('');
-  const [paymentResult, setPaymentResult] = useState<PaymentResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -161,8 +149,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
   // Controle: pedido criado antes de processar pagamento
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
-  const [createdOrderNumber, setCreatedOrderNumber] = useState<string | null>(null);
-  const [cardFailCount, setCardFailCount] = useState(0);
   const [isPreparingOrder, setIsPreparingOrder] = useState(false);
   const [threeDsInfo, setThreeDsInfo] = useState<{ external_resource_url: string } | null>(null);
 
@@ -208,31 +194,10 @@ export const CheckoutPaymentStepV2: React.FC = () => {
         customerNotes,
       });
       setCreatedOrderId(order.id);
-      setCreatedOrderNumber(order.order_number);
       return order.id;
     } finally {
       setIsPreparingOrder(false);
     }
-  };
-
-  // H-5: registra o evento de compra e exibe resultado — limpeza do carrinho ocorre
-  // somente quando o usuário navega via CTA, evitando race condition com CheckoutPageV2
-  const handleSuccess = (result: TransparentPaymentResult) => {
-    trackMetaPixelEvent(canTrackMetaPixel, 'Purchase', {
-      order_id: result.order_id,
-      value: total,
-      currency: 'BRL',
-      content_ids: cartItems.map(i => i.productId),
-      num_items: cartItems.reduce((s, i) => s + i.quantity, 0),
-    });
-    setPaymentResult({ type: 'success', data: result });
-  };
-
-  const handleSuccessNavigate = (orderId: string) => {
-    cartItems.forEach(item => removeFromCart(item.id));
-    setCheckoutScope(null);
-    clearShippingSelections();
-    navigate(`/minha-conta/pedidos/${orderId}`);
   };
 
   // Handler: cartão de crédito
@@ -396,110 +361,6 @@ export const CheckoutPaymentStepV2: React.FC = () => {
 
   // M-5: checar também carrinho não vazio e total > 0
   const canPay = !!state.selectedAddressId && !!state.selectedShippingId && cartItems.length > 0 && total > 0;
-
-  // ── Tela de resultado ──────────────────────────────────────────────────────
-  if (paymentResult) {
-    if (paymentResult.type === 'pending_pix') {
-      return (
-        <PixResultInline
-          result={paymentResult.data}
-          total={total}
-          onSuccessNavigate={handleSuccessNavigate}
-        />
-      );
-    }
-
-    return (
-      <div className="ct-result">
-
-        {paymentResult.type === 'success' && (
-          <div className="ct-result__card ct-result__card--success">
-            <div className="ct-result__icon-wrap ct-result__icon-wrap--success">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
-            <h2 className="ct-result__title">Pedido Confirmado!</h2>
-            {createdOrderNumber && (
-              <p className="ct-result__order-number">Pedido #{createdOrderNumber}</p>
-            )}
-            <p className="ct-result__desc">Seu pagamento foi aprovado. Você receberá a confirmação por e-mail em breve.</p>
-            <div className="ct-result__summary">
-              <span className="ct-result__summary-label">Total pago</span>
-              <span className="ct-result__summary-value">{formatCurrency(total)}</span>
-            </div>
-            <button className="ct-result__btn ct-result__btn--primary" onClick={() => handleSuccessNavigate(paymentResult.data.order_id)}>
-              Ver Meu Pedido
-            </button>
-          </div>
-        )}
-
-        {paymentResult.type === 'pending_card' && (
-          <div className="ct-result__card ct-result__card--pending">
-            <div className="ct-result__icon-wrap ct-result__icon-wrap--pending">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
-            </div>
-            <h2 className="ct-result__title">Pagamento em Análise</h2>
-            {createdOrderNumber && (
-              <p className="ct-result__order-number">Pedido #{createdOrderNumber}</p>
-            )}
-            <p className="ct-result__desc">Seu pagamento está sendo processado. Você receberá a confirmação por e-mail assim que for aprovado.</p>
-            <button className="ct-result__btn ct-result__btn--primary" onClick={() => navigate(`/minha-conta/pedidos/${paymentResult.data.order_id}`)}>
-              Acompanhar Pedido
-            </button>
-          </div>
-        )}
-
-        {paymentResult.type === 'rejected' && (
-          <div className="ct-result__card ct-result__card--rejected">
-            <div className="ct-result__icon-wrap ct-result__icon-wrap--rejected">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </div>
-            <h2 className="ct-result__title">Pagamento Recusado</h2>
-            <p className="ct-result__desc">
-              {translateMpError(paymentResult.data.status_detail ?? '')}
-            </p>
-            {cardFailCount >= 2 && (
-              <div className="ct-pix-suggestion">
-                <p>Pague com Pix para aprovacao imediata!</p>
-                <button
-                  className="ct-result__btn ct-result__btn--primary"
-                  onClick={() => {
-                    setPaymentResult(null);
-                    setCreatedOrderId(null);
-                    setCreatedOrderNumber(null);
-                    setActiveTab('pix');
-                  }}
-                >
-                  Pagar com Pix
-                </button>
-              </div>
-            )}
-            <button
-              className="ct-result__btn ct-result__btn--primary"
-              onClick={() => {
-                setPaymentResult(null);
-                setCreatedOrderId(null);
-                setCreatedOrderNumber(null);
-                setCardFailCount(prev => prev + 1);
-                // Don't clear card form fields — user can retry with same or edited data
-              }}
-            >
-              Tentar Novamente
-            </button>
-            <button className="ct-result__btn ct-result__btn--ghost" onClick={() => navigate('/minha-conta/pedidos')}>
-              Ver Meus Pedidos
-            </button>
-          </div>
-        )}
-
-      </div>
-    );
-  }
 
   // ── Formulário principal ──────────────────────────────────────────────────
   return (
