@@ -286,7 +286,9 @@ export const CheckoutPaymentStepV2: React.FC = () => {
       } else if (result.status_detail === 'pending_challenge' && result.three_ds_info?.external_resource_url) {
         setThreeDsInfo(result.three_ds_info);
       } else {
-        setPaymentResult({ type: 'pending_card', data: result });
+        navigate(`/minha-conta/pedidos/${result.order_id}/status?status=pending`, {
+          state: { fromCheckout: true },
+        });
       }
     } catch (err) {
       setCreatedOrderId(null); // reset so a new order is created on retry

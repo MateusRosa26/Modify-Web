@@ -203,6 +203,25 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
     });
   });
 
+  it('navigates to status page when card payment is in analysis (pending)', async () => {
+    mockProcessCardPayment.mockResolvedValue({
+      payment_id: 999,
+      status: 'in_process',
+      status_detail: 'pending_review_manual',
+      order_id: 'order-123',
+    });
+
+    renderComponent();
+    await fillCardFormAndSubmit();
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        '/minha-conta/pedidos/order-123/status?status=pending',
+        { state: { fromCheckout: true } }
+      );
+    });
+  });
+
   it('shows pending_card screen when poll does not resolve in time', async () => {
     mockProcessCardPayment.mockResolvedValue({
       payment_id: 999,
