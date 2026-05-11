@@ -199,7 +199,8 @@
       "Bash(npm test *)",
       "Bash(kill -0 1949)",
       "Bash(awk '{print $2}')",
-      "Bash(echo \"EXIT=$?\")"
+      "Bash(echo \"EXIT=$?\")",
+      "Bash(sed 's/=.*$/=***REDACTED***/')"
     ],
     "deny": [
       "mcp__supabase__execute_sql",
