@@ -5,6 +5,15 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CheckoutPaymentStepV2 } from '@components/checkout/CheckoutPaymentStepV2';
 
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+  };
+});
+
 // Mock contexts and hooks so we can control payment results
 vi.mock('@contexts/CartContext', () => ({
   useCart: () => ({
@@ -86,7 +95,27 @@ describe('CheckoutPaymentStepV2 — 3DS flow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useRealTimers();
+    mockNavigate.mockClear();
     mockCreateOrder.mockResolvedValue({ id: 'order-123' });
+  });
+
+  it('navigates to status page when card payment is approved (no 3DS)', async () => {
+    mockProcessCardPayment.mockResolvedValue({
+      payment_id: 999,
+      status: 'approved',
+      status_detail: 'accredited',
+      order_id: 'order-123',
+    });
+
+    renderComponent();
+    await fillCardFormAndSubmit();
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        '/minha-conta/pedidos/order-123/status?status=approved',
+        { state: { fromCheckout: true } }
+      );
+    });
   });
 
   it('shows ThreeDsChallengeModal when payment returns pending_challenge', async () => {
