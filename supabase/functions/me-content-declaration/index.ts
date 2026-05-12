@@ -303,11 +303,20 @@ Deno.serve(async (req) => {
     // ── Buscar endereço de destino ────────────────────────────────
     const shipment = Array.isArray(order.order_shipments) ? order.order_shipments[0] : order.order_shipments;
     const destAddrId = shipment?.destination_address_id;
-    let destAddr: { recipient_name: string; street_address: string; address_line_2: string | null; city: string; state: string; postal_code: string } | null = null;
+    let destAddr: {
+      recipient_name: string;
+      street_address: string;
+      number: string | null;
+      address_line_2: string | null;
+      neighborhood: string | null;
+      city: string;
+      state: string;
+      postal_code: string;
+    } | null = null;
     if (destAddrId) {
       const { data: addr } = await supabase
         .from('addresses')
-        .select('recipient_name, street_address, address_line_2, city, state, postal_code')
+        .select('recipient_name, street_address, number, address_line_2, neighborhood, city, state, postal_code')
         .eq('id', destAddrId)
         .single();
       destAddr = addr;
@@ -323,7 +332,12 @@ Deno.serve(async (req) => {
     // Lookup cidade/estado do remetente via ViaCEP
     const senderLocation = await lookupCep(senderCep);
 
-    const recipientAddr = [destAddr?.street_address, destAddr?.address_line_2].filter(Boolean).join(', ');
+    const streetWithNumber = destAddr?.number
+      ? `${destAddr.street_address}, ${destAddr.number}`
+      : destAddr?.street_address;
+    const recipientAddr = [streetWithNumber, destAddr?.address_line_2, destAddr?.neighborhood]
+      .filter(Boolean)
+      .join(', ');
 
     const declarationItems = (items || []).map(item => ({
       name: (Array.isArray(item.product) ? item.product[0]?.name : (item.product as { name?: string })?.name) || 'Produto',
