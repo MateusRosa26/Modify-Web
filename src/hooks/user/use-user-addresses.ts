@@ -9,6 +9,8 @@ export interface UserAddress {
   label: string | null;
   street_address: string;
   address_line_2: string | null;
+  number: string | null;
+  neighborhood: string | null;
   city: string;
   state: string;
   postal_code: string;
@@ -25,7 +27,9 @@ export interface UserAddress {
 export interface CreateAddressData {
   label: string;
   street_address: string;
+  number?: string;
   address_line_2?: string;
+  neighborhood?: string;
   city: string;
   state: string;
   postal_code: string;
@@ -97,7 +101,9 @@ export function useUserAddresses() {
             user_id: user.id,
             label: addressData.label,
             street_address: addressData.street_address,
+            number: addressData.number?.trim() || null,
             address_line_2: addressData.address_line_2 || null,
+            neighborhood: addressData.neighborhood?.trim() || null,
             city: addressData.city,
             state: addressData.state,
             postal_code: addressData.postal_code,
