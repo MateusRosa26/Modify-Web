@@ -7,6 +7,9 @@ import { useCanTrackMetaPixel } from '@hooks/analytics/use-can-track-meta-pixel'
 import { supabase } from '@lib/supabase';
 import { trackMetaPixelEvent } from '@utils/meta-pixel';
 import { PostPurchaseRecommendations } from '@components/recommendations/PostPurchaseRecommendations/PostPurchaseRecommendations';
+import { PageHelmet } from '@components/seo';
+import { usePageSEO } from '@hooks/seo';
+import { ROUTES } from '@constants/routes';
 import s from './UserOrderStatus.module.css';
 
 const META_PURCHASE_SENT_KEY = 'meta_purchase_sent_';
@@ -28,6 +31,11 @@ export const UserOrderStatus: React.FC = () => {
   const { clearCheckoutItems } = useCart();
   const fromCheckout = (location.state as { fromCheckout?: boolean } | null)?.fromCheckout === true;
   const hasClearedCart = useRef(false);
+  const seoData = usePageSEO({
+    title: 'Status do Pedido',
+    description: 'Status do seu pedido na Modify.',
+    noIndex: true,
+  });
 
   useEffect(() => {
     if (!fromCheckout) return;
@@ -165,6 +173,7 @@ export const UserOrderStatus: React.FC = () => {
 
   return (
     <div className={s['order-status-page']}>
+      <PageHelmet seoData={seoData} />
       <div className={`${s['status-container']} ${s[statusConfig.className]}`}>
         <div className={s['status-icon']}>{statusConfig.icon}</div>
 
@@ -231,24 +240,34 @@ export const UserOrderStatus: React.FC = () => {
 
         {/* Ações */}
         <div className={s['status-actions']}>
+          {statusValue === 'rejected' && (
+            <button
+              onClick={() => navigate(ROUTES.CHECKOUT)}
+              className="btn-primary"
+            >
+              Tentar de novo
+            </button>
+          )}
           <button
             onClick={() => navigate(`/minha-conta/pedidos/${id}`)}
-            className="btn-primary"
+            className={statusValue === 'rejected' ? 'btn-secondary' : 'btn-primary'}
           >
             Ver Detalhes do Pedido
           </button>
           <button
             onClick={() => navigate('/minha-conta/pedidos')}
-            className="btn-secondary"
+            className={statusValue === 'rejected' ? s['btn-text'] : 'btn-secondary'}
           >
             Meus Pedidos
           </button>
-          <button
-            onClick={() => navigate('/')}
-            className={s['btn-text']}
-          >
-            Voltar para a loja
-          </button>
+          {statusValue !== 'rejected' && (
+            <button
+              onClick={() => navigate('/')}
+              className={s['btn-text']}
+            >
+              Voltar para a loja
+            </button>
+          )}
         </div>
       </div>
     </div>
