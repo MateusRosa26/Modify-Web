@@ -4,6 +4,7 @@ import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
 import { useDeleteSellerAccount } from '@hooks/seller/use-delete-seller-account';
 import { validateStrongPassword } from '@utils/validation';
 import { parseLegacyStreetAddress } from '@utils/address-parser';
+import { AddressIncompleteBanner, isAddressIncomplete } from '@components/address/AddressIncompleteBanner';
 import { FiEye, FiEyeOff, FiX, FiArrowLeft, FiAlertTriangle } from 'react-icons/fi';
 import s from './PersonalDataSettings.module.css';
 
@@ -722,6 +723,10 @@ export const PersonalDataSettings: React.FC = () => {
           </section>
 
           {/* Seção: Endereço */}
+          <AddressIncompleteBanner
+            show={isAddressIncomplete(personalData?.address)}
+            message="Seu endereço cadastrado não tem número ou bairro separados. Atualize abaixo para que a etiqueta de envio dos seus pedidos saia completa."
+          />
           <section className={s['address-section']}>
             <h2>Endereço</h2>
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
 import { AlertModal } from '@components/common/AlertModal';
+import { AddressIncompleteBanner, isAddressIncomplete } from '@components/address/AddressIncompleteBanner';
 import { FiPlus, FiEdit2, FiTrash2, FiMapPin } from 'react-icons/fi';
 import s from './UserAddresses.module.css';
 
@@ -75,6 +76,16 @@ export const UserAddresses: React.FC = () => {
               Adicionar
             </button>
           </div>
+
+          {(() => {
+            const defaultAddr = addresses.find((a) => a.is_default) ?? addresses[0];
+            return (
+              <AddressIncompleteBanner
+                show={isAddressIncomplete(defaultAddr)}
+                onEdit={() => navigate(`/minha-conta/enderecos/editar/${defaultAddr?.id}`)}
+              />
+            );
+          })()}
 
           <div className={s['addresses-list']}>
             {sortedAddresses.map((address) => (
