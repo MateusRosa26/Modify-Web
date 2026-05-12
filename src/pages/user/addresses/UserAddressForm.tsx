@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useUserAddresses } from '@hooks/user/use-user-addresses';
-import { BRAZILIAN_STATES, getCitiesByState, fetchAddressByCEP } from '@utils/address-validation';
+import { BRAZILIAN_STATES, fetchAddressByCEP } from '@utils/address-validation';
+import { parseLegacyStreetAddress } from '@utils/address-parser';
 import { FiSave, FiLoader, FiArrowLeft, FiX, FiMapPin } from 'react-icons/fi';
 import s from './UserAddressForm.module.css';
 
@@ -16,17 +17,19 @@ export const UserAddressForm: React.FC = () => {
   const [formData, setFormData] = useState({
     label: '',
     street_address: '',
+    number: '',
     address_line_2: '',
+    neighborhood: '',
     city: '',
     state: '',
     postal_code: '',
     country: 'Brasil',
     recipient_name: '',
     is_default: false,
+    no_number: false,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [availableCities, setAvailableCities] = useState<string[]>([]);
   const [isLoadingCEP, setIsLoadingCEP] = useState(false);
   const lastFetchedCEP = useRef<string>('');
   const isInitialLoad = useRef<boolean>(true);
@@ -42,20 +45,34 @@ export const UserAddressForm: React.FC = () => {
   useEffect(() => {
     if (existingAddress) {
       const formattedCEP = formatCEP(existingAddress.postal_code);
+
+      // Backcompat: se number/neighborhood vieram NULL (endereço legado),
+      // tentar extrair número de street_address legado para popular o form.
+      const legacyNumber = (existingAddress.number ?? '').trim();
+      const legacyNeighborhood = (existingAddress.neighborhood ?? '').trim();
+      let displayStreet = existingAddress.street_address;
+      let displayNumber = legacyNumber;
+      if (!legacyNumber) {
+        const parsed = parseLegacyStreetAddress(existingAddress.street_address);
+        displayStreet = parsed.street || existingAddress.street_address;
+        displayNumber = parsed.number;
+      }
+
       setFormData({
         label: existingAddress.label || '',
-        street_address: existingAddress.street_address,
+        street_address: displayStreet,
+        number: displayNumber === 'S/N' ? '' : displayNumber,
         address_line_2: existingAddress.address_line_2 || '',
+        neighborhood: legacyNeighborhood,
         city: existingAddress.city,
         state: existingAddress.state,
         postal_code: formattedCEP,
         country: existingAddress.country,
         recipient_name: existingAddress.recipient_name || '',
         is_default: existingAddress.is_default,
+        no_number: displayNumber === 'S/N',
       });
-      if (existingAddress.state) {
-        setAvailableCities(getCitiesByState(existingAddress.state));
-      }
+
       const cleanCEP = existingAddress.postal_code.replace(/\D/g, '');
       if (cleanCEP.length === 8) {
         lastFetchedCEP.current = cleanCEP;
@@ -68,16 +85,7 @@ export const UserAddressForm: React.FC = () => {
     }
   }, [existingAddress]);
 
-  useEffect(() => {
-    if (formData.state) {
-      setAvailableCities(getCitiesByState(formData.state));
-      if (formData.city && !getCitiesByState(formData.state).includes(formData.city)) {
-        setFormData(prev => ({ ...prev, city: '' }));
-      }
-    } else {
-      setAvailableCities([]);
-    }
-  }, [formData.state]);
+  // Cidade é texto livre (autopreenchido pelo CEP). UF continua select.
 
   const handleCEPBlur = async () => {
     const cleanCEP = formData.postal_code.replace(/\D/g, '');
@@ -108,14 +116,11 @@ export const UserAddressForm: React.FC = () => {
       setFormData(prev => ({
         ...prev,
         street_address: addressData.logradouro || prev.street_address,
+        neighborhood: addressData.bairro || prev.neighborhood,
         city: addressData.localidade || prev.city,
         state: addressData.uf || prev.state,
         postal_code: formatCEP(addressData.cep || prev.postal_code),
       }));
-
-      if (addressData.uf) {
-        setAvailableCities(getCitiesByState(addressData.uf));
-      }
 
       setErrors(prev => {
         const newErrors = { ...prev };
@@ -162,14 +167,11 @@ export const UserAddressForm: React.FC = () => {
             setFormData(prev => ({
               ...prev,
               street_address: addressData.logradouro || prev.street_address,
+              neighborhood: addressData.bairro || prev.neighborhood,
               city: addressData.localidade || prev.city,
               state: addressData.uf || prev.state,
               postal_code: formatCEP(addressData.cep || prev.postal_code),
             }));
-
-            if (addressData.uf) {
-              setAvailableCities(getCitiesByState(addressData.uf));
-            }
 
             setErrors(prev => {
               const newErrors = { ...prev };
@@ -239,7 +241,15 @@ export const UserAddressForm: React.FC = () => {
     }
 
     if (!formData.street_address.trim()) {
-      newErrors.street_address = 'Endereço é obrigatório';
+      newErrors.street_address = 'Rua é obrigatória';
+    }
+
+    if (!formData.no_number && !formData.number.trim()) {
+      newErrors.number = 'Número é obrigatório (ou marque "Sem número")';
+    }
+
+    if (!formData.neighborhood.trim()) {
+      newErrors.neighborhood = 'Bairro é obrigatório';
     }
 
     if (!formData.city.trim()) {
@@ -272,12 +282,16 @@ export const UserAddressForm: React.FC = () => {
     try {
       const cleanCEP = formData.postal_code.replace(/\D/g, '');
 
+      const resolvedNumber = formData.no_number ? 'S/N' : formData.number.trim();
+
       if (isEditing && id) {
         await updateAddress.mutateAsync({
           id,
           label: formData.label,
           street_address: formData.street_address,
+          number: resolvedNumber,
           address_line_2: formData.address_line_2 || undefined,
+          neighborhood: formData.neighborhood,
           city: formData.city,
           state: formData.state,
           postal_code: cleanCEP,
@@ -289,7 +303,9 @@ export const UserAddressForm: React.FC = () => {
         await createAddress.mutateAsync({
           label: formData.label,
           street_address: formData.street_address,
+          number: resolvedNumber,
           address_line_2: formData.address_line_2 || undefined,
+          neighborhood: formData.neighborhood,
           city: formData.city,
           state: formData.state,
           postal_code: cleanCEP,
@@ -381,11 +397,11 @@ export const UserAddressForm: React.FC = () => {
             </div>
           </div>
 
-          {/* Endereço e Complemento */}
+          {/* Rua e Número */}
           <div className={s['form-row']}>
             <div className="form-group">
               <label htmlFor="street_address" className="form-label">
-                Endereço <span className="required">*</span>
+                Rua / Logradouro <span className="required">*</span>
               </label>
               <input
                 type="text"
@@ -393,12 +409,41 @@ export const UserAddressForm: React.FC = () => {
                 name="street_address"
                 value={formData.street_address}
                 onChange={handleChange}
-                placeholder="Rua, número, bairro..."
+                placeholder="Ex: Rua das Flores"
                 className={`form-input ${errors.street_address ? s.error : ''}`}
               />
               {errors.street_address && <span className="error-message">{errors.street_address}</span>}
             </div>
 
+            <div className="form-group">
+              <label htmlFor="number" className="form-label">
+                Número <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="number"
+                name="number"
+                value={formData.no_number ? 'S/N' : formData.number}
+                onChange={handleChange}
+                disabled={formData.no_number}
+                placeholder="Ex: 123"
+                className={`form-input ${errors.number ? s.error : ''}`}
+              />
+              <label className={s['checkbox-label']} style={{ marginTop: '0.5rem', fontSize: '0.85rem' }}>
+                <input
+                  type="checkbox"
+                  name="no_number"
+                  checked={formData.no_number}
+                  onChange={handleChange}
+                />
+                <span>Sem número (S/N)</span>
+              </label>
+              {errors.number && <span className="error-message">{errors.number}</span>}
+            </div>
+          </div>
+
+          {/* Complemento e Bairro */}
+          <div className={s['form-row']}>
             <div className="form-group">
               <label htmlFor="address_line_2" className="form-label">
                 Complemento <span className={s.optional}>(opcional)</span>
@@ -412,6 +457,22 @@ export const UserAddressForm: React.FC = () => {
                 placeholder="Apartamento, sala, andar..."
                 className="form-input"
               />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="neighborhood" className="form-label">
+                Bairro <span className="required">*</span>
+              </label>
+              <input
+                type="text"
+                id="neighborhood"
+                name="neighborhood"
+                value={formData.neighborhood}
+                onChange={handleChange}
+                placeholder="Ex: Centro"
+                className={`form-input ${errors.neighborhood ? s.error : ''}`}
+              />
+              {errors.neighborhood && <span className="error-message">{errors.neighborhood}</span>}
             </div>
           </div>
 
@@ -442,23 +503,15 @@ export const UserAddressForm: React.FC = () => {
               <label htmlFor="city" className="form-label">
                 Cidade <span className="required">*</span>
               </label>
-              <select
+              <input
+                type="text"
                 id="city"
                 name="city"
                 value={formData.city}
                 onChange={handleChange}
-                disabled={!formData.state}
-                className={`${s['form-select']} ${errors.city ? s.error : ''}`}
-              >
-                <option value="">
-                  {formData.state ? 'Selecione a Cidade' : 'Selecione o Estado primeiro'}
-                </option>
-                {availableCities.map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
-                ))}
-              </select>
+                placeholder="Ex: São Paulo"
+                className={`form-input ${errors.city ? s.error : ''}`}
+              />
               {errors.city && <span className="error-message">{errors.city}</span>}
             </div>
           </div>
