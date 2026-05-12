@@ -53,3 +53,9 @@ supabase/functions/ingest-analytics/deno.lock
 
 # QA artifacts (Playwright runner screenshots)
 qa-*.png
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
