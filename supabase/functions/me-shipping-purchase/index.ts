@@ -117,6 +117,44 @@ function isCNPJ(doc: string): boolean {
   return clean.length === 14
 }
 
+// Parser para endereços legados onde rua+número estão concatenados em street_address.
+// IMPORTANTE: ME imprime "NUMERO" como placeholder se receber number vazio — sempre
+// preferimos "S/N" como fallback final.
+function looksLikeNumber(part: string): boolean {
+  return /\d/.test(part)
+}
+
+function parseLegacyStreetAddress(raw: string | null | undefined): { street: string; number: string } {
+  if (!raw) return { street: '', number: '' }
+  const parts = raw.split(',').map(p => p.trim()).filter(Boolean)
+  if (parts.length === 0) return { street: '', number: '' }
+  if (parts.length === 1) return { street: parts[0], number: '' }
+  if (!looksLikeNumber(parts[1])) {
+    return { street: parts.join(', '), number: '' }
+  }
+  return { street: parts[0], number: parts[1] }
+}
+
+interface AddressRowMinimal {
+  number?: string | null
+  street_address?: string | null
+}
+
+function resolveAddressNumber(row: AddressRowMinimal): string {
+  const direct = (row.number || '').trim()
+  if (direct) return direct
+  const parsed = parseLegacyStreetAddress(row.street_address)
+  if (parsed.number) return parsed.number
+  return 'S/N'
+}
+
+function resolveStreetAddress(row: AddressRowMinimal): string {
+  const direct = (row.number || '').trim()
+  if (direct) return (row.street_address || '').trim()
+  const parsed = parseLegacyStreetAddress(row.street_address)
+  return parsed.street
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin');
   
@@ -543,6 +581,9 @@ Deno.serve(async (req) => {
     console.log('ðŸ“‹ Buscando endereÃ§o completo do seller...')
     let sellerOriginAddress: {
       street_address: string
+      address_line_2?: string | null
+      number?: string | null
+      neighborhood?: string | null
       city: string
       state: string
       postal_code?: string
@@ -551,7 +592,7 @@ Deno.serve(async (req) => {
     // Primeiro tentar buscar de seller_addresses (tabela especÃ­fica para sellers)
     const { data: sellerAddressData } = await supabaseAdmin
       .from('seller_addresses')
-      .select('street_address, city, state, postal_code')
+      .select('street_address, address_line_2, number, neighborhood, city, state, postal_code')
       .eq('seller_id', order.seller_id)
       .eq('is_default', true)
       .eq('is_active', true)
@@ -564,7 +605,7 @@ Deno.serve(async (req) => {
       // Fallback: buscar de addresses usando user_id do seller
       const { data: sellerUserAddress } = await supabaseAdmin
         .from('addresses')
-        .select('street_address, city, state, postal_code')
+        .select('street_address, address_line_2, number, neighborhood, city, state, postal_code')
         .eq('user_id', sellerProfile.user_id)
         .eq('is_default', true)
         .eq('is_active', true)
@@ -602,6 +643,9 @@ Deno.serve(async (req) => {
     // TypeScript: garantir que sellerOriginAddress nÃ£o Ã© null apÃ³s verificaÃ§Ã£o
     const sellerAddress = sellerOriginAddress as {
       street_address: string
+      address_line_2?: string | null
+      number?: string | null
+      neighborhood?: string | null
       city: string
       state: string
       postal_code?: string
@@ -705,6 +749,8 @@ Deno.serve(async (req) => {
       user_id: string
       street_address: string | null
       address_line_2: string | null
+      number: string | null
+      neighborhood: string | null
       city: string
       state: string
       postal_code: string
@@ -1029,10 +1075,10 @@ Deno.serve(async (req) => {
         company_document: finalSellerCNPJ,
         state_register: sellerProfile?.inscricao_estadual_municipal || null, // InscriÃ§Ã£o Estadual (opcional)
         economic_activity_code: null, // CNAE (obrigatÃ³rio para LATAM, opcional para outros)
-        address: sellerAddress.street_address || '', // ObrigatÃ³rio - endereÃ§o completo do seller
-        complement: '', // Opcional
-        number: '', // Opcional - nÃºmero do endereÃ§o (se houver separado)
-        district: '', // Opcional - bairro (se houver separado)
+        address: resolveStreetAddress(sellerAddress) || sellerAddress.street_address || '', // ObrigatÃ³rio - endereÃ§o completo do seller
+        complement: sellerAddress.address_line_2 || '', // Opcional
+        number: resolveAddressNumber(sellerAddress), // Opcional - nÃºmero do endereÃ§o (se houver separado)
+        district: sellerAddress.neighborhood || '', // Opcional - bairro (se houver separado)
         city: sellerAddress.city || '', // ObrigatÃ³rio - cidade do seller
         state_abbr: sellerAddress.state || '', // ObrigatÃ³rio - estado do seller (ex: "SP", "RJ")
         postal_code: cepOrigin
@@ -1044,10 +1090,10 @@ Deno.serve(async (req) => {
         document: cpfDestino, // CPF do usuÃ¡rio (validado acima, apenas nÃºmeros)
         company_document: null, // EndereÃ§os de usuÃ¡rios geralmente nÃ£o tÃªm CNPJ
         state_register: null,
-        address: destinationAddress.street_address || '',
+        address: resolveStreetAddress(destinationAddress) || destinationAddress.street_address || '',
         complement: destinationAddress.address_line_2 || '',
-        number: '', // Tabela addresses nÃ£o tem number separado
-        district: '', // Tabela addresses nÃ£o tem district
+        number: resolveAddressNumber(destinationAddress),
+        district: destinationAddress.neighborhood || '',
         city: destinationAddress.city || '',
         state_abbr: destinationAddress.state || '', // ObrigatÃ³rio: usar state_abbr (ex: "SP", "RJ")
         // country_id deve ser cÃ³digo ISO de 2 letras (ex: "BR")
