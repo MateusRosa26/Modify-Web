@@ -675,29 +675,32 @@ export async function safeCreateUser(
           error: 'Erro ao verificar perfil de vendedor. Por favor, tente novamente.'
         };
       }
-      // Separar endereço completo em componentes
-      // Formato esperado: "Rua, Número, Complemento" (complemento opcional)
-      const enderecoParts = data.endereco_completo.split(',').map(p => p.trim()).filter(Boolean);
-      
-      // Se tiver 3 partes: Rua, Número, Complemento
-      // Se tiver 2 partes: Rua, Número
-      // Se tiver 1 parte: Rua (caso raro)
+      // Preferir campos separados quando disponíveis (novos signups).
+      // Fallback para parsing de endereco_completo apenas em chamadas legadas.
       let streetAddress = '';
+      let addressNumber: string | null = null;
       let addressLine2: string | null = null;
-      
-      if (enderecoParts.length >= 2) {
-        // Rua e número juntos no street_address
-        streetAddress = `${enderecoParts[0]}, ${enderecoParts[1]}`;
-        // Complemento (se houver) vai no address_line_2
-        if (enderecoParts.length > 2) {
-          addressLine2 = enderecoParts.slice(2).join(', ').trim() || null;
-        }
-      } else if (enderecoParts.length === 1) {
-        // Apenas rua (caso raro)
-        streetAddress = enderecoParts[0];
+      let addressNeighborhood: string | null = null;
+
+      if (data.endereco && data.endereco.trim()) {
+        streetAddress = data.endereco.trim();
+        addressNumber = (data.numero ?? '').trim() || null;
+        addressLine2 = (data.complemento ?? '').trim() || null;
+        addressNeighborhood = (data.bairro ?? '').trim() || null;
       } else {
-        // Fallback: usar endereço completo
-        streetAddress = data.endereco_completo;
+        // Legacy path: splitar endereco_completo
+        const enderecoParts = (data.endereco_completo || '').split(',').map(p => p.trim()).filter(Boolean);
+        if (enderecoParts.length >= 2) {
+          streetAddress = enderecoParts[0];
+          addressNumber = /\d/.test(enderecoParts[1]) ? enderecoParts[1] : null;
+          if (enderecoParts.length > 2) {
+            addressLine2 = enderecoParts.slice(2).join(', ').trim() || null;
+          }
+        } else if (enderecoParts.length === 1) {
+          streetAddress = enderecoParts[0];
+        } else {
+          streetAddress = data.endereco_completo;
+        }
       }
 
       // Formatar CEP corretamente (deve ter hífen: 12345-678)
@@ -729,7 +732,9 @@ export async function safeCreateUser(
         seller_id: sellerProfile.id,
         address_type: 'STORE' as const, // Sempre STORE para vendedores no cadastro
         street_address: streetAddress || data.endereco_completo,
+        number: addressNumber,
         address_line_2: addressLine2,
+        neighborhood: addressNeighborhood,
         city: city,
         state: state,
         postal_code: formattedCEP,
