@@ -26,8 +26,9 @@ export interface SellerPersonalData {
   address?: {
     id: string;
     street_address: string;
+    number?: string | null;
     address_line_2?: string;
-    neighborhood?: string;
+    neighborhood?: string | null;
     city: string;
     state: string;
     postal_code: string;
@@ -52,6 +53,7 @@ export interface UpdatePersonalData {
   // Dados de endereço
   cep?: string;
   street_address?: string;
+  number?: string;
   address_line_2?: string;
   neighborhood?: string;
   city?: string;
@@ -136,8 +138,9 @@ export const useSellerPersonalData = () => {
         address: addressData ? {
           id: addressData.id,
           street_address: addressData.street_address || "",
+          number: addressData.number ?? "",
           address_line_2: addressData.address_line_2 || "",
-          neighborhood: addressData.neighborhood || "",
+          neighborhood: addressData.neighborhood ?? "",
           city: addressData.city || "",
           state: addressData.state || "",
           postal_code: addressData.postal_code || "",
@@ -227,6 +230,7 @@ export const useSellerPersonalData = () => {
         const addressPayload: Record<string, unknown> = {
           user_id: user.id,
           street_address: (updates.street_address ?? "").trim() || "",
+          number: (updates.number ?? "").trim() || null,
           address_line_2: (updates.address_line_2 ?? "").trim() || null,
           neighborhood: (updates.neighborhood ?? "").trim() || null,
           city: (updates.city ?? "").trim() || "",
@@ -286,6 +290,7 @@ export const useSellerPersonalData = () => {
             seller_id: sellerProfile.id,
             address_type: "WAREHOUSE" as const,
             street_address: streetAddress,
+            number: (updates.number ?? "").trim() || null,
             address_line_2: (updates.address_line_2 ?? "").trim() || null,
             neighborhood: (updates.neighborhood ?? "").trim() || null,
             city,
