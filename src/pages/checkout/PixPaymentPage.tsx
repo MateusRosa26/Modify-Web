@@ -1,7 +1,8 @@
-import { useEffect, useState, useCallback } from 'react'
-import { useParams, useSearchParams, Link } from 'react-router-dom'
+import { useEffect, useState, useCallback, useRef } from 'react'
+import { useParams, useSearchParams, Link, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { supabase } from '@lib/supabase'
+import { useCart } from '@contexts/CartContext'
 import './PixPaymentPage.css'
 
 interface PixOrderData {
@@ -40,6 +41,11 @@ export function PixPaymentPage() {
   const { orderId } = useParams<{ orderId: string }>()
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
+
+  const location = useLocation()
+  const { clearCheckoutItems } = useCart()
+  const fromCheckout = (location.state as { fromCheckout?: boolean } | null)?.fromCheckout === true
+  const hasClearedCart = useRef(false)
 
   const [orderData, setOrderData] = useState<PixOrderData | null>(null)
   const [loadingState, setLoadingState] = useState<'loading' | 'error' | 'ok'>('loading')
@@ -84,6 +90,15 @@ export function PixPaymentPage() {
   useEffect(() => {
     fetchOrder()
   }, [fetchOrder])
+
+  useEffect(() => {
+    if (!fromCheckout) return
+    if (hasClearedCart.current) return
+    if (!orderData) return
+    if (orderData.payment_status !== 'PENDING') return
+    hasClearedCart.current = true
+    clearCheckoutItems()
+  }, [fromCheckout, orderData?.payment_status, clearCheckoutItems])
 
   // Poll for payment status updates (webhook may confirm payment while user is on page)
   useEffect(() => {
