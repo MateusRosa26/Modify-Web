@@ -1,2 +1,0 @@
-export { PasswordStrengthIndicator } from './PasswordStrengthIndicator';
-

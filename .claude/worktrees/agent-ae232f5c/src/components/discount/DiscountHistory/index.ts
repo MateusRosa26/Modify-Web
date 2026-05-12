@@ -1,2 +1,0 @@
-export { DiscountHistory } from './DiscountHistory';
-

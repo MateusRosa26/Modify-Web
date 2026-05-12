@@ -1,2 +1,0 @@
-export { DiscountCard } from './DiscountCard';
-

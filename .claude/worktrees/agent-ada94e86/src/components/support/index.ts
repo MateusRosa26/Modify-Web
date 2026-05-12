@@ -1,2 +1,0 @@
-export { SellerFAQSection } from './SellerFAQSection';
-

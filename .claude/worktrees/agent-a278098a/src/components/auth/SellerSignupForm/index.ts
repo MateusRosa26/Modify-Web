@@ -1,2 +1,0 @@
-export { SellerSignupForm } from './SellerSignupForm';
-

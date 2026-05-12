@@ -1,1 +1,0 @@
-export { MetaPixel } from './MetaPixel';
