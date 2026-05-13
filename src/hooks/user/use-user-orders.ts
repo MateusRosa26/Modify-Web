@@ -50,7 +50,9 @@ export interface UserOrder {
   shipping_address?: {
     id: string;
     street_address: string;
+    number: string | null;
     address_line_2: string | null;
+    neighborhood: string | null;
     city: string;
     state: string;
     postal_code: string;
@@ -207,7 +209,7 @@ export function useUserOrders() {
           if (order.billing_address_id) {
             const { data: addressData, error: addressError } = await supabase
               .from("addresses")
-              .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
+              .select("id, street_address, number, address_line_2, neighborhood, city, state, postal_code, country, recipient_name")
               .eq("id", order.billing_address_id)
               .maybeSingle();
 
@@ -219,7 +221,7 @@ export function useUserOrders() {
           if (!shippingAddress && order.user_id) {
             const { data: defaultAddress, error: defaultAddressError } = await supabase
               .from("addresses")
-              .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
+              .select("id, street_address, number, address_line_2, neighborhood, city, state, postal_code, country, recipient_name")
               .eq("user_id", order.user_id)
               .eq("is_default", true)
               .eq("is_active", true)
@@ -234,7 +236,7 @@ export function useUserOrders() {
           if (!shippingAddress && order.user_id) {
             const { data: anyAddress, error: anyError } = await supabase
               .from("addresses")
-              .select("id, street_address, address_line_2, city, state, postal_code, country, recipient_name")
+              .select("id, street_address, number, address_line_2, neighborhood, city, state, postal_code, country, recipient_name")
               .eq("user_id", order.user_id)
               .eq("is_active", true)
               .order("is_default", { ascending: false })

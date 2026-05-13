@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { useUserAddresses, type UserAddress, type CreateAddressData } from '@hooks/user/use-user-addresses';
+import {
+  AddressIncompleteBanner,
+  isAddressIncomplete,
+} from '@components/address/AddressIncompleteBanner';
 import s from './CheckoutAddressSection.module.css';
 
 interface CheckoutAddressSectionProps {
@@ -12,7 +16,10 @@ interface AddressFormState {
   recipient_name: string;
   postal_code: string;
   street_address: string;
+  number: string;
+  no_number: boolean;
   address_line_2: string;
+  neighborhood: string;
   city: string;
   state: string;
   address_type: 'HOME' | 'WORK' | 'BILLING' | 'SHIPPING' | 'OTHER';
@@ -24,7 +31,10 @@ const INITIAL_FORM: AddressFormState = {
   recipient_name: '',
   postal_code: '',
   street_address: '',
+  number: '',
+  no_number: false,
   address_line_2: '',
+  neighborhood: '',
   city: '',
   state: '',
   address_type: 'HOME',
@@ -43,9 +53,13 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
   const [formError, setFormError] = useState('');
 
   const formatAddress = (address: UserAddress): string => {
+    const streetWithNumber = address.number
+      ? `${address.street_address}, ${address.number}`
+      : address.street_address;
     const parts = [
-      address.street_address,
+      streetWithNumber,
       address.address_line_2,
+      address.neighborhood,
       `${address.city} - ${address.state}`,
       address.postal_code,
     ].filter(Boolean);
@@ -93,6 +107,7 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
       setForm((prev) => ({
         ...prev,
         street_address: data.logradouro || prev.street_address,
+        neighborhood: data.bairro || prev.neighborhood,
         city: data.localidade || prev.city,
         state: data.uf || prev.state,
       }));
@@ -110,14 +125,22 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
     if (!form.label.trim()) { setFormError('Informe um nome para o endereço.'); return; }
     if (!form.postal_code.trim()) { setFormError('CEP é obrigatório.'); return; }
     if (!form.street_address.trim()) { setFormError('Logradouro é obrigatório.'); return; }
+    if (!form.no_number && !form.number.trim()) {
+      setFormError('Número é obrigatório (ou marque "Sem número").'); return;
+    }
+    if (!form.neighborhood.trim()) { setFormError('Bairro é obrigatório.'); return; }
     if (!form.city.trim()) { setFormError('Cidade é obrigatória.'); return; }
     if (!form.state.trim()) { setFormError('Estado é obrigatório.'); return; }
 
     try {
+      const resolvedNumber = form.no_number ? 'S/N' : form.number.trim();
+
       const payload: CreateAddressData = {
         label: form.label.trim(),
         street_address: form.street_address.trim(),
+        number: resolvedNumber,
         address_line_2: form.address_line_2.trim() || undefined,
+        neighborhood: form.neighborhood.trim(),
         city: form.city.trim(),
         state: form.state.trim().toUpperCase(),
         postal_code: form.postal_code,
@@ -189,6 +212,16 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
               </div>
             ))}
           </div>
+
+          {(() => {
+            const selected = addresses.find(a => a.id === selectedAddressId);
+            return (
+              <AddressIncompleteBanner
+                show={isAddressIncomplete(selected)}
+                message="O endereço selecionado está sem número ou bairro. Edite em 'Minha conta > Endereços' antes de finalizar para garantir que a etiqueta saia completa."
+              />
+            );
+          })()}
 
           <button className={s['btn-add-address']} onClick={handleOpenModal}>
             + Adicionar Novo Endereço
@@ -292,24 +325,43 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                 </div>
               </div>
 
-              {/* Logradouro */}
+              {/* Logradouro + Número */}
               <div className={s['address-form-row']}>
-                <div className={`${s['address-form-group']} ${s['address-form-group--full']}`}>
-                  <label htmlFor="addr-street">Logradouro e número *</label>
+                <div className={s['address-form-group']}>
+                  <label htmlFor="addr-street">Logradouro *</label>
                   <input
                     id="addr-street"
                     type="text"
-                    placeholder="Ex: Rua das Flores, 123"
+                    placeholder="Ex: Rua das Flores"
                     value={form.street_address}
                     onChange={(e) => handleChange('street_address', e.target.value)}
                     autoComplete="street-address"
                   />
                 </div>
+                <div className={`${s['address-form-group']} ${s['address-form-group--sm']}`}>
+                  <label htmlFor="addr-number">Número *</label>
+                  <input
+                    id="addr-number"
+                    type="text"
+                    placeholder="123"
+                    value={form.no_number ? 'S/N' : form.number}
+                    onChange={(e) => handleChange('number', e.target.value)}
+                    disabled={form.no_number}
+                  />
+                  <label style={{ fontSize: '0.8rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <input
+                      type="checkbox"
+                      checked={form.no_number}
+                      onChange={(e) => handleChange('no_number', e.target.checked)}
+                    />
+                    Sem número
+                  </label>
+                </div>
               </div>
 
-              {/* Complemento */}
+              {/* Complemento + Bairro */}
               <div className={s['address-form-row']}>
-                <div className={`${s['address-form-group']} ${s['address-form-group--full']}`}>
+                <div className={s['address-form-group']}>
                   <label htmlFor="addr-line2">Complemento</label>
                   <input
                     id="addr-line2"
@@ -318,6 +370,17 @@ export const CheckoutAddressSection: React.FC<CheckoutAddressSectionProps> = ({
                     value={form.address_line_2}
                     onChange={(e) => handleChange('address_line_2', e.target.value)}
                     autoComplete="address-line2"
+                  />
+                </div>
+                <div className={s['address-form-group']}>
+                  <label htmlFor="addr-neighborhood">Bairro *</label>
+                  <input
+                    id="addr-neighborhood"
+                    type="text"
+                    placeholder="Ex: Centro"
+                    value={form.neighborhood}
+                    onChange={(e) => handleChange('neighborhood', e.target.value)}
+                    autoComplete="address-level3"
                   />
                 </div>
               </div>

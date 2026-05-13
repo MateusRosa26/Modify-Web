@@ -29,11 +29,14 @@ interface CreateSellerUserBody {
   nomeFantasia: string
   inscricaoEstadual?: string | null
   instagram?: string | null
-  endereco: string // "Rua, Número, Complemento"
+  endereco: string
+  numero?: string
+  complemento?: string
+  bairro?: string
   cep: string
   cidade: string
   estado: string // UF 2 chars
-  appUrl?: string | null
+  appUrl?: string
 }
 
 function normalizeDigits(value: string): string {
@@ -253,6 +256,9 @@ serve(async (req) => {
     const cep = normalizeDigits(body.cep || '')
     const cidade = (body.cidade || '').trim()
     const estado = (body.estado || '').trim().toUpperCase()
+    const numero = (body.numero || '').trim()
+    const complemento = (body.complemento || '').trim()
+    const bairro = (body.bairro || '').trim()
 
     // --- Validação server-side ---
     if (!email || !email.includes('@')) {
@@ -567,13 +573,21 @@ serve(async (req) => {
     }
 
     // --- Step 5: INSERT seller_addresses ---
-    const enderecoParts = endereco.split(',').map((p: string) => p.trim()).filter(Boolean)
+    // Campos chegam separados do form; sem mais splits frágeis.
+    // Fallback: se `numero` vier vazio mas `endereco` contém "...,123", tenta split (backcompat
+    // para chamadas legadas que ainda mandam endereço concatenado).
     let streetAddress = endereco
-    let addressLine2: string | null = null
-    if (enderecoParts.length >= 2) {
-      streetAddress = `${enderecoParts[0]}, ${enderecoParts[1]}`
-      if (enderecoParts.length > 2) {
-        addressLine2 = enderecoParts.slice(2).join(', ').trim() || null
+    let extractedNumber = numero
+    let addressLine2: string | null = complemento || null
+
+    if (!extractedNumber && endereco.includes(',')) {
+      const parts = endereco.split(',').map((p: string) => p.trim()).filter(Boolean)
+      if (parts.length >= 2 && /\d/.test(parts[1])) {
+        streetAddress = parts[0]
+        extractedNumber = parts[1]
+        if (parts.length > 2 && !addressLine2) {
+          addressLine2 = parts.slice(2).join(', ').trim() || null
+        }
       }
     }
 
@@ -584,7 +598,9 @@ serve(async (req) => {
       seller_id: sellerProfileId,
       address_type: 'STORE',
       street_address: streetAddress,
+      number: extractedNumber || null,
       address_line_2: addressLine2,
+      neighborhood: bairro || null,
       city: cidade,
       state: estado,
       postal_code: formattedCEP,

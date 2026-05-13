@@ -17,7 +17,10 @@ export interface SellerSignupV2Data {
   nomeFantasia: string
   inscricaoEstadual?: string | null
   instagram?: string | null
-  endereco: string // "Rua, Número, Complemento"
+  endereco: string
+  numero: string
+  complemento?: string
+  bairro: string
   cep: string
   cidade: string
   estado: string // UF 2 chars
@@ -52,6 +55,9 @@ export async function safeCreateSellerV2(
           inscricaoEstadual: data.inscricaoEstadual ?? null,
           instagram: data.instagram ?? null,
           endereco: data.endereco,
+          numero: data.numero,
+          complemento: data.complemento ?? '',
+          bairro: data.bairro,
           cep: data.cep,
           cidade: data.cidade,
           estado: data.estado,

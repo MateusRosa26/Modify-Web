@@ -365,7 +365,9 @@ export const ShippingSettings: React.FC = () => {
             <>
               <p className={s['pickup-address']}>
                 {personalData.address.street_address}
-                {personalData.address.address_line_2 && `, ${personalData.address.address_line_2}`}
+                {personalData.address.number && `, ${personalData.address.number}`}
+                {personalData.address.address_line_2 && ` - ${personalData.address.address_line_2}`}
+                {personalData.address.neighborhood && ` - ${personalData.address.neighborhood}`}
               </p>
               <p className={s['pickup-city']}>
                 {personalData.address.city}

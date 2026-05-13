@@ -416,7 +416,9 @@ export const UserOrderDetail: React.FC = () => {
                 <label>Endereço:</label>
                 <span>
                   {order.shipping_address.street_address}
-                  {order.shipping_address.address_line_2 && `, ${order.shipping_address.address_line_2}`}
+                  {order.shipping_address.number && `, ${order.shipping_address.number}`}
+                  {order.shipping_address.address_line_2 && ` - ${order.shipping_address.address_line_2}`}
+                  {order.shipping_address.neighborhood && ` - ${order.shipping_address.neighborhood}`}
                 </span>
               </div>
               <div className={s['info-card-item']}>

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useSellerPersonalData } from '@hooks/seller/use-seller-personal-data';
 import { useDeleteSellerAccount } from '@hooks/seller/use-delete-seller-account';
 import { validateStrongPassword } from '@utils/validation';
+import { parseLegacyStreetAddress } from '@utils/address-parser';
+import { AddressIncompleteBanner, isAddressIncomplete } from '@components/address/AddressIncompleteBanner';
 import { FiEye, FiEyeOff, FiX, FiArrowLeft, FiAlertTriangle } from 'react-icons/fi';
 import s from './PersonalDataSettings.module.css';
 
@@ -38,6 +40,7 @@ export const PersonalDataSettings: React.FC = () => {
   const [number, setNumber] = useState('');
   const [complement, setComplement] = useState('');
   const [neighborhood, setNeighborhood] = useState('');
+  const [noNumber, setNoNumber] = useState(false);
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   
@@ -92,17 +95,26 @@ export const PersonalDataSettings: React.FC = () => {
       if (personalData.address) {
         const postal = personalData.address.postal_code || '';
         setCep(postal.length === 8 ? `${postal.slice(0, 5)}-${postal.slice(5)}` : postal);
-        const fullStreet = personalData.address.street_address || '';
-        const lastComma = fullStreet.lastIndexOf(', ');
-        if (lastComma > 0) {
-          setStreet(fullStreet.slice(0, lastComma).trim());
-          setNumber(fullStreet.slice(lastComma + 2).trim());
+
+        // Preferir colunas number/neighborhood diretas; cair em parser apenas se NULL (endereço legado)
+        const directNumber = (personalData.address.number ?? '').trim();
+        if (directNumber) {
+          setStreet(personalData.address.street_address || '');
+          if (directNumber === 'S/N') {
+            setNumber('');
+            setNoNumber(true);
+          } else {
+            setNumber(directNumber);
+            setNoNumber(false);
+          }
         } else {
-          setStreet(fullStreet);
-          setNumber('');
+          const parsed = parseLegacyStreetAddress(personalData.address.street_address);
+          setStreet(parsed.street || personalData.address.street_address || '');
+          setNumber(parsed.number);
+          setNoNumber(false);
         }
         setComplement(personalData.address.address_line_2 || '');
-        setNeighborhood(personalData.address.neighborhood || '');
+        setNeighborhood(personalData.address.neighborhood ?? '');
         setCity(personalData.address.city || '');
         setState(personalData.address.state || '');
       } else if (personalData.cep) {
@@ -299,6 +311,10 @@ export const PersonalDataSettings: React.FC = () => {
         setMessage({ type: 'error', text: 'A rua é obrigatória' });
         return;
       }
+      if (!noNumber && !number.trim()) {
+        setMessage({ type: 'error', text: 'O número é obrigatório (ou marque "Sem número")' });
+        return;
+      }
       if (!neighborhood.trim()) {
         setMessage({ type: 'error', text: 'O bairro é obrigatório' });
         return;
@@ -311,11 +327,13 @@ export const PersonalDataSettings: React.FC = () => {
         setMessage({ type: 'error', text: 'Informe a UF (2 letras)' });
         return;
       }
-      const streetAddress = number.trim() ? `${street.trim()}, ${number.trim()}` : street.trim();
+      const resolvedNumber = noNumber ? 'S/N' : number.trim();
+
       await updatePersonalDataAsync({
         cep: postalCode,
         postal_code: postalCode,
-        street_address: streetAddress,
+        street_address: street.trim(),
+        number: resolvedNumber,
         address_line_2: complement.trim() || undefined,
         neighborhood: neighborhood.trim(),
         city: city.trim(),
@@ -705,6 +723,10 @@ export const PersonalDataSettings: React.FC = () => {
           </section>
 
           {/* Seção: Endereço */}
+          <AddressIncompleteBanner
+            show={isAddressIncomplete(personalData?.address)}
+            message="Seu endereço cadastrado não tem número ou bairro separados. Atualize abaixo para que a etiqueta de envio dos seus pedidos saia completa."
+          />
           <section className={s['address-section']}>
             <h2>Endereço</h2>
 
@@ -755,10 +777,19 @@ export const PersonalDataSettings: React.FC = () => {
                 <input
                   id="number"
                   type="text"
-                  value={number}
+                  value={noNumber ? 'S/N' : number}
                   onChange={(e) => setNumber(e.target.value)}
-                  placeholder="Número"
+                  placeholder="Ex: 123"
+                  disabled={noNumber}
                 />
+                <label style={{ fontSize: '0.85rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={noNumber}
+                    onChange={(e) => setNoNumber(e.target.checked)}
+                  />
+                  Sem número (S/N)
+                </label>
               </div>
             </div>
 

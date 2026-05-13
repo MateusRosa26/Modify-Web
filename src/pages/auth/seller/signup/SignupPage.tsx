@@ -202,6 +202,8 @@ export default function SellerSignUp() {
     endereco: "", // Rua, Avenida, etc. (obrigatório)
     numero: "", // Número (obrigatório)
     complemento: "", // Complemento (opcional)
+    bairro: "", // Bairro (obrigatório)
+    noNumero: false,
     cep: "",
     cidade: "",
     estado: "",
@@ -362,6 +364,7 @@ export default function SellerSignUp() {
       setFormData(prev => ({
         ...prev,
         endereco: data.logradouro || '',
+        bairro: data.bairro || '',
         cep: data.cep,
         cidade: data.localidade,
         estado: data.uf
@@ -428,9 +431,15 @@ export default function SellerSignUp() {
           return false;
         }
 
-        // Validar número (obrigatório)
-        if (!formData.numero || formData.numero.trim() === '') {
-          setErrors(prev => ({ ...prev, numero: "Número é obrigatório" }));
+        // Validar número (obrigatório, a menos que "Sem número" esteja marcado)
+        if (!formData.noNumero && (!formData.numero || formData.numero.trim() === '')) {
+          setErrors(prev => ({ ...prev, numero: "Número é obrigatório (ou marque 'Sem número')" }));
+          return false;
+        }
+
+        // Validar bairro (obrigatório)
+        if (!formData.bairro || formData.bairro.trim() === '') {
+          setErrors(prev => ({ ...prev, bairro: "Bairro é obrigatório" }));
           return false;
         }
 
@@ -571,10 +580,12 @@ export default function SellerSignUp() {
         return;
       }
 
-      // Concatenar endereço completo: endereço + número + complemento (se houver)
+      const resolvedNumero = formData.noNumero ? 'S/N' : (formData.numero || '').trim();
+
+      // Mantém endereco_completo populado para backcompat (legacy seller_profiles column)
       const enderecoCompleto = [
         formData.endereco?.trim(),
-        formData.numero?.trim(),
+        resolvedNumero,
         formData.complemento?.trim()
       ]
         .filter(Boolean)
@@ -590,6 +601,10 @@ export default function SellerSignUp() {
         cpf: formData.cpfResponsavel,
         cnpj: formData.cnpj,
         endereco_completo: enderecoCompleto,
+        endereco: formData.endereco?.trim() || '',
+        numero: resolvedNumero,
+        complemento: formData.complemento?.trim() || '',
+        bairro: formData.bairro?.trim() || '',
         cep: formData.cep,
         cidade: formData.cidade,
         estado: formData.estado,
@@ -1111,9 +1126,18 @@ export default function SellerSignUp() {
               type="text"
               className={`${s['form-input']} ${errors.numero ? s['form-input-error'] : ''}`}
               placeholder="123"
-              value={formData.numero}
+              value={formData.noNumero ? 'S/N' : formData.numero}
               onChange={(e) => handleInputChange('numero', e.target.value)}
+              disabled={formData.noNumero}
             />
+            <label style={{ fontSize: '0.85rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <input
+                type="checkbox"
+                checked={formData.noNumero}
+                onChange={(e) => setFormData(prev => ({ ...prev, noNumero: e.target.checked }))}
+              />
+              Sem número (S/N)
+            </label>
             {errors.numero && <span className="error-message">{errors.numero}</span>}
           </div>
         </div>
@@ -1133,6 +1157,24 @@ export default function SellerSignUp() {
               onChange={(e) => handleInputChange('complemento', e.target.value)}
             />
             {errors.complemento && <span className="error-message">{errors.complemento}</span>}
+          </div>
+        </div>
+
+        {/* Row 4: Bairro */}
+        <div className={`${s['form-row']} ${s['cols-1']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-bairro">
+              Bairro <span className="required">*</span>
+            </label>
+            <input
+              id="seller-bairro"
+              type="text"
+              className={`${s['form-input']} ${errors.bairro ? s['form-input-error'] : ''}`}
+              placeholder="Ex: Centro"
+              value={formData.bairro}
+              onChange={(e) => handleInputChange('bairro', e.target.value)}
+            />
+            {errors.bairro && <span className="error-message">{errors.bairro}</span>}
           </div>
         </div>
       </div>

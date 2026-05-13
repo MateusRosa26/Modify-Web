@@ -216,11 +216,22 @@ Deno.serve(async (req: Request) => {
       if (orderWithAddress.billing_address_id) {
         const { data: addr } = await supabase
           .from('addresses')
-          .select('street_address, address_line_2, city, state, postal_code, country, recipient_name')
+          .select('street_address, number, address_line_2, neighborhood, city, state, postal_code, country, recipient_name')
           .eq('id', orderWithAddress.billing_address_id)
           .maybeSingle();
         if (addr) {
-          const parts = [addr.street_address, addr.address_line_2, addr.city, addr.state, addr.postal_code, addr.country].filter(Boolean);
+          const streetWithNumber = addr.number
+            ? `${addr.street_address}, ${addr.number}`
+            : addr.street_address;
+          const parts = [
+            streetWithNumber,
+            addr.address_line_2,
+            addr.neighborhood,
+            addr.city,
+            addr.state,
+            addr.postal_code,
+            addr.country,
+          ].filter(Boolean);
           enderecoEntrega = (addr.recipient_name ? `${addr.recipient_name}, ` : '') + parts.join(', ');
         }
       }

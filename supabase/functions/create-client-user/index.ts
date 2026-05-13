@@ -31,6 +31,7 @@ interface CreateClientUserBody {
   address: string
   number: string
   complement?: string | null
+  neighborhood?: string | null
   city: string
   state: string
   cep: string
@@ -239,6 +240,7 @@ serve(async (req) => {
     const cpf = normalizeDigits(body.cpf || '')
     const address = (body.address || '').trim()
     const number = (body.number || '').trim()
+    const neighborhood = (body.neighborhood || '').trim()
     const city = (body.city || '').trim()
     const state = (body.state || '').trim().toUpperCase()
     const cep = normalizeDigits(body.cep || '')
@@ -494,13 +496,15 @@ serve(async (req) => {
 
     console.log('[create-client-user] Referral code generated:', generatedCode)
 
-    const streetAddress = `${address}, ${number}`
+    const resolvedNumber = number || 'S/N'
 
     const { error: addressError } = await supabase.from('addresses').insert({
       user_id: userId,
       address_type: 'HOME',
-      street_address: streetAddress,
+      street_address: address,
+      number: resolvedNumber,
       address_line_2: body.complement?.trim() || null,
+      neighborhood: neighborhood || null,
       city,
       state,
       postal_code: cep,

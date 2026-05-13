@@ -103,7 +103,9 @@ export default function SellerSignUpV2() {
     // Endereço (separado)
     endereco: "", // Rua, Avenida, etc. (obrigatório)
     numero: "", // Número (obrigatório)
+    noNumero: false,
     complemento: "", // Complemento (opcional)
+    bairro: "",
     cep: "",
     cidade: "",
     estado: "",
@@ -258,6 +260,7 @@ export default function SellerSignUpV2() {
       setFormData(prev => ({
         ...prev,
         endereco: data.logradouro || '',
+        bairro: data.bairro || '',
         cep: data.cep,
         cidade: data.localidade,
         estado: data.uf
@@ -324,9 +327,15 @@ export default function SellerSignUpV2() {
           return false;
         }
 
-        // Validar número (obrigatório)
-        if (!formData.numero || formData.numero.trim() === '') {
-          setErrors(prev => ({ ...prev, numero: "Número é obrigatório" }));
+        // Validar número (obrigatório, ou marcar "Sem número")
+        if (!formData.noNumero && !formData.numero?.trim()) {
+          setErrors(prev => ({ ...prev, numero: 'Número é obrigatório (ou marque "Sem número")' }));
+          return false;
+        }
+
+        // Validar bairro (obrigatório)
+        if (!formData.bairro?.trim()) {
+          setErrors(prev => ({ ...prev, bairro: 'Bairro é obrigatório' }));
           return false;
         }
 
@@ -396,10 +405,7 @@ export default function SellerSignUpV2() {
   const handleStep2 = async () => {
     // Validação e loading já controlados por handleStepAction
     try {
-      // Montar endereço completo: "Rua, Número, Complemento"
-      const enderecoPartes = [formData.endereco, formData.numero];
-      if (formData.complemento) enderecoPartes.push(formData.complemento);
-      const enderecoCompleto = enderecoPartes.join(', ');
+      const resolvedNumero = formData.noNumero ? 'S/N' : (formData.numero || '').trim();
 
       const result = await safeCreateSellerV2({
         email: formData.email,
@@ -412,7 +418,10 @@ export default function SellerSignUpV2() {
         nomeFantasia: formData.nomeFantasia,
         inscricaoEstadual: formData.inscricao_estadual_municipal || null,
         instagram: formData.instagram || null,
-        endereco: enderecoCompleto,
+        endereco: formData.endereco,
+        numero: resolvedNumero,
+        complemento: formData.complemento || '',
+        bairro: formData.bairro,
         cep: formData.cep,
         cidade: formData.cidade,
         estado: formData.estado,
@@ -814,9 +823,21 @@ export default function SellerSignUpV2() {
               type="text"
               className={`${s['form-input']} ${errors.numero ? s['form-input-error'] : ''}`}
               placeholder="123"
-              value={formData.numero}
+              value={formData.noNumero ? 'S/N' : formData.numero}
               onChange={(e) => handleInputChange('numero', e.target.value)}
+              disabled={formData.noNumero}
             />
+            <label style={{ fontSize: '0.85rem', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+              <input
+                type="checkbox"
+                checked={formData.noNumero}
+                onChange={(e) => {
+                  setFormData(prev => ({ ...prev, noNumero: e.target.checked }));
+                  if (errors.numero) setErrors(prev => ({ ...prev, numero: '' }));
+                }}
+              />
+              Sem número (S/N)
+            </label>
             {errors.numero && <span className="error-message">{errors.numero}</span>}
           </div>
         </div>
@@ -836,6 +857,24 @@ export default function SellerSignUpV2() {
               onChange={(e) => handleInputChange('complemento', e.target.value)}
             />
             {errors.complemento && <span className="error-message">{errors.complemento}</span>}
+          </div>
+        </div>
+
+        {/* Row 4: Bairro */}
+        <div className={`${s['form-row']} ${s['cols-1']}`}>
+          <div className="form-group">
+            <label className={s['form-label']} htmlFor="seller-bairro">
+              Bairro <span className="required">*</span>
+            </label>
+            <input
+              id="seller-bairro"
+              type="text"
+              className={`${s['form-input']} ${errors.bairro ? s['form-input-error'] : ''}`}
+              placeholder="Ex: Centro"
+              value={formData.bairro}
+              onChange={(e) => handleInputChange('bairro', e.target.value)}
+            />
+            {errors.bairro && <span className="error-message">{errors.bairro}</span>}
           </div>
         </div>
       </div>
