@@ -7,6 +7,7 @@ import { InvoiceUploadModal } from './InvoiceUploadModal';
 import { useOrderInvoice } from '@hooks/seller/use-order-invoice';
 import { FiFileText } from 'react-icons/fi';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
+import { forceDownloadPdf } from '@/utils/shipping/download-pdf';
 import s from './OrderCard.module.css';
 import { EmailService } from '@/utils/email';
 import { AlertModal } from '@components/common/AlertModal';
@@ -360,7 +361,14 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
                     <a href={daceUrl} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                       Abrir em nova aba
                     </a>
-                    <a href={daceUrl} download={`declaracao-pedido-${order.order_number}.pdf`} className={s['btn-label-download']}>
+                    <a
+                      href={daceUrl}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        forceDownloadPdf(daceUrl, `declaracao-pedido-${order.order_number}.pdf`);
+                      }}
+                      className={s['btn-label-download']}
+                    >
                       Baixar PDF
                     </a>
                   </div>
@@ -405,7 +413,16 @@ export const OrderCard: React.FC<OrderCardProps> = ({ order, onViewDetails, stat
                     <a href={labelState.url} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                       Abrir em nova aba
                     </a>
-                    <a href={labelState.url} download className={s['btn-label-download']}>
+                    <a
+                      href={labelState.url}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (labelState.url) {
+                          forceDownloadPdf(labelState.url, `etiqueta-pedido-${order.order_number}.pdf`);
+                        }
+                      }}
+                      className={s['btn-label-download']}
+                    >
                       Baixar PDF
                     </a>
                   </div>

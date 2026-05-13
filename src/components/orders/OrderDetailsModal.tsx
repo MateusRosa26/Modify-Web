@@ -6,6 +6,7 @@ import { formatCurrency } from '@utils/formatters';
 import { getColorDisplayName } from '@lib/colors';
 import { formatCPF } from '@utils/validation';
 import useMelhorEnvio from '@/hooks/shipment/use-melhor-envio';
+import { forceDownloadPdf } from '@/utils/shipping/download-pdf';
 import { AlertModal } from '@components/common/AlertModal';
 import s from './OrderDetailsModal.module.css';
 
@@ -520,7 +521,16 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                 <a href={labelState.url} target="_blank" rel="noopener noreferrer" className={s['btn-label-open']}>
                   Abrir em nova aba
                 </a>
-                <a href={labelState.url} download className={s['btn-label-download']}>
+                <a
+                  href={labelState.url}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (labelState.url) {
+                      forceDownloadPdf(labelState.url, `etiqueta-pedido-${order.order_number}.pdf`);
+                    }
+                  }}
+                  className={s['btn-label-download']}
+                >
                   Baixar PDF
                 </a>
               </div>
