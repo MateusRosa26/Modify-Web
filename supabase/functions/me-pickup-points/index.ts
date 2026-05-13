@@ -14,6 +14,17 @@ function jsonResponse(body: object, status: number): Response {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
+// Mesma estrutura usada em me-carrier-agencies/index.ts — mantém os dois fluxos
+// (ShippingSettings via banco e OrderDetailsModal via on-demand) alinhados.
+interface NormalizedAgency {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  phone?: string;
+}
+
 // Mapeamento de nome do serviço ME → informações da transportadora.
 // me_service_name no banco agora é salvo como "Empresa — Serviço" (ex: "Jadlog — Express").
 // Para compatibilidade com dados antigos, checamos tanto nome da empresa quanto IDs numéricos.
@@ -295,7 +306,7 @@ Deno.serve(async (req) => {
       : "https://sandbox.melhorenvio.com.br";
 
     // 7. Chamar ME API para buscar agências próximas
-    let agencies: object[] = [];
+    let agencies: NormalizedAgency[] = [];
     try {
       const params = new URLSearchParams({ postal_code: originCep });
       if (carrier.companyId !== null) {
@@ -332,14 +343,17 @@ Deno.serve(async (req) => {
         );
       } else {
         const raw = await agenciesRes.json();
-        // A API pode retornar array ou objeto paginado { data: [...] }
+        let rawAgencies: Record<string, unknown>[] = [];
         if (Array.isArray(raw)) {
-          agencies = raw;
+          rawAgencies = raw;
         } else if (raw?.data && Array.isArray(raw.data)) {
-          agencies = raw.data;
+          rawAgencies = raw.data;
         } else if (typeof raw === "object" && raw !== null) {
-          agencies = Object.values(raw).filter((v) => typeof v === "object" && v !== null);
+          rawAgencies = Object.values(raw).filter(
+            (v): v is Record<string, unknown> => typeof v === "object" && v !== null,
+          );
         }
+        agencies = rawAgencies.map(normalizeAgency);
         console.log(`[me-pickup-points] ME agencies retornou ${agencies.length} agência(s) para CEP ${originCep}`);
       }
     } catch (err) {
@@ -404,13 +418,48 @@ function buildCarrierSearchUrl(carrierName: string, cep: string): string {
   }
 }
 
-/** Extrai o CEP de um objeto de agência retornado pela API do ME */
-function extractAgencyCep(agency: object): string {
-  const a = agency as Record<string, unknown>;
-  // Formato ME: agency.address.postal_code ou agency.postal_code
-  const addr = (a.address as Record<string, unknown>) ?? {};
-  const cep = addr.postal_code ?? a.postal_code ?? "";
-  return String(cep).replace(/\D/g, "");
+/** Extrai o CEP de uma agência já normalizada (campo flat postal_code) */
+function extractAgencyCep(agency: NormalizedAgency): string {
+  return String(agency.postal_code ?? "").replace(/\D/g, "");
+}
+
+/**
+ * Achata a estrutura aninhada que a API ME retorna em campos string flat.
+ * ME retorna address como objeto: { address: "rua", number: "123",
+ *   city: { city: "Nome" }, state: { abbreviation: "UF" }, postal_code: "..." }
+ * Renderizar isso direto no React produz "[object Object]". Aqui normalizamos
+ * usando a mesma lógica de supabase/functions/me-carrier-agencies/index.ts.
+ */
+function normalizeAgency(raw: Record<string, unknown>): NormalizedAgency {
+  const addr = (raw.address as Record<string, unknown>) ?? {};
+  const cityObj = addr.city as Record<string, unknown> | string | null;
+  const stateObj = addr.state as Record<string, unknown> | string | null;
+  const phoneObj = raw.phone as Record<string, unknown> | string | null;
+
+  const street = String(addr.address ?? addr.street ?? addr.street_address ?? "");
+  const number = addr.number ? String(addr.number) : "";
+  const fullAddress = number ? `${street}, ${number}` : street;
+
+  const city = typeof cityObj === "object" && cityObj !== null
+    ? String(cityObj.city ?? cityObj.name ?? "")
+    : String(cityObj ?? "");
+
+  const state = typeof stateObj === "object" && stateObj !== null
+    ? String(stateObj.abbreviation ?? stateObj.state_abbr ?? stateObj.uf ?? "")
+    : String(stateObj ?? "");
+
+  const phone = typeof phoneObj === "object" && phoneObj !== null
+    ? String(phoneObj.number ?? phoneObj.phone ?? "")
+    : typeof phoneObj === "string" ? phoneObj : "";
+
+  return {
+    name: String(raw.name ?? raw.company_name ?? "Agência"),
+    address: fullAddress,
+    city,
+    state,
+    postal_code: String(addr.postal_code ?? addr.zip ?? "").replace(/\D/g, ""),
+    ...(phone && !/^0+$/.test(phone) ? { phone } : {}),
+  };
 }
 
 /**

@@ -21,6 +21,18 @@ interface OrderDetailsModalProps {
 
 type OrderAction = 'generateLabel' | 'attachInvoice' | 'cancel' | 'support';
 
+interface PickupAgency {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  phone?: string;
+}
+
+const formatPickupCep = (cep: string) =>
+  cep.replace(/\D/g, '').replace(/^(\d{5})(\d{3})$/, '$1-$2');
+
 const getAvailableActions = (order: SellerOrder): OrderAction[] => {
   const actions: OrderAction[] = ['attachInvoice', 'support'];
   if (order.has_label_purchased) {
@@ -85,7 +97,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
     carrier_name: string;
     service_name: string | null;
     origin_cep: string;
-    agencies: Record<string, unknown>[];
+    agencies: PickupAgency[];
     fallback_url: string;
     fallback_label: string;
     maps_search_url: string;
@@ -148,7 +160,7 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
       const data = result.data;
       setPickupData(
         data
-          ? { ...data, agencies: (data.agencies ?? []) as Record<string, unknown>[] }
+          ? { ...data, agencies: (data.agencies ?? []) as PickupAgency[] }
           : null
       );
       if (!result.data) {
@@ -385,31 +397,26 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
 
                   {pickupData.agencies.length > 0 ? (
                     <div className={s['pickup-agencies']}>
-                      {pickupData.agencies.slice(0, 3).map((agency, idx) => {
-                        const a = agency as Record<string, unknown>;
-                        const addr = (a.address as Record<string, unknown>) ?? {};
-                        return (
-                          <div key={idx} className={s['pickup-agency-card']}>
-                            <p className={s['pickup-agency-name']}>
-                              <strong>{(a.name as string) ?? `Agência ${idx + 1}`}</strong>
+                      {pickupData.agencies.slice(0, 3).map((agency, idx) => (
+                        <div key={idx} className={s['pickup-agency-card']}>
+                          <p className={s['pickup-agency-name']}>
+                            <strong>{agency.name || `Agência ${idx + 1}`}</strong>
+                          </p>
+                          {agency.address ? (
+                            <p className={s['pickup-agency-address']}>
+                              {agency.address}
+                              {agency.city && ` — ${agency.city}`}
+                              {agency.state && `/${agency.state}`}
+                              {agency.postal_code && ` · CEP ${formatPickupCep(agency.postal_code)}`}
                             </p>
-                            {addr.address ? (
-                              <p className={s['pickup-agency-address']}>
-                                {String(addr.address)}
-                                {addr.complement ? `, ${String(addr.complement)}` : ''}
-                                {addr.city ? ` — ${String(addr.city)}` : ''}
-                                {addr.state_abbr ? `/${String(addr.state_abbr)}` : ''}
-                                {addr.postal_code ? ` · CEP ${String(addr.postal_code)}` : ''}
-                              </p>
-                            ) : null}
-                            {a.opening_hours ? (
-                              <p className={s['pickup-agency-hours']}>
-                                Horário: {String(a.opening_hours)}
-                              </p>
-                            ) : null}
-                          </div>
-                        );
-                      })}
+                          ) : null}
+                          {agency.phone && (
+                            <p className={s['pickup-agency-hours']}>
+                              Telefone: {agency.phone}
+                            </p>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   ) : (
                     <p className={s['pickup-no-agencies']}>

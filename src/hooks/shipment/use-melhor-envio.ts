@@ -223,7 +223,14 @@ const useMelhorEnvio = () => {
                 carrier_name: string;
                 service_name: string | null;
                 origin_cep: string;
-                agencies: object[];
+                agencies: Array<{
+                    name: string;
+                    address: string;
+                    city: string;
+                    state: string;
+                    postal_code: string;
+                    phone?: string;
+                }>;
                 fallback_url: string;
                 fallback_label: string;
                 maps_search_url: string;
