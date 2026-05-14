@@ -179,7 +179,7 @@ function buyerSegmentCouponTemplate(data: BuyerSegmentCouponData): { subject: st
           </div>
         </td></tr>
         <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #f0f0f0;border-radius:0 0 12px 12px;text-align:center;">
-          <a href="${APP_URL}/user/orders" style="color:#737373;font-size:11px;text-decoration:none;">Minha conta</a>
+          <a href="${APP_URL}/minha-conta/pedidos" style="color:#737373;font-size:11px;text-decoration:none;">Minha conta</a>
           <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>
           <a href="${APP_URL}/user/support" style="color:#737373;font-size:11px;text-decoration:none;">Suporte</a>
           <span style="color:#d4d4d4;margin:0 6px;font-size:11px;">·</span>

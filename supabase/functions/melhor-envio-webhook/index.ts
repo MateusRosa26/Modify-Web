@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
       if (shipErr) console.warn('[melhor-envio-webhook] order_shipments update error:', shipErr.message);
 
       const codigo_rastreio = trackingCode || 'N/A';
-      const trackUrl = codigo_rastreio !== 'N/A' ? `https://www.melhorenvio.com.br/rastreio/${codigo_rastreio}` : `${APP_URL}/user/orders`;
+      const trackUrl = codigo_rastreio !== 'N/A' ? `https://www.melhorenvio.com.br/rastreio/${codigo_rastreio}` : `${APP_URL}/minha-conta/pedidos`;
       const transportadora = (shipmentRow?.me_service_name || carrier) || 'Transportadora';
 
       const b6 = buyerOrderShippedTemplate({
@@ -174,7 +174,7 @@ Deno.serve(async (req: Request) => {
         type: 'order_shipped',
         title: `Pedido #${order.order_number} enviado!`,
         body: `Acompanhe pelo código: ${trackingCode || 'em breve'}`,
-        action_url: `/user/orders/${order.id}`,
+        action_url: `/minha-conta/pedidos/${order.id}`,
         metadata: { order_id: order.id, order_number: order.order_number, tracking_code: trackingCode },
         idempotency_key: `shipped_${order.id}`,
       });
@@ -193,7 +193,7 @@ Deno.serve(async (req: Request) => {
       }
       await supabase.from('order_shipments').update(deliveredShipmentUpdate).eq('order_id', order.id);
 
-      const reviewUrl = `${APP_URL}/user/orders/${order.id}`;
+      const reviewUrl = `${APP_URL}/minha-conta/pedidos/${order.id}`;
       const b8 = buyerOrderDeliveredTemplate({ nome_cliente, numero_pedido: order.order_number, nome_marca, reviewUrl });
       const { error: sendErr } = await supabase.functions.invoke('send-email', {
         body: { to: buyer.email, subject: b8.subject, html: b8.html, text: b8.text },
@@ -225,7 +225,7 @@ Deno.serve(async (req: Request) => {
         type: 'order_delivered',
         title: `Pedido #${order.order_number} entregue!`,
         body: `Entregue em ${dataEntrega}. Avalie sua compra!`,
-        action_url: `/user/orders/${order.id}`,
+        action_url: `/minha-conta/pedidos/${order.id}`,
         metadata: { order_id: order.id, order_number: order.order_number },
         idempotency_key: `delivered_buyer_${order.id}`,
       });

@@ -70,7 +70,7 @@ function buildFooterLinks(
 
   if (context === 'buyer') {
     links = [
-      `<a href="${APP_URL}/user/orders" style="${linkStyle}">Minha conta</a>`,
+      `<a href="${APP_URL}/minha-conta/pedidos" style="${linkStyle}">Minha conta</a>`,
       `<span style="${separatorStyle}">·</span>`,
       `<a href="${APP_URL}/user/support" style="${linkStyle}">Suporte</a>`,
       `<span style="${separatorStyle}">·</span>`,

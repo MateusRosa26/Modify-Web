@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
     const { data: { user: buyer } } = await supabase.auth.admin.getUserById(order.user_id);
     if (buyer?.email) {
       const nome_cliente = buyer.user_metadata?.name || buyer.email?.split('@')[0] || 'Cliente';
-      const trackOrderUrl = `${APP_URL.replace(/\/$/, '')}/user/orders/${order.id}`;
+      const trackOrderUrl = `${APP_URL.replace(/\/$/, '')}/minha-conta/pedidos/${order.id}`;
       const b9 = buyerOrderUpdateCancellationTemplate({
         nome_cliente,
         numero_pedido: order.order_number,
@@ -133,7 +133,7 @@ Deno.serve(async (req: Request) => {
       user_id: order.user_id,
       type: 'order_cancelled',
       title: `Pedido #${order.order_number} ${isCancelled ? 'cancelado' : 'em devolução'}`,
-      action_url: `/user/orders/${order.id}`,
+      action_url: `/minha-conta/pedidos/${order.id}`,
       metadata: { order_id: order.id, order_number: order.order_number },
       idempotency_key: `cancel_buyer_${order.id}`,
     });

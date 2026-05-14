@@ -21,7 +21,7 @@ export interface BuyerReviewReminderData {
 
 export function buyerReviewReminderTemplate(data: BuyerReviewReminderData): EmailTemplate {
   const { nome_cliente, numero_pedido, nome_marca, reviewUrl } = data;
-  const url = sanitizeUrl(reviewUrl || `${APP_URL}/user/orders`);
+  const url = sanitizeUrl(reviewUrl || `${APP_URL}/minha-conta/pedidos`);
 
   const infoGrid = buildInfoGrid([
     { label: 'Pedido', value: `#${numero_pedido}` },

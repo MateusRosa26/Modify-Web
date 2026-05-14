@@ -52,7 +52,10 @@ export const UserProtectedRoute: React.FC<UserProtectedRouteProps> = ({ children
     checkUserType();
   }, [user, loading]);
 
-  const isUser = userType === 'CLIENT';
+  // user_type nulo é tratado como cliente (consistente com LoginPage.tsx:69 e
+  // redirect-after-login.ts). Evita lockout de usuários antigos sem user_type
+  // populado, que conseguem fazer checkout mas eram bloqueados aqui.
+  const isUser = userType === 'CLIENT' || !userType;
 
   if (loading || checking) {
     return (

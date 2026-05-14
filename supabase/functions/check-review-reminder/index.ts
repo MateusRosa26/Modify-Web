@@ -75,7 +75,8 @@ Deno.serve(async (req: Request) => {
 
       const nome_cliente = buyer.user_metadata?.name || buyer.email?.split('@')[0] || 'Cliente';
       const nome_marca = seller?.brand_name || 'Loja';
-      const reviewUrl = `${APP_URL.replace(/\/$/, '')}/user/orders/${order.id}`;
+      const reviewPath = `/minha-conta/pedidos/${order.id}`;
+      const reviewUrl = `${APP_URL.replace(/\/$/, '')}${reviewPath}`;
 
       const email = buyerReviewReminderTemplate({ nome_cliente, numero_pedido: order.order_number, nome_marca, reviewUrl });
       const { error: sendErr } = await supabase.functions.invoke('send-email', {
@@ -88,7 +89,7 @@ Deno.serve(async (req: Request) => {
           type: 'review_reminder',
           title: `Avalie sua compra na ${nome_marca}`,
           body: `Como foi o pedido #${order.order_number}? Sua opinião ajuda outros compradores.`,
-          action_url: reviewUrl,
+          action_url: reviewPath,
           metadata: { order_id: order.id, order_number: order.order_number, brand_name: nome_marca },
           idempotency_key: `review_${order.id}`,
         });

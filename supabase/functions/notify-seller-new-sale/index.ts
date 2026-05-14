@@ -235,7 +235,7 @@ Deno.serve(async (req: Request) => {
           enderecoEntrega = (addr.recipient_name ? `${addr.recipient_name}, ` : '') + parts.join(', ');
         }
       }
-      const trackOrderUrl = `${APP_URL}/user/orders/${order.id}`;
+      const trackOrderUrl = `${APP_URL}/minha-conta/pedidos/${order.id}`;
       const b4Items = items.map((i) => ({
         productName: i.productName,
         quantity: i.quantity,
@@ -263,7 +263,7 @@ Deno.serve(async (req: Request) => {
         type: 'payment_confirmed',
         title: `Pedido #${order.order_number} confirmado!`,
         body: `Sua compra na ${seller.brand_name || 'Loja'} foi confirmada`,
-        action_url: `/user/orders/${order.id}`,
+        action_url: `/minha-conta/pedidos/${order.id}`,
         metadata: { order_id: order.id, order_number: order.order_number, brand_name: seller.brand_name },
         idempotency_key: `order_${order.id}`,
       });
