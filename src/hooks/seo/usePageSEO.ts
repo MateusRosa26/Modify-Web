@@ -1,6 +1,18 @@
 import { useEffect } from 'react';
 import { getCanonicalUrl, getOGTags, getTwitterTags } from '@config/seo';
 
+export type ProductAvailability = 'in stock' | 'out of stock' | 'preorder';
+export type ProductCondition = 'new' | 'used' | 'refurbished';
+
+export interface ProductMeta {
+  price: number;
+  currency?: string;
+  availability: ProductAvailability;
+  brand?: string;
+  retailerItemId?: string;
+  condition?: ProductCondition;
+}
+
 export interface PageSEOProps {
   title: string;
   description: string;
@@ -9,6 +21,7 @@ export interface PageSEOProps {
   image?: string;
   noIndex?: boolean;
   type?: 'website' | 'article' | 'product';
+  product?: ProductMeta;
 }
 
 export interface PageSEOData {
@@ -20,6 +33,7 @@ export interface PageSEOData {
   twitterTags: ReturnType<typeof getTwitterTags>;
   noIndex: boolean;
   type: string;
+  product?: ProductMeta;
 }
 
 /**
@@ -34,6 +48,7 @@ export const usePageSEO = ({
   image,
   noIndex = false,
   type = 'website',
+  product,
 }: PageSEOProps): PageSEOData => {
   // Preparar dados
   const fullTitle = title.includes('Modify') ? title : `${title} | Modify`;
@@ -57,5 +72,6 @@ export const usePageSEO = ({
     twitterTags,
     noIndex,
     type,
+    product,
   };
 };

@@ -165,6 +165,7 @@ export const ProductDetailsPage: React.FC = () => {
         rawProductSlug || id,
         ''
       );
+  const productInStock = !!product?.inventory?.some((inv: any) => inv.available_quantity > 0);
   const seoData = usePageSEO({
     title: `${productName} - ${brandName} | Comprar na Modify`,
     description: productDescription,
@@ -173,6 +174,16 @@ export const ProductDetailsPage: React.FC = () => {
     image: productImage,
     type: 'product',
     noIndex: showNotFound,
+    product: product && price
+      ? {
+          price,
+          currency: 'BRL',
+          availability: productInStock ? 'in stock' : 'out of stock',
+          brand: brandName,
+          retailerItemId: (product as any).short_id || product.id,
+          condition: 'new',
+        }
+      : undefined,
   });
   
   // Calcular número real de avaliações do produto

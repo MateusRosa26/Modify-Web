@@ -22,7 +22,12 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData, prevPage, nextP
     twitterTags,
     noIndex,
     type,
+    product,
   } = seoData;
+
+  const isProduct = type === 'product' && !!product;
+  const productCurrency = product?.currency || 'BRL';
+  const productCondition = product?.condition || 'new';
 
   return (
     <Helmet>
@@ -31,7 +36,7 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData, prevPage, nextP
       <meta name="description" content={description} />
       {keywords && <meta name="keywords" content={keywords} />}
       {noIndex && <meta name="robots" content="noindex, nofollow" />}
-      
+
       {/* Canonical URL */}
       {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 
@@ -42,7 +47,7 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData, prevPage, nextP
       {/* Pagination */}
       {prevPage && <link rel="prev" href={prevPage} />}
       {nextPage && <link rel="next" href={nextPage} />}
-      
+
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />
       <meta property="og:title" content={ogTags['og:title']} />
@@ -58,7 +63,25 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData, prevPage, nextP
       {ogTags['og:url'] && <meta property="og:url" content={ogTags['og:url']} />}
       <meta property="og:site_name" content={ogTags['og:site_name']} />
       <meta property="og:locale" content="pt_BR" />
-      
+
+      {/* Pinterest Rich Pins (Product) — só renderiza em páginas de produto com dados completos */}
+      {isProduct && product && (
+        <>
+          <meta property="product:price:amount" content={product.price.toFixed(2)} />
+          <meta property="product:price:currency" content={productCurrency} />
+          <meta property="product:availability" content={product.availability} />
+          <meta property="product:condition" content={productCondition} />
+          {product.brand && <meta property="product:brand" content={product.brand} />}
+          {product.retailerItemId && (
+            <meta property="product:retailer_item_id" content={product.retailerItemId} />
+          )}
+          {/* og:price duplicados para compatibilidade com crawlers que esperam og:price em vez de product:price */}
+          <meta property="og:price:amount" content={product.price.toFixed(2)} />
+          <meta property="og:price:currency" content={productCurrency} />
+          <meta property="og:availability" content={product.availability} />
+        </>
+      )}
+
       {/* Twitter Card */}
       <meta name="twitter:card" content={twitterTags['twitter:card']} />
       <meta name="twitter:title" content={twitterTags['twitter:title']} />
