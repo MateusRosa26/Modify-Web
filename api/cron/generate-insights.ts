@@ -486,8 +486,17 @@ async function fetchDailyMetrics(supabase: SupabaseClient, sellerId: string, day
   return data || [];
 }
 
-function aggregateMetrics(rows: Array<Record<string, number>>) {
-  return rows.reduce(
+type MetricsTotals = {
+  store_views: number;
+  product_views: number;
+  cart_adds: number;
+  order_reviews: number;
+  sales_count: number;
+  sales_revenue: number;
+};
+
+function aggregateMetrics(rows: Array<Record<string, number>>): MetricsTotals {
+  return rows.reduce<MetricsTotals>(
     (acc, r) => ({
       store_views: acc.store_views + (r.store_views || 0),
       product_views: acc.product_views + (r.product_views || 0),
