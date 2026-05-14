@@ -71,9 +71,7 @@ Pronto — sua loja já estará visível para compradores.
 Precisa de ajuda? Baixe nosso Guia de Onboarding com o passo a passo completo:
 https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/Documentos/Onboarding_Modify.pdf
 
-Cadastrar meu primeiro produto: ${url}
-
-Estamos aqui para ajudar no que precisar.`;
+Cadastrar meu primeiro produto: ${url}`;
 
   return { subject, html, text };
 }

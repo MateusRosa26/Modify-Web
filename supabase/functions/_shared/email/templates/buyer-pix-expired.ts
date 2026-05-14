@@ -1,6 +1,7 @@
 /**
  * Template: PIX Expirado para o comprador
  * Gatilho: Webhook MP detecta pagamento cancelled/expired.
+ * Conteúdo: aviso de expiração + link para gerar novo PIX.
  */
 
 import { escapeHtml } from '../escape-html.ts';
@@ -41,5 +42,5 @@ export function buyerPixExpiredTemplate(data: BuyerPixExpiredEmailData): EmailTe
 
   const text = `Olá, ${nome_cliente}!\n\nO prazo do PIX para o pedido #${numero_pedido} (R$ ${valor_total}) expirou.\n\nGere um novo PIX: ${pix_page_url}\n\nSe já pagou por outro meio, desconsidere este email.\n\nEquipe Modify`;
 
-  return { subject: `PIX Expirado — Pedido #${numero_pedido}`, html, text };
+  return { subject: `Seu PIX expirou — gere um novo para o pedido #${numero_pedido}`, html, text };
 }

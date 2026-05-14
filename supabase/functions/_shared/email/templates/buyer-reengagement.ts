@@ -19,7 +19,7 @@ export interface BuyerReengagementData {
 
 export function buyerReengagementTemplate(data: BuyerReengagementData): EmailTemplate {
   const { nome_cliente, exploreUrl } = data;
-  const url = sanitizeUrl(exploreUrl || `${APP_URL}/novidades`);
+  const url = sanitizeUrl(exploreUrl || `${APP_URL}/moda-feminina?sort=newest`);
 
   const contentHtml = `
 <p style="font-size:20px;font-weight:700;color:#1a1a1a;margin:0 0 12px;">${escapeHtml(nome_cliente)}, tem novidades na Modify</p>

@@ -42,7 +42,7 @@ ${buildInfoGrid(gridItems)}
 ${buildCtaButton('Ver detalhes do pedido', url)}
 `;
 
-  const subject = `Pedido #${numero_pedido} — atualização`;
+  const subject = `Pedido #${numero_pedido} — ${tipo_evento}`;
 
   const html = wrapEmailLayout({
     title: subject,

@@ -220,19 +220,21 @@ Deno.serve(async (req: Request) => {
           .eq('id', orderWithAddress.billing_address_id)
           .maybeSingle();
         if (addr) {
+          // Estrutura em 4 linhas para o formatter 2-linhas do template:
+          // [rua+num, bairro+complemento, cidade-UF, CEP]
           const streetWithNumber = addr.number
             ? `${addr.street_address}, ${addr.number}`
             : addr.street_address;
-          const parts = [
+          const neighborhoodLine = [addr.neighborhood, addr.address_line_2].filter(Boolean).join(' - ');
+          const cityState = [addr.city, addr.state].filter(Boolean).join(' - ');
+          const lines = [
             streetWithNumber,
-            addr.address_line_2,
-            addr.neighborhood,
-            addr.city,
-            addr.state,
-            addr.postal_code,
-            addr.country,
+            neighborhoodLine || null,
+            cityState || null,
+            addr.postal_code || null,
           ].filter(Boolean);
-          enderecoEntrega = (addr.recipient_name ? `${addr.recipient_name}, ` : '') + parts.join(', ');
+          const recipientPrefix = addr.recipient_name ? `${addr.recipient_name}\n` : '';
+          enderecoEntrega = recipientPrefix + lines.join('\n');
         }
       }
       const trackOrderUrl = `${APP_URL}/minha-conta/pedidos/${order.id}`;

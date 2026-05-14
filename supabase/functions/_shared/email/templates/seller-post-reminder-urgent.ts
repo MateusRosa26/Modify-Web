@@ -49,7 +49,7 @@ Se você está enfrentando alguma dificuldade com este pedido, entre em contato 
 Resolver agora: ${rawUrl}`;
 
   return {
-    subject: `Pedido #${numero_pedido} — urgente`,
+    subject: `Últimas horas para postar o pedido #${numero_pedido}`,
     html,
     text,
   };

@@ -4,7 +4,7 @@
  */
 
 import { escapeHtml, sanitizeUrl } from '../escape-html.ts';
-import { wrapEmailLayout, buildCtaButton, buildInfoGrid, APP_URL } from '../layout.ts';
+import { wrapEmailLayout, buildCtaButton, buildInfoGrid } from '../layout.ts';
 import type { EmailTemplate } from '../layout.ts';
 
 export interface BuyerOrderShippedEmailData {

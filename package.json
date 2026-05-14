@@ -15,7 +15,9 @@
     "dev:8081": "vite --port 8081 --open",
     "start": "vite --open",
     "generate-sitemap": "node scripts/generate-sitemap.js",
-    "build": "node scripts/generate-sitemap.js && tsc -b && vite build",
+    "sync-email-templates": "node scripts/sync-email-templates.mjs",
+    "check-email-templates": "node scripts/sync-email-templates.mjs --check",
+    "build": "node scripts/sync-email-templates.mjs --check && node scripts/generate-sitemap.js && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "update-geoip": "node scripts/update-geoip.mjs"
