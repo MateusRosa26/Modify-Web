@@ -6,6 +6,7 @@ import {
   GENDER_TO_SLUG,
   GENDER_SLUGS,
   buildOGHtml,
+  buildProductOGHtml,
   formatPrice,
   toAbsoluteImageUrl,
   matchNewProductUrl,
@@ -51,7 +52,7 @@ async function resolveProductNewUrl(
     supabaseUrl,
     supabaseKey,
     'products',
-    `${filter}&select=id,name,slug,short_id,gender,price,sale_price,description,seller_id,category_id,subcategory_id,seller:seller_profiles(brand_name),categories:category_id(slug),subcategories:product_subcategories!subcategory_id(slug)`,
+    `${filter}&select=id,name,slug,short_id,gender,price,sale_price,description,seller_id,category_id,subcategory_id,seller:seller_profiles(brand_name),categories:category_id(slug),subcategories:product_subcategories!subcategory_id(slug),inventory:product_inventory(available_quantity)`,
     signal
   );
   const data = await resp.json();
@@ -126,7 +127,7 @@ async function handleProductCrawler(
 ): Promise<Response> {
   let imageUrl = DEFAULT_IMAGE;
 
-  // Buscar imagem primaria
+  // Image: primary first, then any image as fallback
   const imgResp = await supabaseFetch(
     supabaseUrl,
     supabaseKey,
@@ -152,25 +153,43 @@ async function handleProductCrawler(
     if (anyImg?.image) imageUrl = toAbsoluteImageUrl(anyImg.image, supabaseUrl);
   }
 
-  const brandName = product.seller?.brand_name || '';
-  const displayPrice = product.sale_price || product.price;
-  const title = brandName
-    ? `${product.name} | ${brandName} - Modify`
-    : `${product.name} - Modify`;
+  const brandName: string | undefined = product.seller?.brand_name || undefined;
+  const displayPrice: number = product.sale_price || product.price;
 
+  // Availability from inventory join (added in resolveProductNewUrl select)
+  const inventory: Array<{ available_quantity: number }> = Array.isArray(product.inventory)
+    ? product.inventory
+    : [];
+  const inStock = inventory.some((inv) => (inv?.available_quantity ?? 0) > 0);
+
+  // Description with word-boundary truncation
+  const truncatedDesc = product.description
+    ? truncateAtWord(product.description, 120)
+    : '';
   const descParts: string[] = [];
   if (displayPrice) descParts.push(formatPrice(displayPrice));
-  if (product.description) descParts.push(truncateAtWord(product.description, 120));
+  if (truncatedDesc) descParts.push(truncatedDesc);
   const description = descParts.length > 0
     ? descParts.join(' — ')
     : 'Compre moda independente brasileira na Modify. Peças únicas com transparência total.';
 
   return new Response(
-    buildOGHtml({ title, description, image: imageUrl, url: canonicalUrl, type: 'product' }),
+    buildProductOGHtml({
+      name: product.name,
+      description,
+      image: imageUrl,
+      url: canonicalUrl,
+      price: Number(displayPrice) || 0,
+      currency: 'BRL',
+      availability: inStock ? 'in stock' : 'out of stock',
+      condition: 'new',
+      brand: brandName,
+      retailerItemId: product.short_id || String(product.id).slice(0, 8),
+    }),
     {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, s-maxage=3600, max-age=3600',
+        'Cache-Control': 'public, s-maxage=3600, max-age=3600, stale-while-revalidate=86400',
       },
     }
   );
