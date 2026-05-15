@@ -109,6 +109,14 @@ describe('CRAWLER_UA', () => {
   it('does NOT match plain Mozilla browser UA', () => {
     expect(CRAWLER_UA.test('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')).toBe(false);
   });
+
+  it('matches Pinterest bot', () => {
+    expect(CRAWLER_UA.test('Pinterest/0.2 (+https://www.pinterest.com/bot.html)')).toBe(true);
+  });
+
+  it('matches Pinterestbot', () => {
+    expect(CRAWLER_UA.test('Mozilla/5.0 (compatible; Pinterestbot/1.0; +https://www.pinterest.com/bot.html)')).toBe(true);
+  });
 });
 
 describe('buildOGHtml', () => {

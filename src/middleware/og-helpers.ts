@@ -5,7 +5,7 @@ export const BASE_URL = 'https://www.modifybr.com.br';
 export const DEFAULT_IMAGE = `${BASE_URL}/og-image.jpg`;
 
 export const CRAWLER_UA =
-  /facebookexternalhit|facebookcatalog|twitterbot|whatsapp|linkedinbot|slackbot|telegrambot|discordbot|googlebot|bingbot|applebot/i;
+  /facebookexternalhit|facebookcatalog|twitterbot|whatsapp|linkedinbot|slackbot|telegrambot|discordbot|googlebot|bingbot|applebot|pinterest/i;
 
 export const GENDER_TO_SLUG: Record<string, string> = {
   FEMININO: 'moda-feminina',
