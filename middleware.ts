@@ -10,6 +10,7 @@ import {
   toAbsoluteImageUrl,
   matchNewProductUrl,
   matchNewStoreUrl,
+  truncateAtWord,
 } from './src/middleware/og-helpers';
 
 function supabaseFetch(
@@ -159,7 +160,7 @@ async function handleProductCrawler(
 
   const descParts: string[] = [];
   if (displayPrice) descParts.push(formatPrice(displayPrice));
-  if (product.description) descParts.push(product.description.substring(0, 120));
+  if (product.description) descParts.push(truncateAtWord(product.description, 120));
   const description = descParts.length > 0
     ? descParts.join(' — ')
     : 'Compre moda independente brasileira na Modify. Peças únicas com transparência total.';

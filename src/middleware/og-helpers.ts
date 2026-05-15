@@ -28,6 +28,15 @@ export function formatPrice(price: number): string {
   return `R$ ${price.toFixed(2).replace('.', ',')}`;
 }
 
+export function truncateAtWord(s: string, maxLen: number): string {
+  if (s.length <= maxLen) return s;
+  const sub = s.slice(0, maxLen);
+  if (s[maxLen] === ' ') return sub + '...';
+  const lastSpace = sub.lastIndexOf(' ');
+  if (lastSpace === -1) return sub + '...';
+  return sub.slice(0, lastSpace) + '...';
+}
+
 export function toAbsoluteImageUrl(url: string, supabaseUrl: string): string {
   if (!url) return DEFAULT_IMAGE;
   if (url.startsWith('http://') || url.startsWith('https://')) return url;

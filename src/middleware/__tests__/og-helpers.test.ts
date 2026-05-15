@@ -7,6 +7,7 @@ import {
   matchNewProductUrl,
   matchNewStoreUrl,
   buildOGHtml,
+  truncateAtWord,
   CRAWLER_UA,
   DEFAULT_IMAGE,
 } from '../og-helpers';
@@ -152,5 +153,28 @@ describe('buildOGHtml', () => {
     const { type, ...rest } = baseOpts;
     const html = buildOGHtml(rest);
     expect(html).toContain('<meta property="og:type" content="website" />');
+  });
+});
+
+describe('truncateAtWord', () => {
+  it('returns input unchanged when shorter than max', () => {
+    expect(truncateAtWord('short text', 100)).toBe('short text');
+  });
+
+  it('truncates at last space before max length and appends ellipsis', () => {
+    expect(truncateAtWord('blusa possui detalhes incriveis em algodao', 17))
+      .toBe('blusa possui...');
+  });
+
+  it('appends ellipsis directly when no space exists before max', () => {
+    expect(truncateAtWord('superlongunbrokenword', 10)).toBe('superlongu...');
+  });
+
+  it('handles empty string', () => {
+    expect(truncateAtWord('', 10)).toBe('');
+  });
+
+  it('preserves word boundary exactly at the limit', () => {
+    expect(truncateAtWord('one two three', 7)).toBe('one two...');
   });
 });
