@@ -7,10 +7,12 @@ import {
   matchNewProductUrl,
   matchNewStoreUrl,
   buildOGHtml,
+  buildProductOGHtml,
   truncateAtWord,
   CRAWLER_UA,
   DEFAULT_IMAGE,
 } from '../og-helpers';
+import type { ProductMeta } from '../og-helpers';
 
 describe('escapeHtml', () => {
   it('escapes &, ", \', <, >', () => {
@@ -176,5 +178,99 @@ describe('truncateAtWord', () => {
 
   it('preserves word boundary exactly at the limit', () => {
     expect(truncateAtWord('one two three', 7)).toBe('one two...');
+  });
+});
+
+describe('buildProductOGHtml', () => {
+  const baseMeta: ProductMeta = {
+    name: 'Shorts Tactel Preto',
+    description: 'Shorts esportivo em tecido tactel respiravel',
+    image: 'https://cdn.example.com/shorts.webp',
+    url: 'https://www.modifybr.com.br/moda-masculina/shorts/short-id/shorts-mo1xdik7-1b43fa90',
+    brand: 'CROSSWALK',
+    price: 89.9,
+    currency: 'BRL',
+    availability: 'in stock',
+    condition: 'new',
+    retailerItemId: '1b43fa90',
+  };
+
+  it('includes product:price:amount with 2 decimals', () => {
+    const html = buildProductOGHtml(baseMeta);
+    expect(html).toContain('<meta property="product:price:amount" content="89.90" />');
+  });
+
+  it('includes product:price:currency BRL', () => {
+    const html = buildProductOGHtml(baseMeta);
+    expect(html).toContain('<meta property="product:price:currency" content="BRL" />');
+  });
+
+  it('includes product:availability', () => {
+    const html = buildProductOGHtml(baseMeta);
+    expect(html).toContain('<meta property="product:availability" content="in stock" />');
+  });
+
+  it('includes product:brand', () => {
+    const html = buildProductOGHtml(baseMeta);
+    expect(html).toContain('<meta property="product:brand" content="CROSSWALK" />');
+  });
+
+  it('includes product:retailer_item_id', () => {
+    const html = buildProductOGHtml(baseMeta);
+    expect(html).toContain('<meta property="product:retailer_item_id" content="1b43fa90" />');
+  });
+
+  it('includes product:condition', () => {
+    const html = buildProductOGHtml(baseMeta);
+    expect(html).toContain('<meta property="product:condition" content="new" />');
+  });
+
+  it('includes og:price duplicates', () => {
+    const html = buildProductOGHtml(baseMeta);
+    expect(html).toContain('<meta property="og:price:amount" content="89.90" />');
+    expect(html).toContain('<meta property="og:price:currency" content="BRL" />');
+    expect(html).toContain('<meta property="og:availability" content="in stock" />');
+  });
+
+  it('emits Schema.org Product JSON-LD', () => {
+    const html = buildProductOGHtml(baseMeta);
+    const match = html.match(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
+    );
+    expect(match).not.toBeNull();
+    const data = JSON.parse(match![1]);
+    expect(data['@context']).toBe('https://schema.org');
+    expect(data['@type']).toBe('Product');
+    expect(data.name).toBe('Shorts Tactel Preto');
+    expect(data.offers.price).toBe(89.9);
+    expect(data.offers.priceCurrency).toBe('BRL');
+    expect(data.offers.availability).toBe('https://schema.org/InStock');
+    expect(data.offers.itemCondition).toBe('https://schema.org/NewCondition');
+    expect(data.brand.name).toBe('CROSSWALK');
+  });
+
+  it('maps availability "out of stock" to schema OutOfStock', () => {
+    const html = buildProductOGHtml({ ...baseMeta, availability: 'out of stock' });
+    expect(html).toContain('<meta property="product:availability" content="out of stock" />');
+    const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const data = JSON.parse(match![1]);
+    expect(data.offers.availability).toBe('https://schema.org/OutOfStock');
+  });
+
+  it('omits brand block when brand is absent', () => {
+    const { brand, ...rest } = baseMeta;
+    const html = buildProductOGHtml(rest);
+    expect(html).not.toContain('product:brand');
+    const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const data = JSON.parse(match![1]);
+    expect(data.brand).toBeUndefined();
+  });
+
+  it('escapes JSON-LD strings to prevent injection', () => {
+    const html = buildProductOGHtml({
+      ...baseMeta,
+      name: 'Evil </script><script>alert(1)</script>',
+    });
+    expect(html).not.toMatch(/<script>alert/);
   });
 });
