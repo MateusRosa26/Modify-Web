@@ -452,6 +452,7 @@ export const ProductFormSinglePage: React.FC = () => {
       // Mapear dados do wizard para ProductData
       const productData = {
         name: state.data.name,
+        sku: state.data.sku?.trim() || undefined,
         description: state.data.description,
         price: state.data.price,
         categoryId: state.data.categoryId,
