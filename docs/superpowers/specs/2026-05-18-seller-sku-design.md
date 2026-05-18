@@ -3,7 +3,15 @@
 **Data:** 2026-05-18
 **Status:** Spec revisado, aguardando implementation plan
 
-> **Revisão pós-aprovação:** uma 2ª leitura contra o código revelou que o pipeline de persistência de produto **omite o campo `sku` em 3 lugares** (mapper do form, INSERT no hook de criação, UPDATE no hook de edição), apesar do tipo existir. O comentário `// sku - Gerado automaticamente pelo sistema` em `product-creation.ts:98` é enganoso — não há trigger de auto-geração. As correções foram incorporadas nas seções "Wizard data flow" e "Resumo do diff esperado".
+> **Revisões pós-aprovação:**
+>
+> **1ª revisão (manual):** 2ª leitura contra o código revelou que o pipeline de persistência de produto **omite o campo `sku` em 3 lugares** (mapper do form, INSERT no hook de criação, UPDATE no hook de edição), apesar do tipo existir. O comentário `// sku - Gerado automaticamente pelo sistema` em `product-creation.ts:98` é enganoso — não há trigger de auto-geração.
+>
+> **2ª revisão (agente independente em worktree):** identificou dois bloqueadores:
+> - A migration original usava `DROP INDEX` mas **12 das 13** entradas são na verdade **UNIQUE constraints** (suportadas por índices). Postgres rejeita `DROP INDEX` nesse caso. A migration foi reescrita usando `ALTER TABLE ... DROP CONSTRAINT` para as 12 constraints + `DROP INDEX` apenas para `products_sku` (único índice nu).
+> - O util `deriveVariantSku` filtrava partes **antes** de normalizar — base como `'###'` passava no filter (não-vazia) mas normalizava pra `''`, produzindo SKU corrompido como `'-P-AZUL'`. Reescrito para normalizar antes e abortar se a base normalizada virar vazia.
+>
+> Ambos correções incorporadas nas seções "Migration" e "Derivação de SKU de variante".
 
 ## Objetivo
 
@@ -43,31 +51,44 @@ O wizard de produto (`src/components/product-wizard/`) já tem o campo `WizardDa
 
 ### Migration
 
+> **Importante:** 12 dos 13 "índices UNIQUE" em `products.sku` são na verdade **constraints UNIQUE** (suportadas por índices de mesmo nome). Postgres rejeita `DROP INDEX` em índices que sustentam constraints. Por isso:
+> - `products_sku_key`, `products_sku_key11..21` → `ALTER TABLE ... DROP CONSTRAINT`
+> - `products_sku` → único que é índice nu (sem constraint associada) → `DROP INDEX`
+>
+> Validado via `pg_constraint` + `pg_index` LEFT JOIN.
+
 ```sql
--- Drop dos 13 UNIQUE indexes duplicados em products.sku
-DROP INDEX IF EXISTS public.products_sku_key;
-DROP INDEX IF EXISTS public.products_sku_key11;
-DROP INDEX IF EXISTS public.products_sku_key12;
-DROP INDEX IF EXISTS public.products_sku_key13;
-DROP INDEX IF EXISTS public.products_sku_key14;
-DROP INDEX IF EXISTS public.products_sku_key15;
-DROP INDEX IF EXISTS public.products_sku_key16;
-DROP INDEX IF EXISTS public.products_sku_key17;
-DROP INDEX IF EXISTS public.products_sku_key18;
-DROP INDEX IF EXISTS public.products_sku_key19;
-DROP INDEX IF EXISTS public.products_sku_key20;
-DROP INDEX IF EXISTS public.products_sku_key21;
+-- 1. Drop das 12 UNIQUE constraints duplicadas
+ALTER TABLE public.products
+  DROP CONSTRAINT IF EXISTS products_sku_key,
+  DROP CONSTRAINT IF EXISTS products_sku_key11,
+  DROP CONSTRAINT IF EXISTS products_sku_key12,
+  DROP CONSTRAINT IF EXISTS products_sku_key13,
+  DROP CONSTRAINT IF EXISTS products_sku_key14,
+  DROP CONSTRAINT IF EXISTS products_sku_key15,
+  DROP CONSTRAINT IF EXISTS products_sku_key16,
+  DROP CONSTRAINT IF EXISTS products_sku_key17,
+  DROP CONSTRAINT IF EXISTS products_sku_key18,
+  DROP CONSTRAINT IF EXISTS products_sku_key19,
+  DROP CONSTRAINT IF EXISTS products_sku_key20,
+  DROP CONSTRAINT IF EXISTS products_sku_key21;
+
+-- 2. Drop do índice nu remanescente
 DROP INDEX IF EXISTS public.products_sku;
 
--- Índice não-UNIQUE pra busca rápida por SKU (filtrar por seller_id é a query típica)
+-- 3. Criar índice não-UNIQUE pra busca rápida (parcial: só quando sku não-null)
 CREATE INDEX IF NOT EXISTS products_seller_sku_idx
   ON public.products (seller_id, sku)
   WHERE sku IS NOT NULL;
 ```
 
-**Riscos:** baixo. A coluna `sku` e seus valores permanecem intactos — só metadado de constraint/busca é alterado. `products.id` e `products.short_id` continuam como UNIQUEs reais.
+**Riscos:**
+- A coluna `sku` e seus valores permanecem intactos — só metadados de constraint/busca mudam.
+- `products.id` (PK) e `products.short_id` (UNIQUE) seguem como identificadores únicos reais.
+- `ALTER TABLE ... DROP CONSTRAINT` adquire `AccessExclusiveLock` na tabela. Em produção com tráfego, rodar em janela de baixa carga ou via flag de manutenção. Locks são curtos (drop de constraint é metadata-only no Postgres).
+- Nenhuma view ou FK depende de `products.sku` (`pg_views` retornou vazio).
 
-**Rollback:** recriar `products_sku_key` como UNIQUE single-column (os outros 12 sempre foram lixo).
+**Rollback:** recriar uma única constraint `products_sku_key UNIQUE (sku)`. As outras 12 sempre foram lixo.
 
 ### Sem alterações em `product_inventory`
 
@@ -125,7 +146,7 @@ Novo util, sem persistência:
 function normalize(value: string): string {
   return value
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')   // remove acentos (combining diacritical marks)
+    .replace(/[̀-ͯ]/g, '')   // remove acentos (combining diacritical marks U+0300–U+036F)
     .replace(/[^a-zA-Z0-9]+/g, '-')    // espaços e símbolos → hífen
     .replace(/^-+|-+$/g, '')           // trim hífens
     .toUpperCase();
@@ -136,10 +157,19 @@ export function deriveVariantSku(
   sizeName: string | null | undefined,
   colorName: string | null | undefined,
 ): string | null {
-  if (!baseSku || baseSku.trim() === '') return null;
-  const parts = [baseSku.trim(), sizeName, colorName]
-    .filter((p): p is string => !!p && p.trim() !== '')
-    .map(normalize);
+  // Normaliza ANTES de validar — evita base como "###" gerar SKU corrompido tipo "-P-AZUL"
+  const normalizedBase = baseSku ? normalize(baseSku) : '';
+  if (normalizedBase === '') return null;
+
+  const parts: string[] = [normalizedBase];
+  if (sizeName) {
+    const s = normalize(sizeName);
+    if (s !== '') parts.push(s);
+  }
+  if (colorName) {
+    const c = normalize(colorName);
+    if (c !== '') parts.push(c);
+  }
   return parts.join('-');
 }
 ```
@@ -149,6 +179,9 @@ Comportamento:
 - `deriveVariantSku('CAM-001', 'P', 'Azul Marinho')` → `'CAM-001-P-AZUL-MARINHO'`
 - `deriveVariantSku('cam 001', 'M', 'preto')` → `'CAM-001-M-PRETO'`
 - `deriveVariantSku('CAM-001', null, null)` → `'CAM-001'`
+- `deriveVariantSku('###', 'P', 'Azul')` → `null` (base normaliza pra vazio)
+- `deriveVariantSku('CAM-001', 'P', '###')` → `'CAM-001-P'` (cor descartada por ficar vazia)
+- `deriveVariantSku('', 'P', 'Azul')` → `null`
 
 Util é consumido onde for necessário exibir/exportar SKU por variante (relatórios de estoque, integração Melhor Envio, exportações CSV). **Não consumido no wizard** — a persistência usa só `products.sku`.
 
@@ -201,9 +234,12 @@ Para edição:
 
 - `null` ou string vazia em base → retorna `null`
 - Base com tamanho e cor → concatena com normalização
-- Base com acentos/espaços → normaliza corretamente
+- Base com acentos/espaços → normaliza corretamente (`'cam 001'` → `'CAM-001'`)
 - Apenas base (sem size/color) → retorna base normalizada
 - Size ou color null → ignora parte e concatena restante
+- **Base só com símbolos** (`'###'`) → retorna `null` (não `'-P-AZUL'`)
+- **Size/color que normalizam pra vazio** (`'###'`) → descarta a parte, não gera hífen pendurado (`'CAM-001-P'`, não `'CAM-001-P-'`)
+- Unicode astral / emojis na entrada → normaliza pra hífen ou descarta sem crash
 
 ### Component
 **Arquivo:** `src/pages/seller/products/wizard/steps/__tests__/BasicInfoStep.test.tsx` (criar ou estender)
@@ -237,7 +273,11 @@ Itens considerados durante o brainstorm mas deliberadamente fora desta entrega:
 
 - **Wizard de edição de produto** (admin: `/admin/produtos/editar/:id`, seller: rotas equivalentes em `src/pages/seller/products/`): o input adicionado no `BasicInfoStep` aparece automaticamente nos fluxos que reusam o componente. Verificar se `ProductFormSinglePage.tsx` é usado no fluxo de edição também, ou só no de criação.
 - **Painel de produtos do vendedor** (`src/pages/seller/produtos/`): listagens que mostram coluna SKU continuam funcionando — coluna não mudou.
-- **Import Nuvemshop** (`src/components/nuvemshop/`, edge function `nuvemshop-import`): continua gerando `NS-<id>-<suffix>` como SKU. Não interfere com o input manual do vendedor. Vendedor que quiser sobrescrever depende do fix em `product-update.ts` (item da seção Pipeline acima).
+- **Import Nuvemshop:** três surfaces que escrevem em `products.sku` e precisam de atenção:
+  - Edge function `supabase/functions/nuvemshop-import-products/index.ts` (~linha 322-323): hoje gera `${baseSku}-${Date.now().toString(36)}` — o suffix `-${Date.now()}` existe **apenas para escapar do UNIQUE atual**. Pós-migration, pode ser limpo num follow-up.
+  - RPC `import_nuvemshop_product` (migration `20260503000014_...sql`): recebe `p_sku text` e insere em `products.sku`. Continua funcionando sem mudança.
+  - Componentes `src/components/nuvemshop/`: não tocam diretamente em `sku`, só disparam o flow acima.
+  - Nenhum desses fluxos interfere com o input manual do vendedor. Vendedor que importou via Nuvemshop pode sobrescrever o SKU feio editando o produto (depende do fix em `product-update.ts`).
 - **Edge functions / queries que filtram por SKU**: nenhuma se torna inválida pelo drop de UNIQUE; queries continuam funcionando, agora podem retornar múltiplos resultados (não retornavam antes só por força da constraint, mas o código deve tratar como lista mesmo assim — verificar).
 
 ## Resumo do diff esperado
