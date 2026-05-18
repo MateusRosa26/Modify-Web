@@ -1,5 +1,5 @@
 // src/pages/seller/products/wizard/__tests__/wizard-submit-with-sku.test.tsx
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, vi } from 'vitest';
 
 // Mock direto do hook que recebe o payload
 const createProductWithInventoryMock = vi.fn().mockResolvedValue({ success: true, productId: 'abc' });
