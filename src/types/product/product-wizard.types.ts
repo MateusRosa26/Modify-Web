@@ -143,8 +143,7 @@ export interface WizardData {
   totalVariations: number;
   totalStock: number;            // products.total_stock
   isInStock: boolean;            // products.is_in_stock
-  skus: string[];
-  
+
   // Campo temporário para duplicação/edição de produtos
   duplicationImages?: Array<{
     url: string;

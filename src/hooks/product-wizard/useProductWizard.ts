@@ -67,7 +67,6 @@ const INITIAL_DATA: WizardData = {
   totalVariations: 0,
   totalStock: 0,
   isInStock: false,
-  skus: [],
 };
 
 import { TOTAL_STEPS } from '@constants/product';
