@@ -40,6 +40,15 @@ const FAQPage = lazy(() =>
 const ExchangePolicyPage = lazy(() =>
   import('@pages/legal/ExchangePolicyPage').then(m => ({ default: m.ExchangePolicyPage }))
 )
+const PrivacyPolicyPage = lazy(() =>
+  import('@pages/legal/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage }))
+)
+const UserTermsPage = lazy(() =>
+  import('@pages/legal/UserTermsPage').then(m => ({ default: m.UserTermsPage }))
+)
+const SellerTermsPage = lazy(() =>
+  import('@pages/legal/SellerTermsPage').then(m => ({ default: m.SellerTermsPage }))
+)
 const ContactPage = lazy(() =>
   import('@pages/contact/ContactPage').then(m => ({ default: m.ContactPage }))
 )
@@ -98,6 +107,9 @@ export const publicRoutes = (
       <Route path="/blog/:slug" element={<BlogErrorBoundary><BlogPostPage /></BlogErrorBoundary>} />
       <Route path="/faq" element={<FAQPage />} />
       <Route path="/politica-de-trocas" element={<ExchangePolicyPage />} />
+      <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
+      <Route path="/termos-de-uso" element={<UserTermsPage />} />
+      <Route path="/termos-de-uso-vendedor" element={<SellerTermsPage />} />
       <Route path="/contato" element={<ContactPage />} />
       <Route path="/busca" element={<SearchPage />} />
       <Route path="/novidades" element={<ExploreProductsPage />} />

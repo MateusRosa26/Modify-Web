@@ -49,6 +49,9 @@ const STATIC_URLS = [
   { url: '/faq', changefreq: 'monthly', priority: '0.7', lastmod: BUILD_DATE },
   { url: '/contato', changefreq: 'monthly', priority: '0.6', lastmod: BUILD_DATE },
   { url: '/politica-de-trocas', changefreq: 'monthly', priority: '0.6', lastmod: BUILD_DATE },
+  { url: '/politica-de-privacidade', changefreq: 'monthly', priority: '0.5', lastmod: BUILD_DATE },
+  { url: '/termos-de-uso', changefreq: 'monthly', priority: '0.5', lastmod: BUILD_DATE },
+  { url: '/termos-de-uso-vendedor', changefreq: 'monthly', priority: '0.5', lastmod: BUILD_DATE },
 ];
 
 // ---------------------------------------------------------------------------
