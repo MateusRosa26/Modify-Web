@@ -31,6 +31,7 @@ export function useStoreBanners() {
         .select('id, slug, brand_name, profile_image, cover_image')
         .eq('is_active', true)
         .eq('is_accepting_orders', true)
+        .eq('hidden_from_homepage', false)
         .in('id', sellerIds)
         .not('cover_image', 'is', null);
 

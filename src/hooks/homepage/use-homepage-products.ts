@@ -99,7 +99,7 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
             is_primary,
             order
           ),
-          seller:seller_profiles(
+          seller:seller_profiles!inner(
             id,
             slug,
             brand_name,
@@ -117,7 +117,8 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
           )
         `)
         .eq('status', 'ACTIVE')
-        .eq('is_in_stock', true);
+        .eq('is_in_stock', true)
+        .eq('seller.hidden_from_homepage', false);
 
       // Aplicar filtros específicos por seção
       switch (section) {
