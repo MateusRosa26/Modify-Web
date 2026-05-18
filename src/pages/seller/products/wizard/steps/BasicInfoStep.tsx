@@ -82,6 +82,29 @@ export const BasicInfoStep: React.FC<StepProps> = ({
           )}
         </div>
 
+        {/* SKU (opcional) */}
+        <div className="form-group full-width">
+          <label htmlFor="product-sku" className="form-label">
+            SKU / Código do produto <span style={{ color: '#718096', fontSize: '14px', fontWeight: 'normal' }}>(opcional)</span>
+          </label>
+          <input
+            type="text"
+            id="product-sku"
+            className="form-input"
+            value={data.sku || ''}
+            onChange={(e) => onUpdate({ sku: e.target.value })}
+            onBlur={(e) => {
+              const trimmed = e.target.value.trim();
+              onUpdate({ sku: trimmed === '' ? undefined : trimmed });
+            }}
+            placeholder="Ex: CAM-001"
+            maxLength={64}
+          />
+          <div style={{ fontSize: '12px', color: '#718096', marginTop: '4px' }}>
+            Use o código do seu estoque/ERP, se tiver. Variantes serão exibidas como SKU-TAMANHO-COR.
+          </div>
+        </div>
+
         {/* Descrição */}
         <div className="form-group full-width">
           <label htmlFor="description" className="form-label">
