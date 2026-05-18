@@ -1,7 +1,9 @@
 # Seller SKU — preenchimento opcional no cadastro de produto
 
 **Data:** 2026-05-18
-**Status:** Spec aprovado, aguardando implementation plan
+**Status:** Spec revisado, aguardando implementation plan
+
+> **Revisão pós-aprovação:** uma 2ª leitura contra o código revelou que o pipeline de persistência de produto **omite o campo `sku` em 3 lugares** (mapper do form, INSERT no hook de criação, UPDATE no hook de edição), apesar do tipo existir. O comentário `// sku - Gerado automaticamente pelo sistema` em `product-creation.ts:98` é enganoso — não há trigger de auto-geração. As correções foram incorporadas nas seções "Wizard data flow" e "Resumo do diff esperado".
 
 ## Objetivo
 
@@ -152,14 +154,45 @@ Util é consumido onde for necessário exibir/exportar SKU por variante (relató
 
 ## Wizard data flow
 
-Sem mudança estrutural em `WizardData`:
+`WizardData.sku?: string` em `src/types/product/product-wizard.types.ts:47` já existe — basta ligar o input.
 
-- `WizardData.sku?: string` em `src/types/product/product-wizard.types.ts:47` → já existe, basta ligar o input.
-- `WizardData.skus: string[]` em `src/types/product/product-wizard.types.ts:146` → **remover**. Foi declarado mas nunca persistido nem consumido (verificar uso antes de remover — provavelmente lixo morto).
+`WizardData.skus: string[]` em `src/types/product/product-wizard.types.ts:146` é **lixo morto** (grep em produção retorna zero usos além da declaração e da inicialização). Remover:
+- Linha 146 do tipo
+- `useProductWizard.ts:70` (`skus: []`)
 
-Hook `useProductWizard.ts:70` (`skus: []`) → remover linha junto com o campo do tipo.
+### Pipeline de persistência (gap descoberto durante revisão)
 
-Payload de submit do produto: nenhuma mudança no DB layer — `products.sku` já é gravada quando preenchida.
+A revisão do código mostrou que **o SKU não é propagado pelo pipeline atual**, apesar do tipo `ProductData.sku` existir em `src/hooks/product/base.ts:33`. Três pontos precisam ser corrigidos:
+
+**1. `src/pages/seller/products/wizard/ProductFormSinglePage.tsx:453-479`** — o mapper `state.data → productData` lista campo a campo (não faz spread) e omite `sku`. Adicionar:
+```ts
+sku: state.data.sku?.trim() || undefined,
+```
+
+**2. `src/hooks/product/product-creation.ts:64-115`** — o INSERT em `products` não inclui `sku`. Existe inclusive um comentário enganoso em `:98` (`// sku - Gerado automaticamente pelo sistema`) — não há trigger de geração; a única auto-geração existente é `trg_product_short_id` para `short_id`. Os 36 SKUs preenchidos hoje vêm do import Nuvemshop e de outros fluxos que não passam por aqui.
+
+Mudanças:
+- Adicionar `sku: productData.sku ?? null` no payload do INSERT
+- Remover o comentário enganoso da linha 98
+
+**3. `src/hooks/product/product-update.ts`** — verificar se o UPDATE inclui `sku` no payload (grep retornou zero ocorrências de `sku` no arquivo, então quase certamente precisa adicionar). Vendedor que editar produto pra mudar SKU não funcionaria sem isso.
+
+### Submit flow consolidado
+
+```
+BasicInfoStep input
+    → onUpdate({ sku })
+    → WizardData.sku (state)
+    → ProductFormSinglePage mapper (state.data → productData)  ← FIX necessário
+    → useProductCreation.createProductWithInventory()           ← FIX necessário
+    → INSERT INTO products (... sku ...)                       ← FIX necessário
+```
+
+Para edição:
+```
+... → useProductUpdate.updateProductWithInventory()  ← FIX necessário
+    → UPDATE products SET sku = $1 WHERE id = $2
+```
 
 ## Testes
 
@@ -204,13 +237,30 @@ Itens considerados durante o brainstorm mas deliberadamente fora desta entrega:
 
 - **Wizard de edição de produto** (admin: `/admin/produtos/editar/:id`, seller: rotas equivalentes em `src/pages/seller/products/`): o input adicionado no `BasicInfoStep` aparece automaticamente nos fluxos que reusam o componente. Verificar se `ProductFormSinglePage.tsx` é usado no fluxo de edição também, ou só no de criação.
 - **Painel de produtos do vendedor** (`src/pages/seller/produtos/`): listagens que mostram coluna SKU continuam funcionando — coluna não mudou.
-- **Import Nuvemshop** (`src/components/nuvemshop/`, edge function `nuvemshop-import`): continua gerando `NS-<id>-<suffix>` como SKU. Não interfere com o input manual do vendedor (vendedor pode sobrescrever depois).
+- **Import Nuvemshop** (`src/components/nuvemshop/`, edge function `nuvemshop-import`): continua gerando `NS-<id>-<suffix>` como SKU. Não interfere com o input manual do vendedor. Vendedor que quiser sobrescrever depende do fix em `product-update.ts` (item da seção Pipeline acima).
 - **Edge functions / queries que filtram por SKU**: nenhuma se torna inválida pelo drop de UNIQUE; queries continuam funcionando, agora podem retornar múltiplos resultados (não retornavam antes só por força da constraint, mas o código deve tratar como lista mesmo assim — verificar).
 
 ## Resumo do diff esperado
 
-- 1 migration SQL (drop 13 indexes + create 1 index)
-- 1 input adicionado em `BasicInfoStep.tsx` + estilo
-- 1 util novo `derive-variant-sku.ts` + teste
-- Remoção de `WizardData.skus` (linha 146 do types + linha 70 do hook), se confirmado que é lixo morto
-- 1-2 testes de componente/integração novos
+**SQL:**
+- 1 migration: drop 13 UNIQUE indexes em `products.sku` + create 1 índice não-UNIQUE `products_seller_sku_idx`
+
+**UI:**
+- `src/pages/seller/products/wizard/steps/BasicInfoStep.tsx` — input opcional abaixo do nome + estilo
+
+**Pipeline (gaps descobertos na revisão):**
+- `src/pages/seller/products/wizard/ProductFormSinglePage.tsx:453-479` — incluir `sku` no mapper `state.data → productData`
+- `src/hooks/product/product-creation.ts:64-115` — incluir `sku` no payload do INSERT, remover comentário enganoso :98
+- `src/hooks/product/product-update.ts` — incluir `sku` no payload do UPDATE
+
+**Util:**
+- `src/utils/product/derive-variant-sku.ts` (pasta `src/utils/product/` ainda não existe, criar)
+
+**Cleanup:**
+- Remover `WizardData.skus` em `src/types/product/product-wizard.types.ts:146`
+- Remover `skus: []` em `src/hooks/product-wizard/useProductWizard.ts:70`
+
+**Testes:**
+- Unit do `deriveVariantSku`
+- Component do `BasicInfoStep` (input + binding + trim)
+- Integration: cadastro com e sem SKU, edição alterando SKU
