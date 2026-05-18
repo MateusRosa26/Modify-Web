@@ -179,6 +179,7 @@ export function useProductCreation(): UseProductCreationReturn {
 
       const buildProductInsert = (sizeChartId: string | null, subcategorySizeChartId: string | null) => ({
         name: productData.name,
+        sku: productData.sku ?? null,
         description: productData.description,
         price: productData.price,
         category_id: productData.categoryId,
