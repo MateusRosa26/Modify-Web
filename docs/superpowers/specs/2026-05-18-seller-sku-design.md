@@ -1,0 +1,216 @@
+# Seller SKU — preenchimento opcional no cadastro de produto
+
+**Data:** 2026-05-18
+**Status:** Spec aprovado, aguardando implementation plan
+
+## Objetivo
+
+Permitir que o vendedor preencha um SKU (código do estoque/ERP dele) ao cadastrar um produto, mantendo o identificador único interno (`products.id` uuid) intocado e sem impor restrições de unicidade artificiais entre vendedores.
+
+## Contexto
+
+A tabela `products` tem três identificadores hoje:
+
+- `id` (uuid, PK, `gen_random_uuid()`) — identificador técnico interno, imutável, **garante unicidade real** de cada linha.
+- `short_id` (varchar UNIQUE) — código curto hex pra URLs/refs públicas (ex: `1b43fa90`).
+- `sku` (varchar, nullable, UNIQUE) — campo legível, atualmente **auto-gerado** com valores ruins (`CAMISABRANCA#7`, `NS-238248217-mo1xdik7`).
+
+Estado atual da coluna `sku`:
+- 36 de 79 produtos têm SKU preenchido (todos auto-gerados, não escritos por vendedor).
+- 43 produtos têm `sku = NULL`.
+- Existem **13 índices UNIQUE duplicados** na mesma coluna (`products_sku_key`, `products_sku_key11..21`, `products_sku`), resultado de migrations duplicadas.
+
+O wizard de produto (`src/components/product-wizard/`) já tem o campo `WizardData.sku` declarado em `src/types/product/product-wizard.types.ts:47`, mas **nenhum step expõe input ao vendedor**.
+
+### O que o SKU NÃO é
+
+- O SKU **não é o identificador único do produto**. Quem garante que cada linha é distinguível é `products.id` (uuid).
+- O SKU **não previne duplicatas semânticas** ("vendedor cadastrou o mesmo item 2x"). Nada hoje previne isso — não existe `UNIQUE(seller_id, name)` ou similar.
+- O UNIQUE atual em `sku` só protege contra um caso artificial: dois vendedores diferentes tentando usar o mesmo texto. Isso será removido.
+
+## Decisões
+
+1. **Reutilizar `products.sku`** — não criar coluna nova. Evita migração de dados.
+2. **Remover unicidade do SKU** — dropar os 13 UNIQUE indexes; SKU vira campo livre.
+3. **Manter 1 índice não-UNIQUE** em `sku` pra acelerar busca futura (relatórios, integrações).
+4. **Não adicionar coluna `sku` em `product_inventory`** — variantes derivam SKU em runtime via util (`<base>-<size>-<color>`).
+5. **Input no Step 4 do wizard** (Informações Básicas), abaixo do nome.
+6. **Opcional** — string vazia após trim vira `NULL`. Sem validação de obrigatoriedade.
+
+## Schema
+
+### Migration
+
+```sql
+-- Drop dos 13 UNIQUE indexes duplicados em products.sku
+DROP INDEX IF EXISTS public.products_sku_key;
+DROP INDEX IF EXISTS public.products_sku_key11;
+DROP INDEX IF EXISTS public.products_sku_key12;
+DROP INDEX IF EXISTS public.products_sku_key13;
+DROP INDEX IF EXISTS public.products_sku_key14;
+DROP INDEX IF EXISTS public.products_sku_key15;
+DROP INDEX IF EXISTS public.products_sku_key16;
+DROP INDEX IF EXISTS public.products_sku_key17;
+DROP INDEX IF EXISTS public.products_sku_key18;
+DROP INDEX IF EXISTS public.products_sku_key19;
+DROP INDEX IF EXISTS public.products_sku_key20;
+DROP INDEX IF EXISTS public.products_sku_key21;
+DROP INDEX IF EXISTS public.products_sku;
+
+-- Índice não-UNIQUE pra busca rápida por SKU (filtrar por seller_id é a query típica)
+CREATE INDEX IF NOT EXISTS products_seller_sku_idx
+  ON public.products (seller_id, sku)
+  WHERE sku IS NOT NULL;
+```
+
+**Riscos:** baixo. A coluna `sku` e seus valores permanecem intactos — só metadado de constraint/busca é alterado. `products.id` e `products.short_id` continuam como UNIQUEs reais.
+
+**Rollback:** recriar `products_sku_key` como UNIQUE single-column (os outros 12 sempre foram lixo).
+
+### Sem alterações em `product_inventory`
+
+Decisão deliberada (YAGNI). Se no futuro um vendedor pedir SKU customizado por variante (não derivado), adiciona-se coluna `sku VARCHAR(64)` em `product_inventory` numa entrega futura.
+
+## UI — Wizard de produto
+
+### Localização
+
+`src/pages/seller/products/wizard/steps/BasicInfoStep.tsx` (Step 4 — Informações Básicas do wizard), input adicionado **logo abaixo do campo Nome**, antes da descrição.
+
+Existe também um fluxo alternativo em `src/pages/seller/products/wizard/ProductFormSinglePage.tsx` (cadastro em página única) — o input precisa ser adicionado também lá, na mesma seção de informações básicas.
+
+### Markup
+
+```tsx
+<div className={s.field}>
+  <label htmlFor="product-sku">
+    SKU / Código do produto <span className={s.optional}>(opcional)</span>
+  </label>
+  <input
+    id="product-sku"
+    type="text"
+    maxLength={64}
+    value={data.sku ?? ''}
+    onChange={(e) => onUpdate({ sku: e.target.value })}
+    onBlur={(e) => {
+      const trimmed = e.target.value.trim();
+      onUpdate({ sku: trimmed === '' ? undefined : trimmed });
+    }}
+    placeholder="Ex: CAM-001"
+  />
+  <p className={s.hint}>
+    Use o código do seu estoque/ERP, se tiver. As variantes serão exibidas
+    como SKU-TAMANHO-COR (ex: CAM-001-P-AZUL).
+  </p>
+</div>
+```
+
+### Validação no submit
+
+- Trim whitespace.
+- String vazia após trim → `null` no payload.
+- Length máxima: 64 caracteres (enforced pelo `maxLength` no input + valida no submit por segurança).
+- **Sem validação de unicidade** — vendedor é responsável por não duplicar.
+- **Sem validação de formato** — aceita qualquer caractere; vendedor pode usar o que faça sentido pro ERP dele.
+
+## Derivação de SKU de variante (runtime)
+
+Novo util, sem persistência:
+
+**Arquivo:** `src/utils/product/derive-variant-sku.ts`
+
+```ts
+function normalize(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')   // remove acentos (combining diacritical marks)
+    .replace(/[^a-zA-Z0-9]+/g, '-')    // espaços e símbolos → hífen
+    .replace(/^-+|-+$/g, '')           // trim hífens
+    .toUpperCase();
+}
+
+export function deriveVariantSku(
+  baseSku: string | null | undefined,
+  sizeName: string | null | undefined,
+  colorName: string | null | undefined,
+): string | null {
+  if (!baseSku || baseSku.trim() === '') return null;
+  const parts = [baseSku.trim(), sizeName, colorName]
+    .filter((p): p is string => !!p && p.trim() !== '')
+    .map(normalize);
+  return parts.join('-');
+}
+```
+
+Comportamento:
+- `deriveVariantSku(null, 'P', 'Azul')` → `null`
+- `deriveVariantSku('CAM-001', 'P', 'Azul Marinho')` → `'CAM-001-P-AZUL-MARINHO'`
+- `deriveVariantSku('cam 001', 'M', 'preto')` → `'CAM-001-M-PRETO'`
+- `deriveVariantSku('CAM-001', null, null)` → `'CAM-001'`
+
+Util é consumido onde for necessário exibir/exportar SKU por variante (relatórios de estoque, integração Melhor Envio, exportações CSV). **Não consumido no wizard** — a persistência usa só `products.sku`.
+
+## Wizard data flow
+
+Sem mudança estrutural em `WizardData`:
+
+- `WizardData.sku?: string` em `src/types/product/product-wizard.types.ts:47` → já existe, basta ligar o input.
+- `WizardData.skus: string[]` em `src/types/product/product-wizard.types.ts:146` → **remover**. Foi declarado mas nunca persistido nem consumido (verificar uso antes de remover — provavelmente lixo morto).
+
+Hook `useProductWizard.ts:70` (`skus: []`) → remover linha junto com o campo do tipo.
+
+Payload de submit do produto: nenhuma mudança no DB layer — `products.sku` já é gravada quando preenchida.
+
+## Testes
+
+### Unit
+**Arquivo:** `src/utils/product/__tests__/derive-variant-sku.test.ts`
+
+- `null` ou string vazia em base → retorna `null`
+- Base com tamanho e cor → concatena com normalização
+- Base com acentos/espaços → normaliza corretamente
+- Apenas base (sem size/color) → retorna base normalizada
+- Size ou color null → ignora parte e concatena restante
+
+### Component
+**Arquivo:** `src/pages/seller/products/wizard/steps/__tests__/BasicInfoStep.test.tsx` (criar ou estender)
+
+- Input renderiza com label e hint corretos
+- onChange propaga via `onUpdate`
+- onBlur com whitespace só → `sku: undefined`
+- maxLength = 64 respeitado
+- Valor inicial do `data.sku` é exibido
+
+### Integration
+**Arquivo:** `src/pages/seller/products/wizard/__tests__/wizard-submit-with-sku.test.tsx` (criar se não existir teste de submit equivalente)
+
+- Cadastrar produto com SKU preenchido → payload tem `sku: 'CAM-001'`
+- Cadastrar produto sem SKU → payload tem `sku: undefined` ou `null`
+- Editar produto existente, limpar SKU → atualiza pra `null`
+
+### DB
+- Manual: rodar migration em staging, verificar com `\d products` que só `products_seller_sku_idx` existe (mais `products_pkey`, `products_short_id_unique`).
+- Manual: tentar `INSERT` de 2 produtos com mesmo `sku` em vendedores diferentes — deve aceitar.
+
+## Não-escopo desta entrega
+
+Itens considerados durante o brainstorm mas deliberadamente fora desta entrega:
+
+1. **Soft warning de SKU duplicado dentro da mesma loja.** Útil mas adiciona query + componente de aviso. Sem ele, o vendedor pode duplicar acidentalmente. Pode ser feito num follow-up.
+2. **Limpeza dos 36 SKUs auto-gerados feios** (`CAMISABRANCA#7`, `NS-...-mo1xd91k`). Mantidos como estão; vendedor pode limpar manualmente via wizard de edição.
+3. **SKU customizado por variante** (coluna em `product_inventory`). Adicionar quando houver demanda concreta.
+
+## Impacto em código adjacente
+
+- **Wizard de edição de produto** (admin: `/admin/produtos/editar/:id`, seller: rotas equivalentes em `src/pages/seller/products/`): o input adicionado no `BasicInfoStep` aparece automaticamente nos fluxos que reusam o componente. Verificar se `ProductFormSinglePage.tsx` é usado no fluxo de edição também, ou só no de criação.
+- **Painel de produtos do vendedor** (`src/pages/seller/produtos/`): listagens que mostram coluna SKU continuam funcionando — coluna não mudou.
+- **Import Nuvemshop** (`src/components/nuvemshop/`, edge function `nuvemshop-import`): continua gerando `NS-<id>-<suffix>` como SKU. Não interfere com o input manual do vendedor (vendedor pode sobrescrever depois).
+- **Edge functions / queries que filtram por SKU**: nenhuma se torna inválida pelo drop de UNIQUE; queries continuam funcionando, agora podem retornar múltiplos resultados (não retornavam antes só por força da constraint, mas o código deve tratar como lista mesmo assim — verificar).
+
+## Resumo do diff esperado
+
+- 1 migration SQL (drop 13 indexes + create 1 index)
+- 1 input adicionado em `BasicInfoStep.tsx` + estilo
+- 1 util novo `derive-variant-sku.ts` + teste
+- Remoção de `WizardData.skus` (linha 146 do types + linha 70 do hook), se confirmado que é lixo morto
+- 1-2 testes de componente/integração novos
