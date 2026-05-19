@@ -78,6 +78,17 @@ Deno.serve(async (req) => {
 
     const sellerId = oauthState.seller_id;
 
+    // 1.5. Gate de aprovacao: bloqueia conexao Nuvemshop se loja nao aprovada
+    const { data: sellerApproval } = await supabaseAdmin
+      .from("seller_profiles")
+      .select("approval_status")
+      .eq("id", sellerId)
+      .maybeSingle();
+
+    if (!sellerApproval || sellerApproval.approval_status !== "approved") {
+      return redirectError("Conecte sua loja Nuvemshop somente apos a aprovacao da Modify.");
+    }
+
     // 2. Validate env vars
     const appId = Deno.env.get("NUVEMSHOP_APP_ID");
     const clientSecret = Deno.env.get("NUVEMSHOP_CLIENT_SECRET");
