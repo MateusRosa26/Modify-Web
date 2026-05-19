@@ -1,0 +1,76 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  max-width: 480px;
+  width: 90%;
+}
+
+.modal h2 {
+  margin-top: 0;
+}
+
+.modal p {
+  margin-bottom: var(--spacing-sm);
+  color: #555;
+  font-size: 0.9375rem;
+}
+
+.modal textarea {
+  width: 100%;
+  padding: var(--spacing-sm);
+  border: 1px solid #ddd;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.charCount {
+  font-size: 0.75rem;
+  color: #777;
+  text-align: right;
+  margin-top: 4px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+  margin-top: var(--spacing-md);
+}
+
+.actions button {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+
+.actions button:first-child {
+  background: white;
+  border: 1px solid #ddd;
+  color: #333;
+}
+
+.reject {
+  background: #d9534f;
+  color: white;
+  border: none;
+}
+
+.reject:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
