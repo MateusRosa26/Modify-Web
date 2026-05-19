@@ -161,6 +161,7 @@ async function fetchProducts() {
       subcategories:product_subcategories!subcategory_id(slug)
     `)
     .eq('status', 'ACTIVE')
+    .eq('seller_approved', true)
     .order('updated_at', { ascending: false })
     .limit(50000);
 
@@ -209,8 +210,9 @@ function fetchBlogPosts() {
 
 async function fetchStores() {
   console.log('Buscando lojas ativas...');
+  // View seller_profiles_visible já filtra approval_status='approved' AND is_active=true
   const { data: stores, error } = await supabase
-    .from('seller_profiles')
+    .from('seller_profiles_visible')
     .select('id, slug, updated_at, created_at')
     .order('updated_at', { ascending: false });
 
