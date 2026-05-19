@@ -44,7 +44,7 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
       if (sellerIdsWithProducts.length === 0) return [];
 
       let query = supabase
-        .from('seller_profiles')
+        .from('seller_profiles_visible')
         .select(`
           id,
           slug,
@@ -67,7 +67,6 @@ export function useHomepageStores(options: UseHomepageStoresOptions = {}) {
             color
           )
         `)
-        .eq('is_active', true)
         .eq('is_accepting_orders', true)
         .eq('hidden_from_homepage', false)
         .in('id', sellerIdsWithProducts)
