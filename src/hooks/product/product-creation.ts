@@ -56,6 +56,7 @@ export function useProductCreation(): UseProductCreationReturn {
           // Campos básicos
           name: productData.name,
           description: productData.description,
+          sku: productData.sku ?? null,
           price: productData.price,
           category_id: productData.categoryId,
           subcategory_id: productData.subcategoryId,
@@ -95,7 +96,6 @@ export function useProductCreation(): UseProductCreationReturn {
           published_at: productData.publishDate?.toISOString(),
           
           // Campos controlados pelo sistema (não inseridos)
-          // sku - Gerado automaticamente pelo sistema
           // slug - Gerado automaticamente pelo sistema
           // is_featured - Lógica interna do sistema
           // track_inventory - Sempre true, padrão do banco
@@ -179,6 +179,7 @@ export function useProductCreation(): UseProductCreationReturn {
 
       const buildProductInsert = (sizeChartId: string | null, subcategorySizeChartId: string | null) => ({
         name: productData.name,
+        sku: productData.sku ?? null,
         description: productData.description,
         price: productData.price,
         category_id: productData.categoryId,

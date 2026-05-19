@@ -4,6 +4,7 @@
 
 export interface ProductData {
   name: string;
+  sku?: string | null;
   description: string;
   price: number;
   categoryId: string;

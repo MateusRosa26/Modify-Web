@@ -51,6 +51,7 @@ export function useProductUpdate() {
 
       const rawUpdate: Record<string, unknown> = {
         name: productData.name,
+        sku: productData.sku ?? null,
         description: productData.description,
         price: productData.price,
         category_id: productData.categoryId,
