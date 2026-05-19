@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useSellerProducts } from '@hooks/product/useSellerProducts';
 import type { ProductFilters } from '@hooks/product/useSellerProducts';
+import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { useDiscounts } from '@hooks/discounts/useDiscounts';
 import { formatCurrency, formatPercentage } from '@utils/formatters';
 import { FiArrowLeft, FiEye, FiShoppingBag, FiHeart, FiShoppingCart, FiX, FiPlus, FiSearch } from 'react-icons/fi';
@@ -66,6 +67,9 @@ export const MyProducts: React.FC = () => {
     isDuplicating,
     isPreparingEdit
   } = useSellerProducts(filters);
+
+  const { sellerProfile } = useSellerProfile();
+  const canPublish = sellerProfile?.approval_status === 'approved';
 
   const {
     applyDiscount,
@@ -204,6 +208,12 @@ export const MyProducts: React.FC = () => {
   const handleToggleStatus = async (productId: string, currentStatus: string) => {
     // Alternar entre ACTIVE e INACTIVE (DISCONTINUED no banco). ARCHIVED pode ser restaurado para ACTIVE.
     if (currentStatus !== 'ACTIVE' && currentStatus !== 'INACTIVE' && currentStatus !== 'DISCONTINUED' && currentStatus !== 'ARCHIVED') {
+      return;
+    }
+    // Seller não aprovado: bloqueia transições que tornam produto público (RLS já bloqueia,
+    // mas evita request inútil e erro confuso na UI).
+    const wouldGoActive = currentStatus !== 'ACTIVE';
+    if (wouldGoActive && !canPublish) {
       return;
     }
     try {
@@ -825,6 +835,7 @@ export const MyProducts: React.FC = () => {
                 shippingError={shippingErrorProductId === product.id
                   ? 'Preencha as dimensões e peso do pacote antes de publicar.'
                   : undefined}
+                canActivate={canPublish}
               />
             ))}
           </div>
@@ -905,6 +916,7 @@ interface ProductCardProps {
   isDeleting: boolean;
   isPreparingEdit: boolean;
   shippingError?: string;
+  canActivate: boolean;
 }
 
 const ProductCard: React.FC<ProductCardProps> = ({
@@ -919,7 +931,8 @@ const ProductCard: React.FC<ProductCardProps> = ({
   isToggling,
   isDeleting,
   isPreparingEdit,
-  shippingError
+  shippingError,
+  canActivate
 }) => {
   // Função helper para processar cores do produto
   const getProductColors = () => {
@@ -1249,16 +1262,22 @@ const ProductCard: React.FC<ProductCardProps> = ({
         >
           Duplicar
         </button>
-        {(product.status === 'ACTIVE' || product.status === 'INACTIVE' || product.status === 'DISCONTINUED' || product.status === 'ARCHIVED') && (
-          <button
-            className="btn-sm btn-outline"
-            onClick={onToggleStatus}
-            disabled={isToggling}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-          >
-            {product.status === 'ACTIVE' ? 'Ocultar' : product.status === 'ARCHIVED' ? 'Restaurar' : 'Mostrar'}
-          </button>
-        )}
+        {(product.status === 'ACTIVE' || product.status === 'INACTIVE' || product.status === 'DISCONTINUED' || product.status === 'ARCHIVED') && (() => {
+          const wouldGoActive = product.status !== 'ACTIVE';
+          const disabled = isToggling || (wouldGoActive && !canActivate);
+          const title = wouldGoActive && !canActivate ? 'Aguardando aprovação da loja' : undefined;
+          return (
+            <button
+              className="btn-sm btn-outline"
+              onClick={onToggleStatus}
+              disabled={disabled}
+              title={title}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+            >
+              {product.status === 'ACTIVE' ? 'Ocultar' : product.status === 'ARCHIVED' ? 'Restaurar' : 'Mostrar'}
+            </button>
+          );
+        })()}
 
         <button
           className="btn-sm btn-danger"
