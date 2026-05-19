@@ -1,6 +1,6 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 vi.stubGlobal('__DEV__', false);
 

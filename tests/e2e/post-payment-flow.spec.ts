@@ -102,6 +102,7 @@ async function setupAuthAndCart(page: Page) {
         createCardToken: (args: Record<string, unknown>) => Promise<{ id: string }>;
         getInstallments: (args: Record<string, unknown>) => Promise<unknown[]>;
       };
+      /* eslint-disable @typescript-eslint/no-unused-vars */
       (window as unknown as { MercadoPago: new (key: string, opts: unknown) => MPInstance }).MercadoPago =
         class FakeMP {
           constructor(_key: string, _opts: unknown) {}
@@ -117,6 +118,7 @@ async function setupAuthAndCart(page: Page) {
             return [];
           }
         } as unknown as new (key: string, opts: unknown) => MPInstance;
+      /* eslint-enable @typescript-eslint/no-unused-vars */
     },
     { userId: FAKE_USER_ID, cartItem: FAKE_CART_ITEM, supaHost: SUPABASE_HOST },
   );
