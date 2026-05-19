@@ -75,11 +75,12 @@ Deno.serve(async (req: Request) => {
         return new Response(JSON.stringify({ success: false, error: 'Unauthorized' }), { status: 401, headers: getCorsHeaders() });
       }
 
-      // Verify caller owns this campaign before exposing any data
+      // Verify caller owns this campaign AND is an approved seller
       const { data: callerSellerProfile } = await supabase
         .from('seller_profiles')
         .select('id')
         .eq('user_id', user.id)
+        .eq('approval_status', 'approved')
         .single();
 
       if (!callerSellerProfile) {
@@ -108,14 +109,20 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ success: false, error: 'Campaign not found' }), { status: 404, headers: getCorsHeaders() });
     }
 
-    // 3. Fetch seller brand name
+    // 3. Fetch seller brand name (gated por aprovacao — campanha de loja nao aprovada nao envia)
     const { data: sellerProfile } = await supabase
       .from('seller_profiles')
       .select('brand_name, user_id')
       .eq('id', campaign.seller_id)
+      .eq('approval_status', 'approved')
       .single();
 
-    const brandName = sellerProfile?.brand_name || 'Loja';
+    if (!sellerProfile) {
+      console.warn('[dispatch-campaign-emails] Seller not approved or not found:', campaign.seller_id);
+      return new Response(JSON.stringify({ success: false, error: 'Seller not approved' }), { status: 403, headers: getCorsHeaders() });
+    }
+
+    const brandName = sellerProfile.brand_name || 'Loja';
 
     // 4. Fetch pending codes (batch)
     const { data: pendingCodes, error: codesErr } = await supabase

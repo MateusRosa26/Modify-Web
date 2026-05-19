@@ -84,6 +84,7 @@ Deno.serve(async (req: Request) => {
         .from('seller_profiles')
         .select('id')
         .eq('user_id', userId)
+        .eq('approval_status', 'approved')
         .maybeSingle();
 
       if (sellerError || !seller) continue;
