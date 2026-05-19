@@ -25,6 +25,11 @@ export interface SellerProfile {
   blocked_carriers: string[];
   abandoned_cart_coupon_enabled: boolean;
   abandoned_cart_coupon_id: string | null;
+  approval_status: 'pending' | 'approved' | 'rejected';
+  approved_at: string | null;
+  rejected_at: string | null;
+  reviewed_by: string | null;
+  rejection_reason: string | null;
   created_at: string;
   updated_at: string;
 }
