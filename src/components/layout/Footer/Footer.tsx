@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ROUTES } from '@constants/routes';
 
 const legalLinkStyle: React.CSSProperties = {
@@ -19,6 +19,7 @@ const onLegalLinkLeave = (e: React.MouseEvent<HTMLAnchorElement>) => {
 };
 
 export const Footer: React.FC = () => {
+  const location = useLocation();
   return (
     <footer className="footer" role="contentinfo">
       <div className="container">
@@ -57,6 +58,7 @@ export const Footer: React.FC = () => {
               <h5>Legal</h5>
               <Link
                 to={ROUTES.USER_TERMS}
+                state={{ backgroundLocation: location }}
                 aria-label="Termo de uso para usuários"
                 style={legalLinkStyle}
                 onMouseEnter={onLegalLinkEnter}
@@ -66,6 +68,7 @@ export const Footer: React.FC = () => {
               </Link>
               <Link
                 to={ROUTES.SELLER_TERMS}
+                state={{ backgroundLocation: location }}
                 aria-label="Termo de uso para vendedores"
                 style={legalLinkStyle}
                 onMouseEnter={onLegalLinkEnter}
@@ -75,6 +78,7 @@ export const Footer: React.FC = () => {
               </Link>
               <Link
                 to={ROUTES.PRIVACY_POLICY}
+                state={{ backgroundLocation: location }}
                 aria-label="Política de privacidade"
                 style={legalLinkStyle}
                 onMouseEnter={onLegalLinkEnter}
