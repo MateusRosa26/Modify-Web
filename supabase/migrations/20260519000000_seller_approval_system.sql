@@ -150,6 +150,10 @@ COMMENT ON VIEW public.seller_profiles_visible IS
 
 -- PARTE 5: RLS products ---------------------------------------
 
+-- Drop policy legada redundante: era OR'd com products_select_policy
+-- e so checava status='ACTIVE', anulando o filtro seller_approved da nova policy.
+DROP POLICY IF EXISTS "Clients can view active products" ON public.products;
+
 -- SELECT publico: produto ACTIVE so visivel se seller_approved
 DROP POLICY IF EXISTS products_select_policy ON public.products;
 CREATE POLICY products_select_policy ON public.products

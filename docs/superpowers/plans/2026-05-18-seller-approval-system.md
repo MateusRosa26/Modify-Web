@@ -361,17 +361,11 @@ Não há mudanças locais. Apenas reportar status para o usuário: "Migration ap
 ### Task 6: Atualizar tipo `SellerProfile`
 
 **Files:**
-- Modify: `src/types/seller.ts` (ou onde estiver definido — verificar via `grep -rn "interface SellerProfile\|type SellerProfile" src/types/`)
+- Modify: `src/hooks/seller/use-seller-profile.ts` (interface `SellerProfile` definido inline na linha 5; `src/types/seller/seller.types.ts` existe mas é placeholder vazio — manter inline pra evitar refator de imports)
 
-- [ ] **Step 1: Localizar definição**
+- [ ] **Step 1: Adicionar campos no interface**
 
-```bash
-grep -rn "interface SellerProfile\|type SellerProfile" src/types/ src/hooks/seller/
-```
-
-- [ ] **Step 2: Adicionar campos**
-
-No local certo, adicionar:
+Em `src/hooks/seller/use-seller-profile.ts:5`, adicionar ao final do interface `SellerProfile`:
 
 ```ts
 approval_status: 'pending' | 'approved' | 'rejected';
@@ -381,18 +375,18 @@ reviewed_by: string | null;
 rejection_reason: string | null;
 ```
 
-- [ ] **Step 3: Rodar typecheck**
+- [ ] **Step 2: Rodar typecheck**
 
 ```bash
 npx tsc --noEmit
 ```
 
-Esperado: zero erros (consumers do tipo continuam funcionando porque os campos são adicionais).
+Esperado: zero erros (campos são adicionais, todos `string | null`, não quebram consumers existentes).
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 3: Commit**
 
 ```bash
-git add src/types/seller.ts
+git add src/hooks/seller/use-seller-profile.ts
 git commit -m "feat(types): add approval fields to SellerProfile"
 ```
 
