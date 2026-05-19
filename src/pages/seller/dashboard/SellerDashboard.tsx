@@ -8,6 +8,8 @@ import { type SellerOrder } from '@hooks/seller/use-seller-orders';
 import { OrderCard } from '@components/orders/OrderCard';
 import { useSellerCoupons } from '@hooks/seller/use-seller-coupons';
 import { useSellerDashboardReviews } from '@hooks/seller/use-seller-dashboard-reviews';
+import { useSellerProfile } from '@hooks/seller/use-seller-profile';
+import { ApprovalStatusBanner } from './components/ApprovalStatusBanner';
 import { formatCurrency, formatNumber, stripHtml } from '@utils/formatters';
 import {
   FiDollarSign,
@@ -174,6 +176,7 @@ export const SellerDashboard: React.FC = () => {
   // External hooks for alerts
   const { coupons } = useSellerCoupons();
   const { reviews } = useSellerDashboardReviews();
+  const { sellerProfile } = useSellerProfile();
 
   // Query: orders without invoices (shippable statuses)
   const { data: ordersWithoutInvoice = [] } = useQuery<string[]>({
@@ -634,6 +637,13 @@ export const SellerDashboard: React.FC = () => {
 
   return (
     <div className={s['seller-dashboard']}>
+      {sellerProfile && (
+        <ApprovalStatusBanner
+          status={sellerProfile.approval_status}
+          rejectionReason={sellerProfile.rejection_reason}
+        />
+      )}
+
       {/* Header */}
       <div className={s['dashboard-header']}>
         <h1>Início</h1>
