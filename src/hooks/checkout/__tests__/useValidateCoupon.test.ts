@@ -74,6 +74,8 @@ describe('useValidateCoupon', () => {
     fromMock.mockImplementation((table: string) => {
       if (table === 'coupons')
         return thenableChain({ data: baseCoupon, error: null });
+      if (table === 'seller_profiles')
+        return thenableChain({ data: { brand_name: 'Loja X', approval_status: 'approved' }, error: null });
       if (table === 'products')
         return thenableChain({ data: [{ id: 'p1', seller_id: 'seller-1' }], error: null });
       if (table === 'coupon_usage')
@@ -96,7 +98,7 @@ describe('useValidateCoupon', () => {
         // produto pertence a outro vendedor
         return thenableChain({ data: [{ id: 'p1', seller_id: 'other-seller' }], error: null });
       if (table === 'seller_profiles')
-        return thenableChain({ data: { brand_name: 'Loja X' }, error: null });
+        return thenableChain({ data: { brand_name: 'Loja X', approval_status: 'approved' }, error: null });
       return thenableChain({ data: null, error: null });
     });
 
@@ -113,6 +115,8 @@ describe('useValidateCoupon', () => {
     fromMock.mockImplementation((table: string) => {
       if (table === 'coupons')
         return thenableChain({ data: couponWithMin, error: null });
+      if (table === 'seller_profiles')
+        return thenableChain({ data: { brand_name: 'Loja X', approval_status: 'approved' }, error: null });
       if (table === 'products')
         // p1 é do vendedor (seller-1), p2 é de outro vendedor
         return thenableChain({
@@ -131,5 +135,37 @@ describe('useValidateCoupon', () => {
     await expect(
       result.current.validateCoupon('LOJA1234', [cartItem('p1', 50), cartItem('p2', 200)])
     ).rejects.toThrow('Valor mínimo para este cupom: R$ 200,00');
+  });
+
+  it('throws "Cupom inválido." when coupon seller is pending', async () => {
+    fromMock.mockImplementation((table: string) => {
+      if (table === 'coupons')
+        return thenableChain({ data: baseCoupon, error: null });
+      if (table === 'seller_profiles')
+        return thenableChain({ data: { brand_name: 'Loja X', approval_status: 'pending' }, error: null });
+      return thenableChain({ data: null, error: null });
+    });
+
+    const { result } = renderHook(() => useValidateCoupon());
+
+    await expect(
+      result.current.validateCoupon('LOJA1234', [cartItem('p1')])
+    ).rejects.toThrow('Cupom inválido.');
+  });
+
+  it('throws "Cupom inválido." when coupon seller is rejected', async () => {
+    fromMock.mockImplementation((table: string) => {
+      if (table === 'coupons')
+        return thenableChain({ data: baseCoupon, error: null });
+      if (table === 'seller_profiles')
+        return thenableChain({ data: { brand_name: 'Loja X', approval_status: 'rejected' }, error: null });
+      return thenableChain({ data: null, error: null });
+    });
+
+    const { result } = renderHook(() => useValidateCoupon());
+
+    await expect(
+      result.current.validateCoupon('LOJA1234', [cartItem('p1')])
+    ).rejects.toThrow('Cupom inválido.');
   });
 });
