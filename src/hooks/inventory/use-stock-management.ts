@@ -10,6 +10,7 @@ interface ProductInventoryItem {
   id: string;
   productId: string;
   productName: string;
+  productSku?: string | null;
   categoryName: string;
   subcategoryName: string;
   productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
@@ -22,6 +23,7 @@ interface ProductInventoryItem {
   availableQuantity: number;
   isActive: boolean;
   lastUpdated: string;
+  sku?: string | null;
 }
 
 interface StockData {
@@ -66,6 +68,9 @@ interface UseStockManagementReturn {
   bulkUpdateStock: (updates: StockUpdate[]) => Promise<void>;
   importStock: (csvData: string) => Promise<void>;
   exportStock: () => Promise<string>;
+
+  // SKU
+  updateSku: (inventoryId: string, newSku: string) => Promise<void>;
   
   // Relatórios
   getStockReport: () => Promise<StockReport>;
@@ -135,6 +140,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           reserved_quantity,
           available_quantity,
           is_active,
+          sku,
           updated_at
         `)
         .eq('is_active', true)
@@ -159,7 +165,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       // Buscar produtos - garantir que pertencem ao vendedor
       const { data: productsData, error: productsQueryError } = await supabase
         .from('products')
-        .select('id, name, status, seller_id, category:category_id(id, name), subcategory:subcategory_id(id, name)')
+        .select('id, name, sku, status, seller_id, category:category_id(id, name), subcategory:subcategory_id(id, name)')
         .in('id', inventoryProductIds)
         .eq('seller_id', sellerId); // FILTRO DUPLO DE SEGURANÇA
       
@@ -183,7 +189,8 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       console.log(`✅ [STOCK] Inventory filtrado: ${filteredInventoryData.length} itens válidos`);
 
       // Criar mapas de produtos, categorias, subcategorias e status para lookup rápido
-      const productsMap = new Map(productsData?.map(p => [p.id, p.name]) || []);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const productsMap = new Map(productsData?.map((p: any) => [p.id, { name: p.name as string, sku: (p.sku as string | null) ?? null }]) || []);
       const categoriesMap = new Map(
         productsData?.map(p => [
           p.id,
@@ -206,7 +213,8 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       const mappedInventory: ProductInventoryItem[] = filteredInventoryData?.map((item: any) => ({
         id: item.id,
         productId: item.product_id,
-        productName: productsMap.get(item.product_id) || 'Produto',
+        productName: productsMap.get(item.product_id)?.name ?? 'Produto',
+        productSku: productsMap.get(item.product_id)?.sku ?? null,
         categoryName: categoriesMap.get(item.product_id) || 'Sem categoria',
         subcategoryName: subcategoriesMap.get(item.product_id) || '',
         productStatus: statusMap.get(item.product_id) || 'DRAFT',
@@ -218,7 +226,8 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         reservedQuantity: item.reserved_quantity || 0,
         availableQuantity: item.available_quantity || item.quantity || 0,
         isActive: item.is_active !== false,
-        lastUpdated: item.updated_at || new Date().toISOString()
+        lastUpdated: item.updated_at || new Date().toISOString(),
+        sku: item.sku ?? null
       })) || [];
 
       // VERIFICAÇÃO FINAL DE SEGURANÇA: garantir que todos os produtos pertencem ao vendedor
@@ -498,9 +507,12 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
       const lines = csvData.split('\n').filter(line => line.trim());
       const updates: StockUpdate[] = [];
 
-      for (let i = 1; i < lines.length; i++) { // Pular cabeçalho
+      // CSV import currently parses only quantity updates. The SKU column, if present
+      // in the CSV, is ignored — sellers edit SKU via inline edit in the grid.
+
+      for (let i = 1; i < lines.length; i++) { // Pular cabeçalho (i=0)
         const [productId, sizeId, colorId, quantity, reason] = lines[i].split(',');
-        
+
         if (productId && quantity) {
           // Buscar inventory_id baseado nos parâmetros
           const { data: inventoryItem } = await supabase
@@ -543,6 +555,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
         'Subcategoria',
         'Tamanho',
         'Cor',
+        'SKU',
         'Quantidade',
         'Qtd Reservada',
         'Qtd Disponível',
@@ -583,6 +596,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
           escape(item.subcategoryName),
           escape(item.sizeName),
           escape(item.colorName),
+          escape(item.sku ?? ''),
           item.quantity,
           item.reservedQuantity,
           item.availableQuantity,
@@ -725,6 +739,24 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     await loadInventory();
   }, [loadInventory]);
 
+  // Atualizar SKU de uma variante
+  const updateSku = useCallback(async (inventoryId: string, newSku: string) => {
+    const normalized = newSku.trim() || null;
+    const { error } = await supabase
+      .from('product_inventory')
+      .update({ sku: normalized, updated_at: new Date().toISOString() })
+      .eq('id', inventoryId);
+
+    if (error) {
+      console.error('❌ [STOCK] Erro ao atualizar SKU:', error);
+      throw error;
+    }
+
+    setInventory((prev) => prev.map((row) =>
+      row.id === inventoryId ? { ...row, sku: normalized } : row
+    ));
+  }, []);
+
   // Sincronizar com vendas
   const syncWithSales = useCallback(async () => {
     try {
@@ -764,6 +796,7 @@ export function useStockManagement(sellerId?: string): UseStockManagementReturn 
     bulkUpdateStock,
     importStock,
     exportStock,
+    updateSku,
     getStockReport,
     getLowStockItems,
     refreshInventory,

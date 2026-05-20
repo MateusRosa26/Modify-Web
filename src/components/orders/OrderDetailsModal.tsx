@@ -322,6 +322,9 @@ export const OrderDetailsModal: React.FC<OrderDetailsModalProps> = ({
                               .join(' · ')}
                           </span>
                         )}
+                        {item.sku && (
+                          <span className={s['item-sku']}>SKU: {item.sku}</span>
+                        )}
                       </div>
                       <div className={s['item-quantity']}>{item.quantity}x</div>
                       {hasItemDiscount ? (

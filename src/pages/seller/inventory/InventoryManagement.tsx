@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStockManagement } from '@hooks/inventory/use-stock-management';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { formatCurrency, toTitleCase } from '@utils/formatters';
+import { deriveVariantSku } from '@utils/product/derive-variant-sku';
 import { FiPackage, FiSearch, FiDownload, FiRefreshCw, FiArrowLeft, FiPlus } from 'react-icons/fi';
 import s from './InventoryManagement.module.css';
 
@@ -10,6 +11,7 @@ interface ProductInventoryItem {
   id: string;
   productId: string;
   productName: string;
+  productSku?: string | null;
   categoryName: string;
   subcategoryName: string;
   productStatus: string; // Status do produto (ACTIVE, DISCONTINUED, SOLD_OUT, DRAFT, ARCHIVED)
@@ -22,6 +24,53 @@ interface ProductInventoryItem {
   availableQuantity: number;
   isActive: boolean;
   lastUpdated: string;
+  sku?: string | null;
+}
+
+// ─── SkuCell: inline-edit component ─────────────────────────────────────────
+
+interface SkuCellProps {
+  row: { id: string; sku?: string | null; sizeName: string; colorName: string };
+  productSku?: string | null;
+  onSave: (newSku: string) => Promise<void>;
+}
+
+function SkuCell({ row, productSku, onSave }: SkuCellProps) {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(row.sku ?? '');
+  const stored = row.sku ?? null;
+  const derived = !stored ? deriveVariantSku(productSku ?? null, row.sizeName, row.colorName) : null;
+  const displayed = stored ?? derived ?? '—';
+
+  if (!editing) {
+    return (
+      <span
+        role="button"
+        tabIndex={0}
+        className={s['sku-cell-display']}
+        title="Clique para editar o SKU"
+        onClick={() => { setEditing(true); setValue(row.sku ?? ''); }}
+        onKeyDown={(e) => { if (e.key === 'Enter') { setEditing(true); setValue(row.sku ?? ''); } }}
+      >
+        {displayed}
+        {!stored && derived && <small className={s['sku-derived-label']}> (derivado)</small>}
+      </span>
+    );
+  }
+
+  return (
+    <input
+      autoFocus
+      className={s['sku-input']}
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      onBlur={async () => { await onSave(value); setEditing(false); }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
+        if (e.key === 'Escape') { setValue(row.sku ?? ''); setEditing(false); }
+      }}
+    />
+  );
 }
 
 export const InventoryManagement: React.FC = () => {
@@ -56,6 +105,7 @@ export const InventoryManagement: React.FC = () => {
     isLoading,
     error,
     updateStock,
+    updateSku,
     exportStock,
     getStockReport,
     refreshInventory
@@ -180,6 +230,15 @@ export const InventoryManagement: React.FC = () => {
     
     return groups;
   }, [groupedInventory, sortBy, sortOrder]);
+
+  // Detectar SKUs duplicados (apenas SKUs explicitamente definidos, não derivados)
+  const duplicateSkus = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of inventory) {
+      if (row.sku) counts.set(row.sku, (counts.get(row.sku) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).filter(([, c]) => c > 1).map(([sku]) => sku);
+  }, [inventory]);
 
   // Iniciar edição
   const handleStartEdit = (item: ProductInventoryItem) => {
@@ -343,6 +402,14 @@ export const InventoryManagement: React.FC = () => {
         </div>
         )}
 
+        {/* Aviso de SKUs duplicados */}
+        {duplicateSkus.length > 0 && (
+          <div className={s['duplicate-warning']}>
+            Atenção: variantes com SKUs duplicados: <strong>{duplicateSkus.join(', ')}</strong>.
+            Recomendado revisar para evitar conflitos na sua logística.
+          </div>
+        )}
+
         {/* Filtros */}
         <div className={s['inventory-filters']}>
         <div className={s['search-box']}>
@@ -450,6 +517,7 @@ export const InventoryManagement: React.FC = () => {
                 <thead>
                   <tr>
                     <th>Variante</th>
+                    <th>SKU</th>
                     <th>Quantidade</th>
                     <th>Status</th>
                   </tr>
@@ -470,6 +538,13 @@ export const InventoryManagement: React.FC = () => {
                         <span className={s['variant-badge']}>
                           {item.sizeName} / {item.colorName}
                         </span>
+                      </td>
+                      <td>
+                        <SkuCell
+                          row={item}
+                          productSku={item.productSku ?? null}
+                          onSave={(newSku) => updateSku(item.id, newSku)}
+                        />
                       </td>
                       <td>
                         {editingItem === item.id ? (

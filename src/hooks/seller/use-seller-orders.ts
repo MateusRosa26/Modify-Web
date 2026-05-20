@@ -91,6 +91,7 @@ export interface OrderItem {
   selected_size: string | null;
   selected_color: string | null;
   selected_material: string | null;
+  sku: string | null;
   customization_details: any;
   item_status:
     | "PENDING"
@@ -180,6 +181,7 @@ export function useSellerOrders() {
             selected_size,
             selected_color,
             selected_material,
+            sku,
             customization_details,
             item_status,
             customer_notes,

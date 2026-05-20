@@ -459,6 +459,12 @@
   color: #718096;
 }
 
+.item-sku {
+  font-size: 11px;
+  color: #a0aec0;
+  font-family: monospace;
+}
+
 .item-quantity,
 .item-price,
 .item-subtotal {
