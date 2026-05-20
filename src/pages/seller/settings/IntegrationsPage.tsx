@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useNuvemshopIntegration } from '@hooks/seller/use-nuvemshop-integration';
 import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { NuvemshopImportFlow } from '@components/nuvemshop/NuvemshopImportFlow';
+import { supabase } from '@lib/supabase';
 import './IntegrationsPage.css';
 
 export const IntegrationsPage: React.FC = () => {
@@ -16,6 +17,12 @@ export const IntegrationsPage: React.FC = () => {
   const [connectError, setConnectError] = useState<string | null>(null);
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [showImport, setShowImport] = useState(false);
+  const [backfillRunning, setBackfillRunning] = useState(false);
+  const [backfillResult, setBackfillResult] = useState<{
+    updated: number;
+    skipped: number;
+    errors: Array<{ ns_product_id: number; reason: string }>;
+  } | null>(null);
 
   // Handle OAuth callback params on mount
   useEffect(() => {
@@ -79,6 +86,26 @@ export const IntegrationsPage: React.FC = () => {
       setAlert({ type: 'success', text: 'Loja Nuvemshop desconectada.' });
     } catch {
       setAlert({ type: 'error', text: 'Erro ao desconectar. Tente novamente.' });
+    }
+  };
+
+  const handleBackfill = async () => {
+    if (!integration?.id) return;
+    setBackfillRunning(true);
+    setBackfillResult(null);
+    setAlert(null);
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        'nuvemshop-backfill-variant-skus',
+        { body: { integration_id: integration.id } },
+      );
+      if (error) throw error;
+      setBackfillResult(data);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Erro ao sincronizar SKUs. Tente novamente.';
+      setAlert({ type: 'error', text: msg });
+    } finally {
+      setBackfillRunning(false);
     }
   };
 
@@ -178,6 +205,15 @@ export const IntegrationsPage: React.FC = () => {
                   Sincronização de estoque
                 </Link>
 
+                <button
+                  type="button"
+                  className="integration-card__btn integration-card__btn--secondary"
+                  onClick={handleBackfill}
+                  disabled={backfillRunning}
+                >
+                  {backfillRunning ? 'Sincronizando SKUs...' : 'Re-sincronizar SKUs'}
+                </button>
+
                 {/* Disconnect */}
                 <button
                   type="button"
@@ -188,6 +224,24 @@ export const IntegrationsPage: React.FC = () => {
                   {isDisconnecting ? 'Desconectando...' : 'Desconectar'}
                 </button>
               </div>
+
+              {/* Backfill result inline feedback */}
+              {backfillResult && (
+                <div
+                  className={`integration-card__alert integration-card__alert--${backfillResult.errors.length > 0 ? 'error' : 'success'}`}
+                >
+                  <span className="integration-card__alert-icon">
+                    {backfillResult.errors.length > 0 ? '⚠' : '✓'}
+                  </span>
+                  <span>
+                    {backfillResult.updated} SKU{backfillResult.updated !== 1 ? 's' : ''} atualizados,{' '}
+                    {backfillResult.skipped} já estavam OK
+                    {backfillResult.errors.length > 0
+                      ? ` — ${backfillResult.errors.length} erro${backfillResult.errors.length !== 1 ? 's' : ''}`
+                      : ''}
+                  </span>
+                </div>
+              )}
             </>
           ) : !canConnect ? (
             <div className="integration-card__alert integration-card__alert--warning">
