@@ -37,6 +37,21 @@ export const useValidateCoupon = () => {
       return campaignResult;
     }
 
+    // Gate de aprovação: cupom de seller não aprovado é tratado como inválido
+    // (mensagem genérica para não revelar status de curadoria ao usuário).
+    let sellerBrandName = 'esta loja';
+    if (coupon.seller_id) {
+      const { data: seller } = await supabase
+        .from('seller_profiles')
+        .select('brand_name, approval_status')
+        .eq('id', coupon.seller_id)
+        .maybeSingle();
+      if (!seller || seller.approval_status !== 'approved') {
+        throw new Error('Cupom inválido.');
+      }
+      sellerBrandName = seller.brand_name ?? 'esta loja';
+    }
+
     // 2. Validar datas
     const now = new Date();
     if (coupon.valid_from && new Date(coupon.valid_from) > now) {
@@ -71,14 +86,7 @@ export const useValidateCoupon = () => {
       );
 
       if (eligibleItems.length === 0) {
-        // Buscar nome da loja para mensagem de erro mais clara
-        const { data: sellerProfile } = await supabase
-          .from('seller_profiles')
-          .select('brand_name')
-          .eq('id', coupon.seller_id)
-          .maybeSingle();
-        const storeName = sellerProfile?.brand_name ?? 'esta loja';
-        throw new Error(`Este cupom é válido apenas para produtos de ${storeName}`);
+        throw new Error(`Este cupom é válido apenas para produtos de ${sellerBrandName}`);
       }
     }
 
@@ -211,6 +219,18 @@ export const useValidateCoupon = () => {
       .single();
 
     if (campaignErr || !campaign) throw new Error('Campanha inativa ou não encontrada');
+
+    // Gate de aprovação: campanha de seller não aprovado é tratada como inválida
+    if (campaign.seller_id) {
+      const { data: seller } = await supabase
+        .from('seller_profiles')
+        .select('approval_status')
+        .eq('id', campaign.seller_id)
+        .maybeSingle();
+      if (!seller || seller.approval_status !== 'approved') {
+        throw new Error('Cupom inválido.');
+      }
+    }
 
     const now = new Date();
     if (campaign.valid_from && new Date(campaign.valid_from) > now) {

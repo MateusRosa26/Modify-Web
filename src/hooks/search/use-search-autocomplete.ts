@@ -38,10 +38,9 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
   const [storesByName, storesByTag, productsResult] = await Promise.all([
     // 1. Stores matching by brand name
     supabase
-      .from('seller_profiles')
+      .from('seller_profiles_visible')
       .select('id, slug, brand_name, profile_image')
       .ilike('brand_name', `%${q}%`)
-      .eq('is_active', true)
       .eq('is_accepting_orders', true)
       .limit(3),
 
@@ -90,10 +89,9 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
     const tagStoreIds = [...new Set(storesByTag.data.map(r => r.seller_profile_id))];
     if (tagStoreIds.length > 0) {
       const { data: tagStores } = await supabase
-        .from('seller_profiles')
+        .from('seller_profiles_visible')
         .select('id, slug, brand_name, profile_image')
         .in('id', tagStoreIds)
-        .eq('is_active', true)
         .eq('is_accepting_orders', true)
         .limit(3);
 

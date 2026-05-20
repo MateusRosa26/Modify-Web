@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useNuvemshopIntegration } from '@hooks/seller/use-nuvemshop-integration';
+import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { NuvemshopImportFlow } from '@components/nuvemshop/NuvemshopImportFlow';
 import './IntegrationsPage.css';
 
@@ -8,6 +9,8 @@ export const IntegrationsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { integration, isLoading, isConnected, startOAuth, disconnect, isDisconnecting } =
     useNuvemshopIntegration();
+  const { sellerProfile } = useSellerProfile();
+  const canConnect = sellerProfile?.approval_status === 'approved';
 
   const [connectLoading, setConnectLoading] = useState(false);
   const [connectError, setConnectError] = useState<string | null>(null);
@@ -186,6 +189,11 @@ export const IntegrationsPage: React.FC = () => {
                 </button>
               </div>
             </>
+          ) : !canConnect ? (
+            <div className="integration-card__alert integration-card__alert--warning">
+              <span className="integration-card__alert-icon">⏳</span>
+              <span>A integração com a Nuvemshop fica disponível após a aprovação da loja.</span>
+            </div>
           ) : (
             <>
               <p className="integration-card__description">

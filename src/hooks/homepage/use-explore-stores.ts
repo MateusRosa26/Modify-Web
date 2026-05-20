@@ -59,7 +59,7 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
       if (sellerIdsWithProducts.length === 0) return [];
 
       let query = supabase
-        .from('seller_profiles')
+        .from('seller_profiles_visible')
         .select(`
           id,
           slug,
@@ -82,7 +82,6 @@ export function useExploreStores(options: UseExploreStoresOptions = {}) {
             color
           )
         `)
-        .eq('is_active', true)
         .eq('is_accepting_orders', true)
         .in('id', sellerIdsWithProducts)
         // Só exibe lojas que já adicionaram banner (cover_image horizontal OU vertical_banner)

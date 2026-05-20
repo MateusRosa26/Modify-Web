@@ -1,0 +1,41 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+  font-size: 0.9375rem;
+}
+
+.banner[data-variant='pending'] {
+  background: #fff8e1;
+  border: 1px solid #f5d76e;
+  color: #5d4500;
+}
+
+.banner[data-variant='rejected'] {
+  background: #fdecea;
+  border: 1px solid #e0908b;
+  color: #7d1a13;
+}
+
+.banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 1.25rem;
+}
+
+.banner strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.banner p {
+  margin: 2px 0;
+}
+
+.banner a {
+  color: inherit;
+  text-decoration: underline;
+}

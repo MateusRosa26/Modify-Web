@@ -40,7 +40,7 @@ export function usePublicStore(storeIdOrSlug: string | null) {
       const filterColumn = isUuid ? 'id' : 'slug';
 
       const { data, error: queryError } = await supabase
-        .from('seller_profiles')
+        .from('seller_profiles_visible')
         .select(`
           id,
           user_id,
@@ -67,7 +67,6 @@ export function usePublicStore(storeIdOrSlug: string | null) {
           )
         `)
         .eq(filterColumn, storeIdOrSlug)
-        .eq('is_active', true)
         .single();
 
       if (queryError) {

@@ -49,16 +49,20 @@ export const useCreateOrder = () => {
         throw new Error('Produto não encontrado');
       }
 
-      // Verificar se o seller_profile existe
+      // Verificar se o seller_profile existe e está aprovado
       const { data: sellerProfile, error: sellerError } = await supabase
         .from('seller_profiles')
-        .select('id')
+        .select('id, approval_status')
         .eq('id', product.seller_id)
         .maybeSingle();
 
       if (sellerError || !sellerProfile) {
         console.error('❌ Seller profile não encontrado:', product.seller_id);
         throw new Error('Vendedor não encontrado');
+      }
+
+      if (sellerProfile.approval_status !== 'approved') {
+        throw new Error('Esta loja não está disponível para pedidos no momento.');
       }
 
       // Retornar seller_profiles.id diretamente (não user_id)

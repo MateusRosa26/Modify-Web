@@ -572,6 +572,23 @@ serve(async (req) => {
       return jsonResponse({ success: false, error: errorMsg }, 400)
     }
 
+    // --- Step 4.1: Notify admin (best-effort, sem rollback) ---
+    // Avisa contato@modifybr.com que ha uma nova loja na fila de moderacao.
+    // Erros aqui NAO interrompem o signup.
+    try {
+      const notifyUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/notify-admin-new-seller`
+      await fetch(notifyUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ seller_id: sellerProfileId }),
+      })
+    } catch (notifyErr) {
+      console.error('[create-seller-user] notify-admin-new-seller falhou (nao bloqueia signup):', notifyErr)
+    }
+
     // --- Step 5: INSERT seller_addresses ---
     // Campos chegam separados do form; sem mais splits frágeis.
     // Fallback: se `numero` vier vazio mas `endereco` contém "...,123", tenta split (backcompat

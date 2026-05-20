@@ -8,6 +8,7 @@ import { useParams, useLocation } from 'react-router-dom';
 import { useProductWizard } from '@hooks/product-wizard/useProductWizard';
 import { useProductCreation } from '@hooks/product/product-creation';
 import { useSellerProducts } from '@hooks/product/useSellerProducts';
+import { useSellerProfile } from '@hooks/seller/use-seller-profile';
 import { uploadProductImages } from '@utils/product-image-upload';
 import { mapSubcategoryNameToClothingType, meetsGrammageForPoints } from '@utils/grammage-clothing-type';
 import { supabase } from '@lib/supabase';
@@ -68,6 +69,8 @@ export const ProductFormSinglePage: React.FC = () => {
 
   const { createProductWithInventory, updateProductWithInventory } = useProductCreation();
   const { prepareProductForEdit } = useSellerProducts({ status: 'ACTIVE', sortBy: 'name', sortOrder: 'desc' });
+  const { sellerProfile } = useSellerProfile();
+  const canPublish = sellerProfile?.approval_status === 'approved';
 
   // Verificar se há tabelas de medidas para determinar se "Variações" é obrigatório
   const { data: sizeTablesData } = useProductSizeTables(
@@ -341,7 +344,10 @@ export const ProductFormSinglePage: React.FC = () => {
   };
 
   // Função base para salvar produto (reutilizável para rascunho e publicação)
-  const saveProduct = async (status: 'DRAFT' | 'ACTIVE', requireFullValidation: boolean = false) => {
+  const saveProduct = async (statusParam: 'DRAFT' | 'ACTIVE', requireFullValidation: boolean = false) => {
+    // Seller não aprovado: força DRAFT mesmo se o UI passou ACTIVE (defesa-em-profundidade,
+    // RLS WITH CHECK em products tambem bloqueia status='ACTIVE' nesse caso).
+    const status: 'DRAFT' | 'ACTIVE' = canPublish ? statusParam : 'DRAFT';
     setIsSaving(true);
     setSaveError(null);
     setSaveSuccess(false);
@@ -1018,15 +1024,21 @@ export const ProductFormSinglePage: React.FC = () => {
                   {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
                 </button>
               )}
-              <button
-                onClick={handlePublish}
-                className={`btn btn-primary`}
-                disabled={isSaving}
-              >
-                {isSaving
-                  ? (editingProductId && state.data.status !== 'DRAFT' ? 'Salvando alterações...' : 'Publicando...')
-                  : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
-              </button>
+              {canPublish ? (
+                <button
+                  onClick={handlePublish}
+                  className={`btn btn-primary`}
+                  disabled={isSaving}
+                >
+                  {isSaving
+                    ? (editingProductId && state.data.status !== 'DRAFT' ? 'Salvando alterações...' : 'Publicando...')
+                    : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
+                </button>
+              ) : (
+                <div className="publish-disabled-hint">
+                  Após a aprovação da loja, você poderá publicar produtos.
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1358,15 +1370,21 @@ export const ProductFormSinglePage: React.FC = () => {
                 {isSaving ? 'Salvando...' : 'Salvar Rascunho'}
               </button>
             )}
-            <button
-              onClick={handlePublish}
-              className={`btn btn-primary`}
-              disabled={isSaving}
-            >
-              {isSaving
-                ? (editingProductId && state.data.status !== 'DRAFT' ? 'Salvando alterações...' : 'Publicando...')
-                : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
-            </button>
+            {canPublish ? (
+              <button
+                onClick={handlePublish}
+                className={`btn btn-primary`}
+                disabled={isSaving}
+              >
+                {isSaving
+                  ? (editingProductId && state.data.status !== 'DRAFT' ? 'Salvando alterações...' : 'Publicando...')
+                  : (editingProductId && state.data.status !== 'DRAFT' ? '💾 Salvar Alterações' : 'Publicar Produto')}
+              </button>
+            ) : (
+              <div className="publish-disabled-hint">
+                Após a aprovação da loja, você poderá publicar produtos.
+              </div>
+            )}
           </div>
         </footer>
       )}
