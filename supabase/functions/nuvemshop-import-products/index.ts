@@ -318,9 +318,9 @@ async function importSingleProduct(
   const baseSlug = generateSlug(name);
   const slug = `${baseSlug}-${Date.now().toString(36)}`;
 
-  // SKU — must be unique per product in the DB
-  const baseSku = product.variants[0]?.sku || `NS-${product.nuvemshop_id}`;
-  const sku = `${baseSku}-${Date.now().toString(36)}`;
+  // SKU base do produto — primeiro variante ou null.
+  // UNIQUE constraint legada removida em 20260518120000_seller_sku_remove_unique.sql.
+  const sku = product.variants[0]?.sku?.trim() || null;
 
   // Determine attribute indices
   const attrs = product.attributes.map((a) => a.toLowerCase());
@@ -335,6 +335,7 @@ async function importSingleProduct(
     color_name: string;
     standard_color_id: string | null;
     quantity: number;
+    sku?: string | null;
     // Campos opcionais para popular nuvemshop_variant_map (Task 10).
     nuvemshop_variant_id?: number;
     raw_color_value?: string | null;
@@ -367,6 +368,7 @@ async function importSingleProduct(
       color_name: colorName,
       standard_color_id: colorId,
       quantity: Number(stock) || 0,
+      sku: variant.sku?.trim() || null,
       // Campos novos para popular nuvemshop_variant_map no RPC (Task 10/Phase 1).
       // Itens sem nuvemshop_variant_id (raros: imports antigos, edge cases) são
       // ignorados pelo RPC (NULLIF guard).

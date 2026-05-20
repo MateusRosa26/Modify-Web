@@ -75,6 +75,7 @@ export interface WizardData {
     quantity: number;             // product_inventory.quantity
     sizeTableId?: string;         // product_inventory.size_table_id
     subcategorySizeTableId?: string; // product_inventory.subcategory_size_chart_id
+    sku?: string | null;          // product_inventory.sku
   }>;
   
   // Campos adicionais para o StockStep

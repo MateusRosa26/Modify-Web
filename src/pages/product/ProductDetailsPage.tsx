@@ -620,7 +620,8 @@ export const ProductDetailsPage: React.FC = () => {
       },
       size: selectedSize,
       sellerName: product.seller?.brand_name || 'Loja Parceira',
-      sellerId: product.seller_id || ''
+      sellerId: product.seller_id || '',
+      sku: selectedInventoryItem?.sku ?? null,
     }, options);
     setShowCartToast(true);
     // Tracking de cart_add agora é feito automaticamente pelo CartContext

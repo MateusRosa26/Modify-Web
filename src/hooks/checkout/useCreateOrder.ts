@@ -146,6 +146,7 @@ export const useCreateOrder = () => {
         total_price: item.price * item.quantity,
         selected_size: item.size,
         selected_color: item.color.name,
+        sku: item.sku ?? null,
         created_at: now,
         updated_at: now,
       }));

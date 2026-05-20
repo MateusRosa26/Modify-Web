@@ -20,6 +20,7 @@ export interface CartItem {
   quantity: number;
   sellerName: string;
   sellerId: string; // seller_profiles.id (NOT auth.users.id)
+  sku?: string | null;
 }
 
 interface CartContextType {

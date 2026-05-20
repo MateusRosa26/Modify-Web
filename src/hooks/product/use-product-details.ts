@@ -107,6 +107,7 @@ export function useProductDetails(idOrSlug: string) {
           quantity,
           available_quantity,
           is_active,
+          sku,
           standard_colors:standard_color_id(
             name,
             hex_code
