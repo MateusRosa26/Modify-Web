@@ -4,6 +4,13 @@
 **Status:** Spec aguardando review
 **Spec relacionado:** [2026-05-18-seller-sku-design.md](./2026-05-18-seller-sku-design.md)
 
+> **Revisão pós-redação (agente independente, worktree):**
+> Correções incorporadas em 2026-05-19:
+> - **Paths corrigidos:** `src/hooks/inventory/use-stock-management.ts` (não `hooks/seller/`); `src/components/orders/OrderDetailsModal.tsx` (não `components/seller/orders/`).
+> - **Snapshot em `order_items.sku`:** `useCreateOrder.ts` **não consulta** `product_inventory`. Estratégia revisada: adicionar `sku?: string` em `CartItem` no momento do add-to-cart (product page já tem inventory carregada); ao montar `order_items`, usar `cartItem.sku ?? null`. Sem nova query no checkout.
+> - **SELECT de pedidos do seller:** `src/hooks/seller/use-seller-orders.ts:170-200` (não citado antes) precisa incluir `sku` na lista de campos de `order_items` pro modal renderizar.
+> - **Verificação de prod antes do deploy:** confirmar via `pg_constraint` que `products_sku_key*` não existe mais.
+
 ## Objetivo
 
 Preservar o SKU que a Nuvemshop expõe **por variante** (tamanho × cor) durante o import de produtos. Hoje o import descarta os SKUs por variante, salvando só `variants[0].sku` (com sufixo timestamp) em `products.sku`. Resultado: o seller perde a identificação que usa no estoque físico/ERP dele.
@@ -50,7 +57,12 @@ O spec [2026-05-18-seller-sku-design.md](./2026-05-18-seller-sku-design.md) (lin
    2º deriveVariantSku(products.sku, size, color)   (manual, util existente)
    3º null
    ```
-6. **Limpar `products.sku` do sufixo timestamp** — salvar `variants[0].sku` puro (ou NULL). **Dependência:** migration `20260518120000_seller_sku_remove_unique.sql` (commit `49db7e36`) precisa estar aplicada em prod antes do deploy desta feature, senão imports com `variants[0].sku` duplicado entre produtos do mesmo seller (raro mas possível) violariam o UNIQUE legado.
+6. **Limpar `products.sku` do sufixo timestamp** — salvar `variants[0].sku` puro (ou NULL). **Dependência:** migration `20260518120000_seller_sku_remove_unique.sql` (commit `49db7e36`) precisa estar aplicada em prod antes do deploy desta feature, senão imports com `variants[0].sku` duplicado entre produtos do mesmo seller (raro mas possível) violariam o UNIQUE legado. **Verificação pré-deploy:**
+   ```sql
+   SELECT conname FROM pg_constraint
+   WHERE conrelid = 'products'::regclass AND conname LIKE 'products_sku_key%';
+   -- esperado: 0 rows
+   ```
 7. **NÃO mexer em `match-variants.ts`** — dead code, sem retorno.
 8. **NÃO adicionar campo SKU no wizard `StockStep`** — produtos não-NS continuam com SKU derivado; coluna fica vazia na tela de estoque (aceitável).
 
@@ -144,13 +156,39 @@ inventory.push({
 });
 ```
 
-### `src/hooks/checkout/useCreateOrder.ts`
+### `src/contexts/CartContext.tsx` (linha 9-23)
 
-Já modificado no working tree (escopo seller-approval). Ao montar `order_items`:
-- SELECT da `product_inventory` no fetch existente deve incluir `sku`.
-- Cada `order_items` insert recebe `sku: inventory.sku` (snapshot).
+Adicionar `sku?: string | null` em `CartItem`:
+```ts
+export interface CartItem {
+  id: string;
+  productId: string;
+  // ...
+  sku?: string | null;   // NOVO — populado no add-to-cart pela product page
+}
+```
 
-Pedidos com SKU NULL na variante → `order_items.sku = NULL`. Sem erro.
+### Product page (chamadas de `addToCart`)
+
+Onde o produto chama `addToCart({ productId, color, size, ... })`, incluir `sku` lido da variante selecionada (`product_inventory.sku` já disponível no fetch da página de produto). Se o produto vier sem SKU, passar `null`/`undefined`.
+
+Localizar todos os call sites de `addToCart` (provavelmente em `pages/product/`, `components/ProductCard*`, `components/wishlist/*`) e estender o payload.
+
+### `src/hooks/checkout/useCreateOrder.ts` (linha 141-151)
+
+**Não há fetch de `product_inventory`** no checkout. Ao montar `order_items` a partir de `cartItems`:
+```ts
+const orderItems = cartItems.map(item => ({
+  // ... campos atuais
+  selected_size: item.size,
+  selected_color: item.color.name,
+  sku: item.sku ?? null,    // NOVO — snapshot
+}));
+```
+
+**Fallback explícito:** se `cartItem.sku` é `undefined` (carrinho antigo de antes desta feature ou variante sem SKU), grava `NULL`. Sem nova query no checkout. Sem fallback fragile por (size+color).
+
+Aceitação: carrinhos pré-feature → `order_items.sku = NULL`. Pedidos futuros → snapshot correto.
 
 ### `src/types/product/product-wizard.types.ts` (linha ~71-79)
 
@@ -165,22 +203,35 @@ inventory?: Array<{
 
 ## Etapa 2 — UI
 
-### Tela de estoque — `src/hooks/seller/use-stock-management.ts` + componente
+### Tela de estoque — `src/hooks/inventory/use-stock-management.ts` + componente
 
-- `use-stock-management.ts:9-25` — incluir `sku` no SELECT de `product_inventory`.
-- `InventoryManagement.tsx` (componente a ser confirmado durante implementação; pode estar em `pages/seller/products/`):
+- `use-stock-management.ts:123-139` — incluir `sku` no SELECT de `product_inventory`.
+- Componente consumidor (a confirmar durante implementação — provavelmente `src/pages/seller/products/InventoryManagement.tsx` ou similar):
   - Nova coluna "SKU" na grid de variantes.
   - Render usa **precedência**:
     ```ts
     const displayed = row.sku ?? deriveVariantSku(product.sku, row.sizeName, row.colorName);
     ```
   - Edição inline em `row.sku` (PATCH em `product_inventory.id`).
-  - Detecção client-side de duplicados (Map<sku, count[]>) → banner: "N variantes compartilham o mesmo SKU".
+  - Detecção client-side de duplicados (Map<sku, count[]>) → banner: "N variantes compartilham o mesmo SKU" (apenas informativo; sem DB constraint).
+- **CSV export/import** (`exportStock`/`importStock` no mesmo hook): adicionar coluna `SKU`. Import deve aceitar coluna ausente (backwards-compat).
 
-### Detalhe do pedido — `src/components/seller/orders/OrderDetailsModal.tsx`
+### Detalhe do pedido — `src/hooks/seller/use-seller-orders.ts` + `src/components/orders/OrderDetailsModal.tsx`
 
-- Linhas ~300-340: render `item.sku` ao lado de tamanho/cor.
-- Read-only. NULL → não renderiza linha. Zero query extra (campo já vem no fetch de `order_items`).
+- `use-seller-orders.ts:170-200` (SELECT que alimenta o modal) — incluir `sku` na lista de campos de `order_items`:
+  ```ts
+  items:order_items(
+    id, order_id, product_id, quantity, unit_price, total_price,
+    selected_size, selected_color, selected_material,
+    sku,    // NOVO
+    customization_details, item_status, ...
+  )
+  ```
+- `OrderDetailsModal.tsx` (linhas ~300-340 onde renderiza tamanho/cor) — render `item.sku` ao lado:
+  ```tsx
+  {item.sku && <span className={s.skuLabel}>SKU: {item.sku}</span>}
+  ```
+  Read-only. NULL/undefined → não renderiza (pedidos legados). Sem fallback via `deriveVariantSku` no pedido — `order_items.sku` é snapshot histórico, fallback semântico não faz sentido aqui.
 
 ## Etapa 3 — Backfill
 
@@ -222,6 +273,8 @@ inventory?: Array<{
 **Garantias:**
 - UPDATE-only → não dispara `audit_inventory_changes`.
 - Sem mudar `quantity` → não dispara `trg_enqueue_ns_push` → **sem conflito com stock-sync cron em produção**.
+
+**Escala/orçamento:** rate-limit típico da NS = ~2 req/s por token. Para um seller com 1000 produtos → ~8 min de execução total. Edge function deve ser invocada de forma async (fire-and-forget) e o status reportado via polling de uma tabela `nuvemshop_backfill_jobs` (id, integration_id, status, updated_count, errors, started_at, finished_at). UI mostra progresso. Para integration_id com >2000 produtos, considerar dividir em chunks ou rodar como cron one-shot.
 
 ### UI de trigger
 
@@ -318,11 +371,16 @@ Botão "Re-sincronizar SKUs" na página de integração NS do seller (provavelme
 
 ## Resumo do diff esperado
 
-- 3 migrations + 3 rollbacks (`supabase/migrations/`)
+- 3 migrations + 3 rollbacks (`supabase/migrations/`) — incluindo `nuvemshop_backfill_jobs` table
 - 1 nova edge function (`supabase/functions/nuvemshop-backfill-variant-skus/`)
 - 1 edge function modificada (`supabase/functions/nuvemshop-import-products/`)
-- 1 hook checkout modificado (`useCreateOrder.ts`)
-- 1 hook seller modificado (`use-stock-management.ts`)
-- 1+ componente UI modificado (grid de estoque + OrderDetailsModal + página de integração NS)
-- 1 type estendido (`product-wizard.types.ts`)
+- `CartContext.tsx` (CartItem ganha `sku?`)
+- Product page e demais call sites de `addToCart` (incluir `sku` no payload)
+- `useCreateOrder.ts` (snapshot `cartItem.sku` em `order_items`)
+- `use-stock-management.ts` (`hooks/inventory/`) — SELECT inclui `sku`, edit inline, CSV export/import com SKU
+- `use-seller-orders.ts` — SELECT inclui `sku` em `order_items`
+- `OrderDetailsModal.tsx` (`components/orders/`) — renderiza SKU read-only
+- Grid de estoque (InventoryManagement ou equivalente — confirmar) — col SKU + warning duplicados
+- Página de integração NS — botão "Re-sincronizar SKUs"
+- Type estendido (`product-wizard.types.ts`)
 - Testes (Vitest co-localizados)
