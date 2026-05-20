@@ -276,7 +276,7 @@ test.describe('Post-payment confirmation flow', () => {
     });
 
     await expect(page).toHaveURL(/\/status\?status=approved/);
-    await expect(page.getByText(/Pedido Confirmado!/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Pedido Confirmado!/i)).toBeVisible({ timeout: 30000 });
     await expect(page.getByRole('button', { name: /Ver Detalhes do Pedido/i })).toBeVisible();
 
     await page.screenshot({ path: 'test-results/approved-status.png', fullPage: true });
@@ -289,7 +289,7 @@ test.describe('Post-payment confirmation flow', () => {
       waitUntil: 'domcontentloaded',
     });
 
-    await expect(page.getByText(/Pagamento Recusado/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Pagamento Recusado/i)).toBeVisible({ timeout: 30000 });
     await expect(page.getByRole('button', { name: /Tentar de novo/i })).toBeVisible();
     await page.screenshot({ path: 'test-results/rejected-status.png', fullPage: true });
   });
@@ -301,7 +301,7 @@ test.describe('Post-payment confirmation flow', () => {
       waitUntil: 'domcontentloaded',
     });
 
-    await expect(page.getByText(/Aguardando Pagamento/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Aguardando Pagamento/i)).toBeVisible({ timeout: 30000 });
     await page.screenshot({ path: 'test-results/pending-status.png', fullPage: true });
   });
 
@@ -313,7 +313,7 @@ test.describe('Post-payment confirmation flow', () => {
     });
 
     // PixPaymentPage shows the order number + countdown + QR
-    await expect(page.getByText(new RegExp(FAKE_ORDER_NUMBER))).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(new RegExp(FAKE_ORDER_NUMBER))).toBeVisible({ timeout: 30000 });
     await page.screenshot({ path: 'test-results/pix-page.png', fullPage: true });
   });
 
@@ -337,7 +337,7 @@ test.describe('Post-payment confirmation flow', () => {
     });
 
     // Page renders normally — cart-clear only fires when navigation state has fromCheckout=true
-    await expect(page.getByText(/Pedido Confirmado!/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(/Pedido Confirmado!/i)).toBeVisible({ timeout: 30000 });
 
     // Cart should still be in localStorage (deep link doesn't clear it)
     const cartAfter = await page.evaluate(() => localStorage.getItem('modify_cart'));

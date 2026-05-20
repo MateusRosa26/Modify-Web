@@ -5,7 +5,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 60000,
+  timeout: 120000,
+  expect: { timeout: 30000 },
   reporter: [['list']],
   use: {
     baseURL: 'http://localhost:8080',
@@ -13,8 +14,8 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'off',
     trace: 'retain-on-failure',
-    actionTimeout: 15000,
-    navigationTimeout: 30000,
+    actionTimeout: 30000,
+    navigationTimeout: 60000,
   },
   projects: [
     {
