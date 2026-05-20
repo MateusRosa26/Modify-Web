@@ -10,6 +10,19 @@
 > - **Snapshot em `order_items.sku`:** `useCreateOrder.ts` **não consulta** `product_inventory`. Estratégia revisada: adicionar `sku?: string` em `CartItem` no momento do add-to-cart (product page já tem inventory carregada); ao montar `order_items`, usar `cartItem.sku ?? null`. Sem nova query no checkout.
 > - **SELECT de pedidos do seller:** `src/hooks/seller/use-seller-orders.ts:170-200` (não citado antes) precisa incluir `sku` na lista de campos de `order_items` pro modal renderizar.
 > - **Verificação de prod antes do deploy:** confirmar via `pg_constraint` que `products_sku_key*` não existe mais.
+>
+> **Auditoria de loops/ciclos (agente independente, worktree):**
+> Loops A-F verificados — todos **safe**. Triggers em `product_inventory`, webhook NS, RPC re-entrance, order_items cascade, CartContext re-render e inline edit não criam ciclo. Detalhes:
+> - `trg_enqueue_ns_push` é `AFTER UPDATE OF quantity` (filtro de coluna) — SKU-only UPDATE **não enfileira** NS push. Sem conflito com cron de stock-sync.
+> - `nuvemshop-webhook/index.ts:17-23` só aceita `order/*` e `app/uninstalled` — não há handler de `product/updated`. NS não escreve de volta o SKU.
+> - `use-stock-management.ts` usa `useState` + refetch manual, **não React Query**. Sem ciclo invalidate→refetch→PATCH.
+> - `CartContext` deserializa carrinhos antigos sem schema validation — campo opcional `sku?` é backward-compat.
+> - Pre-existing: `fn_decrement_stock_on_order_item` UPDATE em `quantity` dispara `trg_enqueue_ns_push` (sell-on-Modify → push NS). Intencional, não-loop (worker suppress fecha o ciclo). Adicionar `order_items.sku` não muda nada.
+>
+> Recomendações defensivas incorporadas abaixo:
+> 1. Regression test pra trigger filter `OF quantity` (proteção contra broadening futuro)
+> 2. Backfill usa `SET LOCAL nuvemshop.suppress_trigger='true'` defensivamente
+> 3. `order_items.sku` populado no mesmo INSERT (sem UPDATE separado)
 
 ## Objetivo
 
@@ -190,6 +203,8 @@ const orderItems = cartItems.map(item => ({
 
 Aceitação: carrinhos pré-feature → `order_items.sku = NULL`. Pedidos futuros → snapshot correto.
 
+**Importante:** o `sku` deve ser populado **no mesmo INSERT** que cria a `order_items`, não num UPDATE subsequente. Evita disparar qualquer trigger futuro que possa ser adicionado em `order_items`.
+
 ### `src/types/product/product-wizard.types.ts` (linha ~71-79)
 
 ```ts
@@ -273,6 +288,7 @@ inventory?: Array<{
 **Garantias:**
 - UPDATE-only → não dispara `audit_inventory_changes`.
 - Sem mudar `quantity` → não dispara `trg_enqueue_ns_push` → **sem conflito com stock-sync cron em produção**.
+- **Defensivo (future-proof):** ao abrir a transação do bulk UPDATE, executar `SET LOCAL nuvemshop.suppress_trigger='true'`. Hoje não é estritamente necessário (filtro `OF quantity` já protege), mas garante segurança se alguém alterar o trigger no futuro pra `AFTER UPDATE` sem filtro de coluna.
 
 **Escala/orçamento:** rate-limit típico da NS = ~2 req/s por token. Para um seller com 1000 produtos → ~8 min de execução total. Edge function deve ser invocada de forma async (fire-and-forget) e o status reportado via polling de uma tabela `nuvemshop_backfill_jobs` (id, integration_id, status, updated_count, errors, started_at, finished_at). UI mostra progresso. Para integration_id com >2000 produtos, considerar dividir em chunks ou rodar como cron one-shot.
 
@@ -316,6 +332,20 @@ Botão "Re-sincronizar SKUs" na página de integração NS do seller (provavelme
   - `p_inventory` com items contendo SKU → `product_inventory.sku` populado
   - Items sem SKU → NULL
   - Mix → cada linha tem o valor correto
+
+### Regression — trigger safety net
+
+Validar que `trg_enqueue_ns_push` continua filtrado por coluna `quantity` (não broadening):
+
+```sql
+-- Esperado: tgattr não-vazio referenciando apenas a coluna quantity
+SELECT t.tgname, t.tgattr
+FROM pg_trigger t
+WHERE t.tgrelid = 'product_inventory'::regclass
+  AND t.tgname = 'trg_enqueue_ns_push';
+```
+
+Adicionar como teste em `supabase/migrations/__tests__/` (ou equivalente) pra detectar regressão se alguém futuramente mudar pra `AFTER UPDATE` sem filtro.
 
 ### Backfill — manual no Supabase branch
 
