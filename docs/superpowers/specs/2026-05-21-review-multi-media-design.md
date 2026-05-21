@@ -84,6 +84,26 @@ Formato do JSON (validado no client, não no DB):
 
 Migration **separada** futura (fora deste PR) pode dropar `review_image`, `review_image_webp`, `review_image_thumbnails`.
 
+#### Migration adicional — RPC `get_seller_reviews_optimized`
+
+`use-seller-reviews-carousel.ts:26` chama uma RPC (`get_seller_reviews_optimized`) que hoje retorna um shape sem `review_media`. Para o carrossel expor mídia como capa do mini-card (Seção 4), a função SQL precisa ser alterada.
+
+Migration `YYYYMMDDHHMMSS_get_seller_reviews_optimized_review_media.sql`:
+
+```sql
+CREATE OR REPLACE FUNCTION public.get_seller_reviews_optimized(p_seller_id uuid, p_limit int DEFAULT 10)
+RETURNS TABLE (
+  -- ...campos existentes da função atual...
+  review_media jsonb
+)
+LANGUAGE sql STABLE
+AS $$
+  -- corpo da função atual + adicionar review_media no SELECT final
+$$;
+```
+
+O plano de implementação tem como tarefa concreta: ler o corpo atual da RPC (via `mcp__supabase__execute_sql` com `pg_get_functiondef`) e regenerá-lo adicionando `review_media` no retorno. Rollback é a definição atual byte-identical.
+
 ### Seção 2 — Upload
 
 #### Bucket `review-media`
@@ -140,7 +160,7 @@ Novo hook `src/hooks/utils/use-video-upload.ts`. Validação client-side **nessa
 
 1. **MIME:** `video/mp4`, `video/quicktime`, `video/webm`. Outros → rejeita.
 2. **Tamanho:** `file.size <= 15 * 1024 * 1024`. Maior → rejeita.
-3. **Duração:** cria `<video>` off-DOM, lê `duration` no evento `loadedmetadata`. `> 15.5s` (tolerância 0.5s) → rejeita.
+3. **Duração:** cria `<video>` off-DOM, lê `duration` no evento `loadeddata` (não `loadedmetadata` — containers QuickTime `.mov` no Safari iOS podem retornar `NaN`/`Infinity` em `loadedmetadata`). Se `duration` ainda for inválido (NaN/Infinity), rejeita com mensagem genérica `"Não foi possível ler o vídeo. Tente outro arquivo."`. Se `> 15.5s` (tolerância 0.5s) → rejeita com a mensagem específica.
 
 Sem compressão/transcoding. Upload direto pro bucket `review-media`.
 
@@ -208,10 +228,22 @@ interface MediaPickerProps {
 | Estado | Visual | Remoção |
 |---|---|---|
 | `uploading` | Thumb cinza + spinner + barra de progresso | Sim (cancela upload) |
-| `uploaded` | Thumb final + ▶ se vídeo + botão × | Sim |
+| `uploaded` | Thumb final + ▶ se vídeo + botão × | Sim — **deleta do bucket imediatamente** |
 | `error` | Quadrado vermelho + ⚠ + msg curta | Sim, ou click pra retry |
 
 Não há estado idle separado — assim que o arquivo é escolhido, o upload começa.
+
+#### Delete imediato (botão × no slot)
+
+Quando user clica × num slot `uploaded`:
+
+1. Chama `supabase.storage.from('review-media').remove([path_do_arquivo])`. Pra vídeo, também remove o poster.
+2. Remove o item do `value` via `onChange`.
+3. Se a chamada de delete falhar, **não bloqueia a remoção do state** — só loga em console. O cleanup script futuro pega esses casos.
+
+Isso minimiza órfãos no Storage em fluxos comuns (user troca de ideia entre selecionar e submeter). O cleanup script futuro cobre o caso "user fecha o modal sem submeter".
+
+**Policy RLS já cobre o caso:** `review_media_owner_delete` permite delete pelo dono do path (`auth.uid()` = 2º segmento). MediaPicker chama enquanto user está logado.
 
 #### Input file
 
@@ -315,6 +347,7 @@ Cada thumb é um `<button>` focável que abre `<MediaLightbox>` no índice corre
 - Vídeo no lightbox: `preload="metadata"` — não baixa o vídeo até user dar play.
 - Posters são WebP comprimidos (~10-30KB cada).
 - `MediaLightbox` é code-split via `React.lazy` (impacto zero no bundle inicial das páginas de produto/loja).
+- **Suspense fallback:** `<div className="lightbox-loading">Carregando…</div>` centralizado em fundo escuro semitransparente. Carregamento típico < 200ms (chunk pequeno), na prática invisível. O fallback fica em `MediaGallery`/`MediaPicker`, não no consumidor.
 
 #### Acessibilidade
 
@@ -338,14 +371,12 @@ export type ReviewMedia = ReviewMediaItem[];
 
 #### Hooks de leitura
 
-Todos os 4 ganham `review_media` no `.select(...)` e o tipo de retorno troca `review_image?: string` por `review_media: ReviewMediaItem[]`:
+Todos os 4 ganham `review_media` no retorno e o tipo troca `review_image?: string` por `review_media: ReviewMediaItem[]`:
 
-- `src/hooks/product/use-product-reviews.ts` (tipo `ProductReview`)
-- `src/hooks/store/use-store-reviews.ts` (tipo `StoreReview`)
-- `src/hooks/seller/use-seller-dashboard-reviews.ts`
-- `src/hooks/seller/use-seller-reviews-carousel.ts` (também passa a expor mídia para a capa do mini-card)
-
-Nenhum desses faz transformação de shape — basta adicionar a coluna no select.
+- `src/hooks/product/use-product-reviews.ts` (tipo `ProductReview`) — query direta, adicionar coluna no `.select(...)`.
+- `src/hooks/store/use-store-reviews.ts` (tipo `StoreReview`) — query direta, idem.
+- `src/hooks/seller/use-seller-dashboard-reviews.ts` — **bug pré-existente:** o select (linha 55-67) não inclui `review_image` hoje e o map (linha 104) força `review_image: undefined`. Plano precisa: (a) adicionar `review_media` no select, (b) trocar `review_image: undefined` por `review_media: review.review_media ?? []`, (c) atualizar tipo `SellerDashboardReview`.
+- `src/hooks/seller/use-seller-reviews-carousel.ts` — chama a RPC `get_seller_reviews_optimized` (não query direta). Depende da **migration da RPC** descrita na Seção 1 ser aplicada primeiro. Após isso, atualizar o tipo de retorno do hook pra incluir `review_media`.
 
 #### Hook de submit
 
@@ -381,7 +412,11 @@ Sem compressão. Valida MIME/tamanho/duração, gera poster via canvas, dispara 
 
 #### Ajuste em `use-image-upload.ts`
 
-Mudança mínima: aceitar `bucket?: 'images' | 'review-media'` no config (default `'images'`). Substituir as 6 ocorrências hardcoded de `.from('images')` por `.from(config.bucket ?? 'images')`. Quando `area === 'review'`, o caller (MediaPicker) passa `bucket: 'review-media'`.
+Duas mudanças:
+
+1. **Bucket configurável:** aceitar `bucket?: 'images' | 'review-media'` no config (default `'images'`). Substituir as 6 ocorrências hardcoded de `.from('images')` por `.from(config.bucket ?? 'images')`. Caller (MediaPicker) passa `bucket: 'review-media'`.
+
+2. **`skipAuditRow?: boolean` (default `false`):** hoje o hook insere uma row em `image_uploads` por upload (tabela de auditoria/galeria global). Para foto e poster de review, a **fonte da verdade é `product_reviews.review_media`** — manter row em `image_uploads` polui essa tabela com mídia ephêmera de review. Caller (MediaPicker) passa `skipAuditRow: true`. Vídeo não tem esse problema (`useVideoUpload` é hook novo e não toca `image_uploads`).
 
 #### Importações de tipo
 
@@ -418,14 +453,21 @@ Coberto na Seção 4 — `<MediaGallery>` é injetada em `pages/seller/reviews/P
 
 ---
 
+## Arquivos auditados sem mudança
+
+Estes consomem `product_reviews` mas **não tocam mídia**. Listados aqui pra evitar surpresa no plano:
+
+- `src/hooks/user/use-order-reviews-status.ts` — verifica se o user já avaliou produtos de um pedido. Só seleciona `id`/`product_id`/`order_id`. Sem mudança.
+- `api/cron/generate-insights.ts:782` (ou caminho equivalente em `supabase/functions/cron-generate-insights/index.ts`) — agrega `rating` para insights de seller. Sem mudança.
+
 ## Riscos / cuidados
 
 - **Storage:** 3 vídeos × 15MB = 45MB por review. Em escala, custar atenção. Mitigação: limite hard de 15s/15MB e enforcement no bucket (`file_size_limit`).
-- **iPhone .mov:** containers QuickTime com H.264 — Safari toca, Chrome toca na maioria dos casos. Se algum browser específico não tocar, fica como issue conhecida (não bloqueia release).
-- **Constraint no DB:** valida apenas tamanho do array, não o conteúdo. Schema do JSON é validado no client (tipo discriminado em TS).
+- **iPhone .mov:** containers QuickTime com H.264 — Safari toca, Chrome toca na maioria dos casos. Mitigação no upload: usar `loadeddata` para ler `duration` (não `loadedmetadata`) e rejeitar se `NaN`/`Infinity`. Se algum browser específico não tocar no playback, fica como issue conhecida (não bloqueia release).
+- **Constraint no DB valida só tamanho, não shape:** um cliente desonesto pode `PATCH` direto pelo PostgREST e injetar `{"type":"image","url":"javascript:..."}` no `review_media`. Mitigação: render sempre usa `<img>` ou `<video>` (não interpola URL em `href` perigoso) e tipo no client estreita via discriminated union — mas vale anotar como follow-up uma `CHECK` que valide as keys mínimas (`?| array['type','url']` por item) ou um trigger BEFORE INSERT.
 - **Mudança de tipo `ProductReview`:** vários hooks/components leem. Cada arquivo precisa ser atualizado no mesmo PR ou TS quebra. Lista exata acima.
-- **Órfãos no Storage:** uploads imediatos podem ficar sem registro no DB se o user fechar o modal. Cleanup script futuro (não bloqueia).
-- **Code-split do lightbox:** verificar que `React.lazy` + `<Suspense>` não quebra SSR/hidratação (Modify usa CSR puro com Vite, então tendência é OK).
+- **Órfãos no Storage:** delete imediato cobre o caso intra-sessão; user que fecha modal sem submeter ainda deixa órfão. Cleanup script futuro (não bloqueia).
+- **Code-split do lightbox:** Modify é CSR puro com Vite (sem SSR), então `React.lazy` + `<Suspense>` é trivial. Verificar só que o Suspense fallback fica dentro do `MediaGallery`/`MediaPicker`, não bubble pra fora.
 
 ---
 
