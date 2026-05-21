@@ -1,6 +1,7 @@
 import React from 'react';
 import { FiStar } from 'react-icons/fi';
 import type { ProductReview } from '@hooks/product/use-product-reviews';
+import { MediaGallery } from '@components/reviews/MediaGallery';
 import s from './ProductReviews.module.css';
 
 interface ReviewCardProps {
@@ -51,11 +52,7 @@ export const ReviewCard: React.FC<ReviewCardProps> = ({ review }) => {
         </div>
       )}
 
-      {review.review_image && (
-        <div className={s['review-image']}>
-          <img src={review.review_image} alt="Imagem da avaliação" />
-        </div>
-      )}
+      <MediaGallery media={review.review_media} />
 
       {(review.quality_rating || review.fit_rating || review.satisfaction_rating) && (
         <div className={s['review-details']}>
