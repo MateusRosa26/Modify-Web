@@ -203,8 +203,8 @@ export function useProductWizard() {
         if (!state.data.productImages || state.data.productImages.length < 2) {
           return false; // Mínimo de 2 imagens
         }
-        // Máximo fixo de 4 imagens
-        return state.data.productImages.length <= 4;
+        // Máximo dinâmico: 3 + 2 por cor selecionada
+        return state.data.productImages.length <= 3 + 2 * (state.data.selectedColors?.length ?? 0);
       case 9: { // Informações de Envio
         // Validar apenas campos obrigatórios: dimensões e peso
         if (!state.data.shippingData) return false;

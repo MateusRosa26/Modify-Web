@@ -185,7 +185,7 @@ export const ImageUploadStep: React.FC<StepProps> = ({
     }
   }, [data.duplicationImages, uploadedImages.length, onUpdate]);
 
-  const MAX_IMAGES = 4;
+  const MAX_IMAGES = 3 + 2 * selectedColorInfos.length;
   const MIN_IMAGES = 2;
 
   const canProceed = uploadedImages.length >= MIN_IMAGES && uploadedImages.length <= MAX_IMAGES;
@@ -579,10 +579,22 @@ export const ImageUploadStep: React.FC<StepProps> = ({
       {/* Validacao */}
       {!canProceed && uploadedImages.length > 0 && (
         <div className="validation-message">
-          <p>
-            Adicione pelo menos {MIN_IMAGES} imagens para continuar.
-            Atual: {uploadedImages.length} imagens.
-          </p>
+          {uploadedImages.length < MIN_IMAGES ? (
+            <p>
+              Adicione pelo menos {MIN_IMAGES} imagens para continuar.
+              Atual: {uploadedImages.length} imagens.
+            </p>
+          ) : (
+            <p>
+              Voce tem {uploadedImages.length} fotos, mas o limite para{' '}
+              {selectedColorInfos.length === 0
+                ? 'produtos sem cor'
+                : `${selectedColorInfos.length} ${selectedColorInfos.length === 1 ? 'cor' : 'cores'}`}{' '}
+              e {MAX_IMAGES} (3 + 2 por cor selecionada).
+              Remova {uploadedImages.length - MAX_IMAGES}{' '}
+              {uploadedImages.length - MAX_IMAGES === 1 ? 'foto' : 'fotos'} ou adicione mais cores no passo anterior.
+            </p>
+          )}
         </div>
       )}
 
