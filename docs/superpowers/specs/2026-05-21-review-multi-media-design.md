@@ -132,7 +132,7 @@ review-media/
 
 #### Imagem
 
-Reusa `useImageUpload({area:'review'})` — mesma compressão WebP 800px q=0.8 que já existe. Único ajuste: parâmetro opcional `bucket?: 'images' | 'review-media'` (default `'images'`). `area === 'review'` passa `'review-media'`.
+Reusa `useImageUpload({area:'review'})` — mesma compressão WebP 800px q=0.8 que já existe. Único ajuste: parâmetro opcional `bucket?: 'images' | 'review-media'` (default `'images'`) — quem chama (o `MediaPicker`) passa `bucket: 'review-media'` explicitamente.
 
 #### Vídeo
 
