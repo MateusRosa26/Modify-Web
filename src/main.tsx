@@ -12,15 +12,17 @@ declare global {
 (window as any).__DEV__ = import.meta.env.DEV || import.meta.env.MODE !== 'production';
 
 // Quando o Vite falha ao carregar um chunk dinâmico (ex.: após um novo deploy que
-// substituiu os hashes dos arquivos), recarregar a página uma vez para buscar a
-// versão atual. Evita o erro "Failed to fetch dynamically imported module".
+// substituiu os hashes dos arquivos), recarregar a página para buscar a versão
+// atual. Usa timestamp em vez de flag boolean para permitir reload novamente após
+// 30s — cobre o caso de múltiplos deploys na mesma sessão sem entrar em loop se
+// o servidor estiver quebrado de verdade.
 window.addEventListener('vite:preloadError', (event) => {
-  // Previne que o erro borbulhe e quebre a UI
   event.preventDefault();
-  // Flag para evitar loop infinito de reloads
-  const key = 'vite_preload_error_reloaded';
-  if (!sessionStorage.getItem(key)) {
-    sessionStorage.setItem(key, '1');
+  const key = 'vite_preload_error_last_reload';
+  const last = Number(sessionStorage.getItem(key) || 0);
+  const now = Date.now();
+  if (now - last > 30_000) {
+    sessionStorage.setItem(key, String(now));
     window.location.reload();
   }
 });
