@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
-import type { ReviewMediaItem } from '@types/review';
+import type { ReviewMediaItem } from '@/types/review';
 
 export interface ProductReview {
   id: string;

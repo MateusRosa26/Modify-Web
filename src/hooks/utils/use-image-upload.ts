@@ -156,7 +156,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
         const imageType = getImageTypeFromArea(config.area);
         
         // 5. Comprimir imagem
-        const compressedImage = await compressImage(file, imageType as ImageType);
+        const compressedImage = await compressImage(file, imageType);
         const originalSize = getFileSize(file);
         const compressedSize = compressedImage.size;
 
@@ -222,10 +222,10 @@ export function useImageUpload(config: UseImageUploadConfig) {
         let imageData: {
           id: string;
           user_id: string;
-          user_type: string;
-          area: string;
+          user_type: UserType;
+          area: ImageArea;
           entity_id: string | undefined;
-          image_type: string;
+          image_type: ImageType;
           original_url: string;
           webp_url: string;
           thumbnail_urls: Record<string, string>;
@@ -304,7 +304,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
             throw new Error(`Erro ao salvar no banco: ${dbError.message}`);
           }
 
-          imageData = dbData;
+          imageData = dbData as typeof imageData;
         }
 
         setUploadProgress(100);
@@ -380,8 +380,8 @@ export function useImageUpload(config: UseImageUploadConfig) {
   });
 
   // Função para determinar tipo de imagem baseado na área
-  function getImageTypeFromArea(area: ImageArea): string {
-    const typeMap: Record<ImageArea, string> = {
+  function getImageTypeFromArea(area: ImageArea): ImageType {
+    const typeMap: Record<ImageArea, ImageType> = {
       profile: 'seller_avatar',
       product: 'product_main',
       review: 'review_image',
@@ -389,8 +389,8 @@ export function useImageUpload(config: UseImageUploadConfig) {
       branding: 'admin_logo',
       cards: 'admin_card',
     };
-    
-    return typeMap[area] || 'product_main';
+
+    return typeMap[area] ?? 'product_main';
   }
 
   // Função para deletar imagem
