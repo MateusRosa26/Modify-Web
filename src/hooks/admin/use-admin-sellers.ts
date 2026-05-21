@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
+import { useAuth } from '@hooks/auth';
 
 export interface AdminSeller {
   id: string;
@@ -45,6 +46,7 @@ export function useAdminSellers(
   pagination: AdminSellersPagination = { page: 1, pageSize: 20 }
 ) {
   const queryClient = useQueryClient();
+  const { user: currentUser } = useAuth();
 
   const countQuery = useQuery({
     queryKey: ['admin', 'sellers-count', filters],
@@ -159,10 +161,9 @@ export function useAdminSellers(
 
   const approveSellerMutation = useMutation({
     mutationFn: async (sellerId: string) => {
-      const { data: user } = await supabase.auth.getUser();
       const { error } = await supabase
         .from('seller_profiles')
-        .update({ approval_status: 'approved', reviewed_by: user.user?.id ?? null })
+        .update({ approval_status: 'approved', reviewed_by: currentUser?.id ?? null })
         .eq('id', sellerId);
       if (error) throw error;
     },
@@ -175,13 +176,12 @@ export function useAdminSellers(
 
   const rejectSellerMutation = useMutation({
     mutationFn: async ({ sellerId, reason }: { sellerId: string; reason: string }) => {
-      const { data: user } = await supabase.auth.getUser();
       const { error } = await supabase
         .from('seller_profiles')
         .update({
           approval_status: 'rejected',
           rejection_reason: reason,
-          reviewed_by: user.user?.id ?? null,
+          reviewed_by: currentUser?.id ?? null,
         })
         .eq('id', sellerId);
       if (error) throw error;
