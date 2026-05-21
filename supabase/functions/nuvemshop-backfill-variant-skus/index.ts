@@ -20,6 +20,7 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { parseRateLimitHeaders, shouldPause } from "./rate-limit.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -205,10 +206,9 @@ async function runBackfill(
       );
 
       // Respect rate-limit: pause if remaining bucket is nearly empty
-      const rlRemaining = Number(resp.headers.get("x-rate-limit-remaining") ?? "999");
-      if (rlRemaining < 5) {
-        const resetMs = Number(resp.headers.get("x-rate-limit-reset") ?? "0");
-        const waitMs = resetMs > 0 ? Math.max(0, resetMs - Date.now()) + 100 : 1000;
+      const rateLimitInfo = parseRateLimitHeaders(resp.headers);
+      if (rateLimitInfo && shouldPause(rateLimitInfo)) {
+        const waitMs = rateLimitInfo.resetMs > 0 ? Math.max(0, rateLimitInfo.resetMs - Date.now()) + 100 : 1000;
         await new Promise((r) => setTimeout(r, Math.min(waitMs, 5000)));
       }
 
@@ -237,23 +237,32 @@ async function runBackfill(
         ]),
       );
 
+      // Batch SELECT: fetch all current SKUs for this product's variants in one
+      // query (1 SELECT per NS product instead of 1 per variant — eliminates N+1).
+      const invIds = variants.map((v) => v.invId);
+      const { data: currentRows, error: batchReadErr } = await admin
+        .from("product_inventory")
+        .select("id, sku")
+        .in("id", invIds);
+
+      if (batchReadErr) {
+        errors.push({ ns_product_id: nsProductId, reason: `batch_select failed: ${batchReadErr.message}` });
+        continue;
+      }
+
+      const currentSkuMap = new Map<string, string | null>(
+        (currentRows ?? []).map((r: { id: string; sku: string | null }) => [r.id, r.sku]),
+      );
+
       for (const { nsVariantId, invId } of variants) {
         const newSku = skuByVariant.has(nsVariantId) ? skuByVariant.get(nsVariantId)! : null;
 
-        // Read current sku to decide if UPDATE is necessary (idempotency:
-        // skip if already equal, avoiding spurious updated_at bumps).
-        const { data: current, error: readErr } = await admin
-          .from("product_inventory")
-          .select("id, sku")
-          .eq("id", invId)
-          .single();
-
-        if (readErr || !current) {
+        if (!currentSkuMap.has(invId)) {
           errors.push({ ns_product_id: nsProductId, reason: `inventory ${invId} não encontrado` });
           continue;
         }
 
-        if (current.sku === newSku) {
+        if (currentSkuMap.get(invId) === newSku) {
           skipped++;
           continue;
         }

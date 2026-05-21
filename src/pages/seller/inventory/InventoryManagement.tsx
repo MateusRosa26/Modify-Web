@@ -28,14 +28,15 @@ interface ProductInventoryItem {
 }
 
 // ─── SkuCell: inline-edit component ─────────────────────────────────────────
+// Exported for unit testing only — not part of the public module surface.
 
-interface SkuCellProps {
+export interface SkuCellProps {
   row: { id: string; sku?: string | null; sizeName: string; colorName: string };
   productSku?: string | null;
   onSave: (newSku: string) => Promise<void>;
 }
 
-function SkuCell({ row, productSku, onSave }: SkuCellProps) {
+export function SkuCell({ row, productSku, onSave }: SkuCellProps) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(row.sku ?? '');
   const stored = row.sku ?? null;
@@ -64,7 +65,19 @@ function SkuCell({ row, productSku, onSave }: SkuCellProps) {
       className={s['sku-input']}
       value={value}
       onChange={(e) => setValue(e.target.value)}
-      onBlur={async () => { await onSave(value); setEditing(false); }}
+      onBlur={async () => {
+        try {
+          await onSave(value);
+          setEditing(false);
+        } catch (err) {
+          console.error('[SkuCell] update failed:', err);
+          // Reverte o input pro valor anterior
+          setValue(row.sku ?? '');
+          setEditing(false);
+          // TODO: trocar por toast quando padronizarmos o sistema de notificações.
+          alert('Erro ao salvar SKU. Tente novamente.');
+        }
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur();
         if (e.key === 'Escape') { setValue(row.sku ?? ''); setEditing(false); }
