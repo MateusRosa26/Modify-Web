@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS public.get_seller_reviews_optimized(uuid, integer);
+
 CREATE OR REPLACE FUNCTION public.get_seller_reviews_optimized(seller_id_param uuid, limit_param integer DEFAULT 10)
  RETURNS TABLE(id uuid, rating integer, content text, is_verified_purchase boolean, first_name text, last_name text, product_image text, created_at timestamp with time zone)
  LANGUAGE sql
