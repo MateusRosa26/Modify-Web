@@ -1,6 +1,6 @@
 # Avaliações de produto: múltiplas fotos e vídeos
 
-**Status:** brainstorming — design parcial salvo (terminal precisou reiniciar). Retomar pela "Seção 2 — Upload".
+**Status:** spec aprovada (brainstorm completo). Próximo passo: `superpowers:writing-plans`.
 
 **Data:** 2026-05-21
 **Autor:** Mateus
@@ -36,125 +36,414 @@ Hoje, ao avaliar um produto comprado, o usuário consegue anexar **apenas 1 foto
 
 ---
 
-## Decisões já tomadas no brainstorm
+## Decisões aprovadas
 
-1. **Quantidade**: até **3 mídias** por avaliação, mistura livre (3 fotos / 3 vídeos / qualquer combinação).
-2. **Vídeo aceito**: sim, faz parte do escopo desta release.
-3. **Limites de vídeo**: **15 segundos**, **15 MB por vídeo** (cobre "mostrar caimento/movimento/tecido" em qualidade 1080p; storage previsível ≈ 45MB se 3 vídeos).
-4. **Schema (Abordagem A — JSONB)**:
-   - Nova coluna `review_media jsonb` em `product_reviews` com check `jsonb_array_length(review_media) <= 3`.
-   - Formato: `[{ "type": "image" | "video", "url": "...", "poster_url"?: "..." }]`
-   - Colunas legadas (`review_image`, `review_image_webp`, `review_image_thumbnails`): **deixar no schema, parar de escrever e ler.** Drop opcional numa migração de limpeza posterior.
-5. **Foto + vídeo coexistem**: nada de "ou foto ou vídeo" — é tudo no mesmo array, identificado por `type`.
+1. **Quantidade:** até **3 mídias** por avaliação, mistura livre (3 fotos / 3 vídeos / qualquer combinação).
+2. **Vídeo aceito:** sim, faz parte do escopo desta release.
+3. **Limites de vídeo:** **15 segundos**, **15 MB** por vídeo.
+4. **Schema (Abordagem A — JSONB):** nova coluna `review_media jsonb` com `CHECK jsonb_array_length(review_media) <= 3`. Colunas legadas ficam no schema mas deixam de ser lidas/escritas.
+5. **Bucket:** novo bucket dedicado `review-media`. Foto e vídeo de review vão juntos pra lá. Foto deixa de usar o bucket `images` quando vinda de review.
+6. **Formatos de vídeo aceitos:** `mp4`, `mov`, `webm`.
+7. **Fallback de tamanho/duração:** **rejeitar** com mensagem clara orientando o user a cortar no celular. Sem compressão/transcoding client-side.
+8. **Upload imediato ao selecionar** (não no submit). Submit final só persiste URLs no DB.
+9. **Email reminder:** sem mudanças. Templates atuais não referenciam mídia.
 
 ### Abordagens rejeitadas
 
-- **B. Tabela `product_review_media` 1:N** — overkill para 0–3 itens fixos, sem necessidade de moderação/likes por mídia. YAGNI.
-- **C. Manter `review_image` + adicionar `review_media`** — backward compat inútil em tabela vazia, gera código duplicado.
+- **Schema B (tabela 1:N `product_review_media`):** overkill para 0–3 itens, sem necessidade de moderação/likes por mídia.
+- **Schema C (manter `review_image` + adicionar `review_media`):** backward compat inútil em tabela vazia, gera código duplicado.
+- **`ffmpeg.wasm` no client:** bundle de ~30MB lazy-loaded, processamento lento, ganho marginal.
+- **Bucket compartilhado com `images`:** funciona, mas dificulta monitorar custo e aplicar policies específicas pra mídia de review.
 
 ---
 
 ## Design
 
-### Seção 1 — Schema ✅ aprovada
+### Seção 1 — Schema
 
-Migração nova em `supabase/migrations/`:
+Migration nova em `supabase/migrations/YYYYMMDDHHMMSS_product_reviews_review_media.sql`:
 
 ```sql
 ALTER TABLE public.product_reviews
-  ADD COLUMN review_media jsonb DEFAULT '[]'::jsonb,
-  ADD CONSTRAINT review_media_max_3
+  ADD COLUMN review_media jsonb NOT NULL DEFAULT '[]'::jsonb,
+  ADD CONSTRAINT product_reviews_review_media_max_3
     CHECK (jsonb_array_length(review_media) <= 3);
+
+COMMENT ON COLUMN public.product_reviews.review_media IS
+  'Array de até 3 ReviewMediaItem. Formato: [{type:image|video, url, poster_url?}]';
 ```
 
 Formato do JSON (validado no client, não no DB):
 
 ```json
 [
-  { "type": "image", "url": "https://.../user_review_xxx.webp" },
-  { "type": "video", "url": "https://.../user_review_xxx.mp4", "poster_url": "https://.../user_review_xxx_poster.webp" }
+  { "type": "image", "url": "https://.../img_xxx.webp" },
+  { "type": "video", "url": "https://.../video_xxx.mp4", "poster_url": "https://.../video_xxx_poster.webp" }
 ]
 ```
 
-### Seção 2 — Upload (pendente apresentação)
+Migration **separada** futura (fora deste PR) pode dropar `review_image`, `review_image_webp`, `review_image_thumbnails`.
 
-**Direção tentativa (a confirmar quando retomar):**
+### Seção 2 — Upload
 
-- **Imagem**: reusa `useImageUpload({area:'review'})` que já existe (compressão WebP 800px, q=0.8). Sem mudanças.
-- **Vídeo**: novo helper `useVideoUpload` (ou estender `useImageUpload` com `mediaType: 'video'`).
-  - Validação client-side:
-    - MIME: `video/mp4`, `video/quicktime` (iPhone), `video/webm`.
-    - Tamanho: ≤ 15 MB.
-    - Duração: ≤ 15 s (via `HTMLVideoElement.duration` antes do upload).
-  - Sem compressão server-side (modern phones já entregam mp4 razoável). Se exceder, mensagem clara: "vídeo precisa ter no máximo 15s e 15MB".
-  - Upload direto pro bucket `images` (ou bucket novo `review-videos`?) — definir.
-- **Poster frame do vídeo**: extrair primeiro frame no client com `HTMLCanvasElement` → upload como WebP via mesmo pipeline de `useImageUpload`. ~50 linhas.
-- **Path no Storage**: seguir convenção `user/{userId}/review/{productId}/...`.
+#### Bucket `review-media`
 
-**Decisões pendentes:**
-- Bucket: reusar `images` ou criar `review-videos`?
-- MIME: incluir `.mov` (iPhone exporta nesse formato)?
-- O que fazer se o usuário escolher um arquivo grande: rejeitar puro, ou tentar comprimir client-side com algum lib (overhead grande, provavelmente não vale)?
+Migration `YYYYMMDDHHMMSS_review_media_bucket.sql`:
 
-### Seção 3 — UI do ReviewFormModal (pendente)
+```sql
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'review-media',
+  'review-media',
+  true,
+  16777216, -- 16MB (margem pros 15MB do vídeo)
+  ARRAY['image/jpeg','image/png','image/webp','image/gif',
+        'video/mp4','video/quicktime','video/webm']
+);
 
-**Esboço:**
+-- RLS na storage.objects
+CREATE POLICY "review_media_public_read" ON storage.objects
+  FOR SELECT TO public USING (bucket_id = 'review-media');
 
-- Substituir o `<input type="file">` único por componente `MediaPicker` (até 3 slots).
-- Botão "Adicionar foto ou vídeo" (accept `image/*,video/mp4,video/quicktime,video/webm`).
-- Lista horizontal de thumbs já adicionados:
-  - Foto: thumb da imagem.
-  - Vídeo: thumb do poster com ícone "▶" sobreposto.
-  - Cada thumb tem botão "×" pra remover.
-- Contador "2/3 mídias" visível.
-- Botão de adicionar some quando atinge 3.
-- Estados: idle, comprimindo/uploading individual por slot, erro por slot.
-- Acessível: aria-labels nos botões de remover, foco visível, `aria-live` no contador.
+CREATE POLICY "review_media_owner_write" ON storage.objects
+  FOR INSERT TO authenticated WITH CHECK (
+    bucket_id = 'review-media'
+    AND (storage.foldername(name))[1] = 'user'
+    AND (storage.foldername(name))[2] = auth.uid()::text
+  );
 
-### Seção 4 — Exibição (pendente)
+CREATE POLICY "review_media_owner_delete" ON storage.objects
+  FOR DELETE TO authenticated USING (
+    bucket_id = 'review-media'
+    AND (storage.foldername(name))[1] = 'user'
+    AND (storage.foldername(name))[2] = auth.uid()::text
+  );
+```
 
-- `ReviewCard.tsx`, `StoreReviewsModal.tsx`, `pages/seller/reviews/ProductReviews.tsx`:
-  - Ler `review.review_media` (não mais `review.review_image`).
-  - Renderizar galeria horizontal de até 3 thumbs.
-  - Click → lightbox modal:
-    - Foto: `<img>` em tamanho cheio.
-    - Vídeo: `<video controls poster=...>` com play nativo.
-    - Navegação ←/→ entre itens da review.
-- Tipo `ProductReview` ganha `review_media: ReviewMedia[]` e o campo `review_image` sai (ou vira `@deprecated`).
+#### Convenção de path
 
-### Seção 5 — Hooks e tipos (pendente)
+```
+review-media/
+  user/{userId}/review/{productId}/
+    ├── img_{timestamp}_{hash}.webp            (foto)
+    ├── video_{timestamp}_{hash}.{mp4|mov|webm} (vídeo)
+    └── video_{timestamp}_{hash}_poster.webp   (poster do vídeo)
+```
 
-- `src/types/review.ts` (novo, se ainda não existir) com:
-  ```ts
-  export type ReviewMedia =
-    | { type: 'image'; url: string }
-    | { type: 'video'; url: string; poster_url: string };
-  ```
-- `useSubmitProductReview`: payload ganha `media: ReviewMedia[]`, grava em `review_media`. Remove `review_image`.
-- `useProductReviews`, `useStoreReviews`, `useSellerDashboardReviews`, `useSellerReviewsCarousel`: select inclui `review_media`. Mapeamento atualizado.
-- Tipos `ProductReview`, `StoreReview`, etc.: trocar `review_image?: string` por `review_media: ReviewMedia[]`.
+#### Imagem
 
-### Seção 6 — Email reminder & moderação (pendente confirmação)
+Reusa `useImageUpload({area:'review'})` — mesma compressão WebP 800px q=0.8 que já existe. Único ajuste: parâmetro opcional `bucket?: 'images' | 'review-media'` (default `'images'`). `area === 'review'` passa `'review-media'`.
 
-- Email `buyer-review-reminder` e Edge `check-review-reminder`: nenhuma mudança esperada (não referenciam imagem).
-- Moderação (admin/seller): mostrar todas as mídias da galeria no painel.
+#### Vídeo
+
+Novo hook `src/hooks/utils/use-video-upload.ts`. Validação client-side **nessa ordem** (mais barata primeiro):
+
+1. **MIME:** `video/mp4`, `video/quicktime`, `video/webm`. Outros → rejeita.
+2. **Tamanho:** `file.size <= 15 * 1024 * 1024`. Maior → rejeita.
+3. **Duração:** cria `<video>` off-DOM, lê `duration` no evento `loadedmetadata`. `> 15.5s` (tolerância 0.5s) → rejeita.
+
+Sem compressão/transcoding. Upload direto pro bucket `review-media`.
+
+#### Poster frame
+
+Após validar duração, no mesmo `<video>` off-DOM:
+
+1. `currentTime = 0.1`
+2. Esperar `seeked`
+3. Desenhar em `<canvas width=480>` proporcional
+4. Exportar via `canvas.toBlob('image/webp', 0.8)`
+5. Upload pelo mesmo pipeline de `useImageUpload`, com sufixo `_poster` no nome
+
+Justificativa: queremos `<img>` nas thumbs da galeria (lightweight, sem carregar vídeo) e uniformizar UX entre browsers (Safari mobile às vezes mostra frame preto sem poster explícito).
+
+#### Mensagens de erro (pt-BR)
+
+- MIME inválido: `"Formato não suportado. Envie mp4, mov ou webm."`
+- Tamanho: `"Vídeo precisa ter no máximo 15MB. Use o editor do seu celular pra cortar antes de subir."`
+- Duração: `"Vídeo precisa ter no máximo 15 segundos. Use o editor do seu celular pra cortar antes de subir."`
+
+#### Upload imediato (não no submit)
+
+Quando o user escolhe um arquivo no `MediaPicker`, o upload começa **na hora**. Submit final só envia URLs já prontas pro `useSubmitProductReview`.
+
+**Trade-off:** se user fechar o modal sem submeter, o arquivo fica órfão no Storage. **Mitigação não-bloqueante (fora deste PR):** cleanup script futuro deletando arquivos em `review-media/` com >24h não-referenciados em `product_reviews.review_media`.
+
+### Seção 3 — UI do ReviewFormModal
+
+#### Componente novo: `<MediaPicker>`
+
+`src/components/reviews/MediaPicker.tsx` + `.module.css` co-localizado. Substitui o `<input type="file">` atual do `ReviewFormModal.tsx` (linhas 149-158).
+
+```ts
+interface MediaPickerProps {
+  value: ReviewMediaItem[];
+  onChange: (media: ReviewMediaItem[]) => void;
+  productId: string;
+  maxItems?: number; // default 3
+}
+```
+
+#### Layout (mobile-first)
+
+```
+┌─────────────────────────────────────────────┐
+│ Fotos e vídeos (opcional)         2/3       │
+│                                             │
+│  ┌──────┐  ┌──────┐  ┌──────┐               │
+│  │ img  │  │ ▶    │  │  +   │               │
+│  │  [×] │  │ [×]  │  │      │               │
+│  └──────┘  └──────┘  └──────┘               │
+│   foto 1    vídeo 2   adicionar             │
+│                                             │
+│ Até 3 itens. Vídeo: 15s, 15MB.              │
+└─────────────────────────────────────────────┘
+```
+
+- Thumbs 80×80px desktop, 72×72px mobile.
+- Botão "+" some quando `value.length === maxItems`.
+- Contador `aria-live="polite"`.
+
+#### State machine por slot
+
+| Estado | Visual | Remoção |
+|---|---|---|
+| `uploading` | Thumb cinza + spinner + barra de progresso | Sim (cancela upload) |
+| `uploaded` | Thumb final + ▶ se vídeo + botão × | Sim |
+| `error` | Quadrado vermelho + ⚠ + msg curta | Sim, ou click pra retry |
+
+Não há estado idle separado — assim que o arquivo é escolhido, o upload começa.
+
+#### Input file
+
+```html
+<input
+  type="file"
+  accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm"
+  onChange={handleSelect}
+/>
+```
+
+Sem atributo `capture` — o picker nativo do mobile já oferece "tirar foto/gravar" ou "galeria".
+
+#### Lightbox de preview
+
+Click em thumb durante a edição abre o `<MediaLightbox>` (componente compartilhado da Seção 4). User pode ver o vídeo antes de submeter. Z-index acima do `ReviewFormModal`.
+
+#### Submit simplificado
+
+```ts
+// Antes
+const result = await uploadImage(imageFile);
+submit({ review_image: result.image.webpUrl });
+
+// Depois
+submit({ review_media: value }); // value já tem URLs prontas
+```
+
+`isSubmitting` reflete só o `mutateAsync` — em milissegundos.
+
+#### Validação no submit
+
+- `value` pode ser `[]` (mídia é opcional).
+- Se algum slot está `uploading` → botão "Enviar" desabilitado.
+- Se algum slot está `error` → exibe `"Remova ou tente reenviar a mídia com problema."` e bloqueia submit.
+
+#### Acessibilidade
+
+- Botões de remover: `aria-label="Remover foto 1"` / `aria-label="Remover vídeo 2"`.
+- Foco volta pro botão "+" após remoção.
+- Contador 2/3: `aria-live="polite"`.
+- Thumbs são `<button>`, focáveis e ativáveis por teclado.
+
+### Seção 4 — Exibição
+
+#### Componente compartilhado: `<MediaLightbox>`
+
+`src/components/reviews/MediaLightbox.tsx` — único lightbox usado em **3 contextos**:
+- Preview no `MediaPicker` (Seção 3)
+- Click em thumb dentro do `ReviewCard`
+- Click em thumb dentro do `StoreReviewsModal` e painéis seller
+
+```ts
+interface MediaLightboxProps {
+  media: ReviewMediaItem[];
+  initialIndex: number;
+  isOpen: boolean;
+  onClose: () => void;
+}
+```
+
+Comportamento:
+- Foto: `<img src={url} />` em fundo `rgba(0,0,0,0.92)`.
+- Vídeo: `<video controls poster={poster_url} preload="metadata" autoPlay playsInline />`.
+- Navegação: setas `← →` (teclado + botões), swipe horizontal no mobile.
+- Fecha: `Esc`, click no backdrop, botão `×`.
+- Focus trap + body scroll lock + `aria-modal="true"`.
+
+#### Componente compartilhado: `<MediaGallery>`
+
+`src/components/reviews/MediaGallery.tsx` (~40 linhas) — recebe `media: ReviewMediaItem[]`, renderiza thumbs e abre lightbox:
+
+```
+[ foto ] [ ▶ video ] [ foto ]
+  80px    80px        80px      (60px no mobile)
+```
+
+Renderização interna:
+- **Foto:** `<img src={url} loading="lazy" />`.
+- **Vídeo:** `<img src={poster_url} loading="lazy" />` + overlay `▶` absoluto centro.
+
+Cada thumb é um `<button>` focável que abre `<MediaLightbox>` no índice correspondente.
+
+#### Arquivos afetados
+
+| Arquivo | Mudança |
+|---|---|
+| `src/components/product/ProductReviews/ReviewCard.tsx` | Linhas 54-58: substituir bloco `review_image` por `<MediaGallery media={review.review_media} />` |
+| `src/components/store/StoreReviewsModal.tsx` | Mesma substituição |
+| `src/pages/seller/reviews/ProductReviews.tsx` | Mesma substituição |
+| `src/components/reviews/MediaGallery.tsx` | **Novo** |
+| `src/components/reviews/MediaLightbox.tsx` | **Novo** |
+
+#### Carrossel do seller
+
+`use-seller-reviews-carousel` passa a expor `review_media`. Mini-card mostra **primeira mídia** como capa, com badge ▶ se vídeo. Click vai pro produto (sem lightbox no carrossel).
+
+#### Performance
+
+- Thumbs com `loading="lazy"`.
+- Vídeo no lightbox: `preload="metadata"` — não baixa o vídeo até user dar play.
+- Posters são WebP comprimidos (~10-30KB cada).
+- `MediaLightbox` é code-split via `React.lazy` (impacto zero no bundle inicial das páginas de produto/loja).
+
+#### Acessibilidade
+
+- Galeria: `role="group" aria-label="Mídias da avaliação"`.
+- Thumbs: `aria-label="Abrir foto 1"` / `aria-label="Abrir vídeo 2"`.
+- Lightbox: `role="dialog" aria-modal="true" aria-label="Visualizador de mídia"`. Foco vai pro `×` ao abrir, volta pra thumb ao fechar.
+
+### Seção 5 — Hooks e tipos
+
+#### Tipo novo
+
+`src/types/review.ts`:
+
+```ts
+export type ReviewMediaItem =
+  | { type: 'image'; url: string }
+  | { type: 'video'; url: string; poster_url: string };
+
+export type ReviewMedia = ReviewMediaItem[];
+```
+
+#### Hooks de leitura
+
+Todos os 4 ganham `review_media` no `.select(...)` e o tipo de retorno troca `review_image?: string` por `review_media: ReviewMediaItem[]`:
+
+- `src/hooks/product/use-product-reviews.ts` (tipo `ProductReview`)
+- `src/hooks/store/use-store-reviews.ts` (tipo `StoreReview`)
+- `src/hooks/seller/use-seller-dashboard-reviews.ts`
+- `src/hooks/seller/use-seller-reviews-carousel.ts` (também passa a expor mídia para a capa do mini-card)
+
+Nenhum desses faz transformação de shape — basta adicionar a coluna no select.
+
+#### Hook de submit
+
+`src/hooks/user/use-submit-product-review.ts`:
+
+```ts
+interface SubmitReviewArgs {
+  // ...campos existentes (rating, content, sub-ratings)...
+  review_media: ReviewMediaItem[]; // [] se sem mídia
+}
+```
+
+Insert grava `review_media` direto (já é JSONB). Sem upload aqui — `MediaPicker` já fez tudo.
+
+#### Hook novo: `useVideoUpload`
+
+`src/hooks/utils/use-video-upload.ts`:
+
+```ts
+useVideoUpload({
+  userType: 'user',
+  area: 'review',
+  entityId: productId,
+}): {
+  uploadVideo: (file: File) => Promise<{ url: string; poster_url: string }>;
+  isUploading: boolean;
+  uploadProgress: number;  // 0-100, combinado vídeo + poster
+  error: Error | null;
+}
+```
+
+Sem compressão. Valida MIME/tamanho/duração, gera poster via canvas, dispara 2 uploads paralelos (vídeo + poster) pro bucket `review-media`. Retorna `{ url, poster_url }` compatível com `ReviewMediaItem` tipo `video`.
+
+#### Ajuste em `use-image-upload.ts`
+
+Mudança mínima: aceitar `bucket?: 'images' | 'review-media'` no config (default `'images'`). Substituir as 6 ocorrências hardcoded de `.from('images')` por `.from(config.bucket ?? 'images')`. Quando `area === 'review'`, o caller (MediaPicker) passa `bucket: 'review-media'`.
+
+#### Importações de tipo
+
+- `ReviewFormModal.tsx`: importa `ReviewMediaItem[]` (em vez de `imageFile` local).
+- `ReviewCard.tsx`, `StoreReviewsModal.tsx`, `pages/seller/reviews/ProductReviews.tsx`: tipo já vem dos hooks atualizados.
+- `MediaGallery.tsx` e `MediaLightbox.tsx`: importam `ReviewMediaItem` de `@types/review`.
+
+### Seção 6 — Email reminder & moderação
+
+#### Email reminder
+
+Arquitetura espelhada (confirmada via grep):
+
+- Fonte da verdade: `src/utils/email/templates/buyer-review-reminder.ts`.
+- Mirror em edge functions: `supabase/functions/_shared/email/templates/buyer-review-reminder.ts`.
+- Sync via `npm run sync-email-templates`.
+- Drift guard no build + teste `templates-sync.test.ts`.
+
+**Nenhum dos dois arquivos referencia `review_image`.** Zero mudança em ambos.
+
+#### Moderação admin
+
+**Não existe painel admin de moderação de reviews hoje.** Fora de escopo desta feature. Quando criarmos no futuro, ele já consome `review_media` automaticamente reusando `<MediaGallery>` + `<MediaLightbox>`.
+
+#### Painel do seller
+
+Coberto na Seção 4 — `<MediaGallery>` é injetada em `pages/seller/reviews/ProductReviews.tsx`. Seller vê todas as mídias da review. Sem botão de remover mídia (seller não modera mídia individual; usa fluxo existente de contestação).
+
+#### O que NÃO muda
+
+- `buyer-review-reminder` template (em ambos os locais).
+- `check-review-reminder` edge function.
+- Fluxo de contestação de review.
 
 ---
 
 ## Riscos / cuidados
 
-- **Storage**: 3 vídeos × 15MB = 45MB por review. Em escala, custar atenção. Mitigação: limite hard de 15s e MIME enforcement.
-- **iPhone .mov**: arquivos `.mov` são H.264 mas com container QuickTime. Safari toca, Chrome geralmente toca. Testar — se quebrar, converter no client é caro; melhor pedir mp4.
-- **Constraint no DB**: apenas valida tamanho do array, não o conteúdo. Schema do JSON é validado no client. Se DB direto, dado pode ficar malformado — mas como tudo passa pelo hook, ok.
-- **Mudança de tipo `ProductReview`**: vários hooks/components leem. Cada arquivo precisa ser atualizado no PR ou TS quebra.
+- **Storage:** 3 vídeos × 15MB = 45MB por review. Em escala, custar atenção. Mitigação: limite hard de 15s/15MB e enforcement no bucket (`file_size_limit`).
+- **iPhone .mov:** containers QuickTime com H.264 — Safari toca, Chrome toca na maioria dos casos. Se algum browser específico não tocar, fica como issue conhecida (não bloqueia release).
+- **Constraint no DB:** valida apenas tamanho do array, não o conteúdo. Schema do JSON é validado no client (tipo discriminado em TS).
+- **Mudança de tipo `ProductReview`:** vários hooks/components leem. Cada arquivo precisa ser atualizado no mesmo PR ou TS quebra. Lista exata acima.
+- **Órfãos no Storage:** uploads imediatos podem ficar sem registro no DB se o user fechar o modal. Cleanup script futuro (não bloqueia).
+- **Code-split do lightbox:** verificar que `React.lazy` + `<Suspense>` não quebra SSR/hidratação (Modify usa CSR puro com Vite, então tendência é OK).
 
 ---
 
-## Próximos passos (quando retomar)
+## Critérios de aceitação
 
-1. Continuar do "Seção 2 — Upload" e definir bucket / .mov / fallback.
-2. Apresentar seções 2–5 uma por uma pro Mateus.
-3. Finalizar spec, commit.
-4. Spec self-review.
-5. Mateus revisa spec final.
-6. Invocar `superpowers:writing-plans` pra criar plano de implementação.
+1. User pode anexar até 3 mídias (mix livre de foto e vídeo) ao avaliar um produto.
+2. Vídeos > 15s ou > 15MB são rejeitados com mensagem clara.
+3. Formatos `mp4`, `mov`, `webm` aceitos. Outros formatos de vídeo rejeitados.
+4. Cada review exibida em ProductDetailsPage, StoreReviewsModal e painel seller mostra galeria de thumbs.
+5. Click em thumb abre lightbox em tela cheia com navegação.
+6. Bucket `review-media` criado com RLS correta (público read, owner write/delete).
+7. `product_reviews.review_media` populada e constraint `<=3` funcionando.
+8. Carrossel do seller mostra primeira mídia como capa do mini-card.
+9. Submit do form é rápido (< 1s) — uploads pesados acontecem em background ao selecionar.
+10. Email reminder e fluxo de moderação continuam funcionando sem alteração.
+
+---
+
+## Próximo passo
+
+Invocar `superpowers:writing-plans` para gerar plano de implementação detalhado a partir desta spec.
