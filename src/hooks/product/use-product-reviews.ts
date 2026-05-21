@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
+import type { ReviewMediaItem } from '@types/review';
 
 export interface ProductReview {
   id: string;
@@ -10,7 +11,7 @@ export interface ProductReview {
   fit_rating?: number | null;
   satisfaction_rating?: number | null;
   content: string;
-  review_image?: string | null;
+  review_media: ReviewMediaItem[];
   is_verified_purchase: boolean;
   is_approved: boolean;
   created_at: string;
@@ -98,7 +99,7 @@ export function useProductReviews(productIdOrSlug: string) {
           fit_rating,
           satisfaction_rating,
           content,
-          review_image,
+          review_media,
           is_verified_purchase,
           is_approved,
           created_at,
@@ -127,7 +128,7 @@ export function useProductReviews(productIdOrSlug: string) {
         fit_rating: review.fit_rating ?? null,
         satisfaction_rating: review.satisfaction_rating ?? null,
         content: review.content,
-        review_image: review.review_image ?? null,
+        review_media: (review.review_media as ReviewMediaItem[] | null) ?? [],
         is_verified_purchase: review.is_verified_purchase,
         is_approved: review.is_approved,
         created_at: review.created_at,
