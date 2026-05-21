@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
+import type { ReviewMediaItem } from '@/types/review';
 
 export interface SubmitProductReviewPayload {
   orderId: string;
@@ -11,7 +12,7 @@ export interface SubmitProductReviewPayload {
   quality_rating?: number | null;
   fit_rating?: number | null;
   satisfaction_rating?: number | null;
-  review_image?: string | null;
+  review_media?: ReviewMediaItem[];
 }
 
 export function useSubmitProductReview() {
@@ -34,7 +35,7 @@ export function useSubmitProductReview() {
           quality_rating: payload.quality_rating ?? null,
           fit_rating: payload.fit_rating ?? null,
           satisfaction_rating: payload.satisfaction_rating ?? null,
-          review_image: payload.review_image ?? null,
+          review_media: payload.review_media ?? [],
           is_verified_purchase: true,
           is_approved: true,
           created_at: now,
