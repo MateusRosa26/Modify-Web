@@ -101,6 +101,7 @@ export interface ProductBase {
     quantity: number;
     available_quantity?: number | null;
     is_active?: boolean | null;
+    sku?: string | null;
     standard_colors?: {
       name: string;
       hex_code: string;
