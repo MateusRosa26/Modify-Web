@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@lib/supabase";
 import { useAuthSupabase } from "@hooks/auth/use-auth-supabase";
+import type { ReviewMediaItem } from "@/types/review";
 
 export type SellerDashboardReview = {
   id: string;
@@ -14,7 +15,7 @@ export type SellerDashboardReview = {
   fit_rating: number;
   satisfaction_rating: number;
   content: string;
-  review_image?: string;
+  review_media: ReviewMediaItem[];
   is_verified_purchase: boolean;
   is_approved: boolean;
   created_at: string;
@@ -64,6 +65,7 @@ export function useSellerDashboardReviews() {
           is_approved,
           created_at,
           order_id,
+          review_media,
           products!inner(
             id,
             name,
@@ -101,7 +103,7 @@ export function useSellerDashboardReviews() {
         fit_rating: review.fit_rating,
         satisfaction_rating: review.satisfaction_rating,
         content: review.content,
-        review_image: undefined,
+        review_media: review.review_media ?? [],
         is_verified_purchase: review.is_verified_purchase,
         is_approved: review.is_approved,
         created_at: review.created_at,

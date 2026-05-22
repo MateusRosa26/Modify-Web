@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { FiStar, FiX, FiCheckCircle } from 'react-icons/fi';
 import { useStoreReviews } from '@hooks/store/use-store-reviews';
+import { MediaGallery } from '@components/reviews/MediaGallery';
 import s from './StoreReviewsModal.module.css';
 
 interface StoreReviewsModalProps {
@@ -141,16 +142,8 @@ export const StoreReviewsModal: React.FC<StoreReviewsModalProps> = ({
                     </div>
                   )}
 
-                  {/* Review Image */}
-                  {review.review_image && (
-                    <div className={s['store-review-image-container']}>
-                      <img
-                        src={review.review_image}
-                        alt="Imagem da avaliação"
-                        className={s['store-review-image']}
-                      />
-                    </div>
-                  )}
+                  {/* Review Media */}
+                  <MediaGallery media={review.review_media} />
 
                   {/* Additional Ratings */}
                   {(review.quality_rating || review.fit_rating || review.satisfaction_rating) && (

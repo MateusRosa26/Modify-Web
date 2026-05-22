@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@lib/supabase";
+import type { ReviewMediaItem } from '@/types/review';
 
 export interface CarouselReview {
   id: string;
@@ -8,6 +9,7 @@ export interface CarouselReview {
   comment: string;
   image: string;
   is_verified: boolean;
+  review_media: ReviewMediaItem[];
 }
 
 export function useSellerReviewsCarousel(sellerId: string) {
@@ -40,7 +42,8 @@ export function useSellerReviewsCarousel(sellerId: string) {
         rating: review.rating,
         comment: review.content,
         image: review.product_image || "",
-        is_verified: review.is_verified_purchase
+        is_verified: review.is_verified_purchase,
+        review_media: Array.isArray(review.review_media) ? review.review_media : [],
       }));
 
       console.log(`✅ ${carouselReviews.length} reviews encontrados para carrossel`);

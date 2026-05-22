@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSellerDashboardReviews, type SellerDashboardReview } from '@hooks/seller/use-seller-dashboard-reviews';
 import { FiStar, FiSearch, FiChevronRight, FiArrowLeft } from 'react-icons/fi';
+import { MediaGallery } from '@components/reviews/MediaGallery';
 import s from './ProductReviews.module.css';
 
 const ratingOptions = [
@@ -366,11 +367,7 @@ export const ProductReviews: React.FC = () => {
                     )}
                   </div>
 
-                  {review.review_image && (
-                    <div className={s['review-image']}>
-                      <img src={review.review_image} alt="Imagem da avaliação" />
-                    </div>
-                  )}
+                  <MediaGallery media={review.review_media} />
                 </div>
               </div>
 
@@ -523,14 +520,10 @@ export const ProductReviews: React.FC = () => {
                 </div>
               </div>
 
-              {selectedReview.review_image && (
-                <div className={s['review-detail-section']}>
-                  <h3>Imagem da Avaliação</h3>
-                  <div className={s['detail-review-image']}>
-                    <img src={selectedReview.review_image} alt="Imagem da avaliação" />
-                  </div>
-                </div>
-              )}
+              <div className={s['review-detail-section']}>
+                <h3>Mídia da Avaliação</h3>
+                <MediaGallery media={selectedReview.review_media} />
+              </div>
             </div>
           </div>
         </div>

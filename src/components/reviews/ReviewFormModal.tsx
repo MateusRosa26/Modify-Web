@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { FiStar, FiX } from 'react-icons/fi';
 import { useSubmitProductReview } from '@hooks/user/use-submit-product-review';
-import { useImageUpload } from '@hooks/utils/use-image-upload';
+import { MediaPicker } from './MediaPicker';
+import type { ReviewMediaItem } from '@/types/review';
 import s from './ReviewFormModal.module.css';
 
 export interface ReviewFormModalProps {
@@ -27,14 +28,9 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
   const [fitRating, setFitRating] = useState<number | null>(null);
   const [satisfactionRating, setSatisfactionRating] = useState<number | null>(null);
   const [content, setContent] = useState('');
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [media, setMedia] = useState<ReviewMediaItem[]>([]);
 
   const submitReview = useSubmitProductReview();
-  const { uploadImage, isUploading: isUploadingImage } = useImageUpload({
-    userType: 'user',
-    area: 'review',
-    entityId: productId,
-  });
 
   const values = [qualityRating, fitRating, satisfactionRating].filter((n): n is number => n != null);
   const averageRating = values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : 0;
@@ -46,19 +42,6 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
     e.preventDefault();
     if (!canSubmit || ratingForSubmit < 1 || ratingForSubmit > 5) return;
 
-    let finalImageUrl: string | null = null;
-    if (imageFile) {
-      try {
-        const result = await uploadImage(imageFile);
-        if (result?.success && result?.image?.webpUrl) {
-          finalImageUrl = result.image.webpUrl;
-        }
-      } catch (err) {
-        console.error('Erro ao enviar imagem:', err);
-        return;
-      }
-    }
-
     try {
       await submitReview.mutateAsync({
         orderId,
@@ -69,14 +52,14 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
         quality_rating: qualityRating ?? undefined,
         fit_rating: fitRating ?? undefined,
         satisfaction_rating: satisfactionRating ?? undefined,
-        review_image: finalImageUrl ?? undefined,
+        review_media: media,
       });
       onSuccess?.();
       onClose();
     } catch (err) {
       console.error('Erro ao enviar avaliação:', err);
     }
-  }, [canSubmit, ratingForSubmit, content, qualityRating, fitRating, satisfactionRating, imageFile, orderId, productId, sellerId, uploadImage, submitReview, onSuccess, onClose]);
+  }, [canSubmit, ratingForSubmit, content, qualityRating, fitRating, satisfactionRating, media, orderId, productId, sellerId, submitReview, onSuccess, onClose]);
 
   const renderStars = (value: number, setValue: ((n: number) => void) | null, size = 24) => (
     <div className={`${s['review-form-stars']} ${setValue ? '' : s['review-form-stars-readonly']}`}>
@@ -146,16 +129,11 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
             />
           </div>
 
-          <div className={s['review-form-field']}>
-            <label>Foto (opcional)</label>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-              className={s['review-form-file']}
-            />
-            {isUploadingImage && <p className={s['review-form-uploading']}>Enviando imagem...</p>}
-          </div>
+          <MediaPicker
+            value={media}
+            onChange={setMedia}
+            productId={productId}
+          />
 
           {submitReview.isError && (
             <p className={s['review-form-error']}>
@@ -170,7 +148,7 @@ export const ReviewFormModal: React.FC<ReviewFormModalProps> = ({
             <button
               type="submit"
               className={`${s['review-form-btn']} ${s['review-form-btn-primary']}`}
-              disabled={!canSubmit || submitReview.isPending || isUploadingImage}
+              disabled={!canSubmit || submitReview.isPending}
             >
               {submitReview.isPending ? 'Enviando...' : 'Enviar avaliação'}
             </button>

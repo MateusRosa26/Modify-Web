@@ -45,6 +45,8 @@ export interface UseImageUploadConfig {
   maxFileSize?: number;
   compressionLevel?: 'high' | 'medium' | 'low';
   securityLevel?: 'high' | 'medium' | 'low';
+  bucket?: 'images' | 'review-media';
+  skipAuditRow?: boolean;
 }
 
 // Interface para resultado do upload
@@ -154,7 +156,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
         const imageType = getImageTypeFromArea(config.area);
         
         // 5. Comprimir imagem
-        const compressedImage = await compressImage(file, imageType as ImageType);
+        const compressedImage = await compressImage(file, imageType);
         const originalSize = getFileSize(file);
         const compressedSize = compressedImage.size;
 
@@ -175,7 +177,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
         
         // 9. Upload para Supabase Storage
         const { error: uploadError } = await supabase.storage
-          .from('images')
+          .from(config.bucket ?? 'images')
           .upload(fullPath, compressedFile, {
             cacheControl: '31536000',
             upsert: false,
@@ -189,7 +191,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
 
         // 9. Obter URLs públicas
         const { data: { publicUrl } } = supabase.storage
-          .from('images')
+          .from(config.bucket ?? 'images')
           .getPublicUrl(fullPath);
 
         // 10. Gerar URLs dos thumbnails
@@ -199,7 +201,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
             const thumbPath = `${storagePath}/thumb_${size}_${fileName}`;
             const thumbFile = await fetch(thumbnail.uri).then(r => r.blob());
             const { error: thumbError } = await supabase.storage
-              .from('images')
+              .from(config.bucket ?? 'images')
               .upload(thumbPath, thumbFile, {
                 cacheControl: '31536000',
                 upsert: false,
@@ -207,7 +209,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
             
             if (!thumbError) {
               const { data: { publicUrl: thumbUrl } } = supabase.storage
-                .from('images')
+                .from(config.bucket ?? 'images')
                 .getPublicUrl(thumbPath);
               thumbnailUrls[size] = thumbUrl;
             }
@@ -216,10 +218,36 @@ export function useImageUpload(config: UseImageUploadConfig) {
 
         setUploadProgress(90);
 
-        // 11. Salvar no banco de dados
-        const { data: imageData, error: dbError } = await supabase
-          .from('image_uploads')
-          .insert({
+        // 11. Salvar no banco de dados (ou sintetizar dados transientes)
+        let imageData: {
+          id: string;
+          user_id: string;
+          user_type: UserType;
+          area: ImageArea;
+          entity_id: string | undefined;
+          image_type: ImageType;
+          original_url: string;
+          webp_url: string;
+          thumbnail_urls: Record<string, string>;
+          file_hash: string;
+          security_hash: string;
+          original_size: number;
+          compressed_size: number;
+          compression_ratio: number;
+          width: number;
+          height: number;
+          format: string;
+          quality: number;
+          is_public: boolean;
+          is_active: boolean;
+          display_order: number;
+          created_at: string;
+          updated_at: string;
+        };
+
+        if (config.skipAuditRow) {
+          imageData = {
+            id: `transient_${timestamp}`,
             user_id: user.id,
             user_type: config.userType,
             area: config.area,
@@ -233,32 +261,64 @@ export function useImageUpload(config: UseImageUploadConfig) {
             original_size: originalSize,
             compressed_size: compressedSize,
             compression_ratio: compressedSize / originalSize,
-            processing_time_ms: compressedImage.processingTime,
             width: compressedImage.width,
             height: compressedImage.height,
             format: compressedImage.format,
             quality: compressedImage.quality,
-            is_public: config.area === 'product', // Produtos são públicos
+            is_public: true,
             is_active: true,
             display_order: 0,
-          })
-          .select()
-          .single();
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          };
+        } else {
+          const { data: dbData, error: dbError } = await supabase
+            .from('image_uploads')
+            .insert({
+              user_id: user.id,
+              user_type: config.userType,
+              area: config.area,
+              entity_id: config.entityId,
+              image_type: imageType,
+              original_url: publicUrl,
+              webp_url: publicUrl,
+              thumbnail_urls: thumbnailUrls,
+              file_hash: fileHash,
+              security_hash: securityHash,
+              original_size: originalSize,
+              compressed_size: compressedSize,
+              compression_ratio: compressedSize / originalSize,
+              processing_time_ms: compressedImage.processingTime,
+              width: compressedImage.width,
+              height: compressedImage.height,
+              format: compressedImage.format,
+              quality: compressedImage.quality,
+              is_public: config.area === 'product', // Produtos são públicos
+              is_active: true,
+              display_order: 0,
+            })
+            .select()
+            .single();
 
-        if (dbError) {
-          throw new Error(`Erro ao salvar no banco: ${dbError.message}`);
+          if (dbError) {
+            throw new Error(`Erro ao salvar no banco: ${dbError.message}`);
+          }
+
+          imageData = dbData as typeof imageData;
         }
 
         setUploadProgress(100);
 
-        // 12. Registrar auditoria
-        await logImageAction(imageData.id, 'upload', {
-          area: config.area,
-          imageType,
-          originalSize,
-          compressedSize,
-          compressionRatio: compressedSize / originalSize,
-        });
+        // 12. Registrar auditoria (apenas quando há linha real no image_uploads)
+        if (!config.skipAuditRow) {
+          await logImageAction(imageData.id, 'upload', {
+            area: config.area,
+            imageType,
+            originalSize,
+            compressedSize,
+            compressionRatio: compressedSize / originalSize,
+          });
+        }
 
         // 13. Invalidar cache
         queryClient.invalidateQueries({ queryKey: ['images', user.id, config.area] });
@@ -320,8 +380,8 @@ export function useImageUpload(config: UseImageUploadConfig) {
   });
 
   // Função para determinar tipo de imagem baseado na área
-  function getImageTypeFromArea(area: ImageArea): string {
-    const typeMap: Record<ImageArea, string> = {
+  function getImageTypeFromArea(area: ImageArea): ImageType {
+    const typeMap: Record<ImageArea, ImageType> = {
       profile: 'seller_avatar',
       product: 'product_main',
       review: 'review_image',
@@ -329,8 +389,8 @@ export function useImageUpload(config: UseImageUploadConfig) {
       branding: 'admin_logo',
       cards: 'admin_card',
     };
-    
-    return typeMap[area] || 'product_main';
+
+    return typeMap[area] ?? 'product_main';
   }
 
   // Função para deletar imagem
@@ -354,7 +414,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
 
       // Deletar do storage
       const { error: storageError } = await supabase.storage
-        .from('images')
+        .from(config.bucket ?? 'images')
         .remove([imageData.webp_url]);
 
       if (storageError) {
@@ -365,7 +425,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
       const thumbnailPaths = Object.values(imageData.thumbnail_urls || {}) as string[];
       if (thumbnailPaths.length > 0) {
         await supabase.storage
-          .from('images')
+          .from(config.bucket ?? 'images')
           .remove(thumbnailPaths);
       }
 
