@@ -129,14 +129,13 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  font-size: 1.75rem;
-  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 2;
   transition: background 0.2s;
   padding: 0;
+  line-height: 0;
 }
 
 .banner-arrow:hover {
@@ -176,7 +175,8 @@
 }
 
 @media (max-width: 640px) {
-  .banner-arrow { width: 32px; height: 32px; font-size: 1.4rem; }
+  .banner-arrow { width: 32px; height: 32px; }
+  .banner-arrow svg { width: 18px; height: 18px; }
   .banner-arrow--prev { left: 8px; }
   .banner-arrow--next { right: 8px; }
 }
