@@ -207,10 +207,12 @@
 }
 
 .blog-body img {
-  max-width: 100%;
+  max-width: 500px;
+  width: 100%;
   height: auto;
   border-radius: 8px;
-  margin: 2rem 0;
+  margin: 2rem auto;
+  display: block;
 }
 
 .blog-body hr {
