@@ -20,6 +20,8 @@ Não é uma lista genérica. São peças reais, de marcas reais, que você pode 
 
 ### 1. Jaqueta com Capuz Oversized — ÀLG
 
+![Jaqueta com capuz oversized ÀLG — peça statement em azul marinho com botões dourados](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/1b8a4966-915b-4167-8980-16e97ab624ad/1779476264731_11zes.jpg)
+
 **R$ 1.198** | [Ver peça](https://www.modifybr.com.br/masculino/casacos-jaquetas/jaqueta-bomber/jaqueta-com-capuz-oversized-mpha4lw8)
 
 A ÀLG é segunda linha do diretor criativo Felipe Oliveira Baptista, ex-Kenzo e Lacoste. Isso se traduz em construção de altíssimo nível. Esta jaqueta oversized com capuz é peça de statement: volume calculado, tecido encorpado e silhueta que funciona tanto com calça cargo quanto com alfaiataria desconstruída.
@@ -32,9 +34,11 @@ A ÀLG é segunda linha do diretor criativo Felipe Oliveira Baptista, ex-Kenzo e
 
 ### 2. SPREAD YOUR WINGS — VIHE
 
+![Camiseta SPREAD YOUR WINGS da VIHE — modelo vestindo camiseta oversized branca com estampa autoral](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/2687e57b-61f4-4477-afdd-799d95fa13d9/products/c8447fe9-4a25-41b9-b88a-aa7a4a7f15ea/1775839128038_16die.jpg)
+
 **R$ 199** | [Ver peça](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/spread-your-wings)
 
-A VIHE nasceu em 2019 do desejo de criar produtos autorais com identidade visual forte. Cada estampa é desenvolvida internamente, com tiragem limitada. "Spread Your Wings" �� uma peça que funciona como arte vestível — o tipo de camiseta que inicia conversas.
+A VIHE nasceu em 2019 do desejo de criar produtos autorais com identidade visual forte. Cada estampa é desenvolvida internamente, com tiragem limitada. "Spread Your Wings" é uma peça que funciona como arte vestível — o tipo de camiseta que inicia conversas.
 
 **Por que está aqui:** Estampa autoral exclusiva, preço acessível, marca com propósito criativo.
 
@@ -43,6 +47,8 @@ A VIHE nasceu em 2019 do desejo de criar produtos autorais com identidade visual
 ---
 
 ### 3. Calça Cargo Animal Print — ÀLG
+
+![Calça cargo animal print ÀLG — estampa leopardo em calça cargo oversized preta](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/10615a12-6bdc-43f6-9443-aaa8f12c9c41/1779467438968_a4xpg6.jpg)
 
 **R$ 798** | [Ver peça](https://www.modifybr.com.br/masculino/calcas/cargo/calca-cargo-animal-print-mph0rput)
 
@@ -56,6 +62,8 @@ Cargo pants são onipresentes, mas esta versão em animal print eleva o conceito
 
 ### 4. Pijama Curto Classic Pom Pom — Frambô
 
+![Pijama Curto Classic Pom Pom da Frambô — modelo sorrindo vestindo pijama listrado azul e branco](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/c33b4f40-1ae1-4ba6-8e6c-77824293c7bf/products/431629e4-8e73-44fa-a203-806b3cde4d7e/1777315828832_7uhe5o.jpg)
+
 **R$ 280** | [Ver peça](https://www.modifybr.com.br/feminino/intima-e-homewear/pijama/pijama-curto-classic)
 
 Frambô é uma marca de loungewear que entende que conforto em casa não significa abrir mão de estética. Este pijama curto com detalhe pom pom combina tecido macio com acabamento delicado — o tipo de peça que você veste para dormir mas não tem vergonha de usar o dia inteiro em home office.
@@ -67,6 +75,8 @@ Frambô é uma marca de loungewear que entende que conforto em casa não signifi
 ---
 
 ### 5. Blusão Gradient WAVES + OLYMPIKUS — ÀLG
+
+![Blusão gradient WAVES + Olympikus da ÀLG — moletom cinza com estampa gradient em colaboração exclusiva](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/5431b28b-7a49-4a21-9861-d027ba9755c3/1779459423173_gezhk.jpg)
 
 **R$ 398** | [Ver peça](https://www.modifybr.com.br/unisex/casacos-jaquetas/outro/blusao-gradient-waves-olympikus-mpfwfv87)
 
@@ -80,6 +90,8 @@ Collab exclusiva entre ÀLG e Olympikus que une design contemporâneo com o DNA 
 
 ### 6. HERBARIUM — VIHE
 
+![Camiseta HERBARIUM da VIHE — modelo vestindo camiseta oversized branca com estampa botânica](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/2687e57b-61f4-4477-afdd-799d95fa13d9/products/fd77a8c5-c71d-485e-aa37-f465d90d912d/1775838982537_lhe41d.jpg)
+
 **R$ 199** | [Ver peça](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/herbarium)
 
 Segunda peça da VIHE nesta lista — e por bom motivo. "Herbarium" traz uma estampa botânica desenvolvida artesanalmente, com referência direta à biodiversidade brasileira. É moda autoral acessível: cada camiseta carrega uma narrativa visual que vai além do decorativo.
@@ -91,6 +103,8 @@ Segunda peça da VIHE nesta lista — e por bom motivo. "Herbarium" traz uma est
 ---
 
 ### 7. Bermuda Carpinter — ÀLG
+
+![Bermuda carpinter ÀLG — bermuda workwear premium com bolsos funcionais](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/b1b41616-269c-4001-a303-c6f80a4dbcb6/1779456390744_vtdla.jpg)
 
 **R$ 679** | [Ver peça](https://www.modifybr.com.br/masculino/shorts-bermudas/bermuda-esportivo/bermuda-carpinter-mpgxyssi)
 
@@ -104,9 +118,11 @@ A bermuda carpinter reimagina a estética workwear com acabamento premium. Bolso
 
 ### 8. MOLETOM TAG CAQUI — CROSSWALK
 
+![Moletom Tag Caqui da CROSSWALK — moletom streetwear minimalista em tom caqui](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/b1fcadc6-93ef-4ab2-a1d5-19d4706b64c3/products/ns-175555493/0_1776370899929.png)
+
 **R$ 250** | [Ver peça](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/moletom-tag-caqui-mo1xdaj7)
 
-CROSSWALK é streetwear direto ao ponto: "Passe por isso." é o lema da marca. Este moletom em caqui tem construção sólida, corte contempor��neo e branding minimalista. É a peça coringa que funciona em qualquer guarda-roupa sem data de validade.
+CROSSWALK é streetwear direto ao ponto: "Passe por isso." é o lema da marca. Este moletom em caqui tem construção sólida, corte contemporâneo e branding minimalista. É a peça coringa que funciona em qualquer guarda-roupa sem data de validade.
 
 **Por que está aqui:** Streetwear brasileiro com identidade própria, qualidade acima da média da faixa de preço, peça atemporal.
 
@@ -115,6 +131,8 @@ CROSSWALK é streetwear direto ao ponto: "Passe por isso." é o lema da marca. E
 ---
 
 ### 9. Tênis Run Check Ventura — ÀLG
+
+![Tênis Run Check Ventura da ÀLG — tênis runner com design contemporâneo e sola com amortecimento](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/f4db20cb-7d17-42f4-89a2-337ee817f5ae/1779456505604_4o0ez.jpg)
 
 **R$ 400** | [Ver peça](https://www.modifybr.com.br/unisex/calcados/tenis/tenis-run-check-ventura-mpfwdjyl)
 
@@ -127,6 +145,8 @@ Calçado é onde marca independente se diferencia de verdade. O Ventura combina 
 ---
 
 ### 10. Camisola Sabrina — Frambô
+
+![Camisola Sabrina da Frambô — camisola com caimento fluido em laranja com detalhes em renda](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/c33b4f40-1ae1-4ba6-8e6c-77824293c7bf/products/3a2ae3c7-597f-4089-b743-02410ffd9b09/1771877229883_wbr4p.jpg)
 
 **R$ 230** | [Ver peça](https://www.modifybr.com.br/feminino/intima-e-homewear/pijama/camisola-sabrina)
 
