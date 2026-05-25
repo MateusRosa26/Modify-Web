@@ -31,9 +31,10 @@ export const ALL_GENDERS_SLUG = 'moda'
 
 type Gender = 'FEMININO' | 'MASCULINO'
 
-const GENDER_TO_SLUG: Record<Gender, string> = {
+const GENDER_TO_SLUG: Record<string, string> = {
   FEMININO: 'moda-feminina',
   MASCULINO: 'moda-masculina',
+  UNISEX: 'moda',
 }
 
 const SLUG_TO_GENDER: Record<string, Gender> = {
@@ -135,8 +136,9 @@ export function extractShortId(productSlug: string): string | null {
 // ---------------------------------------------------------------------------
 
 /** Mapeia o enum de gênero para o slug de URL correspondente. */
-export function genderToSlug(gender: Gender): string {
-  return GENDER_TO_SLUG[gender]
+export function genderToSlug(gender: string | null | undefined): string {
+  if (!gender) return ALL_GENDERS_SLUG
+  return GENDER_TO_SLUG[gender] ?? ALL_GENDERS_SLUG
 }
 
 // ---------------------------------------------------------------------------

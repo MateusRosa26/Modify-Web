@@ -144,8 +144,9 @@ export const ProductDetailsPage: React.FC = () => {
   const categoryMismatch = product && categorySlug && product.categories?.slug
     ? product.categories.slug !== categorySlug
     : false;
-  // genders array must include the URL gender; "moda" (neutro) aceita tudo
-  const genderMismatch = product && urlGender
+  // genders array must include the URL gender; "moda" (neutro) aceita tudo; null urlGender = neutro
+  const isNeutralUrl = !urlGender || genderSlug === 'moda';
+  const genderMismatch = product && urlGender && !isNeutralUrl
     ? !product.genders?.includes(urlGender)
     : false;
   const showNotFound = !isLoadingProduct && (!!error || !product || categoryMismatch || genderMismatch);

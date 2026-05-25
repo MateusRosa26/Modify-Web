@@ -1,7 +1,7 @@
 ---
 title: "O Que Comprar na Modify: Guia Completo por Categoria"
 slug: "o-que-comprar-na-modify-guia-por-categoria"
-description: "Guia completo de compras na Modify organizado por categoria. Jaquetas, calças, bermudas, camisas, camisetas, acessórios — as melhores peças de marcas independentes brasileiras para cada ocasião."
+description: "Guia completo de compras na Modify organizado por categoria. Jaquetas, calças, camisetas, shorts, loungewear e acessórios — as melhores peças de marcas independentes brasileiras para cada ocasião."
 author: "Modify"
 date: "2026-05-25"
 category: "Guia de Compras"
@@ -12,7 +12,7 @@ tags: ["o que comprar na Modify", "guia de compras moda", "moda independente bra
 
 Se você acabou de descobrir a Modify ou já conhece mas não sabe por onde começar, este guia resolve. Organizamos as melhores peças disponíveis agora por categoria, com faixa de preço, ocasião de uso e o que observar em cada tipo de roupa.
 
-A Modify é um marketplace de moda independente brasileira. Cada loja é uma marca verificada que produz suas próprias peças — sem revenda, sem dropshipping, sem fast fashion. Você compra direto do designer.
+A Modify é um marketplace de moda independente brasileira. Cada loja é uma marca verificada que produz suas próprias peças — sem revenda, sem dropshipping, sem fast fashion. São mais de 6 marcas ativas com estilos que vão do streetwear ao loungewear premium.
 
 Vamos às categorias.
 
@@ -20,7 +20,7 @@ Vamos às categorias.
 
 ## Casacos e Jaquetas
 
-A categoria mais forte do catálogo. Peças com construção séria, tecidos encorpados e design que vai além do básico.
+A categoria com as peças de maior investimento. Construção séria, tecidos encorpados e design que vai além do básico.
 
 ### Jaqueta Oversized — ÀLG | R$ 998
 
@@ -28,7 +28,7 @@ A categoria mais forte do catálogo. Peças com construção séria, tecidos enc
 
 [Ver peça →](https://www.modifybr.com.br/masculino/casacos-jaquetas/jaqueta-bomber/jaqueta-oversized-mph9rz04)
 
-Peça de investimento. Silhueta ampla, tecido com peso e caimento que não perde forma. Se você vai comprar uma jaqueta por ano, é este nível de construção que vale.
+Peça de investimento da ÀLG, segunda linha do diretor criativo Felipe Oliveira Baptista. Silhueta ampla, tecido com peso e caimento que não perde forma. Se você vai comprar uma jaqueta por ano, é este nível de construção que vale.
 
 **Ideal para:** Meia-estação, saídas noturnas, looks urbanos.
 
@@ -38,7 +38,7 @@ Peça de investimento. Silhueta ampla, tecido com peso e caimento que não perde
 
 [Ver peça →](https://www.modifybr.com.br/masculino/casacos-jaquetas/jaqueta-bomber/jaqueta-corta-vento-animal-print-mph7y1o3)
 
-Para quem quer um corta-vento que não pareça roupa de trilha. A estampa animal print adiciona personalidade a uma peça tradicionalmente genérica. Leve, funcional e com presença visual.
+Corta-vento que não parece roupa de trilha. A estampa animal print adiciona personalidade a uma peça tradicionalmente genérica.
 
 **Ideal para:** Dias ventosos, looks casuais com atitude.
 
@@ -48,19 +48,9 @@ Para quem quer um corta-vento que não pareça roupa de trilha. A estampa animal
 
 [Ver peça →](https://www.modifybr.com.br/masculino/casacos-jaquetas/jaqueta-bomber/jaqueta-anorak-mph6uzv4)
 
-Entrada acessível na categoria de jaquetas premium. O anorak é versátil por natureza — funciona com bermuda no verão à noite e com calça no inverno. Design utilitário com acabamento acima do esperado para a faixa de preço.
+Entrada acessível na categoria de jaquetas premium. Design utilitário com acabamento acima do esperado para a faixa de preço.
 
 **Ideal para:** Versatilidade, uso diário, quem quer experimentar a marca.
-
-### Colete com Zíper — ÀLG | R$ 489
-
-![Colete com zíper ÀLG — colete utilitário unisex com fechamento frontal](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/69ac431c-7f75-4996-a788-c48e85a6128f/1779477180237_2bq7bo.jpg)
-
-[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/outro/colete-com-ziper-mphap3jq)
-
-Peça de layering por excelência. Sobre camiseta no calor ou sobre moletom no frio, o colete adiciona uma camada visual sem comprometer a mobilidade. Unisex.
-
-**Ideal para:** Composições em camadas, transição de estações.
 
 [Ver todas as jaquetas →](https://www.modifybr.com.br/masculino/casacos-jaquetas)
 
@@ -78,101 +68,79 @@ Calça com sistema de cintura ajustável integrado — sem precisar de cinto ext
 
 **Ideal para:** Trabalho casual, saídas, quem busca calça com diferencial de design.
 
-**O que observar em calças:** Tecido (gramatura mínima de 200g/m² para durar), costuras reforçadas no cavalo e acabamento da barra. Calças de marcas independentes geralmente têm esses detalhes resolvidos — é o que justifica o preço versus fast fashion.
+**O que observar em calças:** Tecido (gramatura mínima de 200g/m² para durar), costuras reforçadas no cavalo e acabamento da barra. Calças de marcas independentes geralmente têm esses detalhes resolvidos.
 
 [Ver todas as calças →](https://www.modifybr.com.br/masculino/calcas)
 
 ---
 
-## Shorts e Bermudas
+## Camisetas
 
-Categoria com boa variedade de estilos — do workwear ao esportivo.
+A categoria mais diversa da Modify — 6 marcas com identidades completamente diferentes.
 
-### Bermuda Sarja Oversized — ÀLG | R$ 649
+### TROPICAL ECOSYSTEMS — VIHE | R$ 199
 
-![Bermuda sarja oversized ÀLG — bermuda ampla em sarja com caimento solto](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/f8e7610f-07cf-4d66-bcbd-d8d44c43f709/1779459690399_2ywku.jpg)
+![Camiseta TROPICAL ECOSYSTEMS da VIHE — modelo vestindo camiseta oversized com estampa tropical autoral](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/2687e57b-61f4-4477-afdd-799d95fa13d9/products/42469f7d-722a-48c8-b417-98386b46fbdb/1775839088031_0h2twr.jpg)
 
-[Ver peça →](https://www.modifybr.com.br/masculino/shorts-bermudas/outro/bermuda-sarja-oversized-mph0a3gp)
+[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/tropical-ecosystems)
 
-Sarja pesada com corte oversized que funciona como peça principal do look, não como coadjuvante. Volume proposital e bem calibrado.
+A VIHE cria estampas autorais com tiragem limitada. "Tropical Ecosystems" traz referência à biodiversidade brasileira em camiseta oversized premium. Arte vestível.
 
-**Ideal para:** Verão, looks casuais que pedem presença.
+**Marca:** [VIHE](https://www.modifybr.com.br/loja/vihe) — Moda autoral desde 2019.
 
-### Bermuda Cargo Animal Print — ÀLG | R$ 598
+### ONÇA — VIHE | R$ 199
 
-![Bermuda cargo animal print ÀLG — bermuda com bolsos cargo e estampa animal print](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/a8e7dd7f-6f56-4fe0-9d92-0acaa3b748da/1779469518035_2mkn0n.jpg)
+![Camiseta ONÇA da VIHE — camiseta oversized com estampa de onça autoral](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/2687e57b-61f4-4477-afdd-799d95fa13d9/products/e78dd483-13c9-4b70-9d0a-fd6e694414ce/1775839038361_k1bcxn.jpg)
 
-[Ver peça →](https://www.modifybr.com.br/masculino/shorts-bermudas/outro/bermuda-cargo-animal-print-mph64elz)
+[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/onca)
 
-Versão bermuda da calça cargo animal print. Mesma ousadia, mesma qualidade de construção, mais frescor. Os bolsos cargo são funcionais de verdade.
+Outra peça da VIHE com identidade brasileira forte. A estampa da onça é interpretação artística, não repetição de padrão genérico.
 
-**Ideal para:** Verão, quem gosta de peças bold.
+### Camiseta Snake — CROSSWALK | R$ 170
 
-### Shorts Risca de Giz — ÀLG | R$ 399
+![Camiseta Snake Preta da CROSSWALK — camiseta streetwear com estampa de cobra](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/b1fcadc6-93ef-4ab2-a1d5-19d4706b64c3/products/ns-324188000/0_1776370999427.png)
 
-![Shorts risca de giz ÀLG — shorts com estampa risca de giz e elástico na cintura](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/5fa09504-36bc-4d6d-9314-e2ecc0484f62/1779459068679_usmza5.jpg)
+[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/camiseta-snake-preta-mo1xffcj)
 
-[Ver peça →](https://www.modifybr.com.br/masculino/shorts-bermudas/bermuda-esportivo/shorts-risca-de-giz-mpfwi3c9)
+CROSSWALK é streetwear brasileiro direto ao ponto. A linha Snake tem atitude sem ser barulhenta — branding forte, algodão pesado.
 
-Risca de giz em shorts é o tipo de detalhe que transforma uma peça casual em algo com personalidade. Conforto de shorts esportivo com visual que funciona fora de casa.
+**Marca:** [CROSSWALK](https://www.modifybr.com.br/loja/crosswalk) — "Passe por isso."
 
-**Ideal para:** Dia a dia no verão, quem quer sair do liso básico.
+### Camiseta Passe Por Isso — CROSSWALK | R$ 170
 
-### Bermuda Bolso Unilateral — ÀLG | R$ 249
+![Camiseta Passe Por Isso da CROSSWALK — camiseta com estampa do lema da marca](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/b1fcadc6-93ef-4ab2-a1d5-19d4706b64c3/products/ns-324175906/0_1776370973187.png)
 
-![Bermuda bolso unilateral ÀLG — bermuda com design de bolso assimétrico](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/83f1508f-de01-4742-a513-8be5fa022d3e/1779476028019_kff6hb.jpg)
+[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/camiseta-passe-por-isso-preta-mo1xev38)
 
-[Ver peça →](https://www.modifybr.com.br/masculino/shorts-bermudas/bermuda-esportivo/bermuda-bolso-unilateral-mph9zqkc)
+O lema da marca vira estampa. Peça de identidade para quem se conecta com a mensagem.
 
-Entrada mais acessível na categoria. O bolso unilateral (assimétrico) é um detalhe de design sutil que diferencia de bermudas genéricas. Boa opção para quem quer experimentar a qualidade ÀLG sem investimento alto.
+### Camiseta Trippy — Vestal | R$ 160
 
-**Ideal para:** Uso diário, primeiro contato com a marca.
+![Camiseta Trippy da Vestal — camiseta com estampa psicodélica autoral](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/4afec243-c58b-4f56-8425-49cd6c2fb579/products/b0a8d92f-ce30-4ae0-87fc-32dc09f74fa6/1773751807307_6s14lh.jpg)
 
-[Ver todas as bermudas →](https://www.modifybr.com.br/masculino/shorts-bermudas)
+[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/camiseta-trippy)
 
----
+A Vestal é moda contemporânea fundada em 2024. A "Trippy" tem estampa psicodélica com acabamento de qualidade — streetwear com referência artística.
 
-## Blusas e Camisas
+**Marca:** [Vestal](https://www.modifybr.com.br/loja/vestal) — Moda contemporânea com identidade visual marcante.
 
-Peças que elevam qualquer look. Tecidos trabalhados, cortes diferenciados.
+### Cherry Blossom White — Tarpe | R$ 139
 
-### Camisa Manga Longa Layered — ÀLG | R$ 648
+![Camiseta Cherry Blossom White da Tarpe — camiseta branca com estampa japonesa](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/128091f9-bce7-41ba-9c80-4a88ce72194b/products/b06ca346-2b05-4e03-a52a-ec31eeb4f336/1773929841787_fjt99.jpg)
 
-![Camisa manga longa Layered ÀLG — camisa com detalhe de sobreposição nas mangas](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/f7cfdc7f-d166-4082-beb7-9011bf8eacb7/1779472036438_3oovzp.jpg)
+[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/cherry-blossom-white)
 
-[Ver peça →](https://www.modifybr.com.br/masculino/blusas-camisas/outro/camisa-manga-longa-layered-mph7mnvm)
+Tarpe traz referências da cultura urbana japonesa para o streetwear brasileiro. A "Cherry Blossom" é a porta de entrada mais acessível do catálogo para camisetas estampadas.
 
-O detalhe "layered" (sobreposição) nas mangas é o diferencial. Parece que você está usando duas peças, mas é uma só — construção inteligente que cria profundidade visual sem esforço.
+**Marca:** [Tarpe](https://www.modifybr.com.br/loja/tarpe) — Streetwear com influência oriental.
 
-**Ideal para:** Looks elaborados, eventos casuais, quem gosta de detalhes de construção.
+### Tokyo Thunder — Tarpe | R$ 139
 
-### Camisa Manga Curta Bolso Nylon — ÀLG | R$ 597
+![Camiseta Tokyo Thunder da Tarpe — camiseta streetwear com estampa inspirada em Tóquio](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/128091f9-bce7-41ba-9c80-4a88ce72194b/products/be53f466-7f3f-4832-a9fb-a951e0e30504/1773929533776_m30dih.jpg)
 
-![Camisa manga curta com bolso nylon ÀLG — camisa com bolso em material contrastante](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/06ba3bb2-0196-4c76-8004-78f8dd24d3a3/1779471576338_zo7mqd.jpg)
+[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/tokyo-thunder)
 
-[Ver peça →](https://www.modifybr.com.br/masculino/blusas-camisas/outro/camisa-manga-curta-bolso-nylon-mph798qm)
-
-Mistura de materiais (tecido principal + bolso em nylon) que adiciona uma camada de interesse sem exagero. Manga curta para o calor brasileiro com acabamento que não parece camisa de praia.
-
-**Ideal para:** Verão urbano, almoços, quem quer camisa com personalidade sem formalidade.
-
-[Ver todas as camisas →](https://www.modifybr.com.br/masculino/blusas-camisas)
-
----
-
-## Camisetas e Tops
-
-Do básico bem-feito ao top feminino — peças de uso diário com qualidade acima da média.
-
-### Camiseta de Algodão com Logo — ÀLG | R$ 189
-
-![Camiseta de algodão com logo ÀLG — camiseta básica premium com logo bordado](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/62ef6e7d-ef1c-44c2-8fd0-4310d3737373/1779459240574_2g7hf.jpg)
-
-[Ver peça →](https://www.modifybr.com.br/unisex/camisetas-tops/camiseta/camiseta-de-algodao-com-logo-mpfw0t1t)
-
-A camiseta mais acessível do catálogo ÀLG e uma das melhores portas de entrada. Algodão de qualidade, logo discreto e caimento que não deforma após lavagens. Compare com uma camiseta de fast fashion do mesmo preço — a diferença é perceptível no primeiro toque.
-
-**Ideal para:** Uso diário, base de looks, presente.
+Outra da Tarpe com referência urbana japonesa. Para quem curte o estilo mas quer algo diferente da Cherry Blossom.
 
 ### Top Cropped Azul — ÀLG | R$ 289
 
@@ -180,41 +148,81 @@ A camiseta mais acessível do catálogo ÀLG e uma das melhores portas de entrad
 
 [Ver peça →](https://www.modifybr.com.br/feminino/camisetas-tops/top/top-cropped-azul-mph91qxx)
 
-Cropped com cor vibrante e corte que valoriza. Funciona solo ou como parte de composição com jaqueta oversized por cima.
+Cropped da ÀLG com cor vibrante e corte que valoriza. Funciona solo ou com jaqueta oversized por cima.
 
-**Ideal para:** Looks femininos, verão, festivais, composições com jaqueta.
+**Ideal para:** Looks femininos, verão, festivais.
 
 [Ver todas as camisetas →](https://www.modifybr.com.br/feminino/camisetas-tops)
 
 ---
 
-## Moletons e Blusões
+## Blusas e Camisas
 
-Peças de conforto que não abrem mão de design.
+### Camisa Manga Longa Layered — ÀLG | R$ 648
 
-### Blusão Canguru — ÀLG | R$ 569
+![Camisa manga longa Layered ÀLG — camisa com detalhe de sobreposição nas mangas](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/f7cfdc7f-d166-4082-beb7-9011bf8eacb7/1779472036438_3oovzp.jpg)
 
-![Blusão canguru ÀLG — moletom com bolso canguru e caimento oversized](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/04960481-c598-467e-b055-b11adaa47440/1779459488992_jqpa.jpg)
+[Ver peça →](https://www.modifybr.com.br/masculino/blusas-camisas/outro/camisa-manga-longa-layered-mph7mnvm)
 
-[Ver peça →](https://www.modifybr.com.br/unisex/casacos-jaquetas/outro/blusao-canguru-mpfwfwhb)
+O detalhe "layered" nas mangas é o diferencial — parece duas peças, mas é uma só. Construção inteligente que cria profundidade visual sem esforço.
 
-O clássico blusão canguru, mas com tecido e acabamento que justificam o investimento. Unisex, oversized e com a construção que você espera de uma peça que vai usar centenas de vezes.
+**Ideal para:** Looks elaborados, eventos casuais.
 
-**Ideal para:** Frio, home office, fins de semana, viagens.
+[Ver todas as camisas →](https://www.modifybr.com.br/masculino/blusas-camisas)
 
-### Moletom Risca de Giz — ÀLG | R$ 459
+---
 
-![Moletom risca de giz ÀLG — moletom feminino com estampa risca de giz](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/cc245616-27a4-482d-b6b3-7484d6e459cf/products/93f5b61d-de4e-4eac-8908-449417a5f42e/1779473310831_hejvzv.jpg)
+## Shorts e Bermudas
 
-[Ver peça →](https://www.modifybr.com.br/feminino/casacos-jaquetas/outro/moletom-risca-de-giz-mph8b7w2)
+### Shorts Tag Sarja Areia — CROSSWALK | R$ 100
 
-Risca de giz em moletom é o tipo de combinação inesperada que funciona. Traz a referência de alfaiataria para uma peça de conforto — eleva o visual sem sacrificar a comodidade.
+![Shorts Tag Sarja Areia da CROSSWALK — shorts em sarja com tag da marca](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/b1fcadc6-93ef-4ab2-a1d5-19d4706b64c3/products/ns-238251918/0_1776370914162.jpg)
 
-**Ideal para:** Looks femininos casuais elevados, dia a dia com estilo.
+[Ver peça →](https://www.modifybr.com.br/unisex/shorts-bermudas/outro/shorts-tag-sarja-areia-mo1xdl0o)
+
+Shorts básico da CROSSWALK em sarja com tag da marca. Peça de entrada acessível que mostra a qualidade de construção da marca. Tom areia combina com tudo.
+
+**Ideal para:** Verão, dia a dia, quem quer experimentar CROSSWALK gastando pouco.
+
+### Short Black Logo — Tarpe | R$ 129
+
+![Short Black Logo da Tarpe — shorts preto com logo da marca](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/128091f9-bce7-41ba-9c80-4a88ce72194b/products/faf52215-11b1-42f3-acbc-5b2e82cb296b/1774025325546_5q2wo8i.jpg)
+
+[Ver peça →](https://www.modifybr.com.br/unisex/shorts-bermudas/outro/short-black-logo)
+
+Shorts preto minimalista da Tarpe. Logo discreto, construção sólida. O tipo de peça que combina com qualquer camiseta do catálogo.
+
+**Ideal para:** Treino, dia a dia no calor, combinar com camisetas estampadas.
+
+[Ver todos os shorts →](https://www.modifybr.com.br/masculino/shorts-bermudas)
+
+---
+
+## Loungewear
+
+### Shortdoll Basic Canelado — Frambô | R$ 180
+
+![Shortdoll Basic Canelado da Frambô — conjunto loungewear feminino em tecido canelado](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/c33b4f40-1ae1-4ba6-8e6c-77824293c7bf/products/12c02cee-3fe8-40c0-b422-9e1f6cf7782b/1777316199427_yn17f.jpg)
+
+[Ver peça →](https://www.modifybr.com.br/feminino/intima-e-homewear/pijama/shortdoll-basic)
+
+A Frambô é marca de loungewear que entende que conforto em casa não significa abrir mão de estética. O Shortdoll em tecido canelado tem toque macio e caimento que favorece — perfeito para home office ou dormir com estilo.
+
+**Marca:** [Frambô](https://www.modifybr.com.br/loja/frambo) — Loungewear premium feminino.
+
+**Ideal para:** Home office, dormir, fins de semana em casa.
 
 ---
 
 ## Acessórios
+
+### Boné Five-Panel Tech Tag — CROSSWALK | R$ 150
+
+![Boné Five-Panel Tech Tag da CROSSWALK — boné five-panel preto com tag tech](https://ubbihsxoyvkprmtaqile.supabase.co/storage/v1/object/public/product-images/seller/b1fcadc6-93ef-4ab2-a1d5-19d4706b64c3/products/ns-316506088/0_1776370952428.jpg)
+
+[Ver peça →](https://www.modifybr.com.br/unisex/bolsas-e-acessorios/bone/bone-five-panel-tech-tag-preto-mo1xef12)
+
+Five-panel com acabamento tech da CROSSWALK. Modelo mais urbano que o boné tradicional — complementa looks streetwear sem parecer esportivo demais.
 
 ### Boné com Aba Flexível — ÀLG | R$ 219
 
@@ -222,7 +230,7 @@ Risca de giz em moletom é o tipo de combinação inesperada que funciona. Traz 
 
 [Ver peça →](https://www.modifybr.com.br/masculino/bolsas-e-acessorios/bone/bone-com-aba-flexivel-mpha9zr0)
 
-Acessório que completa qualquer look. A aba flexível permite ajustar a curvatura ao seu estilo. Branding discreto e construção sólida.
+Aba flexível que permite ajustar a curvatura ao seu estilo. Branding discreto da ÀLG, construção sólida.
 
 **Ideal para:** Complemento de look, proteção solar com estilo.
 
@@ -241,13 +249,15 @@ Cada produto vem direto da marca. Não somos intermediários — somos a platafo
 
 ---
 
-## Navegue por Categoria
+## Todas as Marcas na Modify
 
-- [Casacos e Jaquetas](https://www.modifybr.com.br/masculino/casacos-jaquetas)
-- [Calças](https://www.modifybr.com.br/masculino/calcas)
-- [Shorts e Bermudas](https://www.modifybr.com.br/masculino/shorts-bermudas)
-- [Camisetas e Tops](https://www.modifybr.com.br/feminino/camisetas-tops)
-- [Blusas e Camisas](https://www.modifybr.com.br/masculino/blusas-camisas)
-- [Acessórios](https://www.modifybr.com.br/masculino/bolsas-e-acessorios)
+| Marca | Estilo | Faixa de Preço |
+|-------|--------|----------------|
+| [ÀLG](https://www.modifybr.com.br/loja/loja-a3759fdcb01f4e09) | Streetwear contemporâneo premium | R$ 189–1.198 |
+| [CROSSWALK](https://www.modifybr.com.br/loja/crosswalk) | Streetwear minimalista | R$ 40–250 |
+| [VIHE](https://www.modifybr.com.br/loja/vihe) | Camisetas autorais | R$ 199 |
+| [Vestal](https://www.modifybr.com.br/loja/vestal) | Moda contemporânea | R$ 140–160 |
+| [Tarpe](https://www.modifybr.com.br/loja/tarpe) | Streetwear oriental | R$ 129–139 |
+| [Frambô](https://www.modifybr.com.br/loja/frambo) | Loungewear premium | R$ 180–280 |
 
 [Ver todas as marcas →](https://www.modifybr.com.br/lojas)

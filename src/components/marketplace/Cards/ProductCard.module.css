@@ -191,7 +191,7 @@
 /* ── Price ── */
 .product-card-marketplace .product-info .product-price {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
   flex-wrap: wrap;
   margin-top: -0.1rem;
@@ -211,7 +211,6 @@
   font-size: 1.1rem;
   color: #9ca3af;
   text-decoration: line-through;
-  margin-left: 0.5rem;
 }
 
 /* ── Color swatches ── */
