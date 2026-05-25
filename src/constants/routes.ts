@@ -113,4 +113,5 @@ export const ROUTES = {
   ADMIN_ANALYTICS_SESSIONS: '/admin/analytics/sessions',
   ADMIN_ANALYTICS_VISITORS: '/admin/analytics/visitors',
   ADMIN_ANALYTICS_VISITOR_DETAIL: '/admin/analytics/visitors/:visitorId',
+  ADMIN_NOTIFICATIONS: '/admin/notificacoes',
 } as const;

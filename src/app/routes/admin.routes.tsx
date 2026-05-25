@@ -39,6 +39,9 @@ const AdminCampaignsPage = lazy(() =>
 const AdminCampaignFormPage = lazy(() =>
   import('@pages/admin/AdminCampaignFormPage').then(m => ({ default: m.AdminCampaignFormPage }))
 );
+const AdminNotificationsPage = lazy(() =>
+  import('@pages/admin/AdminNotificationsPage').then(m => ({ default: m.AdminNotificationsPage }))
+);
 const AnalyticsLayout = lazy(() =>
   import('@pages/admin/analytics').then(m => ({ default: m.AnalyticsLayout }))
 );
@@ -197,6 +200,18 @@ export const adminRoutes = (
       }
     />
     <Route
+      path={ROUTES.ADMIN_NOTIFICATIONS}
+      element={
+        <AdminProtectedRoute>
+          <AdminLayout>
+            <Suspense fallback={<PageFallback />}>
+              <AdminNotificationsPage />
+            </Suspense>
+          </AdminLayout>
+        </AdminProtectedRoute>
+      }
+    />
+    <Route
       path={`${ROUTES.ADMIN_ANALYTICS}/*`}
       element={
         <AdminProtectedRoute>
@@ -259,6 +274,7 @@ export const AdminRoutesComponent: React.FC = () => (
     {adminRelativeRoute('/affiliates/tiers', AdminAffiliateTiersPage)}
     {adminRelativeRoute('/campanhas', AdminCampaignsPage)}
     {adminRelativeRoute('/campanhas/:id', AdminCampaignFormPage)}
+    {adminRelativeRoute('/notificacoes', AdminNotificationsPage)}
     <Route
       path="/analytics/*"
       element={
