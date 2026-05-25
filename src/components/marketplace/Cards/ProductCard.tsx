@@ -84,13 +84,13 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({ product, onClick, hi
   // DEBUG: verificar dados disponíveis para URL
   if (!(product as any).categories?.slug || !(product as any).short_id) {
     console.warn('[ProductCard] Dados faltando para URL:', product.name, {
-      gender: (product as any).gender,
+      gender: (product as any).primary_gender,
       categories: (product as any).categories,
       subcategories: (product as any).subcategories,
       short_id: (product as any).short_id,
     });
   }
-  const productGender = (product as any).gender || (product as any).categories?.gender || 'FEMININO';
+  const productGender = (product as any).primary_gender || (product as any).categories?.gender || 'FEMININO';
   const productUrl = buildProductUrl(
     genderToSlug(productGender),
     (product as any).categories?.slug || 'categoria',

@@ -2364,7 +2364,6 @@ export const StoreSections: React.FC = () => {
                     <option value="">Todos os gêneros</option>
                     <option value="FEMININO">Feminino</option>
                     <option value="MASCULINO">Masculino</option>
-                    <option value="UNISEX">Unissex</option>
                   </select>
                 </div>
                 <div className={s['filter-group']} data-filter-group>

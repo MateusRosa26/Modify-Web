@@ -121,8 +121,8 @@ function getFiltersFromURL(search: string): ProductFiltersData {
   const brandIdsParam = searchParams.get('brandIds');
   if (brandIdsParam) filters.brandIds = brandIdsParam.split(',').filter(Boolean);
   const genderParam = searchParams.get('gender');
-  if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
-    filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  if (genderParam && ['FEMININO', 'MASCULINO'].includes(genderParam)) {
+    filters.gender = genderParam as 'FEMININO' | 'MASCULINO';
   }
   const priceRangeParam = searchParams.get('priceRange');
   if (priceRangeParam && PRICE_RANGE_CONFIG.some(r => r.id === priceRangeParam)) {
@@ -203,8 +203,7 @@ export const ExploreProductsPage: React.FC = () => {
 
   // SEO Meta Tags — dinâmico baseado no path
   const genderLabel = genderSlug === 'moda-feminina' ? 'Feminina'
-    : genderSlug === 'moda-masculina' ? 'Masculina'
-    : genderSlug === 'moda-unisex' ? 'Unisex' : '';
+    : genderSlug === 'moda-masculina' ? 'Masculina' : '';
   const modaPrefix = genderLabel ? `Moda ${genderLabel}` : 'Moda';
   const seoTitle = subcategoryFromPath?.name
     ? `${subcategoryFromPath.name} - ${categoryFromPath?.name || ''} | ${modaPrefix} | Modify`

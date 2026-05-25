@@ -41,8 +41,8 @@ function getStoreFiltersFromURL(search: string): ProductFiltersData {
   const brandIdsParam = searchParams.get('brandIds');
   if (brandIdsParam) filters.brandIds = brandIdsParam.split(',').filter(Boolean);
   const genderParam = searchParams.get('gender');
-  if (genderParam && ['FEMININO', 'MASCULINO', 'UNISEX'].includes(genderParam)) {
-    filters.gender = genderParam as 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  if (genderParam && ['FEMININO', 'MASCULINO'].includes(genderParam)) {
+    filters.gender = genderParam as 'FEMININO' | 'MASCULINO';
   }
   const priceRangeParam = searchParams.get('priceRange');
   if (priceRangeParam && PRICE_RANGE_CONFIG.some(r => r.id === priceRangeParam)) {
@@ -927,11 +927,7 @@ const StoreSection = memo<StoreSectionProps>(({
       result = result.filter(p => p.subcategory_id && subcategoryIdsSet.has(String(p.subcategory_id)));
     }
     if (filters.gender) {
-      if (filters.gender === 'UNISEX') {
-        result = result.filter(p => p.gender === 'UNISEX');
-      } else {
-        result = result.filter(p => p.gender === filters.gender || p.gender === 'UNISEX');
-      }
+      result = result.filter(p => p.genders && p.genders.includes(filters.gender!));
     }
 
     if (filters.priceRanges && filters.priceRanges.length > 0) {

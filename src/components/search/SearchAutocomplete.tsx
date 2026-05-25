@@ -105,7 +105,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({ onNaviga
 
   const handleProductClick = (product: AutocompleteProduct) => {
     const path = buildProductUrl(
-      genderToSlug((product.gender || product.categories?.gender || 'FEMININO') as any),
+      genderToSlug((product.primary_gender || product.categories?.gender || 'FEMININO') as any),
       product.categories?.slug || 'categoria',
       product.subcategories?.slug || 'subcategoria',
       product.slug || slugify(product.name),
