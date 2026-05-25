@@ -12,7 +12,8 @@ export interface PublicSectionProduct {
   discount_value: number | null;
   category_id: string | null;
   subcategory_id: string | null;
-  gender: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null;
+  genders: ('FEMININO' | 'MASCULINO')[] | null;
+  primary_gender: 'FEMININO' | 'MASCULINO' | null;
   size_data: string[] | null;
   /** Material e qualidade vêm de product_quality; usado para filtros material e qualidade */
   quality?: Array<{ id: string; fabric_id: string | null; quality_level_id: string | null }>;
@@ -175,7 +176,8 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
               discount_value: product.discount_value,
               category_id: product.category_id ?? null,
               subcategory_id: product.subcategory_id ?? null,
-              gender: product.gender ?? null,
+              genders: product.genders ?? null,
+              primary_gender: product.primary_gender ?? null,
               categories: product.categories ?? null,
               subcategories: product.subcategories ?? null,
               size_data: Array.isArray(product.size_data) ? product.size_data : null,
@@ -304,7 +306,8 @@ export function usePublicSectionProducts(sectionId: string | null, sellerId: str
           discount_value: product.discount_value,
           category_id: product.category_id ?? null,
           subcategory_id: product.subcategory_id ?? null,
-          gender: product.gender ?? null,
+          genders: product.genders ?? null,
+          primary_gender: product.primary_gender ?? null,
           categories: (product as any).categories ?? null,
           subcategories: (product as any).subcategories ?? null,
           size_data: Array.isArray(product.size_data) ? product.size_data : null,

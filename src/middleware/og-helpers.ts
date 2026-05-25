@@ -10,10 +10,9 @@ export const CRAWLER_UA =
 export const GENDER_TO_SLUG: Record<string, string> = {
   FEMININO: 'moda-feminina',
   MASCULINO: 'moda-masculina',
-  UNISEX: 'moda',
 };
 
-export const GENDER_SLUGS = ['moda', 'moda-feminina', 'moda-masculina', 'moda-unisex'];
+export const GENDER_SLUGS = ['moda', 'moda-feminina', 'moda-masculina'];
 
 export function escapeHtml(str: string): string {
   return str

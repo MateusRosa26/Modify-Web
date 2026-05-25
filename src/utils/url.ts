@@ -29,18 +29,16 @@ export const ALL_GENDERS_SLUG = 'moda'
 // Mapeamentos internos
 // ---------------------------------------------------------------------------
 
-type Gender = 'FEMININO' | 'MASCULINO' | 'UNISEX'
+type Gender = 'FEMININO' | 'MASCULINO'
 
 const GENDER_TO_SLUG: Record<Gender, string> = {
   FEMININO: 'moda-feminina',
   MASCULINO: 'moda-masculina',
-  UNISEX: 'moda',  // UNISEX usa o slug neutro
 }
 
 const SLUG_TO_GENDER: Record<string, Gender> = {
   'moda-feminina': 'FEMININO',
   'moda-masculina': 'MASCULINO',
-  'moda-unisex': 'UNISEX',  // mantém para backward-compat (redirects)
 }
 
 // ---------------------------------------------------------------------------

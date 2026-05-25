@@ -3,7 +3,7 @@
 // 100% SINCRONIZADOS COM O BANCO DE DADOS
 // =====================================================
 
-export type Gender = 'FEMININO' | 'MASCULINO' | 'UNISEX';
+export type Gender = 'FEMININO' | 'MASCULINO';
 
 export type ProductStatus = 'DRAFT' | 'ACTIVE' | 'SOLD_OUT' | 'DISCONTINUED' | 'ARCHIVED';
 
@@ -28,7 +28,8 @@ export interface WizardStep {
 // =====================================================
 export interface WizardData {
   // Passo 1: Gênero
-  gender: Gender | null;
+  genders: Gender[];
+  primaryGender: Gender | null;
   
   // Passo 2: Categoria
   categoryId: string | null;

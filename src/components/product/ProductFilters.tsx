@@ -34,7 +34,7 @@ export type SortOrder =
   | 'trending';
 
 export interface ProductFiltersData {
-  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null;
+  gender?: 'FEMININO' | 'MASCULINO' | null;
   brandIds?: string[];
   minPrice?: number;
   maxPrice?: number;
