@@ -1,6 +1,18 @@
 {
   "posts": [
     {
+      "slug": "achados-modify-pecas-marcas-independentes",
+      "title": "Achados Modify: 10 Peças de Marcas Independentes Brasileiras que Você Precisa Conhecer",
+      "description": "Seleção curada com as melhores peças de marcas independentes brasileiras disponíveis na Modify. De jaquetas oversized a loungewear premium — moda autoral para quem busca originalidade.",
+      "author": "Modify",
+      "date": "2026-05-25",
+      "category": "Curadoria",
+      "tags": ["marcas independentes brasileiras", "moda autoral", "achados moda", "peças exclusivas", "curadoria moda", "moda independente online"],
+      "featured": true,
+      "image": "/blog/imagens/achados-modify-pecas-marcas-independentes.webp",
+      "imageAlt": "Curadoria das melhores peças de marcas independentes brasileiras: jaquetas, camisetas autorais e loungewear premium na Modify."
+    },
+    {
       "slug": "como-escolher-biquini-para-seu-tipo-de-corpo",
       "title": "Como Escolher Biquíni para Seu Tipo de Corpo: Guia Completo",
       "description": "Descubra como escolher o biquíni ideal para seu tipo de corpo. Guia completo com dicas para valorizar silhueta triangular, retângulo, ampulheta, oval e triângulo invertido.",
