@@ -6,7 +6,8 @@ export interface AdminProduct {
   name: string;
   slug: string | null;
   short_id: string | null;
-  gender: string | null;
+  genders: string[] | null;
+  primary_gender: string | null;
   price: number;
   sale_price: number | null;
   status: string;
@@ -67,7 +68,7 @@ export function useAdminAllProducts(
 
       let q = supabase
         .from('products')
-        .select('id, name, slug, short_id, gender, price, sale_price, status, created_at, seller_id, categories:category_id(slug, gender), subcategories:product_subcategories!subcategory_id(slug)')
+        .select('id, name, slug, short_id, genders, primary_gender, price, sale_price, status, created_at, seller_id, categories:category_id(slug, gender), subcategories:product_subcategories!subcategory_id(slug)')
         .order('created_at', { ascending: false })
         .range(from, to);
 

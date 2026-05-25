@@ -144,15 +144,15 @@ export const ProductDetailsPage: React.FC = () => {
   const categoryMismatch = product && categorySlug && product.categories?.slug
     ? product.categories.slug !== categorySlug
     : false;
-  // UNISEX é compatível com qualquer gênero na URL; "moda" (neutro) aceita tudo
-  const genderMismatch = product && urlGender && product.gender
-    ? product.gender !== urlGender && product.gender !== 'UNISEX'
+  // genders array must include the URL gender; "moda" (neutro) aceita tudo
+  const genderMismatch = product && urlGender
+    ? !product.genders?.includes(urlGender)
     : false;
   const showNotFound = !isLoadingProduct && (!!error || !product || categoryMismatch || genderMismatch);
   // Canonical URL usando a nova estrutura /{gender}/{category}/{subcategory}/{slug}-{shortid}
   const productCanonicalPath = product
     ? buildProductUrl(
-        product.gender ? genderToSlug(product.gender as any) : 'moda-feminina',
+        product.primary_gender ? genderToSlug(product.primary_gender as any) : 'moda-feminina',
         product.categories?.slug || 'categoria',
         product.subcategories?.slug || 'subcategoria',
         product.slug || product.id,

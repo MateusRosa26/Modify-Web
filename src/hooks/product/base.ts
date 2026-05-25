@@ -17,6 +17,8 @@ export interface ProductBase {
   stock_quantity?: number | null;
   track_inventory?: boolean | null;
   gender?: string | null;
+  genders?: string[] | null;
+  primary_gender?: string | null;
   created_at: string;
   updated_at: string;
   published_at?: string | null;
@@ -302,7 +304,8 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
           track_inventory,
           total_stock,
           is_in_stock,
-          gender,
+          genders,
+          primary_gender,
           cuidados_conservacao,
           tipo_estampa,
           size_data,
@@ -394,7 +397,7 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
           query = query.eq('is_featured', config.filter.isFeatured);
         }
       if (config.filter.gender) {
-        query = query.eq('gender', config.filter.gender);
+        query = query.contains('genders', [config.filter.gender]);
       }
 
         // Aplicar ordenação

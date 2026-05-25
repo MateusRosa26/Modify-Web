@@ -12,7 +12,8 @@ export interface ProductData {
   sellerId: string;
   images: string[];
   isActive: boolean;
-  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX';
+  genders?: ('FEMININO' | 'MASCULINO')[];
+  primaryGender?: 'FEMININO' | 'MASCULINO';
   cuidadosConservacao?: string;
   tags?: string[];
   selectedSizes?: string[];

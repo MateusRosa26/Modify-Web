@@ -5,7 +5,6 @@ import type { BreadcrumbItem } from '@components/ui/Breadcrumb';
 const GENDER_LABELS: Record<string, string> = {
   'moda-feminina': 'Moda Feminina',
   'moda-masculina': 'Moda Masculina',
-  'moda-unisex': 'Moda Unisex',
 };
 
 const STATIC_BREADCRUMBS: Record<string, BreadcrumbItem[]> = {

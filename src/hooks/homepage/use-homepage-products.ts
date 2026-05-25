@@ -20,7 +20,8 @@ export type HomepageProduct = {
   category_id?: string;
   color_data?: string[] | { colors?: string[] } | null;
   subcategory_id?: string;
-  gender?: string;
+  genders?: string[] | null;
+  primary_gender?: string | null;
   discount_type?: string | null;
   discount_value?: number | null;
   discount_valid_until?: string | null;
@@ -88,7 +89,8 @@ export function useHomepageProducts(options: UseHomepageProductsOptions) {
           category_id,
           subcategory_id,
           color_data,
-          gender,
+          genders,
+          primary_gender,
           discount_type,
           discount_value,
           discount_valid_until,

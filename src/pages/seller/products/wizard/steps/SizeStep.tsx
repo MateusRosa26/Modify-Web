@@ -30,7 +30,7 @@ export const SizeStep: React.FC<StepProps> = ({
   const { data: sizeTablesData, isLoading: loadingTables, error } = useProductSizeTables(
     data.subcategoryId,
     data.categoryId,
-    data.gender,
+    data.primaryGender,
     data.sellerId || undefined
   );
 
@@ -192,7 +192,7 @@ export const SizeStep: React.FC<StepProps> = ({
 
 
   // Se categoria ou gênero ainda não foram selecionados, mostrar mensagem informativa
-  if (!data.categoryId || !data.gender) {
+  if (!data.categoryId || !data.primaryGender) {
     return (
       <div className="size-step">
         <div className="step-header">
@@ -372,7 +372,7 @@ export const SizeStep: React.FC<StepProps> = ({
       )}
 
       {/* Modal de criação de tabela */}
-      {showCreateModal && data.sellerId && data.categoryId && data.gender && (
+      {showCreateModal && data.sellerId && data.categoryId && data.primaryGender && (
         <CreateSizeTableModal
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
@@ -384,7 +384,7 @@ export const SizeStep: React.FC<StepProps> = ({
           sellerId={data.sellerId}
           categoryId={data.categoryId}
           subcategoryId={data.subcategoryId}
-          gender={data.gender}
+          gender={data.primaryGender}
           templateTable={currentTable ? {
             id: currentTable.id,
             name: currentTable.name,

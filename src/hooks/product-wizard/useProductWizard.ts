@@ -10,7 +10,8 @@ import type { WizardData, WizardState } from '@/types/product/product-wizard.typ
 
 const INITIAL_DATA: WizardData = {
   sellerId: null,
-  gender: null,
+  genders: [],
+  primaryGender: null,
   categoryId: null,
   categoryName: null,
   subcategoryId: null,
@@ -182,7 +183,7 @@ export function useProductWizard() {
   const validateStep = useCallback((step: number): boolean => {
     switch (step) {
       case 1: // Gênero
-        return state.data.gender !== null;
+        return state.data.genders.length > 0;
       case 2: // Categoria
         return state.data.categoryId !== null;
       case 3: // Subcategoria

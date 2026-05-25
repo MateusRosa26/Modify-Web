@@ -25,7 +25,7 @@ export interface RecommendedProductsOptions {
   categoryId?: string;
   /** Múltiplas categorias — usado em post-purchase quando o pedido tem itens de categorias diferentes */
   categoryIds?: string[];
-  /** gender do produto (FEMININO, MASCULINO, UNISEX) */
+  /** gender do produto (FEMININO, MASCULINO) */
   gender?: string;
   /** Preço base para faixa ±50% */
   price?: number;
@@ -43,7 +43,8 @@ const PRODUCT_SELECT = `
   slug,
   short_id,
   discount_value,
-  gender,
+  genders,
+  primary_gender,
   category_id,
   seller_id,
   color_data,
@@ -140,7 +141,7 @@ export function useRecommendedProducts(options: RecommendedProductsOptions) {
         if (!categoryId) return [];
         query = query.eq('category_id', categoryId);
         if (gender) {
-          query = query.eq('gender', gender);
+          query = query.contains('genders', [gender]);
         }
         if (price) {
           query = query.gte('price', price * 0.5).lte('price', price * 1.5);

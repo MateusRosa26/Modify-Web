@@ -146,7 +146,7 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
     price: data.price,
     category: data.categoryName || 'N/A',
     subcategory: data.subcategoryName || 'N/A',
-    gender: data.gender || 'N/A',
+    gender: data.genders?.join(', ') || 'N/A',
     images: data.productImages || [],
     sizes: data.selectedSizes || [],
     colors: data.selectedColors || [],
@@ -224,7 +224,8 @@ export const PreviewStep: React.FC<PreviewStepProps> = ({
         sellerId: data.sellerId!,
         images: [], // Não usado mais - imagens serão salvas em product_images separadamente
         isActive: publishAction === 'publish',
-        gender: data.gender ?? undefined,
+        genders: data.genders,
+        primaryGender: data.primaryGender ?? undefined,
         cuidadosConservacao: data.cuidadosConservacao,
         selectedSizes: data.selectedSizes,
         selectedColors: data.selectedColors,

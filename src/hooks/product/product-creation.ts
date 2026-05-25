@@ -68,8 +68,9 @@ export function useProductCreation(): UseProductCreationReturn {
           is_in_stock: false,
           
           // Campos de gênero
-          gender: productData.gender,
-          
+          genders: productData.genders,
+          primary_gender: productData.primaryGender,
+
           // Campos de produto (apenas os que vendedor pode definir)
           cuidados_conservacao: productData.cuidadosConservacao,
           
@@ -188,7 +189,8 @@ export function useProductCreation(): UseProductCreationReturn {
         status: productData.status || (productData.isActive ? 'ACTIVE' : 'DRAFT'),
         total_stock: inventoryItems.reduce((sum, item) => sum + item.quantity, 0),
         is_in_stock: inventoryItems.some(item => item.quantity > 0 && item.isActive),
-        gender: productData.gender,
+        genders: productData.genders,
+        primary_gender: productData.primaryGender,
         cuidados_conservacao: productData.cuidadosConservacao,
         size_data: productData.selectedSizes,
         size_chart_id: sizeChartId,

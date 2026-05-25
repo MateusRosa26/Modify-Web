@@ -34,7 +34,7 @@ export type SortOrder =
   | 'trending';
 
 export interface ProductFiltersData {
-  gender?: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null;
+  gender?: 'FEMININO' | 'MASCULINO' | null;
   brandIds?: string[];
   minPrice?: number;
   maxPrice?: number;
@@ -730,7 +730,7 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
     onFiltersChange(newFilters);
   };
 
-  const handleGenderChange = (gender: 'FEMININO' | 'MASCULINO' | 'UNISEX' | null) => {
+  const handleGenderChange = (gender: 'FEMININO' | 'MASCULINO' | null) => {
     handleFilterChange('gender', gender);
   };
 
@@ -1026,7 +1026,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
         const genderLabels: Record<string, string> = {
           FEMININO: 'Feminino',
           MASCULINO: 'Masculino',
-          UNISEX: 'Unissex',
         };
         return genderLabels[filterValue] || filterValue;
       }
@@ -1946,17 +1945,6 @@ export const ProductFilters: React.FC<ProductFiltersProps> = ({ filters, onFilte
                 />
                 <span>Todos</span>
               </label>
-              {(!availableGenders || availableGenders.includes('UNISEX')) && (
-                <label className="filter-option">
-                  <input
-                    type="radio"
-                    name="gender"
-                    checked={localFilters.gender === 'UNISEX'}
-                    onChange={() => handleGenderChange('UNISEX')}
-                  />
-                  <span>Unissex</span>
-                </label>
-              )}
               {(!availableGenders || availableGenders.includes('FEMININO')) && (
                 <label className="filter-option">
                   <input

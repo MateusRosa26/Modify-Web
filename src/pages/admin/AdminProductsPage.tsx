@@ -260,7 +260,7 @@ export const AdminProductsPage: React.FC = () => {
                       <td>
                         <Link
                           to={buildProductUrl(
-                              product.gender ? genderToSlug(product.gender as any) : 'moda-feminina',
+                              product.primary_gender ? genderToSlug(product.primary_gender as any) : 'moda-feminina',
                               product.categories?.slug || 'categoria',
                               product.subcategories?.slug || 'subcategoria',
                               product.slug || product.id,
@@ -295,7 +295,7 @@ export const AdminProductsPage: React.FC = () => {
                         <div className={s['admin-products-actions']}>
                           <Link
                             to={buildProductUrl(
-                              product.gender ? genderToSlug(product.gender as any) : 'moda-feminina',
+                              product.primary_gender ? genderToSlug(product.primary_gender as any) : 'moda-feminina',
                               product.categories?.slug || 'categoria',
                               product.subcategories?.slug || 'subcategoria',
                               product.slug || product.id,

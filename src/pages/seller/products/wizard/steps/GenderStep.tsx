@@ -5,7 +5,6 @@
 import React from 'react';
 import GeneroFemininoIcon from '@assets/Icons/Cadastro de Produto/Genero Feminino.svg?url';
 import GeneroMasculinoIcon from '@assets/Icons/Cadastro de Produto/Genero Masculino.svg?url';
-import GeneroUnisexIcon from '@assets/Icons/Cadastro de Produto/Genero Unisex.svg?url';
 import DicaIcon from '@assets/Icons/Cadastro de Produto/Dica.svg?url';
 
 interface StepProps {
@@ -22,8 +21,35 @@ export const GenderStep: React.FC<StepProps> = ({
   onUpdate,
   errors
 }) => {
-  const handleGenderSelect = (gender: 'FEMININO' | 'MASCULINO' | 'UNISEX') => {
-    onUpdate({ gender });
+  const currentGenders: string[] = data.genders || [];
+  const currentPrimaryGender: string | null = data.primaryGender || null;
+
+  const handleGenderToggle = (gender: 'FEMININO' | 'MASCULINO') => {
+    const isSelected = currentGenders.includes(gender);
+
+    // Não permitir desselecionar se for o único selecionado
+    if (isSelected && currentGenders.length === 1) {
+      return;
+    }
+
+    let newGenders: string[];
+    let newPrimaryGender: string | null;
+
+    if (isSelected) {
+      // Remover do array
+      newGenders = currentGenders.filter(g => g !== gender);
+      // Se era o primário, o outro passa a ser primário
+      newPrimaryGender = currentPrimaryGender === gender
+        ? (newGenders[0] || null)
+        : currentPrimaryGender;
+    } else {
+      // Adicionar ao array
+      newGenders = [...currentGenders, gender];
+      // Se não havia primário, este se torna primário
+      newPrimaryGender = currentPrimaryGender || gender;
+    }
+
+    onUpdate({ genders: newGenders, primaryGender: newPrimaryGender });
   };
 
   return (
@@ -37,24 +63,10 @@ export const GenderStep: React.FC<StepProps> = ({
       </div>
 
       <div className="gender-options">
-        {/* Opção Unisex */}
-        <div 
-          className={`gender-option ${data.gender === 'UNISEX' ? 'selected' : ''}`}
-          onClick={() => handleGenderSelect('UNISEX')}
-        >
-          <div className="gender-icon">
-            <img src={GeneroUnisexIcon} alt="Gênero Unisex" />
-          </div>
-          <div className="gender-info">
-            <h4>Unisex</h4>
-            <p>Acessórios, calçados, etc.</p>
-          </div>
-        </div>
-
         {/* Opção Feminino */}
-        <div 
-          className={`gender-option ${data.gender === 'FEMININO' ? 'selected' : ''}`}
-          onClick={() => handleGenderSelect('FEMININO')}
+        <div
+          className={`gender-option ${currentGenders.includes('FEMININO') ? 'selected' : ''}`}
+          onClick={() => handleGenderToggle('FEMININO')}
         >
           <div className="gender-icon">
             <img src={GeneroFemininoIcon} alt="Gênero Feminino" />
@@ -63,12 +75,15 @@ export const GenderStep: React.FC<StepProps> = ({
             <h4>Feminino</h4>
             <p>Vestidos, blusas, saias, etc.</p>
           </div>
+          {currentGenders.includes('FEMININO') && currentPrimaryGender === 'FEMININO' && (
+            <span className="gender-primary-badge">Principal</span>
+          )}
         </div>
 
         {/* Opção Masculino */}
-        <div 
-          className={`gender-option ${data.gender === 'MASCULINO' ? 'selected' : ''}`}
-          onClick={() => handleGenderSelect('MASCULINO')}
+        <div
+          className={`gender-option ${currentGenders.includes('MASCULINO') ? 'selected' : ''}`}
+          onClick={() => handleGenderToggle('MASCULINO')}
         >
           <div className="gender-icon">
             <img src={GeneroMasculinoIcon} alt="Gênero Masculino" />
@@ -77,6 +92,9 @@ export const GenderStep: React.FC<StepProps> = ({
             <h4>Masculino</h4>
             <p>Camisas, calças, bermudas, etc.</p>
           </div>
+          {currentGenders.includes('MASCULINO') && currentPrimaryGender === 'MASCULINO' && (
+            <span className="gender-primary-badge">Principal</span>
+          )}
         </div>
       </div>
 
@@ -86,14 +104,14 @@ export const GenderStep: React.FC<StepProps> = ({
           <img src={DicaIcon} alt="Dica" />
         </div>
         <div className="tip-content">
-          <strong>Dica:</strong> Isso garante que seu produto apareça nas buscas e filtros certos, com guias de medidas apropriados.
+          <strong>Dica:</strong> Isso garante que seu produto apareça nas buscas e filtros certos, com guias de medidas apropriados. Você pode selecionar os dois gêneros se o produto for unissex.
         </div>
       </div>
 
       {/* Erros */}
-      {errors.gender && (
+      {errors.genders && (
         <div className="error-message">
-          {errors.gender.map((error: string, index: number) => (
+          {errors.genders.map((error: string, index: number) => (
             <p key={index}>{error}</p>
           ))}
         </div>

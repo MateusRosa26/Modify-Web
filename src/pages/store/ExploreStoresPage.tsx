@@ -196,7 +196,7 @@ export const ExploreStoresPage: React.FC = () => {
 
   const handleProductClick = (productId: string, slug?: string | null, product?: any) => {
     const url = buildProductUrl(
-      (product as any)?.gender ? genderToSlug((product as any).gender) : 'moda-feminina',
+      (product as any)?.primary_gender ? genderToSlug((product as any).primary_gender) : 'moda-feminina',
       (product as any)?.categories?.slug || 'categoria',
       (product as any)?.subcategories?.slug || 'subcategoria',
       slug ?? productId,

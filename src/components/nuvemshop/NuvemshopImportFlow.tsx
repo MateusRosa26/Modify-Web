@@ -72,7 +72,8 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
   // Enrichment state
-  const [gender, setGender] = useState<string>('');
+  const [selectedGenders, setSelectedGenders] = useState<string[]>([]);
+  const [primaryGender, setPrimaryGender] = useState<string>('');
   const [categoryId, setCategoryId] = useState<string>('');
   const [subcategoryId, setSubcategoryId] = useState<string>('');
 
@@ -89,7 +90,7 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
   });
 
   // Hooks for categories and colors
-  const { data: categories } = useProductCategories(gender || null);
+  const { data: categories } = useProductCategories(selectedGenders[0] || null);
   const { data: subcategories } = useProductSubcategories(categoryId || undefined);
   const { colorsData } = useProductColors(user?.id);
 
@@ -228,7 +229,8 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
   const handleImport = async () => {
     setStep('importing');
     const enrichment: ImportEnrichment = {
-      gender,
+      genders: selectedGenders,
+      primaryGender,
       category_id: categoryId,
       subcategory_id: subcategoryId,
     };
@@ -236,7 +238,7 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
     await importProducts(selectedProducts, enrichment, colorMappings, sizeMappings, finalQuality);
   };
 
-  const canAdvanceFromEnrich = gender && categoryId && subcategoryId;
+  const canAdvanceFromEnrich = selectedGenders.length > 0 && categoryId && subcategoryId;
   const canAdvanceFromReview = unmatchedColors.length === 0 && unmatchedSizes.length === 0;
 
   // Quality: determine if any selection was made
@@ -365,10 +367,28 @@ export const NuvemshopImportFlow: React.FC<Props> = ({ onClose }) => {
             <div className="ns-import-field">
               <label>Genero</label>
               <div className="ns-import-radio-group">
-                {['FEMININO', 'MASCULINO', 'UNISEX'].map((g) => (
-                  <label key={g} className={`ns-import-radio ${gender === g ? 'ns-import-radio--active' : ''}`}>
-                    <input type="radio" name="gender" value={g} checked={gender === g} onChange={() => setGender(g)} />
-                    {g === 'FEMININO' ? 'Feminino' : g === 'MASCULINO' ? 'Masculino' : 'Unisex'}
+                {(['FEMININO', 'MASCULINO'] as const).map((g) => (
+                  <label key={g} className={`ns-import-radio ${selectedGenders.includes(g) ? 'ns-import-radio--active' : ''}`}>
+                    <input
+                      type="checkbox"
+                      name="gender"
+                      value={g}
+                      checked={selectedGenders.includes(g)}
+                      onChange={() => {
+                        setSelectedGenders(prev => {
+                          if (prev.includes(g)) {
+                            if (prev.length === 1) return prev;
+                            const next = prev.filter(x => x !== g);
+                            if (primaryGender === g) setPrimaryGender(next[0]);
+                            return next;
+                          }
+                          const next = [...prev, g];
+                          if (prev.length === 0) setPrimaryGender(g);
+                          return next;
+                        });
+                      }}
+                    />
+                    {g === 'FEMININO' ? 'Feminino' : 'Masculino'}
                   </label>
                 ))}
               </div>

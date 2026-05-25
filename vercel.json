@@ -77,7 +77,9 @@
     { "source": "/admin/users", "destination": "/admin/usuarios", "permanent": true },
     { "source": "/admin/coupons", "destination": "/admin/cupons", "permanent": true },
     { "source": "/product/:slug*", "destination": "/moda-feminina", "permanent": true },
-    { "source": "/store/:slug*", "destination": "/lojas", "permanent": true }
+    { "source": "/store/:slug*", "destination": "/lojas", "permanent": true },
+    { "source": "/moda-unisex/:path*", "destination": "/moda/:path*", "permanent": true },
+    { "source": "/moda-unisex", "destination": "/moda", "permanent": true }
   ],
   "rewrites": [
     {
