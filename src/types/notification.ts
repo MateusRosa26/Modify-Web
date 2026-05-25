@@ -9,7 +9,9 @@ export type NotificationType =
   | 'ticket_resolved'
   | 'shipping_reminder'
   | 'review_reminder'
-  | 'product_removed';
+  | 'product_removed'
+  | 'admin_product_edit'
+  | 'admin_message';
 
 export interface NotificationMetadata {
   order_id?: string;
@@ -19,6 +21,7 @@ export interface NotificationMetadata {
   product_id?: string;
   product_name?: string;
   brand_name?: string;
+  admin_note?: string;
   [key: string]: string | undefined;
 }
 

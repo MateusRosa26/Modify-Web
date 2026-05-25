@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FiShoppingBag, FiTruck, FiPackage, FiMessageSquare,
-  FiAlertTriangle, FiXCircle, FiStar, FiX,
+  FiAlertTriangle, FiXCircle, FiStar, FiX, FiShield, FiMail,
 } from 'react-icons/fi';
 import type { Notification, NotificationType } from '@/types/notification';
 import s from './NotificationItem.module.css';
@@ -24,6 +24,8 @@ const ICON_MAP: Record<NotificationType, { icon: React.ReactNode; variant: strin
   shipping_reminder:  { icon: <FiAlertTriangle size={15} />, variant: 'warning' },
   review_reminder:    { icon: <FiStar size={15} />,         variant: 'order' },
   product_removed:    { icon: <FiXCircle size={15} />,      variant: 'cancel' },
+  admin_product_edit: { icon: <FiShield size={15} />, variant: 'admin' },
+  admin_message:      { icon: <FiMail size={15} />,   variant: 'admin' },
 };
 
 function timeAgo(dateStr: string): string {
