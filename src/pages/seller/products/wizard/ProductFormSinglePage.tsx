@@ -70,26 +70,6 @@ export const ProductFormSinglePage: React.FC = () => {
   const { createProductWithInventory, updateProductWithInventory } = useProductCreation();
   const { prepareProductForEdit } = useSellerProducts({ status: 'ACTIVE', sortBy: 'name', sortOrder: 'desc' });
   const { sellerProfile } = useSellerProfile();
-  const canPublish = sellerProfile?.approval_status === 'approved';
-
-  // Verificar se há tabelas de medidas para determinar se "Variações" é obrigatório
-  const { data: sizeTablesData } = useProductSizeTables(
-    state.data.subcategoryId || null,
-    state.data.categoryId || null,
-    state.data.primaryGender || null,
-    state.data.sellerId || undefined
-  );
-  
-  const hasSizeTables = sizeTablesData?.hasTables || false;
-
-  // Subcategorias disponíveis para a categoria selecionada (usado na validação ao salvar)
-  const { data: subcategoriesForValidation } = useProductSubcategories(state.data.categoryId || undefined);
-  const categoryHasSubcategories = !!(subcategoriesForValidation && subcategoriesForValidation.length > 0);
-
-  const SECTIONS = BASE_SECTIONS;
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const [saveSuccess, setSaveSuccess] = useState(false);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const { productId: productIdFromParams } = useParams<{ productId?: string }>();
   const location = useLocation();
@@ -101,6 +81,26 @@ export const ProductFormSinglePage: React.FC = () => {
   );
   // Destino da navegação ao sair do wizard (Salvar/Sucesso): admin volta pra lista admin.
   const exitPath = isAdminEditRoute ? '/admin/produtos' : '/vendedor/produtos';
+  const canPublish = isAdminEditRoute || sellerProfile?.approval_status === 'approved';
+
+  // Verificar se há tabelas de medidas para determinar se "Variações" é obrigatório
+  const { data: sizeTablesData } = useProductSizeTables(
+    state.data.subcategoryId || null,
+    state.data.categoryId || null,
+    state.data.primaryGender || null,
+    state.data.sellerId || undefined
+  );
+
+  const hasSizeTables = sizeTablesData?.hasTables || false;
+
+  // Subcategorias disponíveis para a categoria selecionada (usado na validação ao salvar)
+  const { data: subcategoriesForValidation } = useProductSubcategories(state.data.categoryId || undefined);
+  const categoryHasSubcategories = !!(subcategoriesForValidation && subcategoriesForValidation.length > 0);
+
+  const SECTIONS = BASE_SECTIONS;
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   // Manter modo edição quando a URL é /vendedor/produtos/editar/:productId (ex.: após refresh)
   useEffect(() => {
@@ -129,6 +129,7 @@ export const ProductFormSinglePage: React.FC = () => {
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const [adminNote, setAdminNote] = useState('');
   const appliedEditProductIdRef = useRef<string | null>(null);
   /** Ref com a seleção de qualidade atual do QualityStep (evita state desatualizado ao duplicar e editar) */
   const qualitySelectionRef = useRef<ProductQualitySelection | null>(null);
@@ -893,6 +894,33 @@ export const ProductFormSinglePage: React.FC = () => {
         }
 
         setSaveSuccess(true);
+        // Notify seller about admin edit
+        if (isAdminEditRoute && editingProductId && state.data.sellerId) {
+          try {
+            const { data: sellerData } = await supabase
+              .from('seller_profiles')
+              .select('user_id')
+              .eq('id', state.data.sellerId)
+              .single();
+
+            if (sellerData?.user_id) {
+              await supabase.from('notifications').insert({
+                user_id: sellerData.user_id,
+                type: 'admin_product_edit' as const,
+                title: `A equipe Modify editou seu produto "${state.data.name}"`,
+                body: adminNote.trim() || null,
+                action_url: `/produto/${result.productId}`,
+                metadata: {
+                  product_id: result.productId,
+                  product_name: state.data.name,
+                  brand_name: state.data.brandName ?? undefined,
+                },
+              });
+            }
+          } catch (notifErr) {
+            console.error('Erro ao enviar notificação ao vendedor:', notifErr);
+          }
+        }
         localStorage.removeItem('product_edit_data');
         localStorage.removeItem('product_edit_data_applied');
         const successTitle = editingProductId
@@ -1062,21 +1090,31 @@ export const ProductFormSinglePage: React.FC = () => {
 
       {isAdminEditRoute && (
         <div className="product-form__admin-badge" role="status" aria-live="polite">
-          <FiShield aria-hidden="true" />
-          <span>
-            Editando como administrador — Loja:{' '}
-            <strong>{state.data.brandName ?? '—'}</strong>
-          </span>
-          {state.data.sellerSlug && (
-            <a
-              href={`/loja/${state.data.sellerSlug}`}
-              target="_blank"
-              rel="noreferrer"
-              className="product-form__admin-badge-link"
-            >
-              ver loja
-            </a>
-          )}
+          <div className="product-form__admin-badge-header">
+            <FiShield aria-hidden="true" />
+            <span>
+              Editando como administrador — Loja:{' '}
+              <strong>{state.data.brandName ?? '—'}</strong>
+            </span>
+            {state.data.sellerSlug && (
+              <a
+                href={`/loja/${state.data.sellerSlug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="product-form__admin-badge-link"
+              >
+                ver loja
+              </a>
+            )}
+          </div>
+          <textarea
+            className="product-form__admin-note"
+            placeholder="Nota para o vendedor (opcional) — ex: Ajustamos o preço para a campanha de inverno"
+            value={adminNote}
+            onChange={(e) => setAdminNote(e.target.value)}
+            maxLength={500}
+            rows={2}
+          />
         </div>
       )}
 

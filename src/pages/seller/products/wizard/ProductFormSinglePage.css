@@ -2132,7 +2132,7 @@
    ===================================================== */
 .product-form__admin-badge {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 0.625rem;
   padding: 0.75rem 1rem;
   margin: 1rem auto 0;
@@ -2163,4 +2163,36 @@
 
 .product-form__admin-badge-link:hover {
   color: #451a03;
+}
+
+.product-form__admin-badge-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.product-form__admin-note {
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid #c5cae9;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 48px;
+  max-height: 120px;
+  background: #fff;
+  color: #333;
+}
+
+.product-form__admin-note::placeholder {
+  color: #999;
+}
+
+.product-form__admin-note:focus {
+  outline: none;
+  border-color: #3949ab;
+  box-shadow: 0 0 0 2px rgba(57, 73, 171, 0.15);
 }
