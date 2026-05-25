@@ -119,7 +119,7 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         productsQuery = productsQuery.gte('created_at', thirtyDaysAgo.toISOString());
       }
 
-      // Filtro de gênero estrito: FEMININO mostra só FEMININO, MASCULINO só MASCULINO, UNISEX só UNISEX
+      // Filtro de gênero: usa array containment (genders @> [filter])
       if (filters.gender) {
         countQuery = countQuery.contains('genders', [filters.gender]);
         productsQuery = productsQuery.contains('genders', [filters.gender]);

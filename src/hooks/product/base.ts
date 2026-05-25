@@ -17,6 +17,8 @@ export interface ProductBase {
   stock_quantity?: number | null;
   track_inventory?: boolean | null;
   gender?: string | null;
+  genders?: string[] | null;
+  primary_gender?: string | null;
   created_at: string;
   updated_at: string;
   published_at?: string | null;

@@ -25,7 +25,7 @@ export interface RecommendedProductsOptions {
   categoryId?: string;
   /** Múltiplas categorias — usado em post-purchase quando o pedido tem itens de categorias diferentes */
   categoryIds?: string[];
-  /** gender do produto (FEMININO, MASCULINO, UNISEX) */
+  /** gender do produto (FEMININO, MASCULINO) */
   gender?: string;
   /** Preço base para faixa ±50% */
   price?: number;
