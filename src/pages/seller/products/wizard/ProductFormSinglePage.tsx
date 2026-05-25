@@ -76,7 +76,7 @@ export const ProductFormSinglePage: React.FC = () => {
   const { data: sizeTablesData } = useProductSizeTables(
     state.data.subcategoryId || null,
     state.data.categoryId || null,
-    state.data.gender || null,
+    state.data.primaryGender || null,
     state.data.sellerId || undefined
   );
   
@@ -281,7 +281,7 @@ export const ProductFormSinglePage: React.FC = () => {
   useEffect(() => {
     const completed = new Set<string>();
     
-    if (state.data.gender) completed.add('gender');
+    if (state.data.genders?.length > 0) completed.add('gender');
     if (state.data.categoryId) completed.add('category');
     if (state.data.subcategoryId) completed.add('subcategory');
     if (state.data.name && state.data.description) completed.add('name-description');
@@ -466,7 +466,8 @@ export const ProductFormSinglePage: React.FC = () => {
         sellerId: state.data.sellerId,
         images: [], // Não usado - imagens serão salvas em product_images separadamente
         isActive: status === 'ACTIVE', // true para ACTIVE, false para DRAFT
-        gender: state.data.gender ?? undefined,
+        genders: state.data.genders,
+        primaryGender: state.data.primaryGender ?? undefined,
         cuidadosConservacao: state.data.cuidadosConservacao,
         selectedSizes: state.data.selectedSizes,
         selectedColors: Array.isArray(state.data.selectedColors) ? state.data.selectedColors : [],

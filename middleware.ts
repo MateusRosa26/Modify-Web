@@ -52,14 +52,14 @@ async function resolveProductNewUrl(
     supabaseUrl,
     supabaseKey,
     'products',
-    `${filter}&select=id,name,slug,short_id,gender,price,sale_price,description,seller_id,category_id,subcategory_id,seller:seller_profiles(brand_name),categories:category_id(slug),subcategories:product_subcategories!subcategory_id(slug),inventory:product_inventory(available_quantity)`,
+    `${filter}&select=id,name,slug,short_id,primary_gender,price,sale_price,description,seller_id,category_id,subcategory_id,seller:seller_profiles(brand_name),categories:category_id(slug),subcategories:product_subcategories!subcategory_id(slug),inventory:product_inventory(available_quantity)`,
     signal
   );
   const data = await resp.json();
   const product = Array.isArray(data) ? (data[0] ?? null) : null;
   if (!product) return null;
 
-  const genderSlug = GENDER_TO_SLUG[product.gender] || 'moda-feminina';
+  const genderSlug = GENDER_TO_SLUG[product.primary_gender] || 'moda-feminina';
   const categorySlug = product.categories?.slug || 'categoria';
   const subcategorySlug = product.subcategories?.slug || 'subcategoria';
   const productSlug = product.slug || product.id;
@@ -302,6 +302,5 @@ export const config = {
     '/moda/:path*',
     '/moda-feminina/:path*',
     '/moda-masculina/:path*',
-    '/moda-unisex/:path*',
   ],
 };

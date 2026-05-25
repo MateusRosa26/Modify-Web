@@ -89,7 +89,8 @@ export function useSellerProducts(filters: ProductFilters = {}) {
           track_inventory,
           total_stock,
           is_in_stock,
-          gender,
+          genders,
+          primary_gender,
           created_at,
           updated_at,
           published_at,
@@ -171,7 +172,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
 
       // Filtro de múltiplos gêneros (estrito: cada gênero mostra só ele mesmo)
       if (filters.genders && filters.genders.length > 0) {
-        query = query.in('gender', filters.genders);
+        query = query.overlaps('genders', filters.genders);
       }
 
       if (filters.search) {
@@ -849,12 +850,13 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         tipoEstampa: originalProduct.tipo_estampa || '',
         
         // Gênero, categoria, subcategoria
-        gender: originalProduct.gender,
+        genders: originalProduct.genders,
+        primaryGender: originalProduct.primary_gender,
         categoryId: originalProduct.category_id,
         categoryName: originalProduct.category?.name || null,
         subcategoryId: originalProduct.subcategory_id,
         subcategoryName: originalProduct.subcategory?.name || null,
-        
+
         // Tamanhos
         // size_data pode vir como JSON string ou array
         selectedSizes: (() => {
@@ -875,7 +877,7 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         subcategorySizeTableId: originalProduct.subcategory_size_chart_id,
         selectedSizeTable: originalProduct.size_chart_id || originalProduct.subcategory_size_chart_id || undefined,
         selectedSizeTableType: originalProduct.subcategory_size_chart_id ? 'subcategory' : (originalProduct.size_chart_id ? 'category' : undefined),
-        
+
         // Cores: serão definidas pelo inventory ativo abaixo (fonte única de verdade)
         selectedColors: [],
         colorImages: Array.isArray(originalProduct.color_images) ? originalProduct.color_images : [],
@@ -1285,12 +1287,13 @@ export function useSellerProducts(filters: ProductFilters = {}) {
         tipoEstampa: originalProduct.tipo_estampa || '',
         
         // Gênero, categoria, subcategoria
-        gender: originalProduct.gender,
+        genders: originalProduct.genders,
+        primaryGender: originalProduct.primary_gender,
         categoryId: originalProduct.category_id,
         categoryName: originalProduct.category?.name || null,
         subcategoryId: originalProduct.subcategory_id,
         subcategoryName: originalProduct.subcategory?.name || null,
-        
+
         // Tamanhos
         // size_data pode vir como JSON string ou array
         selectedSizes: (() => {

@@ -18,7 +18,8 @@ export interface AutocompleteProduct {
   sale_price?: number | null;
   slug?: string | null;
   short_id?: string | null;
-  gender?: string | null;
+  genders?: string[] | null;
+  primary_gender?: string | null;
   categories?: { slug: string; gender?: string } | null;
   subcategories?: { slug: string } | null;
   image_url?: string | null;
@@ -61,7 +62,8 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
         sale_price,
         slug,
         short_id,
-        gender,
+        genders,
+        primary_gender,
         categories:category_id(slug, gender),
         subcategories:product_subcategories!subcategory_id(slug),
         seller:seller_profiles!seller_id(brand_name),
@@ -180,7 +182,8 @@ async function fetchAutocomplete(query: string): Promise<AutocompleteData> {
       sale_price: p.sale_price,
       slug: p.slug,
       short_id: p.short_id ?? null,
-      gender: p.gender ?? null,
+      genders: p.genders ?? null,
+      primary_gender: p.primary_gender ?? null,
       categories: p.categories ?? null,
       subcategories: p.subcategories ?? null,
       image_url: primaryImg?.image ?? null,

@@ -61,7 +61,8 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
           sale_price,
           slug,
           discount_value,
-          gender,
+          genders,
+          primary_gender,
           category_id,
           subcategory_id,
           seller_id,
@@ -120,8 +121,8 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
 
       // Filtro de gênero estrito: FEMININO mostra só FEMININO, MASCULINO só MASCULINO, UNISEX só UNISEX
       if (filters.gender) {
-        countQuery = countQuery.eq('gender', filters.gender);
-        productsQuery = productsQuery.eq('gender', filters.gender);
+        countQuery = countQuery.contains('genders', [filters.gender]);
+        productsQuery = productsQuery.contains('genders', [filters.gender]);
       }
 
       if (filters.brandIds && filters.brandIds.length > 0) {
@@ -475,7 +476,7 @@ export function useProductsExplore(options: UseProductsExploreOptions = {}) {
         }
         
         if (filters.gender) {
-          countQueryWithFilters = countQueryWithFilters.eq('gender', filters.gender);
+          countQueryWithFilters = countQueryWithFilters.contains('genders', [filters.gender]);
         }
         if (filters.brandIds && filters.brandIds.length > 0) {
           countQueryWithFilters = countQueryWithFilters.in('seller_id', filters.brandIds);

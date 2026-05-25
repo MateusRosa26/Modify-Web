@@ -302,7 +302,8 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
           track_inventory,
           total_stock,
           is_in_stock,
-          gender,
+          genders,
+          primary_gender,
           cuidados_conservacao,
           tipo_estampa,
           size_data,
@@ -394,7 +395,7 @@ export function useProductsBase(options: ProductsOptions = {}): ProductsResult {
           query = query.eq('is_featured', config.filter.isFeatured);
         }
       if (config.filter.gender) {
-        query = query.eq('gender', config.filter.gender);
+        query = query.contains('genders', [config.filter.gender]);
       }
 
         // Aplicar ordenação

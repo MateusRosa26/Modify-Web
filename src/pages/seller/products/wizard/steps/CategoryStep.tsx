@@ -149,14 +149,14 @@ const CategoryStepComponent: React.FC<StepProps> = ({
   errors
 }) => {
   // Hooks devem ser chamados sempre no topo (antes de qualquer return) - Regras do React
-  const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useProductCategories(data.gender ?? '');
+  const { data: categories, isLoading: categoriesLoading, error: categoriesError } = useProductCategories(data.primaryGender ?? '');
 
   const handleCategorySelect = React.useCallback((categoryId: string, categoryName: string) => {
     try {
-      console.log('🔍 CategoryStep - Selecionando categoria:', { 
-        categoryId, 
+      console.log('🔍 CategoryStep - Selecionando categoria:', {
+        categoryId,
         categoryName,
-        currentGender: data.gender,
+        currentGender: data.primaryGender,
         currentCategoryId: data.categoryId
       });
       
@@ -166,8 +166,8 @@ const CategoryStepComponent: React.FC<StepProps> = ({
         return;
       }
 
-      if (!data.gender) {
-        console.error('❌ CategoryStep - Gênero não está definido!', data.gender);
+      if (!data.primaryGender) {
+        console.error('❌ CategoryStep - Gênero não está definido!', data.primaryGender);
         alert('Por favor, selecione um gênero primeiro.');
         return;
       }
@@ -187,10 +187,10 @@ const CategoryStepComponent: React.FC<StepProps> = ({
       console.error('❌ CategoryStep - Erro ao selecionar categoria:', error);
       // Não propagar o erro, apenas logar para evitar quebrar a aplicação
     }
-  }, [onUpdate, data.gender, data.categoryId]);
+  }, [onUpdate, data.primaryGender, data.categoryId]);
 
   // Exibir mensagem quando gênero não foi selecionado (após hooks, conforme regras do React)
-  if (!data.gender) {
+  if (!data.primaryGender) {
     return (
       <div className="category-step">
         <div className="step-header">
@@ -255,7 +255,7 @@ const CategoryStepComponent: React.FC<StepProps> = ({
   });
 
   // Ordenar categorias conforme a ordem customizada baseada no gênero
-  const sortedCategories = sortCategoriesByCustomOrder(filteredCategories, data.gender);
+  const sortedCategories = sortCategoriesByCustomOrder(filteredCategories, data.primaryGender);
 
   // Verificar se há categorias após filtro e ordenação
   if (!sortedCategories || sortedCategories.length === 0) {
@@ -278,7 +278,7 @@ const CategoryStepComponent: React.FC<StepProps> = ({
         <h3>Categoria</h3>
         <p>Qual categoria melhor descreve seu produto?</p>
         <p className="step-description">
-          Baseado no gênero <strong>{data.gender}</strong>, aqui estão as categorias disponíveis
+          Baseado no gênero <strong>{data.primaryGender}</strong>, aqui estão as categorias disponíveis
         </p>
       </div>
 

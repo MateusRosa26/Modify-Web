@@ -27,10 +27,9 @@ const PRODUCTS_PER_SITEMAP = 5000;
 const GENDER_TO_SLUG = {
   FEMININO: 'moda-feminina',
   MASCULINO: 'moda-masculina',
-  UNISEX: 'moda-unisex',
 };
 
-const GENDER_SLUGS = ['moda-feminina', 'moda-masculina', 'moda-unisex'];
+const GENDER_SLUGS = ['moda-feminina', 'moda-masculina'];
 
 // ---------------------------------------------------------------------------
 // URLs estáticas
@@ -39,7 +38,6 @@ const STATIC_URLS = [
   { url: '/', changefreq: 'daily', priority: '1.0', lastmod: BUILD_DATE },
   { url: '/moda-feminina', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
   { url: '/moda-masculina', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
-  { url: '/moda-unisex', changefreq: 'daily', priority: '0.9', lastmod: BUILD_DATE },
   { url: '/lojas', changefreq: 'weekly', priority: '0.9', lastmod: BUILD_DATE },
   { url: '/novidades', changefreq: 'daily', priority: '0.8', lastmod: BUILD_DATE },
   { url: '/tendencias', changefreq: 'daily', priority: '0.8', lastmod: BUILD_DATE },
@@ -156,7 +154,7 @@ async function fetchProducts() {
   const { data: products, error } = await supabase
     .from('products')
     .select(`
-      id, slug, short_id, gender, updated_at, published_at, status,
+      id, slug, short_id, primary_gender, updated_at, published_at, status,
       categories:category_id(slug),
       subcategories:product_subcategories!subcategory_id(slug)
     `)
@@ -175,7 +173,7 @@ async function fetchProducts() {
   return (products || []).map(product => {
     const shortId = product.short_id || product.id.slice(0, 8);
     const slug = product.slug || product.id;
-    const genderSlug = GENDER_TO_SLUG[product.gender] || 'moda-feminina';
+    const genderSlug = GENDER_TO_SLUG[product.primary_gender] || 'moda-feminina';
     const categorySlug = product.categories?.slug || 'categoria';
     const subcategorySlug = product.subcategories?.slug || 'subcategoria';
     return {

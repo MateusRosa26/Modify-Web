@@ -40,7 +40,7 @@ export function useRecentlyViewed(options: { limit?: number } = {}) {
       const { data } = await supabase
         .from('products')
         .select(`
-          id, name, price, sale_price, slug, short_id, gender, discount_value, color_data, total_stock,
+          id, name, price, sale_price, slug, short_id, genders, primary_gender, discount_value, color_data, total_stock,
           categories:category_id(slug, gender),
           subcategories:product_subcategories!subcategory_id(slug),
           images:product_images(id, image, alt_text, is_primary, order),

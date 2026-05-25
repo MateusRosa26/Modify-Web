@@ -19,7 +19,8 @@ export interface OptimizedProduct {
   sale_price: number | null;
   slug: string | null;
   status: string;
-  gender: string | null;
+  genders: string[] | null;
+  primary_gender: string | null;
   category: {
     id: string;
     name: string;
@@ -71,7 +72,8 @@ export function useSellerStoreOptimized(sellerId: string) {
             sale_price,
             slug,
             status,
-            gender,
+            genders,
+            primary_gender,
             category:categories(
               id,
               name

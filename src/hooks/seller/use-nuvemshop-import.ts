@@ -34,7 +34,8 @@ export interface NsProduct {
 }
 
 export interface ImportEnrichment {
-  gender: string;
+  genders: string[];
+  primaryGender: string;
   category_id: string;
   subcategory_id: string;
   size_chart_id?: string | null;
