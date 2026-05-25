@@ -54,7 +54,6 @@ export function SkuCell({ row, productSku, onSave }: SkuCellProps) {
         onKeyDown={(e) => { if (e.key === 'Enter') { setEditing(true); setValue(row.sku ?? ''); } }}
       >
         {displayed}
-        {!stored && derived && <small className={s['sku-derived-label']}> (derivado)</small>}
       </span>
     );
   }
