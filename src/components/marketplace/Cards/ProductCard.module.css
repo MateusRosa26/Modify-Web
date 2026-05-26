@@ -191,9 +191,8 @@
 /* ── Price ── */
 .product-card-marketplace .product-info .product-price {
   display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0;
   margin-top: -0.1rem;
 }
 
