@@ -1,6 +1,6 @@
 /* User Support Styles */
 .user-support {
-  min-height: 100vh;
+  min-height: calc(100vh - 150px);
   background: #F5F4EF;
   padding: 0;
   width: 100%;

@@ -118,7 +118,7 @@ export const Footer: React.FC = () => {
         <div className="footer-bottom">
           <div className="footer-bottom-content">
             <div className="footer-copyright">
-              <p>© 2025 Modify. Todos os direitos reservados.</p>
+              <p>© 2026 Modify. Todos os direitos reservados.</p>
               <p>CNPJ: 62.671.289/0001-28</p>
               <p>Av. Paulista, 1636 - Conj. 4, Pav. 15 - Bela Vista - São Paulo/SP - CEP: 01.310-200</p>
               <p>Feito com ♥ para quem valoriza moda autoral</p>

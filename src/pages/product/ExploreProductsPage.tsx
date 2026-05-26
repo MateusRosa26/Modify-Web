@@ -410,12 +410,12 @@ export const ExploreProductsPage: React.FC = () => {
       <>
         <PageHelmet seoData={{ ...seoData, noIndex: true } as any} />
         <div className="container" style={{ textAlign: 'center', padding: '4rem 1rem' }}>
-          <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Pagina nao encontrada</h1>
+          <h1 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Página não encontrada</h1>
           <p style={{ color: '#666', marginBottom: '2rem' }}>
-            A categoria ou pagina que voce esta procurando nao existe.
+            A categoria ou página que você está procurando não existe.
           </p>
           <button onClick={() => navigate('/')} className="btn-primary">
-            Voltar para o inicio
+            Voltar para o início
           </button>
         </div>
       </>

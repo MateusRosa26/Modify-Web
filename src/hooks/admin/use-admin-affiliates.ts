@@ -130,7 +130,7 @@ export function useAdminAffiliates(statusFilter = 'all') {
         .eq('id', affiliateId)
         .single();
 
-      if (fetchErr || !affiliate) throw new Error('Afiliado nao encontrado');
+      if (fetchErr || !affiliate) throw new Error('Afiliado não encontrado');
 
       const code = customCode?.trim().toUpperCase() || affiliate.referral_code;
 

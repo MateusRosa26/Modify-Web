@@ -474,10 +474,10 @@ export const ProductDetailsPage: React.FC = () => {
       <>
         <PageHelmet seoData={seoData} />
         <div className="product-details-error">
-          <h2>Produto nao encontrado</h2>
-          <p>O produto que voce esta procurando nao existe ou foi removido.</p>
+          <h2>Produto não encontrado</h2>
+          <p>O produto que você está procurando não existe ou foi removido.</p>
           <button onClick={() => navigate('/')} className="btn-primary">
-            Voltar para o inicio
+            Voltar para o início
           </button>
         </div>
       </>

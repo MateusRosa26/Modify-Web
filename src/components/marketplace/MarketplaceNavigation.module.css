@@ -230,6 +230,20 @@
   }
 }
 
+/* Mobile compacto (≤480px): padding e fonte menores para caber mais itens */
+@media (max-width: 480px) {
+  .marketplace-nav-container {
+    padding: 0 8px;
+    gap: 0;
+  }
+
+  .marketplace-nav-item {
+    padding: 0 0.375rem;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+  }
+}
+
 /* ================================================================
    Bottom-sheet mobile (≤1024px) — substitui o painel flutuante,
    que não funciona em iOS Safari ao toque (sem hover sintetizado)
