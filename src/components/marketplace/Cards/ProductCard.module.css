@@ -285,6 +285,10 @@
   .product-card-marketplace .product-info .price-current {
     font-size: 1rem;
   }
+
+  .product-card-marketplace .product-info .price-original {
+    font-size: 1rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -297,6 +301,10 @@
   }
 
   .product-card-marketplace .product-info .price-current {
+    font-size: 0.95rem;
+  }
+
+  .product-card-marketplace .product-info .price-original {
     font-size: 0.95rem;
   }
 }
@@ -312,6 +320,10 @@
   }
 
   .product-card-marketplace .product-info .price-current {
+    font-size: 0.9rem;
+  }
+
+  .product-card-marketplace .product-info .price-original {
     font-size: 0.9rem;
   }
 }
