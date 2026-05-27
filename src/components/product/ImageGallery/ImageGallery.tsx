@@ -127,7 +127,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
     setSelectedIndex((prev) => (prev < sortedImages.length - 1 ? prev + 1 : 0));
   }, [sortedImages.length]);
 
-  // Toggle Zoom (clique simples)
+  // Toggle Zoom (clique simples) — centraliza no ponto clicado
   const handleImageZoomClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     if (isZoomed) {
@@ -135,6 +135,10 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       setZoomLevel(1);
       setImagePosition({ x: 0, y: 0 });
     } else {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const clickX = e.clientX - rect.left - rect.width / 2;
+      const clickY = e.clientY - rect.top - rect.height / 2;
+      setImagePosition({ x: -clickX, y: -clickY });
       setIsZoomed(true);
       setZoomLevel(2);
     }
@@ -147,7 +151,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
     e.preventDefault();
     e.stopPropagation();
 
-    const delta = e.deltaY * -0.0005;
+    const delta = e.deltaY > 0 ? -0.25 : 0.25;
     const newZoom = Math.min(Math.max(1, zoomLevel + delta), 4);
 
     setZoomLevel(newZoom);
@@ -329,7 +333,8 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
                 decoding="async"
                 style={{
                   transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
-                  cursor: isZoomed ? 'move' : 'zoom-in'
+                  cursor: isZoomed ? 'move' : 'zoom-in',
+                  transition: isDragging ? 'none' : 'transform 0.2s ease'
                 }}
                 draggable={false}
               />

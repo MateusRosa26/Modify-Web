@@ -78,9 +78,7 @@
 .fullscreen-modal {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: rgba(0, 0, 0, 0.92);
   z-index: 10050;
   display: flex;
   align-items: center;
@@ -101,7 +99,7 @@
 
 .fullscreen-image-wrapper {
   max-width: 90vw;
-  max-height: 90vh;
+  max-height: 85vh;
   width: auto;
   height: auto;
   display: flex;
@@ -109,34 +107,28 @@
   justify-content: center;
   position: relative;
   cursor: zoom-in;
-  transition: all 0.3s ease;
   background-color: transparent;
   border-radius: 8px;
-  padding: 1rem;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .fullscreen-image-wrapper.zoomed {
   cursor: move;
-  max-width: 90vw;
-  max-height: 90vh;
   overflow: visible;
-  background-color: transparent;
-  padding: 0;
 }
 
 .fullscreen-image {
-  max-width: min(90vw, 600px);
-  max-height: 90vh;
+  max-width: 90vw;
+  max-height: 85vh;
   width: auto;
   height: auto;
   object-fit: contain;
   object-position: center;
-  transition: transform 0.3s ease, opacity 0.2s ease;
   user-select: none;
   -webkit-user-select: none;
   animation: imageZoomIn 0.3s ease;
   display: block;
+  will-change: transform;
 }
 
 @keyframes imageZoomIn {
