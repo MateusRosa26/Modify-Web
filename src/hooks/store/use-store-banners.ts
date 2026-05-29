@@ -28,12 +28,12 @@ export function useStoreBanners() {
 
       const { data, error } = await supabase
         .from('seller_profiles')
-        .select('id, slug, brand_name, profile_image, cover_image')
+        .select('id, slug, brand_name, profile_image, cover_image, banner_2, banner_3')
         .eq('is_active', true)
         .eq('is_accepting_orders', true)
         .eq('hidden_from_homepage', false)
         .in('id', sellerIds)
-        .not('cover_image', 'is', null);
+        .or('cover_image.not.is.null,banner_2.not.is.null,banner_3.not.is.null');
 
       if (error || !data) return [];
 
@@ -42,16 +42,18 @@ export function useStoreBanners() {
         slug: string | null;
         brand_name: string | null;
         profile_image: string | null;
-        cover_image: string;
+        cover_image: string | null;
+        banner_2: string | null;
+        banner_3: string | null;
       }>)
-        .filter((s) => s.cover_image)
         .map((s) => ({
-          imageUrl: s.cover_image,
+          imageUrl: s.cover_image ?? s.banner_2 ?? s.banner_3 ?? '',
           storeId: s.id,
           storeSlug: s.slug ?? null,
           brandName: s.brand_name ?? 'Loja',
           profileImage: s.profile_image,
-        }));
+        }))
+        .filter((item) => item.imageUrl);
 
       return shuffleArray(items);
     },
