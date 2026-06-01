@@ -6,9 +6,9 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useBlogPost, useRelatedPosts } from '@hooks/blog/use-blog-posts';
-import { useBlogPostMeta } from '@hooks/blog/use-blog-meta';
+import { usePageSEO } from '@hooks/seo';
 import { BlogCard } from '@components/blog/BlogCard';
-import { StructuredData } from '@components/seo';
+import { PageHelmet, StructuredData } from '@components/seo';
 import { ROUTES } from '@constants/routes';
 import { BASE_URL } from '@config/seo';
 import { useBreadcrumbs } from '@hooks/use-breadcrumbs';
@@ -19,8 +19,24 @@ export const BlogPostPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: post, isLoading, error } = useBlogPost(slug || '');
   const { data: relatedPosts } = useRelatedPosts(slug || '', post?.category, 3);
-  
-  useBlogPostMeta(post);
+
+  const seoData = usePageSEO({
+    title: post ? `${post.title} | Modify Blog` : 'Blog | Modify',
+    description: post?.description || 'Descubra peças autênticas de marcas brasileiras na Modify.',
+    keywords: post?.tags?.join(', '),
+    canonical: post ? `/blog/${post.slug}` : '/blog',
+    image: post?.image ? `${BASE_URL}${encodeURI(post.image)}` : undefined,
+    type: 'article',
+    article: post
+      ? {
+          publishedTime: post.date,
+          modifiedTime: post.updated,
+          author: post.author,
+          section: post.category,
+          tags: post.tags,
+        }
+      : undefined,
+  });
 
   const { items: breadcrumbItems, isPublic: breadcrumbIsPublic } = useBreadcrumbs({
     blogTitle: post?.title,
@@ -84,6 +100,7 @@ export const BlogPostPage: React.FC = () => {
   if (isLoading) {
     return (
       <div className={s['blog-page']}>
+        <PageHelmet seoData={seoData} />
         <main className={s['blog-main']}>
           <section className={`marketplace-section ${s['blog-post-section']}`}>
             <div className="container">
@@ -108,6 +125,7 @@ export const BlogPostPage: React.FC = () => {
 
     return (
       <div className={s['blog-page']}>
+        <PageHelmet seoData={{ ...seoData, noIndex: true }} />
         <main className={s['blog-main']}>
           <section className={`marketplace-section ${s['blog-post-section']}`}>
             <div className="container">
@@ -131,6 +149,7 @@ export const BlogPostPage: React.FC = () => {
 
   return (
     <div className={s['blog-page']}>
+      <PageHelmet seoData={seoData} />
       {structuredData && <StructuredData data={[structuredData]} />}
       <Breadcrumb items={breadcrumbItems} jsonLd={breadcrumbIsPublic} />
       <main className={s['blog-main']}>

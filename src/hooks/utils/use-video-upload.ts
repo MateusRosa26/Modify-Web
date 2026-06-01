@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
 
-export const MAX_VIDEO_SIZE = 15 * 1024 * 1024;
+export const MAX_VIDEO_SIZE = 30 * 1024 * 1024;
 export const MAX_VIDEO_DURATION_S = 15.5;
 const ALLOWED_VIDEO_MIME = ['video/mp4', 'video/quicktime', 'video/webm'];
 
@@ -12,7 +12,7 @@ export function validateVideoFile(file: File): { ok: true } | { ok: false; error
     return { ok: false, error: 'Formato não suportado. Envie mp4, mov ou webm.' };
   }
   if (file.size > MAX_VIDEO_SIZE) {
-    return { ok: false, error: 'Vídeo precisa ter no máximo 15MB. Use o editor do seu celular pra cortar antes de subir.' };
+    return { ok: false, error: 'Vídeo precisa ter no máximo 30MB. Use o editor do seu celular pra cortar antes de subir.' };
   }
   return { ok: true };
 }

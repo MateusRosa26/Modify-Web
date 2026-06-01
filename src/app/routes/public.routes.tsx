@@ -119,10 +119,7 @@ export const publicRoutes = (
 
       {/* 2. Rotas de lojas */}
       <Route path="/lojas" element={<ExploreStoresPage />} />
-      <Route path="/lojas/:style" element={<ExploreStoresPage />} />
       <Route path="/loja/:slug" element={<StorePage />} />
-      <Route path="/loja/:slug/:category" element={<StorePage />} />
-      <Route path="/loja/:slug/:category/:subcategory" element={<StorePage />} />
 
       {/* 3. Rotas de campanha (antes das dinâmicas para evitar conflito com /:gender) */}
       <Route path="/campanha/:slug" element={<CampaignPage />} />

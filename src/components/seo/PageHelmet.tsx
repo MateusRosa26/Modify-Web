@@ -23,11 +23,13 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData, prevPage, nextP
     noIndex,
     type,
     product,
+    article,
   } = seoData;
 
   const isProduct = type === 'product' && !!product;
   const productCurrency = product?.currency || 'BRL';
   const productCondition = product?.condition || 'new';
+  const isArticle = type === 'article' && !!article;
 
   return (
     <Helmet>
@@ -63,6 +65,23 @@ export const PageHelmet: React.FC<PageHelmetProps> = ({ seoData, prevPage, nextP
       {ogTags['og:url'] && <meta property="og:url" content={ogTags['og:url']} />}
       <meta property="og:site_name" content={ogTags['og:site_name']} />
       <meta property="og:locale" content="pt_BR" />
+
+      {/* Article metadata (Open Graph article namespace) */}
+      {isArticle && article && (
+        <>
+          {article.publishedTime && (
+            <meta property="article:published_time" content={article.publishedTime} />
+          )}
+          {article.modifiedTime && (
+            <meta property="article:modified_time" content={article.modifiedTime} />
+          )}
+          {article.author && <meta property="article:author" content={article.author} />}
+          {article.section && <meta property="article:section" content={article.section} />}
+          {article.tags?.map((tag) => (
+            <meta key={tag} property="article:tag" content={tag} />
+          ))}
+        </>
+      )}
 
       {/* Pinterest Rich Pins (Product) — só renderiza em páginas de produto com dados completos */}
       {isProduct && product && (

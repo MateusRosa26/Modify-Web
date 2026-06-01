@@ -13,6 +13,14 @@ export interface ProductMeta {
   condition?: ProductCondition;
 }
 
+export interface ArticleMeta {
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
+  section?: string;
+  tags?: string[];
+}
+
 export interface PageSEOProps {
   title: string;
   description: string;
@@ -22,6 +30,7 @@ export interface PageSEOProps {
   noIndex?: boolean;
   type?: 'website' | 'article' | 'product';
   product?: ProductMeta;
+  article?: ArticleMeta;
 }
 
 export interface PageSEOData {
@@ -34,6 +43,7 @@ export interface PageSEOData {
   noIndex: boolean;
   type: string;
   product?: ProductMeta;
+  article?: ArticleMeta;
 }
 
 /**
@@ -49,6 +59,7 @@ export const usePageSEO = ({
   noIndex = false,
   type = 'website',
   product,
+  article,
 }: PageSEOProps): PageSEOData => {
   // Preparar dados
   const fullTitle = title.includes('Modify') ? title : `${title} | Modify`;
@@ -73,5 +84,6 @@ export const usePageSEO = ({
     noIndex,
     type,
     product,
+    article,
   };
 };

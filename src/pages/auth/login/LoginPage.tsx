@@ -17,7 +17,7 @@ export const LoginPage: React.FC = () => {
   const seoData = usePageSEO({
     title: 'Login | Modify Marketplace',
     description: 'Acesse sua conta no marketplace Modify. Compre roupas de marcas independentes ou gerencie sua loja.',
-    canonical: '/login',
+    canonical: '/entrar',
     noIndex: true,
   });
 

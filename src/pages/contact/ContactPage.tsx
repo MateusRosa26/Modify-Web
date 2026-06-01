@@ -1,26 +1,24 @@
 import React from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { FiMail, FiPhone, FiInstagram, FiClock, FiShoppingBag, FiCheckCircle, FiTrendingUp, FiUsers, FiArrowRight } from 'react-icons/fi';
 import { ROUTES } from '@constants/routes';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
 import s from './ContactPage.module.css';
 
 const PAGE_TITLE = 'Fale Conosco';
 const PAGE_DESCRIPTION = 'Entre em contato com a Modify. Atendimento por WhatsApp, e-mail e Instagram. Estamos aqui para ajudar compradores e vendedores.';
 
 export const ContactPage: React.FC = () => {
+  const seoData = usePageSEO({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    canonical: '/contato',
+  });
+
   return (
     <>
-      <Helmet>
-        <title>{PAGE_TITLE} | Modify</title>
-        <meta name="description" content={PAGE_DESCRIPTION} />
-        <meta property="og:title" content={`${PAGE_TITLE} | Modify`} />
-        <meta property="og:description" content={PAGE_DESCRIPTION} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://www.modifybr.com.br/contato" />
-        <meta property="og:locale" content="pt_BR" />
-        <link rel="canonical" href="https://www.modifybr.com.br/contato" />
-      </Helmet>
+      <PageHelmet seoData={seoData} />
 
       <div className={s['contact-page']}>
         <div className={s['contact-page-container']}>

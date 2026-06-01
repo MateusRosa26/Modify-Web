@@ -5,15 +5,20 @@
 
 import React from 'react';
 import { useBlogPosts } from '@hooks/blog/use-blog-posts';
-import { useBlogListMeta } from '@hooks/blog/use-blog-meta';
+import { usePageSEO } from '@hooks/seo';
 import { BlogCard } from '@components/blog/BlogCard';
-import { StructuredData } from '@components/seo';
+import { PageHelmet, StructuredData } from '@components/seo';
 import { BASE_URL } from '@config/seo';
 import s from './BlogListPage.module.css';
 
 export const BlogListPage: React.FC = () => {
   const { data: blogIndex, isLoading, error } = useBlogPosts();
-  useBlogListMeta();
+  const seoData = usePageSEO({
+    title: 'Blog',
+    description: 'Descubra artigos sobre moda independente, sustentabilidade, tendências e muito mais no blog da Modify.',
+    keywords: 'blog moda, moda independente, moda sustentável, tendências moda, marketplace moda',
+    canonical: '/blog',
+  });
   // Structured Data JSON-LD para Blog/CollectionPage
   const structuredData = {
     '@context': 'https://schema.org',
@@ -49,6 +54,7 @@ export const BlogListPage: React.FC = () => {
 
   return (
     <div className={s['blog-page']}>
+      <PageHelmet seoData={seoData} />
       <StructuredData data={structuredData} />
       <main className={s['blog-main']}>
         <section className={`marketplace-section ${s['blog-list-section']}`}>

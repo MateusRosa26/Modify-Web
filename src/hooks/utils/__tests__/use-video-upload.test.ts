@@ -9,14 +9,14 @@ describe('validateVideoFile', () => {
     if (!result.ok) expect(result.error).toMatch(/Formato não suportado/);
   });
 
-  it('rejects files larger than 15MB', () => {
+  it('rejects files larger than 30MB', () => {
     const big = new File([new ArrayBuffer(MAX_VIDEO_SIZE + 1)], 'big.mp4', { type: 'video/mp4' });
     const result = validateVideoFile(big);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toMatch(/15MB/);
+    if (!result.ok) expect(result.error).toMatch(/30MB/);
   });
 
-  it('accepts mp4/mov/webm under 15MB', () => {
+  it('accepts mp4/mov/webm under 30MB', () => {
     for (const type of ['video/mp4', 'video/quicktime', 'video/webm']) {
       const f = new File([new ArrayBuffer(1024)], 'ok.mp4', { type });
       expect(validateVideoFile(f).ok).toBe(true);

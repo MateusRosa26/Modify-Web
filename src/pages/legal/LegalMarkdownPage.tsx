@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { markdownToHtml } from '@utils/blog/markdown-to-html';
-import { BASE_URL } from '@config/seo';
+import { usePageSEO } from '@hooks/seo';
+import { PageHelmet } from '@components/seo';
 import s from './LegalMarkdownPage.module.css';
 
 interface LegalMarkdownPageProps {
@@ -42,19 +42,16 @@ export const LegalMarkdownPage: React.FC<LegalMarkdownPageProps> = ({
     };
   }, [markdownUrl]);
 
-  const canonicalUrl = `${BASE_URL}${canonicalPath}`;
+  const seoData = usePageSEO({
+    title,
+    description,
+    canonical: canonicalPath,
+    type: 'article',
+  });
 
   return (
     <>
-      <Helmet>
-        <title>{title} | Modify</title>
-        <meta name="description" content={description} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={`${title} | Modify`} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:type" content="article" />
-      </Helmet>
+      <PageHelmet seoData={seoData} />
 
       <main className={s.page}>
         <header className={s.header}>

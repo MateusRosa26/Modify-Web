@@ -20,7 +20,7 @@ export const UserSignupPage: React.FC = () => {
   const seoData = usePageSEO({
     title: 'Criar Conta | Comprar na Modify',
     description: 'Crie sua conta grátis na Modify. Acesse roupas de marcas independentes brasileiras, salve favoritos e compre com segurança.',
-    canonical: '/user/signup',
+    canonical: '/cadastro',
     noIndex: true,
   });
 

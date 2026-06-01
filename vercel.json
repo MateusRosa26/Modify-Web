@@ -78,6 +78,9 @@
     { "source": "/admin/coupons", "destination": "/admin/cupons", "permanent": true },
     { "source": "/product/:slug*", "destination": "/moda-feminina", "permanent": true },
     { "source": "/store/:slug*", "destination": "/lojas", "permanent": true },
+    { "source": "/lojas/:style", "destination": "/lojas", "permanent": true },
+    { "source": "/loja/:slug/:category", "destination": "/loja/:slug", "permanent": true },
+    { "source": "/loja/:slug/:category/:subcategory", "destination": "/loja/:slug", "permanent": true },
     { "source": "/moda-unisex/:path*", "destination": "/moda/:path*", "permanent": true },
     { "source": "/moda-unisex", "destination": "/moda", "permanent": true }
   ],

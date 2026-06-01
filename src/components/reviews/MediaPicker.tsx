@@ -55,7 +55,9 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ value, onChange, produ
         let newItem: ReviewMediaItem;
         if (file.type.startsWith('image/')) {
           const result = await uploadImage(file);
-          if (!result.success || !result.image?.webpUrl) throw new Error('Upload de foto falhou');
+          if (!result.success || !result.image?.webpUrl) {
+            throw new Error(result.errors?.[0] || 'Não foi possível enviar a foto. Tente outra.');
+          }
           newItem = { type: 'image', url: result.image.webpUrl };
         } else if (file.type.startsWith('video/')) {
           const { url, poster_url } = await uploadVideo(file);
@@ -162,7 +164,7 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ value, onChange, produ
           onChange={handleSelect}
         />
       </div>
-      <p className={s.hint}>Até {maxItems} itens. Vídeo: 15s, 15MB.</p>
+      <p className={s.hint}>Até {maxItems} itens. Vídeo: 15s, 30MB.</p>
       {anyError && (
         <p className={s.errorBanner}>Remova ou tente reenviar a mídia com problema.</p>
       )}
