@@ -5,15 +5,16 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@lib/supabase';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
-import { 
-  compressImage, 
-  generateThumbnails, 
+import {
+  compressImage,
+  generateThumbnails,
   getFileSize,
   generateFileHash,
   generateSecurityHash,
   validateImageFile,
   type ImageType
 } from '@utils/image-compression';
+import { isHeicFile, convertHeicToJpeg } from '@utils/heic-conversion';
 
 const checkRateLimit = async (_userId: string, _userType: string): Promise<{ allowed: boolean; resetTime?: number }> => {
   // Implementação simples - sempre permite
@@ -108,7 +109,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
 
   // Mutation para upload de imagem
   const uploadImage = useMutation({
-    mutationFn: async (file: File): Promise<ImageUploadResult> => {
+    mutationFn: async (inputFile: File): Promise<ImageUploadResult> => {
       if (!user) {
         throw new Error('Usuário não autenticado');
       }
@@ -119,6 +120,23 @@ export function useImageUpload(config: UseImageUploadConfig) {
 
       try {
         setIsUploading(true);
+        setUploadProgress(5);
+
+        // 0. Converter HEIC/HEIF (iPhone) para JPEG antes de validar
+        let file = inputFile;
+        if (isHeicFile(inputFile)) {
+          try {
+            file = await convertHeicToJpeg(inputFile);
+          } catch (heicErr) {
+            console.error('Falha na conversão HEIC:', heicErr);
+            return {
+              success: false,
+              errors: ['Não foi possível processar a foto do iPhone (HEIC). Exporte como JPEG nas configurações da Câmera (Configurações → Câmera → Formatos → Mais Compatível).'],
+              warnings: [],
+              processingTime: Date.now() - startTime,
+            };
+          }
+        }
         setUploadProgress(10);
 
         // 1. Validar arquivo

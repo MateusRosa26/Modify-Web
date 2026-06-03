@@ -4,8 +4,18 @@ import { supabase } from '@lib/supabase';
 import { useImageUpload } from '@hooks/utils/use-image-upload';
 import { useVideoUpload } from '@hooks/utils/use-video-upload';
 import { useAuthSupabase } from '@hooks/auth/use-auth-supabase';
+import { isHeicFile } from '@utils/heic-conversion';
 import type { ReviewMediaItem } from '@/types/review';
 import s from './MediaPicker.module.css';
+
+function detectMediaKind(file: File): 'image' | 'video' | 'unknown' {
+  if (file.type.startsWith('image/')) return 'image';
+  if (file.type.startsWith('video/')) return 'video';
+  if (isHeicFile(file)) return 'image';
+  if (/\.(mp4|mov|webm)$/i.test(file.name)) return 'video';
+  if (/\.(jpe?g|png|webp|gif)$/i.test(file.name)) return 'image';
+  return 'unknown';
+}
 
 interface MediaPickerProps {
   value: ReviewMediaItem[];
@@ -53,13 +63,14 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ value, onChange, produ
     const run = async () => {
       try {
         let newItem: ReviewMediaItem;
-        if (file.type.startsWith('image/')) {
+        const kind = detectMediaKind(file);
+        if (kind === 'image') {
           const result = await uploadImage(file);
           if (!result.success || !result.image?.webpUrl) {
             throw new Error(result.errors?.[0] || 'Não foi possível enviar a foto. Tente outra.');
           }
           newItem = { type: 'image', url: result.image.webpUrl };
-        } else if (file.type.startsWith('video/')) {
+        } else if (kind === 'video') {
           const { url, poster_url } = await uploadVideo(file);
           newItem = { type: 'video', url, poster_url };
         } else {
@@ -159,7 +170,7 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ value, onChange, produ
         <input
           ref={inputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm"
+          accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm"
           style={{ display: 'none' }}
           onChange={handleSelect}
         />

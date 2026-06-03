@@ -47,6 +47,7 @@ export default defineConfig({
             if (id.includes('react-icons')) return 'icons';
             if (id.includes('recharts') || id.includes('d3-')) return 'recharts';
             if (id.includes('browser-image-compression')) return 'image-tools';
+            if (id.includes('heic2any') || id.includes('libheif')) return 'heic-decoder';
             return 'vendor';
           }
           // App chunks removidos (dashboard, seller-admin, blog).
