@@ -190,9 +190,9 @@ export function useImageUpload(config: UseImageUploadConfig) {
         const storagePath = generateStoragePath(config.userType, user.id, config.area, config.entityId);
         const fullPath = `${storagePath}/${fileName}`;
 
-        // 8. Converter URL de blob para File
-        const compressedFile = await fetch(compressedImage.uri).then(r => r.blob());
-        
+        // 8. Usar o File comprimido diretamente (preserva type='image/webp' e nome)
+        const compressedFile = compressedImage.file;
+
         // 9. Upload para Supabase Storage
         const { error: uploadError } = await supabase.storage
           .from(config.bucket ?? 'images')
@@ -217,7 +217,7 @@ export function useImageUpload(config: UseImageUploadConfig) {
         for (const [size, thumbnail] of Object.entries(thumbnails)) {
           if (thumbnail) {
             const thumbPath = `${storagePath}/thumb_${size}_${fileName}`;
-            const thumbFile = await fetch(thumbnail.uri).then(r => r.blob());
+            const thumbFile = thumbnail.file;
             const { error: thumbError } = await supabase.storage
               .from(config.bucket ?? 'images')
               .upload(thumbPath, thumbFile, {
