@@ -24,10 +24,13 @@ export function useProductSizeTables(
   sellerId?: string
 ) {
   return useQuery({
-    queryKey: ['product-size-tables', subcategoryId, categoryId, gender, sellerId],
+    // gender NÃO entra na queryKey: a lista de tabelas é independente do sexo marcado
+    // no produto. Assim, alternar gênero não refaz a query nem faz a tabela/tamanhos
+    // selecionados sumirem da tela. O filtro por gênero é feito na exibição (SizeStep).
+    queryKey: ['product-size-tables', subcategoryId, categoryId, sellerId],
     queryFn: async (): Promise<SizeTablesResponse> => {
-      // categoryId e gender são obrigatórios; subcategoryId é opcional
-      if (!categoryId || !gender) {
+      // categoryId é obrigatório; subcategoryId é opcional
+      if (!categoryId) {
         return {
           subcategoryTables: [],
           categoryTables: [],
@@ -37,18 +40,14 @@ export function useProductSizeTables(
 
       console.log('🔍 Buscando tabelas de tamanho:', { subcategoryId, categoryId, gender, sellerId });
 
-      // Tabelas UNISEX servem para produtos de qualquer gênero — sempre incluir junto
-      // com as do gênero específico, ordenando o match exato primeiro.
-      const genderFilter = gender === 'UNISEX' ? ['UNISEX'] : [gender, 'UNISEX'];
-
       // 1. Buscar tabelas da subcategoria (prioridade) — só se subcategoryId existir
+      // Buscamos todos os gêneros; o filtro de exibição fica a cargo do SizeStep.
       let subcategoryData: any[] | null = null;
       if (subcategoryId) {
         let subcategoryQuery = supabase
           .from('subcategory_size_tables')
           .select('*')
           .eq('subcategory_id', subcategoryId)
-          .in('gender', genderFilter)
           .eq('is_active', true);
 
         // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
@@ -72,7 +71,6 @@ export function useProductSizeTables(
         .from('category_size_tables')
         .select('*')
         .eq('category_id', categoryId)
-        .in('gender', genderFilter)
         .eq('is_active', true);
 
       // Filtrar no SQL: apenas tabelas padrão (created_by is null) OU tabelas do vendedor
@@ -89,10 +87,10 @@ export function useProductSizeTables(
         console.error('Erro ao buscar tabelas da categoria:', categoryError);
       }
 
-      // Gênero exato primeiro, UNISEX depois — preserva o auto-select do SizeStep
-      // apontando para o match mais específico quando existir.
+      // Gênero principal primeiro — preserva o auto-select do SizeStep apontando para
+      // o match mais específico quando existir. Sem gender informado, mantém a ordem.
       const byGenderPriority = (a: { gender: string }, b: { gender: string }) => {
-        if (a.gender === b.gender) return 0;
+        if (!gender || a.gender === b.gender) return 0;
         if (a.gender === gender) return -1;
         if (b.gender === gender) return 1;
         return 0;
@@ -135,9 +133,9 @@ export function useProductSizeTables(
         hasTables
       };
     },
-    // Habilitar a query quando categoryId e gender estiverem disponíveis
-    // subcategoryId é opcional (algumas categorias não possuem subcategorias)
-    enabled: !!(categoryId && gender),
+    // Habilitar a query quando categoryId estiver disponível
+    // subcategoryId e gender são opcionais (o gênero só afeta ordenação/exibição)
+    enabled: !!categoryId,
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
 }

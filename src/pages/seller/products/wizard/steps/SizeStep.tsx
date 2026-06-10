@@ -3,6 +3,35 @@ import { useProductSizeTables } from '@hooks/size-tables/useProductSizeTables';
 import CreateSizeTableModal from '@components/product-wizard/CreateSizeTableModal/CreateSizeTableModal';
 import { SizeChip } from '@components/ui/SizeChip';
 
+// Label amigável por gênero da tabela (exibido na badge)
+const GENDER_LABELS: Record<string, string> = {
+  FEMININO: 'Feminino',
+  MASCULINO: 'Masculino',
+  UNISEX: 'Unissex',
+};
+
+// Cor da badge por gênero
+const GENDER_BADGE_COLORS: Record<string, { bg: string; fg: string }> = {
+  FEMININO: { bg: '#fce7f3', fg: '#be185d' },
+  MASCULINO: { bg: '#dbeafe', fg: '#1d4ed8' },
+  UNISEX: { bg: '#e5e7eb', fg: '#374151' },
+};
+
+const GenderBadge: React.FC<{ gender?: string }> = ({ gender }) => {
+  if (!gender) return null;
+  const label = GENDER_LABELS[gender] || gender;
+  const colors = GENDER_BADGE_COLORS[gender] || GENDER_BADGE_COLORS.UNISEX;
+  return (
+    <span
+      className="table-gender-badge"
+      style={{ backgroundColor: colors.bg, color: colors.fg }}
+      title={`Tabela de tamanhos para: ${label}`}
+    >
+      {label}
+    </span>
+  );
+};
+
 interface StepProps {
   data: any;
   onUpdate: (data: any) => void;
@@ -108,11 +137,19 @@ export const SizeStep: React.FC<StepProps> = ({
       }
     }
     
-    // Se não há tabela selecionada E há tabelas disponíveis, selecionar automaticamente
-    if (sizeTablesData.hasTables && !selectedTable) {
+    // Se não há tabela selecionada, auto-selecionar entre as tabelas VISÍVEIS
+    // (do gênero do produto + UNISEX). Assim um produto F escolhe uma tabela F por
+    // padrão, e não uma M que também existe na categoria.
+    if (!selectedTable) {
+      const productGenders: string[] = data.genders || [];
+      const visibleForGender = (t: { gender: string }) =>
+        t.gender === 'UNISEX' || productGenders.includes(t.gender);
+      const visibleSub = sizeTablesData.subcategoryTables.filter(visibleForGender);
+      const visibleCat = sizeTablesData.categoryTables.filter(visibleForGender);
+
       // Prioridade: subcategoria > categoria
-      if (sizeTablesData.subcategoryTables.length > 0) {
-        const firstTable = sizeTablesData.subcategoryTables[0];
+      if (visibleSub.length > 0) {
+        const firstTable = visibleSub[0];
         setSelectedTable(firstTable.id);
         onUpdate({
           selectedSizeTable: firstTable.id,
@@ -120,8 +157,8 @@ export const SizeStep: React.FC<StepProps> = ({
           selectedSizeTableName: firstTable.name,
           selectedSizes: []
         });
-      } else if (sizeTablesData.categoryTables.length > 0) {
-        const firstTable = sizeTablesData.categoryTables[0];
+      } else if (visibleCat.length > 0) {
+        const firstTable = visibleCat[0];
         setSelectedTable(firstTable.id);
         onUpdate({
           selectedSizeTable: firstTable.id,
@@ -131,7 +168,7 @@ export const SizeStep: React.FC<StepProps> = ({
         });
       }
     }
-  }, [sizeTablesData, selectedTable, data.selectedSizeTable, onUpdate]);
+  }, [sizeTablesData, selectedTable, data.selectedSizeTable, data.genders, onUpdate]);
 
   // Selecionar automaticamente a tabela recém-criada quando o cache do React Query atualizar
   useEffect(() => {
@@ -232,8 +269,21 @@ export const SizeStep: React.FC<StepProps> = ({
     );
   }
 
-  // Se não há tabelas disponíveis, pular o passo
-  if (sizeTablesData && !sizeTablesData.hasTables) {
+  const allTables = [...(sizeTablesData?.subcategoryTables || []), ...(sizeTablesData?.categoryTables || [])];
+  const currentTable = allTables.find(t => t.id === selectedTable);
+
+  // Tabelas exibidas como opção: as do(s) gênero(s) do produto + UNISEX.
+  // A tabela já selecionada é SEMPRE mantida, mesmo que seu gênero seja desmarcado
+  // (ex.: produto F+M usando tabela F → ao tirar F, a tabela continua disponível).
+  const productGenders: string[] = data.genders || [];
+  const visibleTables = allTables.filter(
+    t => t.id === selectedTable || t.gender === 'UNISEX' || productGenders.includes(t.gender)
+  );
+
+  // Se não há nenhuma tabela aplicável ao gênero do produto (e nada selecionado),
+  // o passo é opcional. Usamos as tabelas visíveis (não o hasTables bruto) porque a
+  // query agora traz tabelas de todos os gêneros da categoria.
+  if (sizeTablesData && visibleTables.length === 0 && !currentTable) {
     return (
       <div className="size-step">
       <div className="step-header">
@@ -250,9 +300,6 @@ export const SizeStep: React.FC<StepProps> = ({
       </div>
     );
   }
-
-  const allTables = [...(sizeTablesData?.subcategoryTables || []), ...(sizeTablesData?.categoryTables || [])];
-  const currentTable = allTables.find(t => t.id === selectedTable);
 
   return (
     <div className="size-step">
@@ -275,11 +322,11 @@ export const SizeStep: React.FC<StepProps> = ({
       )}
 
       {/* Seleção de tabela (se múltiplas disponíveis) */}
-      {allTables.length > 1 && (
+      {visibleTables.length > 1 && (
         <div className="table-selection">
           <h4>Escolha a tabela de tamanhos:</h4>
           <div className="table-options">
-            {allTables.map(table => (
+            {visibleTables.map(table => (
               <label key={table.id} className="table-option">
                 <input
                   type="radio"
@@ -289,7 +336,10 @@ export const SizeStep: React.FC<StepProps> = ({
                   onChange={() => handleTableChange(table.id)}
                 />
                 <div className="table-info">
-                  <span className="table-name">{table.name}</span>
+                  <span className="table-name">
+                    {table.name}
+                    <GenderBadge gender={table.gender} />
+                  </span>
                   {table.description && (
                     <span className="table-description">{table.description}</span>
                   )}
@@ -306,11 +356,14 @@ export const SizeStep: React.FC<StepProps> = ({
       {/* Nome da tabela selecionada (sempre visível) */}
       {currentTable && (
         <div className="selected-table-info" style={{ marginBottom: '1rem' }}>
-          <span style={{ fontSize: '0.95rem', color: '#6b7280' }}>
-            Tabela: <strong style={{ color: '#374151' }}>{currentTable.name}</strong>
-            {currentTable.is_custom && (
-              <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: '#9ca3af' }}>(customizada)</span>
-            )}
+          <span style={{ fontSize: '0.95rem', color: '#6b7280', display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <span>
+              Tabela: <strong style={{ color: '#374151' }}>{currentTable.name}</strong>
+              {currentTable.is_custom && (
+                <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: '#9ca3af' }}>(customizada)</span>
+              )}
+            </span>
+            <GenderBadge gender={currentTable.gender} />
           </span>
         </div>
       )}

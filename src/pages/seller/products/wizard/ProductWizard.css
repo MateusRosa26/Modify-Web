@@ -1159,6 +1159,19 @@
   font-weight: 500;
 }
 
+/* Badge que indica de qual gênero é a tabela de tamanhos (Feminino/Masculino/Unissex) */
+.table-gender-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
 .sizes-selection {
   margin: 2rem 0;
 }
