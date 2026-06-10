@@ -17,7 +17,7 @@ const MAX_RETRIES = 3;
 const RETRY_DELAY = 1000; // 1 segundo
 
 // Função para criar fetch com timeout e retry
-const createFetchWithRetry = () => {
+export const createFetchWithRetry = () => {
   return async (url: RequestInfo | URL, options?: RequestInit): Promise<Response> => {
     let lastError: Error | null = null;
     
@@ -33,7 +33,19 @@ const createFetchWithRetry = () => {
           if (!headers.has('Accept')) {
             headers.set('Accept', 'application/json');
           }
-          if (!headers.has('Content-Type') && options?.method && ['POST', 'PUT', 'PATCH'].includes(options.method)) {
+          // Não forçar Content-Type quando o body é FormData ou Blob/File — o browser
+          // precisa definir multipart/form-data com boundary (ou o mime do Blob) sozinho.
+          // Forçar application/json aqui quebra uploads do Storage com mime type errado.
+          const body = options?.body;
+          const isBinaryBody =
+            (typeof FormData !== 'undefined' && body instanceof FormData) ||
+            (typeof Blob !== 'undefined' && body instanceof Blob);
+          if (
+            !headers.has('Content-Type') &&
+            !isBinaryBody &&
+            options?.method &&
+            ['POST', 'PUT', 'PATCH'].includes(options.method)
+          ) {
             headers.set('Content-Type', 'application/json');
           }
           
