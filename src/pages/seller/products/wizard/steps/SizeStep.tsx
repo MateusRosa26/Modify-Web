@@ -141,7 +141,9 @@ export const SizeStep: React.FC<StepProps> = ({
     // (do gênero do produto + UNISEX). Assim um produto F escolhe uma tabela F por
     // padrão, e não uma M que também existe na categoria.
     if (!selectedTable) {
-      const productGenders: string[] = data.genders || [];
+      const productGenders: string[] = (data.genders && data.genders.length > 0)
+        ? data.genders
+        : (data.primaryGender ? [data.primaryGender] : []);
       const visibleForGender = (t: { gender: string }) =>
         t.gender === 'UNISEX' || productGenders.includes(t.gender);
       const visibleSub = sizeTablesData.subcategoryTables.filter(visibleForGender);
@@ -168,7 +170,7 @@ export const SizeStep: React.FC<StepProps> = ({
         });
       }
     }
-  }, [sizeTablesData, selectedTable, data.selectedSizeTable, data.genders, onUpdate]);
+  }, [sizeTablesData, selectedTable, data.selectedSizeTable, data.genders, data.primaryGender, onUpdate]);
 
   // Selecionar automaticamente a tabela recém-criada quando o cache do React Query atualizar
   useEffect(() => {
@@ -275,7 +277,10 @@ export const SizeStep: React.FC<StepProps> = ({
   // Tabelas exibidas como opção: as do(s) gênero(s) do produto + UNISEX.
   // A tabela já selecionada é SEMPRE mantida, mesmo que seu gênero seja desmarcado
   // (ex.: produto F+M usando tabela F → ao tirar F, a tabela continua disponível).
-  const productGenders: string[] = data.genders || [];
+  // Fallback para primaryGender cobre produtos legados sem o array `genders`.
+  const productGenders: string[] = (data.genders && data.genders.length > 0)
+    ? data.genders
+    : (data.primaryGender ? [data.primaryGender] : []);
   const visibleTables = allTables.filter(
     t => t.id === selectedTable || t.gender === 'UNISEX' || productGenders.includes(t.gender)
   );

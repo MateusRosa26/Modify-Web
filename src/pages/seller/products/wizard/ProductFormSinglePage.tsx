@@ -91,7 +91,16 @@ export const ProductFormSinglePage: React.FC = () => {
     state.data.sellerId || undefined
   );
 
-  const hasSizeTables = sizeTablesData?.hasTables || false;
+  // "Variações" só exige tamanho se existir tabela aplicável ao(s) gênero(s) do produto
+  // (+ UNISEX). A query traz tabelas de todos os gêneros da categoria, então filtramos
+  // aqui para manter o mesmo critério do SizeStep e não exigir tamanho sem tabela visível.
+  const effectiveGenders = (state.data.genders && state.data.genders.length > 0)
+    ? state.data.genders
+    : (state.data.primaryGender ? [state.data.primaryGender] : []);
+  const hasSizeTables = !!sizeTablesData && [
+    ...sizeTablesData.subcategoryTables,
+    ...sizeTablesData.categoryTables,
+  ].some(t => t.gender === 'UNISEX' || effectiveGenders.includes(t.gender));
 
   // Subcategorias disponíveis para a categoria selecionada (usado na validação ao salvar)
   const { data: subcategoriesForValidation } = useProductSubcategories(state.data.categoryId || undefined);
